@@ -22,5 +22,5 @@ npm-debug.log*
 .eslintcache
 
 # claude
-.claude/autoharness/*
+.claude/autoharness/
 .claude/skills/*
