@@ -13,7 +13,8 @@
     "generate": "nuxt generate && node scripts/gen-csp.mjs",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/anuphan": "^5.3.0",
@@ -22,8 +23,11 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
+    "cheerio": "^1.2.0",
+    "sanitize-html": "^2.18.2",
     "tailwindcss": "^4.3.3",
     "typescript": "~5.9.3",
+    "vitest": "^5.1.0",
     "vue-tsc": "^3.1.1"
   }
 }
