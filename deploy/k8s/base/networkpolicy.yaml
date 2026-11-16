@@ -1,0 +1,36 @@
+# igen-web เป็น static site — ไม่ต้องต่อออกไปไหนเลย
+# ปิด egress ทั้งหมด (ยกเว้น DNS) และรับ ingress เฉพาะจาก ingress controller
+#
+# ⚠️ ต้องมี CNI ที่รองรับ NetworkPolicy (Calico/Cilium) ไม่งั้น manifest นี้ไม่มีผล
+# ⚠️ ปรับ namespaceSelector ให้ตรงกับ namespace ของ ingress controller ในคลัสเตอร์จริง
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: igen-web
+  labels:
+    app.kubernetes.io/name: igen-web
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: igen-web
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

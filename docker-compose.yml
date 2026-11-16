@@ -1,0 +1,43 @@
+# igen-web — static site (nginx)
+#
+# ⚠️ Host port 8200 จองในบล็อก 8200–8299 ตาม ../PORTS.md
+#    ห้ามเปลี่ยนโดยไม่อัปเดต PORTS.md
+#
+# ใช้งาน:
+#   docker compose up -d --build
+#   curl -I http://127.0.0.1:8200/healthz
+
+services:
+  web:
+    build:
+      context: .
+      target: runtime
+      args:
+        NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-https://igen.igenco.co.th}
+    image: igen-web:latest
+    container_name: igen-web
+    restart: unless-stopped
+    # bind 127.0.0.1 — ให้ Apache/Virtualmin บนเครื่องเดียวกัน reverse proxy เข้ามา
+    # ถ้าต้องการให้เครื่องอื่นเข้าถึงตรงๆ เปลี่ยนเป็น "0.0.0.0:8200:8080"
+    ports:
+      - "127.0.0.1:8200:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

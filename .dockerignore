@@ -1,0 +1,22 @@
+# build context ต้องเล็ก — ไม่งั้น docker build ช้าและ layer cache พังบ่อย
+node_modules
+.nuxt
+.output
+.nitro
+.cache
+dist
+
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+README.md
+CLAUDE.md
+deploy/k8s
+deploy/apache
+
+.DS_Store
+*.log
+npm-debug.log*

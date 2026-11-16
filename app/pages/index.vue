@@ -1,0 +1,30 @@
+<script setup lang="ts">
+import { site } from '~/data/site'
+
+const { public: pub } = useRuntimeConfig()
+
+useSeoMeta({
+  title: '',
+  description: site.description,
+  ogTitle: `${site.name} — ${site.tagline}`,
+  ogDescription: site.description,
+  ogUrl: pub.siteUrl,
+  ogImage: `${pub.siteUrl}/og-image.png`,
+  twitterTitle: `${site.name} — ${site.tagline}`,
+  twitterDescription: site.description,
+  twitterImage: `${pub.siteUrl}/og-image.png`,
+})
+
+useReveal()
+</script>
+
+<template>
+  <div>
+    <HomeHero />
+    <HomeSolution />
+    <HomeFeatures />
+    <HomeDepartments />
+    <HomeModes />
+    <IgCtaBand />
+  </div>
+</template>

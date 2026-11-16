@@ -1,0 +1,22 @@
+# Nuxt
+.nuxt
+.output
+.data
+dist
+.nitro
+.cache
+
+# deps
+node_modules
+
+# env
+.env
+.env.*
+!.env.example
+
+# editor / os
+.DS_Store
+.idea
+*.log
+npm-debug.log*
+.eslintcache

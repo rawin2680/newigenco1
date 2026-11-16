@@ -1,0 +1,32 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: igen-web
+  labels:
+    app.kubernetes.io/name: igen-web
+    app.kubernetes.io/part-of: igen-platform
+  annotations:
+    # ⚠️ annotation ชุดนี้เขียนสำหรับ ingress-nginx — ถ้าใช้ Traefik/HAProxy ต้องแปลง
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 1m
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=31536000; includeSubDomains";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - igen.igenco.co.th
+      secretName: igen-web-tls
+  rules:
+    - host: igen.igenco.co.th
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: igen-web
+                port:
+                  name: http
