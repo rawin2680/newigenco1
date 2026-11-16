@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { contact, site } from '~/data/site'
+import { contactPage as c } from '~/data/contact'
+import { contact } from '~/data/site'
 
 const { public: pub } = useRuntimeConfig()
 
 useSeoMeta({
-  title: 'Contact — นัดปรึกษาผู้เชี่ยวชาญ',
-  description: `ปรึกษาทีม ${site.name} เรื่องการนำเอกสารของหน่วยงานเข้าสู่ระบบคลังความรู้ภายใน`,
+  title: c.seoTitle,
+  description: c.seoDescription,
   ogUrl: `${pub.siteUrl}/contact`,
   ogImage: `${pub.siteUrl}/og-image.png`,
   robots: 'noindex, follow',
@@ -31,22 +32,22 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 function validate(): boolean {
   for (const k of Object.keys(errors)) delete errors[k]
-  if (form.name.trim().length < 2) errors.name = 'กรุณากรอกชื่อ-นามสกุล'
-  if (form.org.trim().length < 2) errors.org = 'กรุณากรอกชื่อหน่วยงาน'
-  if (!EMAIL_RE.test(form.email.trim())) errors.email = 'รูปแบบอีเมลไม่ถูกต้อง'
-  if (form.message.trim().length < 10) errors.message = 'กรุณาอธิบายความต้องการอย่างน้อย 10 ตัวอักษร'
-  if (form.message.length > 4000) errors.message = 'ข้อความยาวเกินไป (สูงสุด 4,000 ตัวอักษร)'
+  if (form.name.trim().length < 2) errors.name = c.errors.name
+  if (form.org.trim().length < 2) errors.org = c.errors.org
+  if (!EMAIL_RE.test(form.email.trim())) errors.email = c.errors.email
+  if (form.message.trim().length < 10) errors.message = c.errors.messageShort
+  if (form.message.length > 4000) errors.message = c.errors.messageLong
   return Object.keys(errors).length === 0
 }
 
 /** ทางออกสำรองเมื่อ deploy แบบ static ที่ไม่มี API */
 const mailtoHref = computed(() => {
-  const subject = `[IGEN Platform AI] ติดต่อจาก ${form.org || 'หน่วยงาน'}`
+  const subject = `${c.mailto.subjectPrefix} ${form.org || c.mailto.orgFallback}`
   const body = [
-    `ชื่อ: ${form.name}`,
-    `หน่วยงาน: ${form.org}`,
-    `อีเมล: ${form.email}`,
-    `โทรศัพท์: ${form.phone || '-'}`,
+    `${c.mailto.name}: ${form.name}`,
+    `${c.mailto.org}: ${form.org}`,
+    `${c.mailto.email}: ${form.email}`,
+    `${c.mailto.phone}: ${form.phone || '-'}`,
     '',
     form.message,
   ].join('\n')
@@ -68,7 +69,7 @@ async function submit() {
 }
 
 const inputClass
-  = 'mt-2 w-full rounded-xl border border-control bg-surface px-4 py-3 text-sm text-fg placeholder:text-fg-faint focus:border-lime-600 focus:outline-none'
+  = 'mt-2 w-full rounded-xl border border-control bg-surface px-4 py-3 text-sm text-fg placeholder:text-fg-faint focus:border-accent-fg focus:ring-1 focus:ring-accent-fg focus:outline-none'
 </script>
 
 <template>
@@ -79,25 +80,23 @@ const inputClass
           <IgSectionHeading
             as="h1"
             align="left"
-            eyebrow="Contact"
-            title="คุยกับทีมที่สร้างระบบนี้"
-            lead="เราเริ่มจากดูเอกสารจริงของหน่วยงานคุณก่อน แล้วประเมินร่วมกันว่าคุ้มที่จะทำต่อไหม"
+            eyebrow-style="chip"
+            :eyebrow="c.eyebrow"
+            :title="c.title"
+            :lead="c.lead"
           />
 
           <ul class="mt-9 space-y-5">
-            <li v-for="p in [
-              { t: 'เอกสารตัวอย่างไม่ต้องออกจากหน่วยงาน', d: 'ประเมินบนเครื่องของคุณได้ หรือใช้เอกสารที่ปกปิดข้อมูลแล้ว' },
-              { t: 'ตอบตรงว่าเคสไหนเรายังทำไม่ได้', d: 'ถ้าเอกสารของคุณไม่เหมาะกับระบบ เราจะบอกตั้งแต่รอบแรก' },
-            ]" :key="p.t" class="flex gap-3">
+            <li v-for="p in c.points" :key="p.title" class="flex gap-3">
               <span class="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-solid text-accent-on">
                 <IgIcon name="check" :size="13" />
               </span>
               <div>
                 <p class="text-sm font-bold text-fg">
-                  {{ p.t }}
+                  {{ p.title }}
                 </p>
                 <p class="mt-1 text-sm text-fg-subtle">
-                  {{ p.d }}
+                  {{ p.description }}
                 </p>
               </div>
             </li>
@@ -105,15 +104,26 @@ const inputClass
 
           <div class="mt-10 border-t border-line pt-6">
             <p class="text-[11px] font-semibold tracking-[0.14em] text-fg-faint uppercase">
-              ติดต่อโดยตรง
+              {{ c.directLabel }}
             </p>
-            <a
-              :href="`mailto:${contact.email}`"
-              class="mt-3 inline-block text-base font-medium text-accent-fg hover:underline"
-            >{{ contact.email }}</a>
-            <p v-if="contact.phone" class="mt-1 text-sm text-fg-muted">
-              {{ contact.phone }}
-            </p>
+            <ul class="mt-4 space-y-3">
+              <li>
+                <a :href="`mailto:${contact.email}`" class="group inline-flex items-center gap-4">
+                  <span class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-accent-tint text-accent-fg transition-transform duration-300 motion-safe:group-hover:scale-110">
+                    <IgIcon name="mail" :size="24" />
+                  </span>
+                  <span class="text-base font-medium text-accent-fg group-hover:underline">{{ contact.email }}</span>
+                </a>
+              </li>
+              <li v-if="contact.phone">
+                <a :href="`tel:${contact.phone.replace(/[^\d+]/g, '')}`" class="group inline-flex items-center gap-4">
+                  <span class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-accent-tint text-accent-fg transition-transform duration-300 motion-safe:group-hover:scale-110">
+                    <IgIcon name="phone" :size="24" />
+                  </span>
+                  <span class="text-sm text-fg-muted group-hover:underline">{{ contact.phone }}</span>
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
@@ -122,7 +132,7 @@ const inputClass
             <div class="grid gap-5 sm:grid-cols-2">
               <div>
                 <label for="f-name" class="block text-sm font-medium text-fg-body">
-                  ชื่อ-นามสกุล <span class="text-alert-fg">*</span>
+                  {{ c.form.name }} <span class="text-alert-fg">*</span>
                 </label>
                 <input
                   id="f-name" v-model="form.name" type="text" autocomplete="name" required
@@ -136,7 +146,7 @@ const inputClass
 
               <div>
                 <label for="f-org" class="block text-sm font-medium text-fg-body">
-                  หน่วยงาน/บริษัท <span class="text-alert-fg">*</span>
+                  {{ c.form.org }} <span class="text-alert-fg">*</span>
                 </label>
                 <input
                   id="f-org" v-model="form.org" type="text" autocomplete="organization" required
@@ -150,7 +160,7 @@ const inputClass
 
               <div>
                 <label for="f-email" class="block text-sm font-medium text-fg-body">
-                  อีเมล <span class="text-alert-fg">*</span>
+                  {{ c.form.email }} <span class="text-alert-fg">*</span>
                 </label>
                 <input
                   id="f-email" v-model="form.email" type="email" autocomplete="email" inputmode="email" required
@@ -164,7 +174,7 @@ const inputClass
 
               <div>
                 <label for="f-phone" class="block text-sm font-medium text-fg-body">
-                  โทรศัพท์ <span class="text-fg-faint">(ไม่บังคับ)</span>
+                  {{ c.form.phone }} <span class="text-fg-faint">{{ c.form.optional }}</span>
                 </label>
                 <input
                   id="f-phone" v-model="form.phone" type="tel" autocomplete="tel" inputmode="tel"
@@ -174,11 +184,11 @@ const inputClass
 
               <div class="sm:col-span-2">
                 <label for="f-message" class="block text-sm font-medium text-fg-body">
-                  สิ่งที่อยากให้ช่วย <span class="text-alert-fg">*</span>
+                  {{ c.form.message }} <span class="text-alert-fg">*</span>
                 </label>
                 <textarea
                   id="f-message" v-model="form.message" rows="5" required maxlength="4000"
-                  placeholder="เช่น มีเอกสารสแกนย้อนหลังประมาณกี่ฉบับ อยากค้นอะไรได้ และมีข้อจำกัดด้านเครือข่ายอย่างไร"
+                  :placeholder="c.form.messagePlaceholder"
                   :aria-invalid="!!errors.message" :aria-describedby="errors.message ? 'e-message' : undefined"
                   :class="[inputClass, 'resize-y leading-relaxed']"
                 />
@@ -189,30 +199,30 @@ const inputClass
             </div>
 
             <div class="absolute -left-[9999px]" aria-hidden="true">
-              <label for="f-website">อย่ากรอกช่องนี้</label>
+              <label for="f-website">{{ c.form.honeypot }}</label>
               <input id="f-website" v-model="form.website" type="text" tabindex="-1" autocomplete="off">
             </div>
 
             <p class="mt-6 text-xs leading-relaxed text-fg-faint">
-              ข้อมูลที่กรอกใช้เพื่อติดต่อกลับเท่านั้น เราไม่ส่งต่อให้บุคคลภายนอก และลบเมื่อไม่จำเป็นต้องใช้แล้ว ตามหลัก PDPA
+              {{ c.form.privacyNote }}
             </p>
 
             <div class="mt-5 flex flex-wrap items-center gap-4">
               <IgButton type="submit" size="lg" :disabled="status === 'sending'">
-                {{ status === 'sending' ? 'กำลังส่ง…' : 'ส่งข้อความ' }}
+                {{ status === 'sending' ? c.form.sending : c.form.submit }}
               </IgButton>
 
               <p v-if="status === 'ok'" role="status" class="flex items-center gap-2 text-sm text-accent-fg">
                 <IgIcon name="check" :size="16" />
-                ส่งเรียบร้อย เราจะติดต่อกลับภายใน 2 วันทำการ
+                {{ c.status.ok }}
               </p>
               <p v-else-if="status === 'error'" role="alert" class="flex items-center gap-2 text-sm text-alert-fg">
                 <IgIcon name="alert" :size="16" />
-                ส่งไม่สำเร็จ <a :href="mailtoHref" class="underline">ส่งทางอีเมลแทน</a>
+                {{ c.status.error }} <a :href="mailtoHref" class="underline">{{ c.status.errorLink }}</a>
               </p>
               <p v-else-if="status === 'unavailable'" role="alert" class="flex items-center gap-2 text-sm text-fg-muted">
                 <IgIcon name="alert" :size="16" />
-                <a :href="mailtoHref" class="underline">คลิกเพื่อส่งทางอีเมล</a> — ระบบฟอร์มยังไม่เปิดบนเซิร์ฟเวอร์นี้
+                <a :href="mailtoHref" class="underline">{{ c.status.unavailableLink }}</a> {{ c.status.unavailable }}
               </p>
             </div>
           </form>

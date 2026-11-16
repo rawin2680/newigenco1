@@ -30,11 +30,14 @@ useReveal()
 </script>
 
 <template>
-  <div>
+  <div :class="`tone-${page.tone}`">
+    <!-- tone-* override สีเน้นทั้งหน้า (text-accent-fg / eyebrow / focus ring) ยกเว้นปุ่มกับ CTA band
+         ⚠️ comment นี้ต้องอยู่ "ใน" root div — ถ้าอยู่เหนือ div จะกลายเป็น 2 root node
+         แล้ว page transition (out-in) จะ render หน้าว่างตอนเปลี่ยน route ฝั่ง client (NUXT_E4004) -->
     <!-- Hero + stats -->
     <IgSection tone="soft" grid class="pt-14 lg:pt-20">
       <div class="mx-auto max-w-3xl text-center">
-        <p class="inline-flex items-center gap-2 rounded-full border border-lime-500/45 bg-lime-500/12 px-4 py-2 text-[13px] text-fg-body">
+        <p class="inline-flex items-center gap-2 rounded-full border border-tone-border bg-tone-tint px-4 py-2 text-[13px] text-fg-body">
           <IgIcon name="shield" :size="15" class="text-accent-fg" />
           {{ page.badge }}
         </p>
@@ -79,7 +82,7 @@ useReveal()
           class="ig-card reveal p-7"
           :style="{ transitionDelay: `${i * 60}ms` }"
         >
-          <span class="inline-flex size-12 items-center justify-center rounded-2xl bg-lime-500/15 text-accent-fg">
+          <span class="inline-flex size-12 items-center justify-center rounded-2xl bg-tone-tint text-accent-fg">
             <IgIcon :name="c.icon" :size="23" />
           </span>
           <h3 class="mt-5 text-base font-bold text-fg">
@@ -110,7 +113,7 @@ useReveal()
           class="ig-card reveal relative flex items-center gap-3 p-5"
           :style="{ transitionDelay: `${i * 70}ms` }"
         >
-          <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-solid font-mono text-xs font-bold text-accent-on">
+          <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-tone-solid font-mono text-xs font-bold text-tone-on">
             {{ i + 1 }}
           </span>
           <span class="text-[13px] leading-relaxed text-fg-body">{{ step }}</span>
@@ -138,7 +141,7 @@ useReveal()
           :style="{ transitionDelay: `${i * 60}ms` }"
         >
           <div class="flex gap-3">
-            <span class="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-solid text-accent-on">
+            <span class="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-tone-solid text-tone-on">
               <IgIcon name="check" :size="13" />
             </span>
             <div>
@@ -221,7 +224,7 @@ useReveal()
               <span class="font-mono text-lg font-bold text-accent-fg">{{ m.value }}%</span>
             </div>
             <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-muted">
-              <div class="h-full rounded-full bg-accent-solid" :style="{ width: `${m.value}%` }" />
+              <div class="h-full rounded-full bg-tone-solid" :style="{ width: `${m.value}%` }" />
             </div>
           </li>
         </ul>

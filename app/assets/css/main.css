@@ -70,6 +70,10 @@
   --accent-solid: #b6ff00; /* พื้นปุ่ม/แถบ CTA */
   --accent-on-solid: #111112; /* ตัวอักษรบนพื้นเขียว 14.6:1 */
   --accent-tint: rgb(182 255 0 / 0.22);
+  /* ข้อความไล่สีใน hero — ต่ำสุด 4.77:1 ทุกจุดของ gradient (รวมทับแสงเขียวด้านบน hero)
+     ต้นแบบใช้ #5ea500 → #00a63e ได้แค่ ~3:1 */
+  --accent-grad-from: #3f7c04;
+  --accent-grad-to: #047857;
   --alert-fg: #c0272c; /* 6.3:1 */
 
   /* แผงพื้นเข้มที่ต้องอ่านออกทั้งสองธีม (footer, กล่อง AI ACTION, ปุ่มวงกลมใน hero)
@@ -77,6 +81,13 @@
   --surface-inverse: #0b1220;
   --on-inverse: #f4f6f8;
   --on-inverse-muted: #94a3b8;
+
+  /* สีเน้นประจำหน้า Solution — ค่าเริ่มต้น = เขียวมะนาว, override ด้วย .tone-* ด้านล่าง */
+  --tone-fg: var(--accent-fg);
+  --tone-solid: var(--accent-solid);
+  --tone-on-solid: var(--accent-on-solid);
+  --tone-tint: rgb(182 255 0 / 0.12);
+  --tone-border: rgb(182 255 0 / 0.45);
 
   --grid-line: rgb(15 23 43 / 0.045);
 }
@@ -106,6 +117,8 @@
   --accent-solid: #b6ff00;
   --accent-on-solid: #0b1220;
   --accent-tint: rgb(182 255 0 / 0.14);
+  --accent-grad-from: #c3fd31; /* ต่ำสุด 7.4:1 */
+  --accent-grad-to: #34d399;
   --alert-fg: #ff8a8d;
 
   /* ⚠️ โหมดมืดต้องทำแผงให้ "สว่างกว่า" พื้น ไม่ใช่เข้มกว่า
@@ -115,7 +128,49 @@
   --on-inverse: #f4f6f8;
   --on-inverse-muted: #94a3b8;
 
+  --tone-fg: var(--accent-fg);
+  --tone-solid: var(--accent-solid);
+  --tone-on-solid: var(--accent-on-solid);
+  --tone-tint: rgb(182 255 0 / 0.1);
+  --tone-border: rgb(182 255 0 / 0.4);
+
   --grid-line: rgb(255 255 255 / 0.035);
+}
+
+/* ============================================================
+   Solution tones — ต้นแบบให้แต่ละหน้า vertical มีสีเน้นของตัวเอง
+   ค่าดิบของต้นแบบ (#7d51fd / #0099aa) ไม่ผ่าน 4.5:1 ทั้งสองธีม → ปรับ fg แยกธีม
+   ตัวเลข = contrast ต่ำสุดเทียบพื้นทุกระดับ + พื้น chip tint
+   ปุ่ม/CTA band ยังเป็นเขียวมะนาว (accent-solid ไม่ถูก override) เหมือนต้นแบบ
+   ============================================================ */
+.tone-violet {
+  --tone-fg: #6236e0; /* 5.1:1 */
+  --tone-solid: #7d51fd;
+  --tone-on-solid: #ffffff; /* 4.7:1 */
+  --tone-tint: rgb(125 81 253 / 0.08);
+  --tone-border: rgb(125 81 253 / 0.4);
+  --accent-fg: var(--tone-fg);
+}
+
+.dark .tone-violet {
+  --tone-fg: #b4a0ff; /* 5.7:1 */
+  --tone-tint: rgb(125 81 253 / 0.16);
+  --tone-border: rgb(180 160 255 / 0.4);
+}
+
+.tone-teal {
+  --tone-fg: #006b7b; /* 4.8:1 */
+  --tone-solid: #0099aa;
+  --tone-on-solid: #0b1220; /* 5.5:1 — ตัวขาวบน teal ได้แค่ 3.4:1 */
+  --tone-tint: rgb(0 153 170 / 0.08);
+  --tone-border: rgb(0 153 170 / 0.45);
+  --accent-fg: var(--tone-fg);
+}
+
+.dark .tone-teal {
+  --tone-fg: #2ec5d6; /* 5.7:1 */
+  --tone-tint: rgb(0 153 170 / 0.16);
+  --tone-border: rgb(46 197 214 / 0.4);
 }
 
 @theme inline {
@@ -138,11 +193,18 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-solid: var(--accent-solid);
   --color-accent-on: var(--accent-on-solid);
+  --color-accent-tint: var(--accent-tint);
   --color-alert-fg: var(--alert-fg);
 
   --color-surface-inverse: var(--surface-inverse);
   --color-on-inverse: var(--on-inverse);
   --color-on-inverse-muted: var(--on-inverse-muted);
+
+  --color-tone-fg: var(--tone-fg);
+  --color-tone-solid: var(--tone-solid);
+  --color-tone-on: var(--tone-on-solid);
+  --color-tone-tint: var(--tone-tint);
+  --color-tone-border: var(--tone-border);
 }
 
 /* ============================================================
@@ -268,6 +330,29 @@
       linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
     background-size: 56px 56px;
   }
+
+  /* ข้อความไล่สีเขียว (H1 หน้าแรก) — clone ให้แต่ละบรรทัดที่ตัดคำได้ gradient ครบ */
+  .ig-text-gradient {
+    background-image: linear-gradient(to right, var(--accent-grad-from), var(--accent-grad-to));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* High contrast mode ของ Windows ลบ background ทิ้ง → ตัวอักษรโปร่งใสจะหายไปทั้งบรรทัด */
+  @media (forced-colors: active) {
+    .ig-text-gradient {
+      background-image: none;
+      color: CanvasText;
+    }
+  }
+
+  /* แสงเขียวจางๆ ด้านบนหน้า Pricing */
+  .ig-top-glow {
+    background-image: radial-gradient(ellipse 60% 100% at 50% 0%, var(--accent-tint), transparent 70%);
+  }
 }
 
 /* ============================================================
@@ -296,6 +381,71 @@
   opacity: 0;
 }
 
+/* การ์ดใน hero ลอยขึ้นลงช้าๆ */
+@keyframes ig-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.ig-float {
+  animation: ig-float 6s ease-in-out infinite;
+}
+
+/* เนื้อหาแผง use case — ไล่เข้าทีละชิ้นตาม --i */
+@keyframes ig-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ig-item {
+  opacity: 0;
+  animation: ig-item-in 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+@keyframes ig-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8) rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ig-pop {
+  opacity: 0;
+  animation: ig-pop-in 450ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes ig-glow-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ig-glow-enter {
+  animation: ig-glow-enter 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: top center;
+}
+
 .theme-switching *,
 .theme-switching *::before,
 .theme-switching *::after {
@@ -315,7 +465,12 @@
     transition-duration: 0.01ms !important;
   }
 
-  .reveal {
+  .reveal,
+  .ig-float,
+  .ig-item,
+  .ig-pop,
+  .ig-glow-enter {
+    animation: none;
     opacity: 1;
     transform: none;
   }

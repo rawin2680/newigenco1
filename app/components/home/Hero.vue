@@ -21,8 +21,8 @@ import { hero } from '~/data/home'
 
       <h1 class="mx-auto mt-7 max-w-4xl text-[30px] leading-[1.25] sm:text-[42px] lg:text-[52px]">
         {{ hero.titleLine1 }}<br >
-        <span class="text-accent-fg">{{ hero.titleLine2 }}</span><br >
-        <span class="text-accent-fg">{{ hero.titleLine3 }}</span>
+        <span class="ig-text-gradient">{{ hero.titleLine2 }}</span><br >
+        <span class="ig-text-gradient">{{ hero.titleLine3 }}</span>
       </h1>
 
       <p class="mx-auto mt-7 max-w-3xl text-[15px] leading-relaxed text-fg-muted lg:text-base">
@@ -44,7 +44,7 @@ import { hero } from '~/data/home'
 
       <!-- การ์ดจำลองหน้าจอผลิตภัณฑ์ ยื่นลงไปทับ section ถัดไป -->
       <div class="relative mx-auto mt-14 max-w-4xl translate-y-12 lg:mt-16">
-        <div class="rounded-t-[2rem] border border-line bg-surface p-6 text-left shadow-[0_-8px_40px_rgb(15_23_43/0.08)] lg:p-10">
+        <div class="ig-float rounded-t-[2rem] border border-line bg-surface p-6 text-left shadow-[0_-8px_40px_rgb(15_23_43/0.08)] lg:p-10">
           <div class="flex items-center gap-4">
             <span
               class="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent-solid text-accent-on"

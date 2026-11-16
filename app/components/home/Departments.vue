@@ -72,33 +72,40 @@ const current = computed(() => items[active.value]!)
           tabindex="0"
           class="rounded-[1.5rem] border border-line bg-surface p-6 lg:p-8"
         >
-          <span class="inline-flex size-11 items-center justify-center rounded-2xl bg-accent-solid text-accent-on">
-            <IgIcon :name="current.icon" :size="21" />
-          </span>
+          <!-- :key ทำให้ ig-pop / ig-item เล่นใหม่ทุกครั้งที่สลับแท็บ -->
+          <div :key="current.key">
+            <span class="ig-pop inline-flex size-11 items-center justify-center rounded-2xl bg-accent-solid text-accent-on">
+              <IgIcon :name="current.icon" :size="21" />
+            </span>
 
-          <h3 class="mt-5 text-xl font-bold text-fg lg:text-2xl">
-            {{ current.title }}
-          </h3>
+            <h3 class="ig-item mt-5 text-xl font-bold text-fg lg:text-2xl" style="--i: 1">
+              {{ current.title }}
+            </h3>
 
-          <p class="mt-6 text-[11px] font-semibold tracking-[0.14em] text-fg-faint uppercase">
-            {{ departments.promptLabel }}
-          </p>
-          <p class="mt-2.5 rounded-xl border border-line bg-surface-soft px-5 py-4 text-sm text-fg-body">
-            {{ current.prompt }}
-          </p>
+            <div class="ig-item" style="--i: 2">
+              <p class="mt-6 text-[11px] font-semibold tracking-[0.14em] text-fg-faint uppercase">
+                {{ departments.promptLabel }}
+              </p>
+              <p class="mt-2.5 rounded-xl border border-line bg-surface-soft px-5 py-4 text-sm text-fg-body">
+                {{ current.prompt }}
+              </p>
+            </div>
 
-          <p class="mt-6 flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-fg-subtle uppercase">
-            <IgIcon name="sparkle" :size="14" class="text-accent-fg" />
-            {{ departments.actionLabel }}
-          </p>
-          <p class="mt-2.5 rounded-xl bg-surface-inverse px-5 py-4 text-sm leading-relaxed text-on-inverse">
-            <span class="font-bold text-accent-solid">IGEN Platform AI:</span>
-            {{ current.answer }}
-          </p>
+            <div class="ig-item" style="--i: 3">
+              <p class="mt-6 flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-fg-subtle uppercase">
+                <IgIcon name="sparkle" :size="14" class="text-accent-fg" />
+                {{ departments.actionLabel }}
+              </p>
+              <p class="mt-2.5 rounded-xl bg-surface-inverse px-5 py-4 text-sm leading-relaxed text-on-inverse">
+                <span class="font-bold text-accent-solid">IGEN Platform AI:</span>
+                {{ current.answer }}
+              </p>
+            </div>
 
-          <p class="mt-4 text-xs text-fg-faint">
-            ตัวอย่างข้างต้นสร้างขึ้นเพื่อสาธิตรูปแบบการตอบ ไม่ใช่ข้อมูลจากหน่วยงานจริง
-          </p>
+            <p class="ig-item mt-4 text-xs text-fg-faint" style="--i: 4">
+              ตัวอย่างข้างต้นสร้างขึ้นเพื่อสาธิตรูปแบบการตอบ ไม่ใช่ข้อมูลจากหน่วยงานจริง
+            </p>
+          </div>
         </div>
       </div>
     </div>

@@ -91,8 +91,12 @@ export interface PilotMetric {
   value: number
 }
 
+/** สีเน้นประจำหน้า Solution — ค่าจริงอยู่ที่ `.tone-*` ใน main.css */
+export type SolutionTone = 'lime' | 'violet' | 'teal'
+
 export interface SolutionPage {
   slug: string
+  tone: SolutionTone
   navLabel: string
   badge: string
   title: string
@@ -125,4 +129,49 @@ export interface SolutionPage {
 export interface FaqItem {
   q: string
   a: string
+}
+
+export interface ContactPageContent {
+  seoTitle: string
+  seoDescription: string
+  eyebrow: string
+  title: string
+  lead: string
+  points: { title: string, description: string }[]
+  directLabel: string
+  form: {
+    name: string
+    org: string
+    email: string
+    phone: string
+    optional: string
+    message: string
+    messagePlaceholder: string
+    honeypot: string
+    privacyNote: string
+    submit: string
+    sending: string
+  }
+  errors: {
+    name: string
+    org: string
+    email: string
+    messageShort: string
+    messageLong: string
+  }
+  status: {
+    ok: string
+    error: string
+    errorLink: string
+    unavailableLink: string
+    unavailable: string
+  }
+  mailto: {
+    subjectPrefix: string
+    orgFallback: string
+    name: string
+    org: string
+    email: string
+    phone: string
+  }
 }

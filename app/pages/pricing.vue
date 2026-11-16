@@ -20,7 +20,14 @@ useReveal()
   <div>
     <!-- Plans -->
     <IgSection tone="soft" class="pt-14 lg:pt-20">
-      <IgSectionHeading as="h1" :title="pricing.title" :lead="pricing.lead" />
+      <!-- isolate: ให้แสงด้านหลัง (-z-10) อยู่ใต้หัวข้อแต่ยังอยู่เหนือพื้น section -->
+      <div class="relative isolate">
+        <div
+          class="ig-top-glow ig-glow-enter pointer-events-none absolute inset-x-0 -top-14 -z-10 h-[210px] lg:-top-20"
+          aria-hidden="true"
+        />
+        <IgSectionHeading as="h1" :title="pricing.title" :lead="pricing.lead" />
+      </div>
 
       <ul class="mt-14 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <li

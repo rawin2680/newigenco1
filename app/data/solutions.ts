@@ -10,6 +10,7 @@ import type { SolutionPage } from '~/types/content'
 
 const government: SolutionPage = {
   slug: 'government',
+  tone: 'lime',
   navLabel: 'หน่วยงานราชการ',
   badge: 'Private AI · Government Grade Security',
   title: 'Private AI สำหรับ',
@@ -73,6 +74,7 @@ const government: SolutionPage = {
 const stateEnterprise: SolutionPage = {
   ...government,
   slug: 'state-enterprise',
+  tone: 'teal',
   navLabel: 'รัฐวิสาหกิจและโครงสร้างพื้นฐาน',
   badge: 'Private AI · Critical Infrastructure',
   title: 'Private AI สำหรับ',
@@ -118,6 +120,7 @@ const stateEnterprise: SolutionPage = {
 const enterprise: SolutionPage = {
   ...government,
   slug: 'enterprise',
+  tone: 'violet',
   navLabel: 'องค์กรเอกชนขนาดใหญ่',
   badge: 'Private AI · Enterprise Security',
   title: 'Private AI สำหรับ',
