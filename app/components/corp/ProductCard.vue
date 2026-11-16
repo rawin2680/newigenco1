@@ -16,7 +16,7 @@ const initials = computed(() => props.product.name.replace(/[^A-Za-z0-9]/g, '').
         class="max-h-12 max-w-12 object-contain"
         loading="lazy"
       >
-      <span v-else class="font-bold text-ink-800" aria-hidden="true">{{ initials }}</span>
+      <span v-else class="font-bold text-on-tile" aria-hidden="true">{{ initials }}</span>
     </span>
     <span class="mt-5 text-lg font-bold text-fg">{{ product.name }}</span>
     <span v-if="product.altName" class="text-sm text-fg-muted">{{ ui.or }} {{ product.altName }}</span>

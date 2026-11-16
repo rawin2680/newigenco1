@@ -33,7 +33,7 @@ useSeoMeta({
       <div class="mt-5 flex flex-wrap items-center gap-3">
         <span class="flex size-16 items-center justify-center overflow-hidden rounded-2xl border border-line bg-white">
           <img v-if="product.logo || product.cover" :src="(product.logo ?? product.cover)!.url" :alt="product.name" class="max-h-14 max-w-14 object-contain">
-          <span v-else class="font-bold text-ink-800" aria-hidden="true">{{ initials }}</span>
+          <span v-else class="font-bold text-on-tile" aria-hidden="true">{{ initials }}</span>
         </span>
         <span v-if="product.altName" class="rounded-full border border-line px-3 py-1 text-sm text-fg-body">{{ ui.or }} {{ product.altName }}</span>
         <span v-if="product.award" class="rounded-full bg-accent-solid px-3 py-1 text-sm font-semibold text-accent-on">{{ t.award }}: {{ product.award }}</span>

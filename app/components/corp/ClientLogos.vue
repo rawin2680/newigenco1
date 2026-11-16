@@ -12,7 +12,7 @@ const shown = computed(() => (props.limit ? props.clients.slice(0, props.limit) 
       class="flex h-24 items-center justify-center rounded-xl border border-line bg-white p-3"
     >
       <img v-if="c.logo" :src="c.logo.url" :alt="c.name" class="max-h-16 w-auto object-contain" loading="lazy">
-      <span v-else class="text-center text-xs text-ink-800">{{ c.name }}</span>
+      <span v-else class="text-center text-xs text-on-tile">{{ c.name }}</span>
     </li>
   </ul>
 </template>

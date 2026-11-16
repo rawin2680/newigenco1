@@ -31,7 +31,7 @@ function onKey(e: KeyboardEvent) {
         :aria-selected="active === i"
         :aria-controls="`panel-${cat.slug}`"
         :tabindex="active === i ? 0 : -1"
-        class="rounded-full border border-control px-5 py-2 text-sm font-semibold transition-colors"
+        class="rounded-full border border-control px-5 py-2 text-sm font-semibold transition-colors motion-reduce:transition-none"
         :class="active === i ? 'bg-accent-solid text-accent-on' : 'text-fg-body hover:text-fg'"
         @click="active = i"
       >
