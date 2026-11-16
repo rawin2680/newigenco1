@@ -198,3 +198,10 @@ export function rewriteBodyImages(html, urlMap) {
   })
   return $('#r').html().trim()
 }
+
+const DEMO_TEXT_RE = /lorem|john doe|courbevoie|2\.6x|287\+/i
+
+/** Post-run guard: slugs of items whose text still contains the old theme's demo content (spec §8). */
+export function findDemoText(items) {
+  return items.filter(({ text }) => DEMO_TEXT_RE.test(text ?? '')).map(({ slug }) => slug)
+}

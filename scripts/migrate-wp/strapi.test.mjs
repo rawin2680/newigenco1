@@ -74,6 +74,22 @@ describe('upsertBySlug', () => {
   })
 })
 
+describe('upsertBySlug createOnly', () => {
+  test('existing document -> no PUT, created:false', async () => {
+    fetchMock.mockResolvedValueOnce(json({ data: [{ documentId: 'doc9' }] }))
+    const r = await upsertBySlug('products', { slug: 'igenq', body: '' }, { publish: false, createOnly: true })
+    expect(r).toEqual({ documentId: 'doc9', created: false })
+    expect(calls()).toHaveLength(1)
+    expect(calls().some((c) => c.method === 'PUT')).toBe(false)
+  })
+  test('missing document -> still POSTs as draft', async () => {
+    fetchMock.mockResolvedValueOnce(json({ data: [] })).mockResolvedValueOnce(json({ data: { documentId: 'n' } }))
+    const r = await upsertBySlug('products', { slug: 'igenq' }, { publish: false, createOnly: true })
+    expect(r.created).toBe(true)
+    expect(calls()[1].url).toContain('status=draft')
+  })
+})
+
 describe('upsertSingle', () => {
   test('PUT /api/<name> with status=published', async () => {
     fetchMock.mockResolvedValueOnce(json({ data: { documentId: 's1' } }))

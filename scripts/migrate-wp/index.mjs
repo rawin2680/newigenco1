@@ -6,7 +6,7 @@ import {
 } from './mapping.mjs'
 import {
   cleanWpHtml, matchHomeLogos, parseCustomerLogos, parseCustomers, parseHomeLogos,
-  rewriteBodyImages, sectorOf, toPost, toProduct,
+  rewriteBodyImages, findDemoText, sectorOf, toPost, toProduct,
 } from './transform.mjs'
 import { mediaStats, uploadFromUrl, upsertBySlug, upsertSingle } from './strapi.mjs'
 import { HOME, IGENQ, SITE_SETTING } from './seed.mjs'
@@ -27,6 +27,7 @@ const tally = (collection, { created }) => {
   counts[collection] ??= { created: 0, updated: 0 }
   counts[collection][created ? 'created' : 'updated']++
 }
+const migrated = [] // { slug, text } for the post-run demo-text guard
 const warnings = []
 const warn = (msg) => {
   warnings.push(msg)
@@ -105,6 +106,7 @@ for (const [i, name] of clientNames.entries()) {
     { key: 'name' },
   )
   tally('clients', r)
+  migrated.push({ slug: `client:${name}`, text: name })
   clientByKey.set(normKey(name), { name, documentId: r.documentId })
 }
 console.log(`  home logos: ${homeLogos.length} on WP home, ${onHome.size} matched to a client (showOnHome)`)
@@ -140,6 +142,7 @@ for (const wp of wpProducts) {
     ...(coverId ? { cover: coverId } : {}),
   })
   tally('products', r)
+  migrated.push({ slug: `product:${p.slug}`, text: [p.name, p.tagline, p.summary, body].join(' ') })
 }
 
 // --- 3b. iGenQ seed (no WP page; stays a draft for the editor) ---------------------------------------------
@@ -147,7 +150,7 @@ for (const wp of wpProducts) {
   const r = await upsertBySlug(
     'products',
     { ...IGENQ, category: { set: [categoryIds[IGENQ.category]] } },
-    { publish: false },
+    { publish: false, createOnly: true }, // Editor owns iGenQ after the first run
   )
   tally('products', r)
 }
@@ -161,6 +164,7 @@ for (const wp of await getJson('/wp-json/wp/v2/posts?per_page=100')) {
   const coverId = await cover(coverSourceUrl, p.title, `post ${p.slug}`)
   const r = await upsertBySlug('posts', { ...fields, body, ...(coverId ? { cover: coverId } : {}) })
   tally('posts', r)
+  migrated.push({ slug: `post:${p.slug}`, text: [p.title, p.excerpt, body].join(' ') })
 }
 
 // --- 5. pages ------------------------------------------------------------------------------------------------
@@ -175,6 +179,7 @@ for (const wp of await getJson('/wp-json/wp/v2/pages?per_page=100')) {
   const body = await localiseBody(wp.content?.rendered, map.title)
   const r = await upsertBySlug('pages', { title: map.title, slug: map.slug, body, legacyPath: legacyPathOf(wp.link) })
   tally('pages', r)
+  migrated.push({ slug: `page:${map.slug}`, text: [map.title, body].join(' ') })
 }
 
 // --- 6. site-setting + home (single types) -------------------------------------------------------------------
@@ -189,3 +194,10 @@ console.log('  site-setting, home: upserted (single types)')
 console.log(`  media: uploaded: ${mediaStats.uploaded}, cached: ${mediaStats.cached}, failed: ${mediaStats.failed}`)
 console.log(`  warnings: ${warnings.length}`)
 for (const w of warnings) console.log(`    - ${w}`)
+
+const demo = findDemoText(migrated)
+if (demo.length) {
+  console.error(`\nDEMO TEXT GUARD FAILED (spec §8) in: ${demo.join(', ')}`)
+  process.exit(1)
+}
+console.log('  demo-text guard: clean')

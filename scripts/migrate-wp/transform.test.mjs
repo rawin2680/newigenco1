@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import {
-  cleanWpHtml, toPost, toProduct, parseCustomers, parseCustomerLogos, parseHomeLogos, matchHomeLogos, sectorOf, rewriteBodyImages,
+  cleanWpHtml, toPost, toProduct, parseCustomers, parseCustomerLogos, parseHomeLogos, matchHomeLogos, sectorOf, rewriteBodyImages, findDemoText,
 } from './transform.mjs'
 import { CATEGORIES, CUSTOMER_GROUP_PRODUCTS, EXCLUDED_PAGES, PAGE_MAP, POST_SLUGS, PRODUCT_META } from './mapping.mjs'
 
@@ -154,5 +154,19 @@ describe('client logos', () => {
     expect(sectorOf('สถาบันคุ้มครองเงินฝาก')).toBe('government')
     expect(sectorOf('การท่องเที่ยวแห่งประเทศไทย')).toBe('government')
     expect(sectorOf('footjoy thailand')).toBe('private')
+  })
+})
+
+describe('findDemoText', () => {
+  test('flags demo content, case-insensitively, by slug', () => {
+    const items = [
+      { slug: 'ok', text: 'ระบบ HR.ai 16 ปี' },
+      { slug: 'a', text: 'Lorem ipsum dolor' },
+      { slug: 'b', text: 'by John Doe' },
+      { slug: 'c', text: '290 Maryam Springs, COURBEVOIE' },
+      { slug: 'd', text: 'growth 2.6x and 287+ clients' },
+      { slug: 'e', text: null },
+    ]
+    expect(findDemoText(items)).toEqual(['a', 'b', 'c', 'd'])
   })
 })

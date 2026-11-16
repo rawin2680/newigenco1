@@ -30,8 +30,8 @@ const jsonInit = (method, data) => ({
   body: JSON.stringify({ data }),
 })
 
-/** Find a document by `key` (default slug) in its draft version, then PUT or POST. Publishes unless `publish:false`. */
-export async function upsertBySlug(collection, data, { publish = true, key = 'slug' } = {}) {
+/** Find a document by `key` (default slug) in its draft version, then PUT or POST. Publishes unless `publish:false`. `createOnly` leaves an existing document untouched. */
+export async function upsertBySlug(collection, data, { publish = true, key = 'slug', createOnly = false } = {}) {
   const found = await api(
     `/api/${collection}?filters[${key}][$eq]=${encodeURIComponent(data[key])}&status=draft&pagination[pageSize]=1`,
   )
@@ -39,6 +39,7 @@ export async function upsertBySlug(collection, data, { publish = true, key = 'sl
   const status = `?status=${publish ? 'published' : 'draft'}`
   const existing = found?.data?.[0]
   if (existing) {
+    if (createOnly) return { documentId: existing.documentId, created: false } // never clobber Editor work
     await api(`/api/${collection}/${existing.documentId}${status}`, jsonInit('PUT', data))
     return { documentId: existing.documentId, created: false }
   }
@@ -72,14 +73,14 @@ export async function uploadFromUrl(url, alt = '') {
 
   let res
   try {
-    res = await fetch(url)
+    res = await fetch(url, { signal: AbortSignal.timeout(30000) })
   } catch (e) {
     console.warn(`  ! download failed ${url}: ${e.message}`)
     mediaStats.failed++
     return null
   }
   if (!res.ok) {
-    console.warn(`  ! download ${res.status} ${url}`)
+    console.warn(`  ! source dropped (HTTP ${res.status}${res.status >= 500 ? ', server error' : ''}) ${url}`)
     mediaStats.failed++
     return null
   }
