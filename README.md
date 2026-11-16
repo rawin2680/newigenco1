@@ -32,6 +32,20 @@ npm run dev          # http://localhost:3000
 
 ---
 
+## รันฐานข้อมูล dev
+
+Postgres สำหรับ CMS (Strapi ใน `cms/`) — bind `127.0.0.1:5437` เท่านั้น
+
+```bash
+docker compose -f docker-compose.dev.yml up -d postgres   # เริ่ม (รอจน healthy)
+docker compose -f docker-compose.dev.yml ps               # เช็คสถานะ
+```
+
+รีเซ็ตฐานข้อมูล: `docker compose -f docker-compose.dev.yml down -v`
+⚠️ คำสั่งนี้**ลบข้อมูลทั้งหมด**ใน volume `igen-web-pg-dev` กู้คืนไม่ได้
+
+---
+
 ## โครงสร้าง
 
 ```

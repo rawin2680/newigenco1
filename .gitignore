@@ -24,3 +24,11 @@ npm-debug.log*
 # claude
 .claude/autoharness/
 .claude/skills/*
+
+# cms (Strapi)
+cms/.env
+cms/.tmp
+cms/dist
+cms/node_modules
+cms/public/uploads/*
+!cms/public/uploads/.gitkeep

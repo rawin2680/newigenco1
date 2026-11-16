@@ -8,6 +8,8 @@ import tailwindcss from '@tailwindcss/vite'
  * โดยไม่ต้องมี Node runtime ใน production
  */
 export default defineNuxtConfig({
+  // cms/ คือโปรเจกต์ Strapi แยก — ห้ามให้ Nuxt สแกน
+  ignore: ['cms/**'],
   compatibilityDate: '2026-07-01',
   devtools: { enabled: true },
 
