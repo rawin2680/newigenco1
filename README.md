@@ -16,18 +16,16 @@
 
 ## เริ่มต้น
 
-```bash
-npm install
-npm run dev          # http://localhost:3000
-```
+> **นักพัฒนาอ่าน [`DEVELOPMENT.md`](DEVELOPMENT.md) ก่อน** — วิธีติดตั้ง/รัน postgres → cms (Strapi) → web, โครงสร้างโค้ด, test และงานที่เหลือ
+> ⚠️ branch `feat/igenco-corporate-cms` เปลี่ยนเว็บเป็น SSR + CMS แล้ว — ส่วน Deploy / เพิ่มหน้าใหม่ / `npm run generate` ด้านล่างเป็นของเวอร์ชัน static เดิม (จะเขียนใหม่ใน Plan 3)
 
 | คำสั่ง | ทำอะไร |
 |--------|--------|
-| `npm run dev` | dev server พร้อม HMR |
-| `npm run generate` | **build หลัก** — prerender ทุกหน้าเป็น static ที่ `.output/public` |
-| `npm run build` | build โหมด SSR/Node (ใช้เมื่อต้องการให้ `/api/contact` ทำงาน) |
-| `npm run preview` | ดูผล build |
+| `npm run dev` | dev server พร้อม HMR (ต้องรัน Strapi ด้วย — ดู DEVELOPMENT.md) |
+| `npm run build` | build โหมด SSR/Node → `node .output/server/index.mjs` |
+| `npm test` | Vitest (server utils + migration script) |
 | `npm run typecheck` | ตรวจ type ทั้งโปรเจกต์ |
+| `npm run migrate:wp` | ย้ายข้อมูลจาก igenco.dev เข้า Strapi (ครั้งเดียว) |
 | `python3 scripts/make-og-image.py` | สร้าง `public/og-image.png` ใหม่เมื่อ copy หลักเปลี่ยน |
 
 ---
