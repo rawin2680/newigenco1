@@ -2,7 +2,7 @@
   "name": "igen-web",
   "version": "0.2.0",
   "private": true,
-  "description": "IGEN Platform — promotional site (Nuxt 4 + Tailwind v4, prerendered)",
+  "description": "IGEN Platform — promotional site (Nuxt 4 + Tailwind v4, SSR)",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"
@@ -10,7 +10,6 @@
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
-    "generate": "nuxt generate && node scripts/gen-csp.mjs",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "typecheck": "vue-tsc --noEmit",
@@ -24,6 +23,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
+    "@types/sanitize-html": "^2.16.2",
     "cheerio": "^1.2.0",
     "sanitize-html": "^2.18.2",
     "tailwindcss": "^4.3.3",

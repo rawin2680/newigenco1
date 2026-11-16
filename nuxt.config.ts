@@ -3,9 +3,10 @@ import tailwindcss from '@tailwindcss/vite'
 /**
  * IGEN Platform — promo site.
  *
- * Rendering strategy: ทุกหน้า prerender (`nuxt generate`) → static files
- * deploy ได้ทั้ง Apache/Virtualmin (docroot ตรงๆ) และ K8S (nginx container)
- * โดยไม่ต้องมี Node runtime ใน production
+ * Rendering strategy: SSR (`nuxt build` → `node .output/server/index.mjs`)
+ * เนื้อหาองค์กรอ่านจาก Strapi ตอน request ผ่าน server/utils/cms.ts (server-only)
+ * รูปภาพผ่าน proxy ที่ same-origin `/media/*` — ไม่เปิดเผย host ของ CMS ให้ browser
+ * ต้องมี Node runtime ใน production และตั้ง NUXT_CMS_URL / NUXT_CMS_TOKEN
  */
 export default defineNuxtConfig({
   // cms/ คือโปรเจกต์ Strapi แยก — ห้ามให้ Nuxt สแกน
@@ -64,33 +65,20 @@ export default defineNuxtConfig({
     // server-only — ตั้งผ่าน NUXT_CONTACT_WEBHOOK_URL / NUXT_CONTACT_INBOX
     contactWebhookUrl: '',
     contactInbox: '',
+    // Strapi — ตั้งผ่าน NUXT_CMS_URL / NUXT_CMS_TOKEN / NUXT_CMS_PREVIEW_TOKEN
+    cmsUrl: '',
+    cmsToken: '',
+    cmsPreviewToken: '',
+    // NUXT_PREVIEW_SECRET (HMAC ของ cookie igen_preview) / NUXT_REVALIDATE_SECRET
+    previewSecret: '',
+    revalidateSecret: '',
     public: {
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://igen.igenco.co.th',
     },
   },
 
   nitro: {
-    prerender: {
-      crawlLinks: true,
-      routes: [
-        '/',
-        '/pricing',
-        '/government',
-        '/state-enterprise',
-        '/enterprise',
-        '/contact',
-        '/404', // หน้า 404 ที่ prerender จริง — web server ชี้ ErrorDocument มาที่ /404/index.html
-        '/robots.txt',
-        '/sitemap.xml',
-      ],
-      failOnError: true,
-    },
-    // ปิด payload extraction: หน้า static ล้วน ไม่ต้องโหลด _payload.json เพิ่ม
     compressPublicAssets: { gzip: true, brotli: true },
-  },
-
-  experimental: {
-    payloadExtraction: false,
   },
 
   features: {
