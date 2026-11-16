@@ -30,8 +30,10 @@ export default defineEventHandler(async (event) => {
   }
   const type = upstream.headers.get('content-type')
   if (type) setHeader(event, 'content-type', type)
-  const len = upstream.headers.get('content-length')
-  if (len) setHeader(event, 'content-length', len)
+  // No content-length passthrough: fetch() may have decoded a compressed body.
+  // nosniff + sandbox: an editor-uploaded SVG/HTML can never run script on this origin.
+  setHeader(event, 'x-content-type-options', 'nosniff')
+  setHeader(event, 'content-security-policy', 'sandbox')
   setHeader(event, 'cache-control', 'public, max-age=31536000, immutable')
   return upstream.body
 })

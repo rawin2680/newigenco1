@@ -72,3 +72,9 @@ export interface HomeContent {
   services: { title: string, description?: string, icon?: string }[]
   featuredProducts: ProductCard[]
 }
+
+/** GET /api/content/products — CMS products plus the code-managed IGEN Platform AI card. */
+export interface ProductList { igen: ProductCard, products: ProductCard[] }
+
+/** GET /api/content/posts */
+export interface PostList { posts: PostCard[], page: number, pageCount: number, total: number }
