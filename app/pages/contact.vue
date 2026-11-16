@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { contactPage as c } from '~/data/contact'
 import { contact } from '~/data/site'
+import { igenCard } from '~/data/igen-card'
 
 const { public: pub } = useRuntimeConfig()
 
@@ -18,11 +19,26 @@ interface FormState {
   email: string
   phone: string
   message: string
+  /** slug ของผลิตภัณฑ์ที่สนใจ ('' = ไม่ระบุ) */
+  product: string
   /** honeypot — bot มักกรอก ส่วนคนไม่เห็นช่องนี้ */
   website: string
 }
 
-const form = reactive<FormState>({ name: '', org: '', email: '', phone: '', message: '', website: '' })
+// ข้อมูลติดต่อมาจาก CMS (site-setting) — ค่าใน data/site เป็น fallback ตอน CMS ล่ม
+const { settings, productList } = useSiteData()
+const email = computed(() => settings.value?.emails[0]?.label || contact.email)
+const phones = computed(() => settings.value?.phones ?? [])
+const productOptions = computed(() => [
+  igenCard,
+  ...(productList.value?.products ?? []),
+].map(p => ({ value: p.slug, label: p.altName ? `${p.name} (${p.altName})` : p.name })))
+
+const route = useRoute()
+const form = reactive<FormState>({
+  name: '', org: '', email: '', phone: '', message: '', website: '',
+  product: typeof route.query.product === 'string' ? route.query.product : '',
+})
 
 type Status = 'idle' | 'sending' | 'ok' | 'error' | 'unavailable'
 const status = ref<Status>('idle')
@@ -48,10 +64,11 @@ const mailtoHref = computed(() => {
     `${c.mailto.org}: ${form.org}`,
     `${c.mailto.email}: ${form.email}`,
     `${c.mailto.phone}: ${form.phone || '-'}`,
+    `${c.form.product}: ${productOptions.value.find(o => o.value === form.product)?.label ?? '-'}`,
     '',
     form.message,
   ].join('\n')
-  return `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  return `mailto:${email.value}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 })
 
 async function submit() {
@@ -108,19 +125,19 @@ const inputClass
             </p>
             <ul class="mt-4 space-y-3">
               <li>
-                <a :href="`mailto:${contact.email}`" class="group inline-flex items-center gap-4">
+                <a :href="`mailto:${email}`" class="group inline-flex items-center gap-4">
                   <span class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-accent-tint text-accent-fg transition-transform duration-300 motion-safe:group-hover:scale-110">
                     <IgIcon name="mail" :size="24" />
                   </span>
-                  <span class="text-base font-medium text-accent-fg group-hover:underline">{{ contact.email }}</span>
+                  <span class="text-base font-medium text-accent-fg group-hover:underline">{{ email }}</span>
                 </a>
               </li>
-              <li v-if="contact.phone">
-                <a :href="`tel:${contact.phone.replace(/[^\d+]/g, '')}`" class="group inline-flex items-center gap-4">
+              <li v-for="phone in phones" :key="phone.url">
+                <a :href="`tel:${(phone.url || phone.label).replace(/^tel:/, '').replace(/[^\d+]/g, '')}`" class="group inline-flex items-center gap-4">
                   <span class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-accent-tint text-accent-fg transition-transform duration-300 motion-safe:group-hover:scale-110">
                     <IgIcon name="phone" :size="24" />
                   </span>
-                  <span class="text-sm text-fg-muted group-hover:underline">{{ contact.phone }}</span>
+                  <span class="text-sm text-fg-muted group-hover:underline">{{ phone.label }}</span>
                 </a>
               </li>
             </ul>
@@ -180,6 +197,20 @@ const inputClass
                   id="f-phone" v-model="form.phone" type="tel" autocomplete="tel" inputmode="tel"
                   :class="inputClass"
                 >
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="f-product" class="block text-sm font-medium text-fg-body">
+                  {{ c.form.product }} <span class="text-fg-faint">{{ c.form.optional }}</span>
+                </label>
+                <select id="f-product" v-model="form.product" :class="inputClass">
+                  <option value="">
+                    {{ c.form.productNone }}
+                  </option>
+                  <option v-for="o in productOptions" :key="o.value" :value="o.value">
+                    {{ o.label }}
+                  </option>
+                </select>
               </div>
 
               <div class="sm:col-span-2">

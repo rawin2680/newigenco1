@@ -146,6 +146,8 @@ export interface ContactPageContent {
     org: string
     email: string
     phone: string
+    product: string
+    productNone: string
     optional: string
     message: string
     messagePlaceholder: string
