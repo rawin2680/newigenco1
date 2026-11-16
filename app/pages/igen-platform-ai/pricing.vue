@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { pricing } from '~/data/pricing'
 import { site } from '~/data/site'
+import { igenCard } from '~/data/igen-card'
 
 const { public: pub } = useRuntimeConfig()
 
 useSeoMeta({
   title: 'Pricing — แผนบริการ IGEN Platform AI',
   description: pricing.lead,
-  ogTitle: `Pricing — ${site.name}`,
+  ogTitle: `Pricing — ${igenCard.name}`,
   ogDescription: pricing.lead,
   ogUrl: `${pub.siteUrl}/igen-platform-ai/pricing`,
   ogImage: `${pub.siteUrl}/og-image.png`,

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { site } from '~/data/site'
+import { igenCard } from '~/data/igen-card'
 import { solutions } from '~/data/solutions'
 
 /**
@@ -20,7 +21,7 @@ const { public: pub } = useRuntimeConfig()
 useSeoMeta({
   title: () => `${page.value.navLabel} — Private AI สำหรับหน่วยงานของคุณ`,
   description: () => page.value.lead,
-  ogTitle: () => `${site.name} — ${page.value.navLabel}`,
+  ogTitle: () => `${igenCard.name} — ${page.value.navLabel}`,
   ogDescription: () => page.value.lead,
   ogUrl: () => `${pub.siteUrl}/igen-platform-ai/${page.value.slug}`,
   ogImage: `${pub.siteUrl}/og-image.png`,
