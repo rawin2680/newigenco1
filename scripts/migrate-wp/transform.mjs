@@ -113,3 +113,88 @@ export function parseCustomers(html) {
   })
   return groups
 }
+
+const squash = (s) => s.replace(/\s+/g, ' ').trim()
+const lazySrc = ($img) => $img.attr('data-src') || $img.attr('src')
+const isHttp = (u) => typeof u === 'string' && /^https?:\/\//.test(u)
+
+/** /customer-2/ image-boxes: client name -> logo URL (first logo wins; unnamed boxes are skipped). */
+export function parseCustomerLogos(html) {
+  const $ = cheerio.load(html)
+  const logos = {}
+  $('.elementor-image-box-wrapper').each((_, el) => {
+    const name = squash($(el).find('.elementor-image-box-title').text())
+    const src = lazySrc($(el).find('img').first())
+    if (name && isHttp(src) && !logos[name]) logos[name] = src
+  })
+  return logos
+}
+
+/** Home-page logo carousel (WP gallery): the logo URLs in order. No client names exist there. */
+export function parseHomeLogos(html) {
+  const $ = cheerio.load(html)
+  const out = []
+  $('figure.gallery-item img').each((_, el) => {
+    const src = lazySrc($(el))
+    if (isHttp(src) && !out.includes(src)) out.push(src)
+  })
+  return out
+}
+
+const stemOf = (url) => decodePath(url).split('/').pop().replace(/\.[a-z0-9]+$/i, '')
+const baseStemOf = (url) => stemOf(url).replace(/-\d+$/, '')
+
+/**
+ * Which clients' logos appear on the WP home page? The carousel has no names, and WP re-uploaded logos with
+ * `-1`/`-2` suffixes, so match by file stem (exact first), then by stem without a numeric suffix.
+ * A match is accepted only when it points to exactly one client (ambiguous ones are skipped).
+ * @param {string[]} homeLogoUrls  @param {Record<string,string>} clientLogos name -> logo URL
+ * @returns {Set<string>} client names that should be showOnHome
+ */
+export function matchHomeLogos(homeLogoUrls, clientLogos) {
+  const entries = Object.entries(clientLogos)
+  const matched = new Set()
+  for (const home of homeLogoUrls) {
+    for (const keyOf of [stemOf, baseStemOf]) {
+      const hits = entries.filter(([, u]) => keyOf(u) === keyOf(home) || (keyOf === baseStemOf && stemOf(u) === stemOf(home)))
+      const names = [...new Set(hits.map(([n]) => n))]
+      if (names.length === 1) {
+        matched.add(names[0])
+        break
+      }
+      if (names.length > 1) break // ambiguous at this level; a looser key would only be worse
+    }
+  }
+  return matched
+}
+
+/** Best-effort sector from the client name (spec: Task 6 Step 5). */
+export function sectorOf(name) {
+  if (/มหาวิทยาลัย/.test(name)) return 'education'
+  if (/สมาคม/.test(name)) return 'association'
+  if (/สถาบัน|การท่องเที่ยว|สำนักงาน/.test(name)) return 'government'
+  return 'private'
+}
+
+/**
+ * Rewrite body images to uploaded Strapi URLs and drop every other image, so the public site
+ * never makes the browser request another host.
+ * @param {string} html  @param {Record<string, string|null|undefined>} urlMap source URL -> Strapi `/uploads/...` URL
+ */
+export function rewriteBodyImages(html, urlMap) {
+  const $ = cheerio.load(`<div id="r">${html ?? ''}</div>`, null, false)
+  $('#r img').each((_, el) => {
+    const $img = $(el)
+    const src = $img.attr('src') ?? ''
+    const mapped = urlMap[src]
+    if (mapped && mapped.startsWith('/uploads/')) {
+      $img.attr('src', mapped)
+    } else if (!src.startsWith('/uploads/')) {
+      $img.remove()
+    }
+  })
+  $('#r figure').each((_, el) => {
+    if (!$(el).find('img').length && !$(el).text().trim()) $(el).remove()
+  })
+  return $('#r').html().trim()
+}

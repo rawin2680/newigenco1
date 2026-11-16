@@ -7,7 +7,7 @@ export const CATEGORIES = [
   { slug: 'e-commerce', name: 'E-Commerce', order: 3 },
 ]
 
-// Taglines are short factual descriptors (from WP titles / product names); the editor may refine them in the CMS.
+// Taglines are short factual descriptors derived from the WP titles and are to be confirmed by the editor in the CMS.
 // Keyed by WP product slug. The product slug on the new site is the same WP slug.
 // `name` / `altName` come from here, never from the WP title (which carries Thai descriptors).
 export const PRODUCT_META = {
@@ -66,3 +66,14 @@ export const EXCLUDED_PAGES = [
   'contact-us',
   'customer-2',
 ]
+
+// /customer-2/ heading -> product slug (client groups become the product.clients relation).
+// "Network & Infrastructure" has no product page, so it is intentionally absent.
+export const CUSTOMER_GROUP_PRODUCTS = {
+  'Enterprice Resource Planing (ERP)': 'i-finsoft-erp',
+  'Intranet/Internet - Human Resource Information System (i-Huris)': 'i-huris',
+  'Intranet/Internet - Registration System (i-Regist)': 'i-regist',
+  'Office Automation Solution (E-OFFICE)': 'i-smartsoft',
+  'Software Development (Ondemand)': 'software-ondemand',
+  'Outsource Service': 'outsource-service',
+}

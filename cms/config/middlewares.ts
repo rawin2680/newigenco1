@@ -11,7 +11,7 @@ const config: Core.Config.Middlewares = [
         directives: {
           // CKEditor 5 (admin only) loads from its CDN and reports usage to its proxy
           'script-src': ["'self'", 'https://cdn.ckeditor.com'],
-          'connect-src': ["'self'", 'https:', 'https://proxy-event.ckeditor.com'],
+          'connect-src': ["'self'", 'https://cdn.ckeditor.com', 'https://proxy-event.ckeditor.com'],
         },
       },
     },

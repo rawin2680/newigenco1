@@ -46,6 +46,18 @@ docker compose -f docker-compose.dev.yml ps               # เช็คสถ�
 
 ---
 
+## ย้ายข้อมูลจาก igenco.dev (`npm run migrate:wp`)
+
+สคริปต์ครั้งเดียวที่โหลดสินค้า/ข่าว/หน้าบริษัท/ลูกค้าจาก WordPress เดิมเข้า Strapi (idempotent — รันซ้ำได้ ไม่สร้างข้อมูลซ้ำ ไม่อัปโหลดรูปซ้ำ)
+
+1. รัน postgres + Strapi (`cd cms && npm run develop`)
+2. สร้าง API token แบบ **Full access** ใน Strapi admin → Settings → API Tokens (ชื่อ `migration`)
+3. ใส่ใน `.env` ที่ root (ไฟล์นี้ gitignored): `CMS_URL`, `CMS_ADMIN_TOKEN`, `WP_URL` (ดู `.env.example`)
+4. `npm run migrate:wp` — ท้ายสคริปต์จะพิมพ์ `SUMMARY` (created/updated ต่อ collection + จำนวนรูป)
+5. **ลบ token ทิ้งทันทีหลังรันเสร็จ** แล้วเอาค่าออกจาก `.env` — ถ้าจะรันซ้ำต้องสร้าง token full-access ใหม่
+
+หมายเหตุ: ทุก entry ถูก publish ยกเว้น `iGenQ` ที่เป็น draft (ให้ Editor เติมเนื้อหาก่อนเผยแพร่) · รันซ้ำจะเขียนทับค่าที่ Editor แก้ในฟิลด์ที่สคริปต์ดูแล (ชื่อ, tagline, body ฯลฯ) จึงควรรันก่อนที่ Editor เริ่มแก้เท่านั้น · รูปใน body ที่โหลดไม่สำเร็จหรืออยู่นอก `/uploads/` จะถูกตัดออก (เว็บสาธารณะห้ามเรียก host อื่น)
+
 ## โครงสร้าง
 
 ```

@@ -17,7 +17,8 @@
     },
     "slug": {
       "type": "uid",
-      "required": true
+      "required": true,
+      "targetField": "title"
     },
     "body": {
       "type": "customField",
