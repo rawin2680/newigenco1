@@ -1,0 +1,46 @@
+# Dev-only stack: Postgres (+ optional Strapi CMS) สำหรับพัฒนาในเครื่อง
+# ไม่ใช่ production — รหัสผ่านเป็นค่า dev เท่านั้น
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: igen-web-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: igen_web
+      POSTGRES_USER: igenweb
+      POSTGRES_PASSWORD: ${DEV_DB_PASSWORD:-igenweb-dev}
+    ports:
+      - "127.0.0.1:5437:5432"
+    volumes:
+      - igen-web-pg-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U igenweb -d igen_web"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ทางเลือก: รัน Strapi ใน container (หรือจะ `npm run develop` ใน cms/ บน host ก็ได้)
+  cms:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run develop"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: ./cms/.env
+        required: false
+    environment:
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      HOST: 0.0.0.0
+      PORT: "1337"
+      STRAPI_TELEMETRY_DISABLED: "true"
+    ports:
+      - "127.0.0.1:8201:1337"
+    volumes:
+      - ./cms:/app
+      - /app/node_modules
+
+volumes:
+  igen-web-pg-dev:

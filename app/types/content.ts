@@ -18,6 +18,8 @@ export interface NavLink {
   label: string
   to: string
   children?: NavLink[]
+  /** render as the products mega-menu (categories from the CMS) */
+  mega?: boolean
 }
 
 export interface Chip {
@@ -144,6 +146,8 @@ export interface ContactPageContent {
     org: string
     email: string
     phone: string
+    product: string
+    productNone: string
     optional: string
     message: string
     messagePlaceholder: string

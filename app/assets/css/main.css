@@ -81,6 +81,7 @@
   --surface-inverse: #0b1220;
   --on-inverse: #f4f6f8;
   --on-inverse-muted: #94a3b8;
+  --on-tile: #111112; /* ตัวอักษรบนแผ่นขาวคงที่ (โลโก้ลูกค้า/สินค้า) */
 
   /* สีเน้นประจำหน้า Solution — ค่าเริ่มต้น = เขียวมะนาว, override ด้วย .tone-* ด้านล่าง */
   --tone-fg: var(--accent-fg);
@@ -127,6 +128,7 @@
   --surface-inverse: #272e3c;
   --on-inverse: #f4f6f8;
   --on-inverse-muted: #94a3b8;
+  --on-tile: #111112; /* ตัวอักษรบนแผ่นขาวคงที่ (โลโก้ลูกค้า/สินค้า) — เท่ากันทั้งสองธีม */
 
   --tone-fg: var(--accent-fg);
   --tone-solid: var(--accent-solid);
@@ -199,6 +201,7 @@
   --color-surface-inverse: var(--surface-inverse);
   --color-on-inverse: var(--on-inverse);
   --color-on-inverse-muted: var(--on-inverse-muted);
+  --color-on-tile: var(--on-tile);
 
   --color-tone-fg: var(--tone-fg);
   --color-tone-solid: var(--tone-solid);

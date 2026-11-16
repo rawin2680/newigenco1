@@ -4,7 +4,7 @@ import { site } from '~/data/site'
 const { public: pub } = useRuntimeConfig()
 
 useSeoMeta({
-  titleTemplate: title => (title ? `${title} · ${site.name}` : `${site.name} — ${site.tagline}`),
+  titleTemplate: title => (title ? `${title} · ${site.name}` : `${site.name} — ${site.corporateTagline}`),
   ogSiteName: site.name,
   ogLocale: site.locale,
   ogType: 'website',

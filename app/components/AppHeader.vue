@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { headerCta, mainNav } from '~/data/site'
+import { headerCta, mainNav, ui } from '~/data/site'
 
+import { igenCard } from '~/data/igen-card'
+
+const { categories } = useSiteData()
 const open = ref(false)
 const solutionOpen = ref(false)
 const route = useRoute()
@@ -27,17 +30,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:rounded-full focus:bg-accent-solid focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-on"
-    >ข้ามไปยังเนื้อหาหลัก</a>
+    >{{ ui.skipToContent }}</a>
 
     <div class="ig-container flex h-[68px] items-center justify-between gap-6">
-      <NuxtLink to="/" aria-label="IGEN Platform AI หน้าแรก">
+      <NuxtLink to="/" :aria-label="ui.homeAria">
         <IgLogo />
       </NuxtLink>
 
-      <nav class="hidden items-center gap-8 lg:flex" aria-label="เมนูหลัก">
+      <nav class="hidden items-center gap-8 lg:flex" :aria-label="ui.mainNav">
         <template v-for="link in mainNav" :key="link.label">
+          <IgMegaMenu v-if="link.mega" :label="link.label" :to="link.to" />
           <div
-            v-if="link.children"
+            v-else-if="link.children"
             class="relative"
             @mouseenter="solutionOpen = true"
             @mouseleave="solutionOpen = false"
@@ -98,7 +102,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           class="flex size-10 items-center justify-center rounded-full border border-control text-fg"
           :aria-expanded="open"
           aria-controls="mobile-nav"
-          :aria-label="open ? 'ปิดเมนู' : 'เปิดเมนู'"
+          :aria-label="open ? ui.closeMenu : ui.openMenu"
           @click="open = !open"
         >
           <svg
@@ -113,10 +117,26 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     </div>
 
     <div v-show="open" id="mobile-nav" class="border-t border-line bg-surface lg:hidden">
-      <nav class="ig-container flex flex-col gap-1 py-4" aria-label="เมนูหลัก (มือถือ)">
+      <nav class="ig-container flex flex-col gap-1 py-4" :aria-label="ui.mobileNav">
         <template v-for="link in mainNav" :key="link.label">
-          <template v-if="link.children">
-            <p class="px-3 pt-3 pb-1 text-xs font-semibold tracking-wider text-fg-faint uppercase">
+          <template v-if="link.mega">
+            <p class="px-3 pt-3 pb-1 text-xs font-semibold tracking-wider text-fg-muted uppercase">
+              {{ link.label }}
+            </p>
+            <NuxtLink
+              v-for="cat in categories"
+              :key="cat.slug"
+              :to="`/products/category/${cat.slug}`"
+              class="rounded-xl px-3 py-2.5 text-fg-body hover:bg-surface-muted"
+            >
+              {{ cat.name }}
+            </NuxtLink>
+            <NuxtLink :to="igenCard.externalPath!" class="rounded-xl px-3 py-2.5 text-fg-body hover:bg-surface-muted">
+              {{ igenCard.name }}
+            </NuxtLink>
+          </template>
+          <template v-else-if="link.children">
+            <p class="px-3 pt-3 pb-1 text-xs font-semibold tracking-wider text-fg-muted uppercase">
               {{ link.label }}
             </p>
             <NuxtLink

@@ -16,21 +16,45 @@
 
 ## เริ่มต้น
 
-```bash
-npm install
-npm run dev          # http://localhost:3000
-```
+> **นักพัฒนาอ่าน [`DEVELOPMENT.md`](DEVELOPMENT.md) ก่อน** — วิธีติดตั้ง/รัน postgres → cms (Strapi) → web, โครงสร้างโค้ด, test และงานที่เหลือ
+> ⚠️ branch `feat/igenco-corporate-cms` เปลี่ยนเว็บเป็น SSR + CMS แล้ว — ส่วน Deploy / เพิ่มหน้าใหม่ / `npm run generate` ด้านล่างเป็นของเวอร์ชัน static เดิม (จะเขียนใหม่ใน Plan 3)
 
 | คำสั่ง | ทำอะไร |
 |--------|--------|
-| `npm run dev` | dev server พร้อม HMR |
-| `npm run generate` | **build หลัก** — prerender ทุกหน้าเป็น static ที่ `.output/public` |
-| `npm run build` | build โหมด SSR/Node (ใช้เมื่อต้องการให้ `/api/contact` ทำงาน) |
-| `npm run preview` | ดูผล build |
+| `npm run dev` | dev server พร้อม HMR (ต้องรัน Strapi ด้วย — ดู DEVELOPMENT.md) |
+| `npm run build` | build โหมด SSR/Node → `node .output/server/index.mjs` |
+| `npm test` | Vitest (server utils + migration script) |
 | `npm run typecheck` | ตรวจ type ทั้งโปรเจกต์ |
+| `npm run migrate:wp` | ย้ายข้อมูลจาก igenco.dev เข้า Strapi (ครั้งเดียว) |
 | `python3 scripts/make-og-image.py` | สร้าง `public/og-image.png` ใหม่เมื่อ copy หลักเปลี่ยน |
 
 ---
+
+## รันฐานข้อมูล dev
+
+Postgres สำหรับ CMS (Strapi ใน `cms/`) — bind `127.0.0.1:5437` เท่านั้น
+
+```bash
+docker compose -f docker-compose.dev.yml up -d postgres   # เริ่ม (รอจน healthy)
+docker compose -f docker-compose.dev.yml ps               # เช็คสถานะ
+```
+
+รีเซ็ตฐานข้อมูล: `docker compose -f docker-compose.dev.yml down -v`
+⚠️ คำสั่งนี้**ลบข้อมูลทั้งหมด**ใน volume `igen-web-pg-dev` กู้คืนไม่ได้
+
+---
+
+## ย้ายข้อมูลจาก igenco.dev (`npm run migrate:wp`)
+
+สคริปต์ครั้งเดียวที่โหลดสินค้า/ข่าว/หน้าบริษัท/ลูกค้าจาก WordPress เดิมเข้า Strapi (idempotent — รันซ้ำได้ ไม่สร้างข้อมูลซ้ำ ไม่อัปโหลดรูปซ้ำ)
+
+1. รัน postgres + Strapi (`cd cms && npm run develop`)
+2. สร้าง API token แบบ **Full access** ใน Strapi admin → Settings → API Tokens (ชื่อ `migration`)
+3. ใส่ใน `.env` ที่ root (ไฟล์นี้ gitignored): `CMS_URL`, `CMS_ADMIN_TOKEN`, `WP_URL` (ดู `.env.example`)
+4. `npm run migrate:wp` — ท้ายสคริปต์จะพิมพ์ `SUMMARY` (created/updated ต่อ collection + จำนวนรูป)
+5. **ลบ token ทิ้งทันทีหลังรันเสร็จ** แล้วเอาค่าออกจาก `.env` — ถ้าจะรันซ้ำต้องสร้าง token full-access ใหม่
+
+หมายเหตุ: ทุก entry ถูก publish ยกเว้น `iGenQ` ที่เป็น draft (ให้ Editor เติมเนื้อหาก่อนเผยแพร่) · รันซ้ำจะเขียนทับค่าที่ Editor แก้ในฟิลด์ที่สคริปต์ดูแล (ชื่อ, tagline, body ฯลฯ) จึงควรรันก่อนที่ Editor เริ่มแก้เท่านั้น (ยกเว้น `iGenQ` ที่สร้างครั้งเดียว ไม่ถูกเขียนทับ) · การกันรูปซ้ำอาศัย `caption` ของไฟล์ใน media library ต้องเท่ากับ URL ต้นทางเสมอ อย่าแก้ · รูปใน body ที่โหลดไม่สำเร็จหรืออยู่นอก `/uploads/` จะถูกตัดออก (เว็บสาธารณะห้ามเรียก host อื่น)
 
 ## โครงสร้าง
 

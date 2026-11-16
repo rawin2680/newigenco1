@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { pricing } from '~/data/pricing'
 import { site } from '~/data/site'
+import { igenCard } from '~/data/igen-card'
 
 const { public: pub } = useRuntimeConfig()
 
 useSeoMeta({
   title: 'Pricing — แผนบริการ IGEN Platform AI',
   description: pricing.lead,
-  ogTitle: `Pricing — ${site.name}`,
+  ogTitle: `Pricing — ${igenCard.name}`,
   ogDescription: pricing.lead,
-  ogUrl: `${pub.siteUrl}/pricing`,
+  ogUrl: `${pub.siteUrl}/igen-platform-ai/pricing`,
   ogImage: `${pub.siteUrl}/og-image.png`,
 })
 
@@ -18,6 +19,7 @@ useReveal()
 
 <template>
   <div>
+    <IgSubNav />
     <!-- Plans -->
     <IgSection tone="soft" class="pt-14 lg:pt-20">
       <!-- isolate: ให้แสงด้านหลัง (-z-10) อยู่ใต้หัวข้อแต่ยังอยู่เหนือพื้น section -->

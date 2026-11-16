@@ -18,6 +18,7 @@ interface ContactPayload {
   email?: unknown
   phone?: unknown
   message?: unknown
+  product?: unknown
   website?: unknown
 }
 
@@ -76,6 +77,15 @@ export default defineEventHandler(async (event) => {
     email: str(body?.email, 160),
     phone: str(body?.phone, 40),
     message: str(body?.message, 4000),
+    product: '',
+  }
+
+  // ผลิตภัณฑ์ที่สนใจ (ไม่บังคับ): รับเฉพาะ slug ที่มีจริง แล้วส่งชื่อสินค้าไปกับ webhook
+  const productSlug = str(body?.product, 80)
+  if (productSlug) {
+    const list = await $fetch<ProductList>('/api/content/products').catch(() => null)
+    const match = list && [list.igen, ...list.products].find(p => p.slug === productSlug)
+    if (match) payload.product = match.altName ? `${match.name} (${match.altName})` : match.name
   }
 
   const invalid: string[] = []
