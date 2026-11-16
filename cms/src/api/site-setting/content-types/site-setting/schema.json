@@ -1,0 +1,56 @@
+{
+  "kind": "singleType",
+  "collectionName": "site_settings",
+  "info": {
+    "singularName": "site-setting",
+    "pluralName": "site-settings",
+    "displayName": "Site Setting"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "companyName": {
+      "type": "string"
+    },
+    "companyNameEn": {
+      "type": "string"
+    },
+    "taxId": {
+      "type": "string"
+    },
+    "address": {
+      "type": "text"
+    },
+    "phones": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": true
+    },
+    "emails": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": true
+    },
+    "socials": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": true
+    },
+    "logo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "defaultOgImage": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    }
+  }
+}

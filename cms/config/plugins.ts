@@ -32,6 +32,11 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
       },
     },
   },
+  // CKEditor custom field (plugin::ckeditor.CKEditor) is registered by the package itself;
+  // no config needed here. Fields use preset 'standard' + output 'HTML'.
+  ckeditor: {
+    enabled: true,
+  },
   upload: {
     config: {
       security: {
