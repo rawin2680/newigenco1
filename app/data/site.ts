@@ -18,15 +18,15 @@ export const contact = {
 } as const
 
 export const mainNav: NavLink[] = [
-  { label: 'Features', to: '/#features' },
-  { label: 'Pricing', to: '/pricing' },
+  { label: 'Features', to: '/igen-platform-ai#features' },
+  { label: 'Pricing', to: '/igen-platform-ai/pricing' },
   {
     label: 'Solution',
     to: '#',
     children: [
-      { label: 'หน่วยงานราชการ', to: '/government' },
-      { label: 'รัฐวิสาหกิจและโครงสร้างพื้นฐาน', to: '/state-enterprise' },
-      { label: 'องค์กรเอกชนขนาดใหญ่', to: '/enterprise' },
+      { label: 'หน่วยงานราชการ', to: '/igen-platform-ai/government' },
+      { label: 'รัฐวิสาหกิจและโครงสร้างพื้นฐาน', to: '/igen-platform-ai/state-enterprise' },
+      { label: 'องค์กรเอกชนขนาดใหญ่', to: '/igen-platform-ai/enterprise' },
     ],
   },
   { label: 'Contact', to: '/contact' },
@@ -35,7 +35,7 @@ export const mainNav: NavLink[] = [
 export const headerCta = { label: 'เริ่มต้นใช้งาน', to: '/contact' }
 
 export const footerLinks: NavLink[] = [
-  { label: 'Features', to: '/#features' },
-  { label: 'Pricing', to: '/pricing' },
+  { label: 'Features', to: '/igen-platform-ai#features' },
+  { label: 'Pricing', to: '/igen-platform-ai/pricing' },
   { label: 'Contact', to: '/contact' },
 ]

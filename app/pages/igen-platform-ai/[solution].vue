@@ -22,7 +22,7 @@ useSeoMeta({
   description: () => page.value.lead,
   ogTitle: () => `${site.name} — ${page.value.navLabel}`,
   ogDescription: () => page.value.lead,
-  ogUrl: () => `${pub.siteUrl}/${page.value.slug}`,
+  ogUrl: () => `${pub.siteUrl}/igen-platform-ai/${page.value.slug}`,
   ogImage: `${pub.siteUrl}/og-image.png`,
 })
 
@@ -34,6 +34,7 @@ useReveal()
     <!-- tone-* override สีเน้นทั้งหน้า (text-accent-fg / eyebrow / focus ring) ยกเว้นปุ่มกับ CTA band
          ⚠️ comment นี้ต้องอยู่ "ใน" root div — ถ้าอยู่เหนือ div จะกลายเป็น 2 root node
          แล้ว page transition (out-in) จะ render หน้าว่างตอนเปลี่ยน route ฝั่ง client (NUXT_E4004) -->
+    <IgSubNav />
     <!-- Hero + stats -->
     <IgSection tone="soft" grid class="pt-14 lg:pt-20">
       <div class="mx-auto max-w-3xl text-center">

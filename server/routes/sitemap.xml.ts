@@ -1,13 +1,15 @@
 /**
  * Sitemap เขียนเอง — ไซต์มีไม่กี่หน้า ไม่ต้องเพิ่ม module
- * เพิ่มหน้าใหม่ → เพิ่มที่นี่ และใน nuxt.config `nitro.prerender.routes`
+ * Prototype: static routes only — CMS routes (products/news/…) come with Plan 2 Task 8
  */
 const pages: { path: string, priority: string, changefreq: string }[] = [
-  { path: '/', priority: '1.0', changefreq: 'monthly' },
-  { path: '/pricing', priority: '0.9', changefreq: 'monthly' },
-  { path: '/government', priority: '0.9', changefreq: 'monthly' },
-  { path: '/state-enterprise', priority: '0.8', changefreq: 'monthly' },
-  { path: '/enterprise', priority: '0.8', changefreq: 'monthly' },
+  { path: '/', priority: '1.0', changefreq: 'weekly' },
+  { path: '/igen-platform-ai', priority: '0.9', changefreq: 'monthly' },
+  { path: '/igen-platform-ai/pricing', priority: '0.8', changefreq: 'monthly' },
+  { path: '/igen-platform-ai/government', priority: '0.8', changefreq: 'monthly' },
+  { path: '/igen-platform-ai/state-enterprise', priority: '0.7', changefreq: 'monthly' },
+  { path: '/igen-platform-ai/enterprise', priority: '0.7', changefreq: 'monthly' },
+  { path: '/contact', priority: '0.7', changefreq: 'monthly' },
 ]
 
 export default defineEventHandler((event) => {

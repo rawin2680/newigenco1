@@ -8,7 +8,7 @@ useSeoMeta({
   description: site.description,
   ogTitle: `${site.name} — ${site.tagline}`,
   ogDescription: site.description,
-  ogUrl: pub.siteUrl,
+  ogUrl: `${pub.siteUrl}/igen-platform-ai`,
   ogImage: `${pub.siteUrl}/og-image.png`,
   twitterTitle: `${site.name} — ${site.tagline}`,
   twitterDescription: site.description,
@@ -20,6 +20,7 @@ useReveal()
 
 <template>
   <div>
+    <IgSubNav />
     <HomeHero />
     <HomeSolution />
     <HomeFeatures />
