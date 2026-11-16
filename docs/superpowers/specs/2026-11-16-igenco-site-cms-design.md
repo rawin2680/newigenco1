@@ -35,7 +35,7 @@ IGENCO มีผลิตภัณฑ์ 13 ตัว (12 ตัวบน igenco
 ## 3. Constraints
 
 - repo เดิม: Nuxt 4 + Tailwind v4, กฎใน `CLAUDE.md` (semantic token, `border-control`, contrast ทั้งสองธีม, reduced-motion, single-root page)
-- Port: igen-web block 8200–8299 (`../PORTS.md`) · dev ใช้ postgres ของ `igen-infra` (5434) ผ่าน `igen-net` · production มี postgres container ของตัวเอง · bind `127.0.0.1`
+- Port: igen-web block 8200–8299 (`../PORTS.md`) · dev ใช้ postgres container ของ repo นี้เอง (`docker-compose.dev.yml`, `127.0.0.1:5437`) ไม่พึ่ง igen-infra · production มี postgres container ของตัวเอง · bind `127.0.0.1`
 - Deploy: Apache/Virtualmin reverse proxy + TLS อยู่หน้า docker (เครื่องเดียว) — K8S (`deploy/k8s/base`) ไม่อยู่ในขอบเขตรอบนี้ (ปล่อยไฟล์เดิมไว้ ใส่หมายเหตุว่าล้าสมัย)
 - ห้าม third-party request จากหน้าเว็บ — ฟอนต์ self-host, ไม่มี Google Site Kit/analytics
 - Dockerfile มี target `ssr` อยู่แล้ว (Node) → ใช้ต่อ
@@ -45,7 +45,7 @@ IGENCO มีผลิตภัณฑ์ 13 ตัว (12 ตัวบน igenco
 | | แนวทาง | ได้ | เสีย |
 |---|---|---|---|
 | A | **Git-based CMS** (เนื้อหาเป็น markdown ใน repo + editor ที่ `/admin`) คง prerender 100% | ไม่มี DB, ไม่มี runtime | publish = commit + rebuild หลายนาที, รูปอยู่ใน git, admin เจอ error ของ Git เมื่อพลาด — ขัด "admin ใช้ง่าย" |
-| **B** ✅ | **Headless CMS self-host (Strapi v5 + Postgres)** + Nuxt เปลี่ยนเป็น SSR ดึงข้อมูลฝั่ง server + cache | หลังบ้านสำเร็จรูป: content manager, media library, draft/publish, roles — ใกล้ WordPress ที่สุดโดยไม่ต้องเขียนเอง; publish เห็นทันที | เพิ่ม 1 container (CMS) + DB/bucket ใน igen-infra; หน้าเว็บต้องมี Node runtime |
+| **B** ✅ | **Headless CMS self-host (Strapi v5 + Postgres)** + Nuxt เปลี่ยนเป็น SSR ดึงข้อมูลฝั่ง server + cache | หลังบ้านสำเร็จรูป: content manager, media library, draft/publish, roles — ใกล้ WordPress ที่สุดโดยไม่ต้องเขียนเอง; publish เห็นทันที | เพิ่ม 1 container (CMS) + postgres container; หน้าเว็บต้องมี Node runtime |
 | C | เขียนหลังบ้านเองใน Nuxt (server routes + DB + auth) | คุมทุกอย่าง | rich-text editor, media library, สิทธิ์ผู้ใช้ ต้องสร้างเองทั้งหมด — แพงสุด เสี่ยงสุด |
 
 **เลือก B (การตัดสินใจของผม — devmix มอบให้เลือก)** เหตุผล: เป็นทางเดียวที่ admin ที่ไม่ใช่ dev ได้ "เขียน → preview → publish" แบบ WordPress โดยไม่ต้องรอ build และยัง SEO ได้ครบเพราะ HTML render ฝั่ง server
@@ -67,7 +67,7 @@ Strapi webhook (publish/unpublish/update) ──▶ web POST /api/_revalidate (s
   - `routeRules`: หน้า public เป็น `swr: 60` · webhook ล้าง cache ทันทีเมื่อ publish
   - Strapi ล่ม → เสิร์ฟ cache เดิม (stale) ไม่ใช่ 500
 - **รูปทั้งหมดเสิร์ฟผ่าน origin เดียวกัน** `/media/**` (Nitro proxy ไป `/uploads` ของ Strapi) → ไม่มี request ข้ามโดเมน, CSP เดิม `img-src 'self'` ใช้ได้
-- **cms**: Strapi v5, provider upload = `local` (docker volume), DB = postgres (dev: igen-infra db `igen_web`; prod: container ใน compose); admin เข้าทาง subdomain แยก ไม่ผ่าน web
+- **cms**: Strapi v5, provider upload = `local` (docker volume), DB = postgres (dev: container ใน `docker-compose.dev.yml` port 5437; prod: container ใน `docker-compose.yml`); admin เข้าทาง subdomain แยก ไม่ผ่าน web
 - **CSP**: เลิกใช้ `gen-csp.mjs` (hash จาก HTML static) → ส่ง header จาก Nitro แทน; inline theme script คงที่ → hash คงที่คำนวณตอน build
 - **Ports**: web 8200 (คงเดิม, container port เปลี่ยน 8080→3000) · cms admin **8201** `127.0.0.1` · อัปเดต `PORTS.md`
 
@@ -129,13 +129,13 @@ IGEN Platform AI: สร้าง entry การ์ดเองใน seed
 
 ## 9. Repo / deploy changes
 
-- `docker-compose.yml`: service `web` (target `ssr`, 127.0.0.1:8200→3000) + `cms` (Strapi image จาก `cms/Dockerfile`, 127.0.0.1:8201→1337) + `postgres` (ไม่ publish port) + volume `cms-uploads`, `pg-data` · ไฟล์ `docker-compose.dev.yml` สำหรับ dev ต่อ `igen-net` ใช้ postgres ของ igen-infra (สร้าง db `igen_web`)
+- `docker-compose.yml`: service `web` (target `ssr`, 127.0.0.1:8200→3000) + `cms` (Strapi image จาก `cms/Dockerfile`, 127.0.0.1:8201→1337) + `postgres` (ไม่ publish port) + volume `cms-uploads`, `pg-data` · ไฟล์ `docker-compose.dev.yml` สำหรับ dev: postgres ของตัวเอง (`127.0.0.1:5437`, db `igen_web`) + cms (ตัวเลือก)
 - โครง repo: Strapi อยู่ใน `cms/` (monorepo โฟลเดอร์เดียวกัน, package.json แยก) — schema ของ content type commit ใน git
 - K8S: นอกขอบเขตรอบนี้
 - Apache: vhost หลัก proxy → 8200, vhost `admin.` proxy → 8201
 - เลิกใช้ `deploy/nginx` + `deploy/apache/csp.conf` ที่ gen จาก static (เก็บ redirect ไว้ใน Nitro แทน)
 - Rate limit `/api/contact` ยัง in-memory — ยอมรับใน phase นี้ (หมายเหตุใน CLAUDE.md เดิมยังใช้)
-- **เขียน `CLAUDE.md` ใหม่** เป็นส่วนหนึ่งของงาน: เลิกประโยค "ไม่ใช่แอป ไม่มี auth ไม่มี DB" และ "copy ทั้งหมดอยู่ใน `app/data`" → แยกชัดว่าอะไร CMS อะไร code; ขั้นตอนเพิ่มหน้าใหม่, รัน local (igen-infra + cms + web)
+- **เขียน `CLAUDE.md` ใหม่** เป็นส่วนหนึ่งของงาน: เลิกประโยค "ไม่ใช่แอป ไม่มี auth ไม่มี DB" และ "copy ทั้งหมดอยู่ใน `app/data`" → แยกชัดว่าอะไร CMS อะไร code; ขั้นตอนเพิ่มหน้าใหม่, รัน local (postgres dev ใน repo + cms + web)
 - `README.md`, `CHANGELOG.md` (v0.3.0), `../PORTS.md`, `../igen-docs/WEB-DESIGN-SPEC.md` (เพิ่ม IA ใหม่)
 
 ## 10. Phasing
@@ -162,7 +162,7 @@ IGEN Platform AI: สร้าง entry การ์ดเองใน seed
 2. ✅ **production (devmix 2026-11-16)**: Apache/Virtualmin เครื่องเดียว — K8S ไม่อยู่ในขอบเขตรอบนี้
    → *(การตัดสินใจของผม)* production เตรียมใหม่ใน compose บนเครื่อง Virtualmin: container `postgres` (ไม่ publish port) + uploads ของ Strapi เก็บใน docker volume (provider `local`) แทน MinIO — เครื่องเดียวไม่จำเป็นต้องมี object storage
    → backup: `scripts/backup.sh` (pg_dump + tar volume uploads) รันผ่าน cron ของ Virtualmin ทุกคืน เก็บ 14 วัน + ขั้นตอน restore ใน README
-   → dev ใช้ postgres ของ igen-infra (db `igen_web`) ตามเดิม
+   → dev ใช้ postgres container ใน repo นี้ (devmix 2026-11-16: ให้น้องฝึกงานรันได้ด้วย Docker อย่างเดียว ไม่ต้องพึ่ง igen-infra)
 3. ✅ **การเปิดหลังบ้าน (devmix 2026-11-16)**: ไม่จำกัด IP · login ผ่าน **sso.igenco.dev** (Keycloak — ยืนยันจาก `kc_locale`)
    → SSO ของ Strapi ตัวทางการต้องใช้แผน Enterprise หรือ Growth + SSO add-on (เสียเงิน)
    → แนวทางที่ผมเสนอ: plugin ชุมชน `strapi-plugin-sso` (v1.0.9, รองรับ Strapi ^5.48, ฟรี) เชื่อม OIDC กับ Keycloak · ปิด login ด้วยรหัสผ่านสำหรับทุกคนยกเว้น Super Admin สำรอง 1 บัญชี

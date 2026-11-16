@@ -1,5 +1,7 @@
 # IGENCO Site — Plan 2/3: Public site on Nuxt SSR + SEO
 
+> **Execution scope (devmix 2026-11-16):** อ่าน `2026-11-16-igenco-00-execution-scope.md` ก่อน — รอบ prototype ทำเฉพาะบาง task
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** igen-web becomes the IGENCO corporate site: server-rendered pages fed by Strapi, IGEN Platform AI moved under `/igen-platform-ai`, full SEO, 301s from igenco.dev and old igen-web URLs, draft preview and instant revalidation.

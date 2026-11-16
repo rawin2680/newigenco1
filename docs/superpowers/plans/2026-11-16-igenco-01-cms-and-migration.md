@@ -1,10 +1,12 @@
 # IGENCO Site — Plan 1/3: CMS, content model, SSO, WordPress migration
 
+> **Execution scope (devmix 2026-11-16):** อ่าน `2026-11-16-igenco-00-execution-scope.md` ก่อน — รอบ prototype ทำเฉพาะบาง task
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Strapi 5 runs locally in `cms/`, models every content type in the spec, signs editors in through sso.igenco.dev, and holds all real content migrated from igenco.dev.
 
-**Architecture:** Strapi 5 (TypeScript) lives in `cms/` with its own `package.json`, alongside the existing Nuxt app. Content-type schemas are committed JSON. Dev uses the `igen-infra` Postgres (db `igen_web`). A one-shot Node script pulls content from the WordPress REST API and writes it into Strapi through its REST API.
+**Architecture:** Strapi 5 (TypeScript) lives in `cms/` with its own `package.json`, alongside the existing Nuxt app. Content-type schemas are committed JSON. Dev runs its **own Postgres container from this repo** (`docker-compose.dev.yml`, host port 5437) — no dependency on igen-infra, so a new team member only needs Docker (devmix 2026-11-16). A one-shot Node script pulls content from the WordPress REST API and writes it into Strapi through its REST API.
 
 **Tech Stack:** Strapi 5.62 · Postgres 16 · `@ckeditor/strapi-plugin-ckeditor` 1.1.x · `strapi-plugin-sso` 1.0.9 · Node 22 · Vitest (migration script tests) · `sanitize-html`
 
@@ -34,22 +36,24 @@
 
 ---
 
-### Task 1: Scaffold Strapi in `cms/` against igen-infra Postgres
+### Task 1: Dev Postgres in this repo + scaffold Strapi in `cms/`
 
 **Files:**
 - Create: `cms/` (Strapi 5 TypeScript project), `cms/.env.example`, `cms/config/database.ts`, `cms/config/admin.ts`, `cms/config/plugins.ts`
 - Create: `docker-compose.dev.yml`
 - Modify: `.gitignore` (add `cms/.env`, `cms/.tmp`, `cms/public/uploads/*` except `.gitkeep`, `cms/dist`, `cms/node_modules`)
-- Modify: `../PORTS.md` (igen-web: add 8201 cms admin, `127.0.0.1`, container 1337)
+- Modify: `../PORTS.md` (igen-web: add **8201** cms admin `127.0.0.1`→1337 and **5437** postgres dev `127.0.0.1`→5432 — 5437 = next free after igen-draft's 5436 per PORTS.md rule; re-check with `lsof -iTCP:5437 -sTCP:LISTEN` and `docker ps` before using)
+- Create: `docker/postgres/init/01-igen-web.sql` only if extra setup is needed (db/user come from `POSTGRES_*` env)
 
 **Interfaces:**
 - Produces: Strapi at `http://127.0.0.1:8201` (compose) or `http://localhost:1337` (`npm run develop` in `cms/`); env names `DATABASE_HOST/PORT/NAME/USERNAME/PASSWORD`, `APP_KEYS`, `API_TOKEN_SALT`, `ADMIN_JWT_SECRET`, `TRANSFER_TOKEN_SALT`, `JWT_SECRET`, `ENCRYPTION_KEY`, `PUBLIC_URL`.
 
+- [ ] **Step 0: Postgres first.** Write `docker-compose.dev.yml` with service `postgres`: image `postgres:16-alpine`, `container_name: igen-web-postgres-dev`, env `POSTGRES_DB=igen_web`, `POSTGRES_USER=igenweb`, `POSTGRES_PASSWORD=${DEV_DB_PASSWORD:-igenweb-dev}`, ports `127.0.0.1:5437:5432`, named volume `igen-web-pg-dev:/var/lib/postgresql/data`, healthcheck `pg_isready -U igenweb -d igen_web`, `restart: unless-stopped`. Run `docker compose -f docker-compose.dev.yml up -d postgres` → `docker compose -f docker-compose.dev.yml ps` shows `healthy`; `psql postgresql://igenweb:igenweb-dev@127.0.0.1:5437/igen_web -c 'select 1'` → `1`. Add a short Thai section to `README.md` "รันฐานข้อมูล dev" with these two commands plus reset (`down -v`, warns it deletes data).
 - [ ] **Step 1:** Create the project: `npx create-strapi@5.62 cms --typescript --no-run --skip-cloud --no-example --dbclient=postgres --use-npm` (answer prompts equivalently if flags differ — check `npx create-strapi@5.62 --help`).
-- [ ] **Step 2:** In igen-infra Postgres create role `igenweb` and db `igen_web` (`psql -h 127.0.0.1 -p 5434 …`); put credentials in `cms/.env`, placeholders in `cms/.env.example`.
-- [ ] **Step 3:** `docker-compose.dev.yml`: service `cms` builds `cms/` (dev Dockerfile or `node:22-alpine` + `npm run develop`), joins external network `igen-net`, `DATABASE_HOST=postgres` (igen-infra container name — verify with `docker ps`), ports `127.0.0.1:8201:1337`, volume `./cms/public/uploads`.
+- [ ] **Step 2:** Point Strapi at it: `cms/.env` → `DATABASE_CLIENT=postgres`, `DATABASE_HOST=127.0.0.1`, `DATABASE_PORT=5437`, `DATABASE_NAME=igen_web`, `DATABASE_USERNAME=igenweb`, `DATABASE_PASSWORD=igenweb-dev` (dev-only default); same keys with placeholders in `cms/.env.example`.
+- [ ] **Step 3:** Add service `cms` to `docker-compose.dev.yml` (optional way to run Strapi; `npm run develop` on the host also works): `node:22-alpine` + `npm run develop`, `depends_on.postgres.condition: service_healthy`, `DATABASE_HOST=postgres`, `DATABASE_PORT=5432`, ports `127.0.0.1:8201:1337`, volume `./cms:/app` + anonymous volume for `/app/node_modules`. No external networks.
 - [ ] **Step 4:** Run `cd cms && npm run develop`; expected: admin registration screen at `/admin`. Create the break-glass Super Admin (local password, store in team password manager — not in repo).
-- [ ] **Step 5:** Commit: `feat(cms): scaffold Strapi 5 in cms/ on igen-infra postgres` (include PORTS.md).
+- [ ] **Step 5:** Commit: `feat(cms): dev postgres in repo and Strapi 5 scaffold in cms/` (include PORTS.md, README.md).
 
 ### Task 2: Content model
 

@@ -1,5 +1,7 @@
 # IGENCO Site — Plan 3/3: Production deploy on Apache/Virtualmin, CSP, backup, docs
 
+> **Execution scope (devmix 2026-11-16):** อ่าน `2026-11-16-igenco-00-execution-scope.md` ก่อน — รอบ prototype ทำเฉพาะบาง task
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** One `docker compose up -d --build` on the Virtualmin host runs web + cms + postgres; Apache serves igenco.co.th, 301s igenco.dev and igen.igenco.co.th, exposes admin.igenco.co.th; nightly backups exist and restore is documented; project docs describe the new architecture.
@@ -97,6 +99,6 @@ Policy: `default-src 'self'; script-src 'self' 'nonce-<n>'; style-src 'self' 'un
 
 **Files:**
 - Rewrite: `CLAUDE.md` — repo is now "เว็บบริษัท IGENCO + หลังบ้าน Strapi"; remove "ไม่ใช่แอปพลิเคชัน ไม่มี auth ไม่มี DB"; replace rule 1 with "copy ที่ไม่ใช่เนื้อหา CMS อยู่ใน `app/data/*.ts`; เนื้อหาสินค้า/ข่าว/ลูกค้า/หน้าบริษัทอยู่ใน Strapi — ห้าม hardcode"; keep rules 2–9 (rule 4 add: "เบราว์เซอร์ห้ามเรียก CMS ตรง รูปผ่าน `/media/**` เท่านั้น"); new "ก่อน commit": `npm test && npm run typecheck && npm run build`; new "เพิ่มหน้าใหม่" checklist (page · sitemap · nav in `site.ts` · redirect if replacing an old URL); new "สิ่งที่พังบ่อย": preview cookie & cache, webhook secret mismatch, Strapi `proxy:true`; theme section unchanged; remove prerender/`failOnError`/`gen-csp` notes.
-- Modify: `README.md` (local dev: igen-infra up → `docker compose -f docker-compose.dev.yml up cms` → `npm run dev`; migration; tests; deploy pointer), `CHANGELOG.md` (v0.3.0 entry), `package.json` version `0.3.0`, `../igen-docs/WEB-DESIGN-SPEC.md` (new IA §7 and note that IGEN pages moved), `deploy/k8s/base/*` header comment
+- Modify: `README.md` (local dev: `docker compose -f docker-compose.dev.yml up -d postgres` → `cd cms && npm run develop` → `npm run dev`; migration; tests; deploy pointer), `CHANGELOG.md` (v0.3.0 entry), `package.json` version `0.3.0`, `../igen-docs/WEB-DESIGN-SPEC.md` (new IA §7 and note that IGEN pages moved), `deploy/k8s/base/*` header comment
 - [ ] **Step 1:** Write docs. **Step 2:** Final gate: `npm test && npm run typecheck && npm run build` → all pass; `docker compose up -d --build` → healthy.
 - [ ] **Step 3:** Commit: `docs: CLAUDE.md, README and changelog for IGENCO site + CMS (v0.3.0)`; tag `v0.3.0` only after devmix confirms go-live.
