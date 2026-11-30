@@ -2,6 +2,8 @@ import { safeNewsUrl, youtubeEmbed, type Media } from './newsBlocks'
 
 // ส่วนต่าง ๆ ของหน้ารายละเอียดสินค้า (แก้ได้จากหน้าแอดมิน เรียงลำดับ/ซ่อนได้)
 export const productSectionTypes = {
+  heading: 'หัวข้อ',
+  paragraph: 'หัวข้อย่อย',
   hero: 'ส่วนหัวสินค้า',
   overview: 'ภาพรวมระบบ',
   modules: 'โมดูล / ระบบย่อย',
@@ -137,6 +139,8 @@ export function visibleProductSections(sections: ProductSection[], mediaUrl: (ur
     const items = d.items.filter(i => i.title.trim() || i.text.trim() || i.image.trim())
     const clean = { ...section, data: { ...d, media, buttons, items } }
     switch (section.type) {
+      case 'heading': return d.title.trim() ? [clean] : []
+      case 'paragraph': return d.text.trim() ? [clean] : []
       case 'hero': return [clean]
       case 'overview': return d.text.trim() || media.length ? [clean] : []
       case 'gallery': return media.length || youtubeEmbed(d.url) ? [clean] : []
@@ -148,8 +152,8 @@ export function visibleProductSections(sections: ProductSection[], mediaUrl: (ur
 }
 
 export const hasProductDetail = (sections: unknown) =>
-  normalizeProductSections(sections).some(section => section.visible && section.type !== 'hero')
-    || normalizeProductSections(sections).some(section => section.visible && section.type === 'hero' && (section.data.text.trim() || section.data.subtitle.trim()))
+  visibleProductSections(normalizeProductSections(sections), safeNewsUrl).some(section =>
+    section.type !== 'hero' || Boolean(section.data.text.trim() || section.data.subtitle.trim() || section.data.title.trim() || section.data.media.length || section.data.buttons.length))
 
 export function productSlugFromName(name: string) {
   const ascii = name.replace(/\(.*?\)/g, ' ').normalize('NFKD').toLowerCase()
@@ -162,4 +166,9 @@ export function productPath(product: { slug?: string | null; detailRoute?: strin
   if (/^https?:\/\//.test(route)) return route
   if (product.slug) return '/products/' + encodeURIComponent(product.slug)
   return route.startsWith('/') ? route : ''
+}
+
+
+export function productDetailHeading(sections: ProductSection[]) {
+  return sections.find(section => section.type === 'hero' && section.visible)?.data.title || ''
 }

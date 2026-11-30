@@ -38,7 +38,7 @@ import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { newsEditorFields } from '~/shared/newsEditorFields'
 import { articleBlocks } from '~/composables/articleBlocks'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
-import { normalizeProductSections, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
+import { blankProductSection, normalizeProductSections, productDetailHeading, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
 import { matchesStaticNews, mergeStrapiNews, resolveNewsImage, useNews } from '~/composables/useNews'
 
 useHead({
@@ -514,6 +514,7 @@ function newsDetailPayload() {
   const form = newsForm.value
   return {
     ...form.originalDetail,
+    detailHeading: (form.originalDetail?.detailHeading || '').trim(),
     coverGallery: form.coverGallery,
     newsEditor: {
       legacyId: form.legacyId,
@@ -572,7 +573,7 @@ const saveNews = async (publish: boolean) => {
   newsSaveError.value = ''
   if (!newsForm.value.title.trim()) {
     newsEditorBody.value?.scrollTo({ top: 0, behavior: 'smooth' })
-    newsSaveError.value = 'กรุณากรอกหัวข้อหลักของข่าว'
+    newsSaveError.value = 'กรุณากรอกชื่อบนการ์ดข่าว'
     showToast(newsSaveError.value)
     return
   }
@@ -774,6 +775,20 @@ const blankProductForm = () => ({
   fallbackImageUrl: '/images/products/software-ondemand.svg'
 })
 const productForm = ref<any>(blankProductForm())
+const detailHeading = computed({
+  get: () => productDetailHeading(productForm.value.blocks),
+  set: (title: string) => {
+    const sections = productForm.value.blocks as ProductSection[]
+    const hero = sections.find(section => section.type === 'hero' && section.visible)
+    if (hero) {
+      hero.data.title = title
+    } else if (title.trim()) {
+      const section = blankProductSection('hero')
+      section.data.title = title
+      sections.unshift(section)
+    }
+  }
+})
 
 const openProductModal = (item?: any) => {
   productStep.value = 'main'
@@ -1997,6 +2012,11 @@ onMounted(() => {
                   <p class="text-[11px] opacity-60 mt-0.5">เพิ่มหัวข้อ (ตัวใหญ่ สีเขียว) หัวข้อย่อย (ตัวเล็ก สีดำ) และรูปภาพหลายรูป แล้วกดปุ่ม ↑ ขึ้น / ↓ ลง เพื่อสลับลำดับการแสดงผลในหน้าข่าวสาร</p>
                 </div>
 
+                <label class="block space-y-1.5 text-xs font-bold">
+                  <span>ชื่อบนหน้ารายละเอียดข่าว</span>
+                  <input v-model="newsForm.originalDetail.detailHeading" :class="detailInputCls" maxlength="200" placeholder="ตั้งชื่อแยกจากการ์ดข่าว">
+                </label>
+
                 <div>
                   <label class="block text-xs font-bold mb-1">ชื่อผู้เขียน (ไม่บังคับ)</label>
                   <input v-model="newsForm.authorName" :class="detailInputCls" maxlength="150" placeholder="ระบุชื่อผู้เขียนข่าว">
@@ -2124,9 +2144,13 @@ onMounted(() => {
               <div class="space-y-4 rounded-2xl border border-current/10 bg-black/[0.015] dark:bg-white/[0.02] p-4 sm:p-5">
                 <div>
                   <h4 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">เนื้อหาหน้ารายละเอียดสินค้า (เรียงลำดับและลากย้ายได้)</h4>
-                  <p class="text-[11px] opacity-60 mt-0.5">ส่วนที่มีให้เลือก: ส่วนหัวสินค้า · ภาพรวมระบบ · โมดูล/ระบบย่อย · คุณสมบัติเด่น · ขั้นตอนการทำงาน · ตัวเลขไฮไลต์ · เปรียบเทียบ 2 รูปแบบ · แกลเลอรี · ผลงาน/ลูกค้า · เอกสารดาวน์โหลด · ติดต่อผู้เชี่ยวชาญ ถ้ายังไม่มีเนื้อหา หน้าเว็บจะใช้หน้าที่ทำไว้เดิม</p>
+                  <p class="mt-0.5 text-[11px] opacity-70">เพิ่มหัวข้อ หัวข้อย่อย หรือรูปหลายใบ แล้วลากเพื่อจัดลำดับเหมือนหน้าข่าว</p>
                 </div>
-                <ProductSectionEditor v-model="productForm.blocks" @busy="productMediaBusy = $event" />
+                <label class="block space-y-1.5 text-xs font-bold">
+                  <span>ชื่อบนหน้ารายละเอียดสินค้า</span>
+                  <input v-model="detailHeading" :class="detailInputCls" maxlength="200" placeholder="ตั้งชื่อแยกจากการ์ดแคตตาล็อก">
+                </label>
+                <NewsBlockEditor v-model="productForm.blocks" :create-block="type => blankProductSection(type === 'image' ? 'gallery' : type)" @busy="productMediaBusy = $event" />
               </div>
               <div class="space-y-3">
                 <button type="button" class="rounded-xl border border-current/15 px-3.5 py-2 text-xs font-bold cursor-pointer hover:bg-current/5 transition-colors" :aria-expanded="previewProductPage" @click="previewProductPage = !previewProductPage">{{ previewProductPage ? 'ซ่อนตัวอย่างหน้าสินค้า' : 'ดูตัวอย่างหน้าสินค้า' }}</button>

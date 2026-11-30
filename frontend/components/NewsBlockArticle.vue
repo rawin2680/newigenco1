@@ -14,7 +14,7 @@ const mediaUrl = (value: string) => safeNewsUrl(value.startsWith('/uploads/') ? 
         <component
           :is="block.data.level === 'h3' ? 'h3' : 'h2'"
           v-if="block.type === 'heading' && block.data.title.trim()"
-          class="border-l-4 border-[#00c864] pl-3.5 text-2xl sm:text-3xl font-extrabold leading-snug text-[#00994C] dark:text-[#00FF88]"
+          class="border-l-4 border-[var(--detail-line,#00c864)] pl-3.5 text-2xl sm:text-3xl font-extrabold leading-snug text-[var(--detail-accent,#00994C)] dark:text-[var(--detail-accent-dark,#00FF88)]"
           :class="bIndex > 0 ? 'mt-2' : ''"
         >{{ block.data.title }}</component>
         <div v-else-if="block.type === 'paragraph' && block.data.text.trim()" class="space-y-3.5 pl-3.5 text-base sm:text-lg leading-[1.85] text-black dark:text-slate-100">

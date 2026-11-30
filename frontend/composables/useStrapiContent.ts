@@ -189,7 +189,7 @@ export const useStrapiContent = () => {
         const res = await $fetch<{ data: any[]; meta: { pagination: { pageCount: number } } }>(strapiUrl + '/api/news-articles', {
           cache: 'no-store',
           timeout: 2500,
-          query: { populate: 'coverImage', sort: 'sortOrder:asc,createdAt:desc,id:desc', status: 'published', 'pagination[page]': page, 'pagination[pageSize]': 100 }
+          query: { populate: 'coverImage', sort: 'sortOrder:asc,createdAt:desc,documentId:asc', status: 'published', 'pagination[page]': page, 'pagination[pageSize]': 100 }
         })
         all.push(...res.data)
         if (page >= res.meta.pagination.pageCount) break
@@ -268,7 +268,8 @@ export const useStrapiContent = () => {
         const res = await $fetch<{ data: unknown[]; meta: { pagination: { pageCount: number } } }>(
           `${strapiUrl}/api/products`,
           {
-            query: { populate: 'image', sort: 'sortOrder:asc,id:desc', status: 'published', 'pagination[page]': page, 'pagination[pageSize]': 100 },
+            query: { populate: 'image', sort: 'sortOrder:asc,documentId:asc', status: 'published', 'pagination[page]': page, 'pagination[pageSize]': 100 },
+            cache: 'no-store',
             timeout: 2500
           }
         )

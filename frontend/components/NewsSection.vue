@@ -1,31 +1,16 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { Calendar, ArrowRight, ArrowUpRight, BookOpen, ChevronLeft, ChevronRight, Clock } from 'lucide-vue-next'
-import { useNews, mergePublishedNews, newsPath, type NewsItem } from '~/composables/useNews'
-import { useLiveRefresh, contentSignature } from '~/composables/useLiveRefresh'
+import { useNews, mergePublishedNews, newsPath } from '~/composables/useNews'
+import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 
 const { newsList: staticNewsList } = useNews()
 const { getNewsArticles } = useStrapiContent()
 const newsStrapiUrl = useRuntimeConfig().public.strapiUrl as string
 
-const activeNewsList = ref<NewsItem[]>(staticNewsList)
-
-// โหลดข่าวล่าสุดจาก Strapi (ฟิลด์จาก Strapi มาก่อนข่าวในโค้ด) และอัปเดตเฉพาะเมื่อข้อมูลเปลี่ยนจริง
-let lastNewsSignature = ''
-const loadStrapiNews = async () => {
-  const strapiNews = await getNewsArticles()
-  if (!strapiNews) return // Strapi ออฟไลน์: ใช้ข่าวในโค้ดเป็นค่าสำรอง
-  const signature = contentSignature(strapiNews)
-  if (signature === lastNewsSignature) return
-  lastNewsSignature = signature
-
-  activeNewsList.value = mergePublishedNews(strapiNews, staticNewsList, newsStrapiUrl)
-}
-
-onMounted(loadStrapiNews)
-// อัปเดตอัตโนมัติ: กลับมาที่แท็บ / ทุก 15 วินาที / ทันทีเมื่อหน้าแอดมินบันทึก
-useLiveRefresh(loadStrapiNews)
+const publishedNews = await useStablePublishedData('home-published-news', getNewsArticles)
+const activeNewsList = computed(() => mergePublishedNews(publishedNews.value || [], staticNewsList, newsStrapiUrl, true))
 
 // -------------------------------------------------------------
 // หมวดหมู่ข่าวสาร

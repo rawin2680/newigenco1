@@ -26,7 +26,8 @@ export function validateProductPayload(payload: Record<string, unknown>) {
   if ('seoDescription' in payload) string(payload.seoDescription, 320)
   if (payload.blocks == null) return
 
-  for (const raw of list(payload.blocks, 60)) {
+  if (JSON.stringify(payload.blocks).length > 500000) invalid('Product content exceeds the size limit')
+  for (const raw of list(payload.blocks, Infinity)) {
     const section = object(raw)
     if (typeof section.type !== 'string' || !Object.hasOwn(productSectionTypes, section.type)) invalid('Unknown product section type')
     string(section.id, 80)
@@ -35,7 +36,7 @@ export function validateProductPayload(payload: Record<string, unknown>) {
     string(data.text, 20000)
     url(data.url)
     if (data.accent && !/^#[0-9a-f]{3,8}$/i.test(String(data.accent))) invalid('Product accent must be a hex colour')
-    for (const m of list(data.media, 40)) {
+    for (const m of list(data.media, section.type === 'gallery' ? Infinity : 40)) {
       const media = object(m)
       url(media.url)
       string(media.alt, 300)

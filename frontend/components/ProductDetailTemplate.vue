@@ -2,7 +2,7 @@
 import { ArrowLeft, ArrowUpRight, CheckCircle2, ChevronRight, Download, ExternalLink, Mail, Phone } from 'lucide-vue-next'
 import type { StrapiProductItem } from '~/types/strapi'
 import { resolveNewsImage } from '~/composables/useNews'
-import { safeNewsUrl, youtubeEmbed } from '~/shared/newsBlocks'
+import { safeNewsUrl, youtubeEmbed, type NewsBlock } from '~/shared/newsBlocks'
 import { lines, normalizeProductSections, paragraphs, visibleProductSections } from '~/shared/productBlocks'
 
 const props = defineProps<{ product: StrapiProductItem; preview?: boolean }>()
@@ -12,6 +12,12 @@ const mediaUrl = (url: string) => {
   return /^(https?:\/\/|\/)/.test(value) ? value : ''
 }
 const sections = computed(() => visibleProductSections(normalizeProductSections(props.product.blocks), mediaUrl))
+function textBlock(section: (typeof sections.value)[number]): NewsBlock {
+  return {
+    id: section.id, visible: section.visible, type: section.type === 'heading' ? 'heading' : 'paragraph',
+    data: { title: section.data.title, text: section.data.text, level: 'h2', url: '', media: [], columns: [], rows: [] }
+  }
+}
 const hero = computed(() => sections.value.find(section => section.type === 'hero')?.data)
 const body = computed(() => sections.value.filter(section => section.type !== 'hero'))
 const accent = computed(() => /^#[0-9a-f]{3,8}$/i.test(hero.value?.accent || '') ? hero.value!.accent : '#00A854')
@@ -69,7 +75,8 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
 
       <template v-for="section in body" :key="section.id">
         <!-- ภาพรวมระบบ -->
-        <section v-if="section.type === 'overview'" id="product-overview" class="grid scroll-mt-28 items-start gap-8" :class="section.data.media.length && 'lg:grid-cols-12'">
+        <NewsBlockArticle v-if="section.type === 'heading' || section.type === 'paragraph'" :blocks="[textBlock(section)]" />
+        <section v-else-if="section.type === 'overview'" id="product-overview" class="grid scroll-mt-28 items-start gap-8" :class="section.data.media.length && 'lg:grid-cols-12'">
           <div class="space-y-4" :class="section.data.media.length && 'lg:col-span-7'">
             <h2 v-if="section.data.title" class="font-display text-2xl font-black text-[#022C22] dark:text-white sm:text-4xl">{{ section.data.title }}</h2>
             <p v-for="(paragraph, i) in paragraphs(section.data.text)" :key="i" class="max-w-4xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">{{ paragraph }}</p>
@@ -155,14 +162,7 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
             <div v-if="youtubeEmbed(section.data.url)" class="aspect-video overflow-hidden rounded-3xl border border-current/10">
               <iframe :src="youtubeEmbed(section.data.url)" title="วิดีโอสินค้า" class="size-full" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" />
             </div>
-            <div v-if="section.data.media.length" class="grid gap-5" :class="section.data.media.length > 1 && 'md:grid-cols-2'">
-              <figure v-for="(photo, i) in section.data.media" :key="i" class="spatial-glass space-y-2 rounded-3xl border border-current/10 p-3">
-                <a :href="mediaUrl(photo.url)" target="_blank" rel="noopener" :aria-label="'เปิดภาพเต็ม ' + (photo.caption || (i + 1))">
-                  <img :src="mediaUrl(photo.url)" :alt="photo.alt || photo.caption" loading="lazy" class="w-full rounded-2xl object-contain">
-                </a>
-                <figcaption v-if="photo.caption" class="text-center text-xs opacity-75">{{ photo.caption }}</figcaption>
-              </figure>
-            </div>
+            <NewsPhotoGallery v-if="section.data.media.length" :photos="section.data.media.map(photo => ({ ...photo, url: mediaUrl(photo.url) }))" />
           </div>
 
           <!-- ผลงาน / ลูกค้าที่ใช้งาน -->

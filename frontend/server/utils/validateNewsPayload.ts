@@ -20,6 +20,7 @@ export function validateNewsPayload(payload: Record<string, unknown>) {
   if ('seoTitle' in payload) string(payload.seoTitle, 120)
   if ('seoDescription' in payload) string(payload.seoDescription, 320)
   const detail = payload.detail
+  if (detail && typeof detail === 'object' && 'detailHeading' in detail) string(detail.detailHeading, 200)
   if (detail && typeof detail === 'object' && 'extraBlocks' in detail) {
     const extra = { blocks: detail.extraBlocks }
     validateNewsPayload(extra)

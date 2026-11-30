@@ -64,6 +64,7 @@ export interface NewsSidebarCta {
 }
 
 export interface NewsItem {
+  detailHeading?: string
   documentId?: string
   slug?: string
   seoTitle?: string
@@ -134,7 +135,7 @@ export const useNews = () => {
 
 // ฟิลด์หน้ารายละเอียดที่เก็บใน Strapi `detail` (รูปแบบเดียวกับ NewsItem ยกเว้นฟิลด์ตัวอย่าง)
 export type NewsDetail = Partial<Pick<NewsItem,
-  'subtitle' | 'extraBlocks' | 'coverGallery' | 'gallery' | 'aiSummary' | 'fullContent' | 'sectionTitles' | 'milestones' | 'services' |
+  'detailHeading' | 'subtitle' | 'extraBlocks' | 'coverGallery' | 'gallery' | 'aiSummary' | 'fullContent' | 'sectionTitles' | 'milestones' | 'services' |
   'partnerships' | 'flowcharts' | 'certifier' | 'author' | 'rating' | 'likes' | 'sidebarCta'
 >> & { managedContent?: boolean }
 
@@ -225,6 +226,7 @@ export const mergeStrapiNews = (
     documentId: strapiItem.documentId, slug: strapiItem.slug, seoTitle: strapiItem.seoTitle, seoDescription: strapiItem.seoDescription, blocks: strapiItem.blocks,
     id: staticItem ? staticItem.id : (strapiItem.id ?? fallbackId),
     title: strapiItem.title || staticItem?.title || '',
+    detailHeading: typeof detail.detailHeading === 'string' ? detail.detailHeading : '',
     subtitle: pick('subtitle'),
     category: strapiItem.category || fallback?.category || '',
     date: strapiItem.date || fallback?.date || '',
