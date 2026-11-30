@@ -300,7 +300,7 @@ watch(activeProductsList, items => {
 }, { immediate: true })
 
 
-const itemsPerPage = 6
+const itemsPerPage = 12
 const {
   activeCategory,
   filteredItems: filteredProducts,
