@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { mergePublishedNews, newsPath, useNews } from '~/composables/useNews'
-import { useLiveRefresh } from '~/composables/useLiveRefresh'
+import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 
 const route = useRoute()
 const { newsList } = useNews()
 const { getNewsArticles } = useStrapiContent()
-const { data: published, refresh } = await useAsyncData('published-news-detail', getNewsArticles)
+const published = await useStablePublishedData('published-news-detail', getNewsArticles)
 const strapiUrl = useRuntimeConfig().public.strapiUrl as string
 const catalog = computed(() => mergePublishedNews(published.value || [], newsList, strapiUrl, true))
 const article = computed(() => {
@@ -18,7 +18,6 @@ const article = computed(() => {
 const index = computed(() => catalog.value.findIndex(item => item === article.value))
 const previous = computed(() => index.value > 0 ? catalog.value[index.value - 1] : undefined)
 const next = computed(() => index.value >= 0 ? catalog.value[index.value + 1] : undefined)
-useLiveRefresh(async () => { await refresh() })
 
 useSeoMeta({
   title: () => article.value?.seoTitle || (article.value ? article.value.title + ' | IGENCO' : 'ข่าวสารและกิจกรรม | IGENCO'),

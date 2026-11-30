@@ -6,6 +6,11 @@ definePageMeta({ layout: false })
 useSeoMeta({ robots: 'noindex, nofollow' })
 
 const product = ref<StrapiProductItem>()
+const { getProducts } = useStrapiContent()
+const { data: catalog, execute: loadCatalog } = useAsyncData('product-preview-catalog', async () => (await getProducts()) || [], { immediate: false })
+watch(() => Boolean(product.value), active => {
+  if (active) void loadCatalog()
+})
 function receive(event: MessageEvent) {
   if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'igenco-product-preview') return
   product.value = event.data.product
@@ -19,5 +24,5 @@ onBeforeUnmount(() => window.removeEventListener('message', receive))
 </script>
 
 <template>
-  <ProductDetailTemplate v-if="product" :product="product" preview />
+  <ProductArticleDetail v-if="product" :product="product" :catalog="catalog || []" preview />
 </template>

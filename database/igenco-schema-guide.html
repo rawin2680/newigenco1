@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือฐานข้อมูล IGENCO / Database Guide</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#191b20;color:#eff3f8;font:16px/1.65 system-ui,sans-serif}
+  main{max-width:1080px;margin:auto;padding:38px 20px 60px}
+  h1,h2,h3{line-height:1.25}
+  h1{font-size:clamp(30px,5vw,48px);margin-bottom:8px}
+  h2{margin:0 0 12px}
+  h3{margin:0}
+  section{margin-top:26px;padding:clamp(16px,3vw,28px);border:1px solid #46535f;border-radius:12px;background:#22262d}
+  a{color:#90dcff}
+  a:focus-visible{outline:2px solid #f7bc79;outline-offset:3px}
+  code{color:#ffd39e;overflow-wrap:anywhere}
+  p{margin:8px 0 14px}
+  .english{color:#bfcddc}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;list-style:none;padding:0}
+  .step{padding:8px 12px;border:1px solid #537568;border-radius:8px;background:#23352f}
+  .arrow{color:#93e1ba;font-weight:bold}
+  figure{margin:20px 0}
+  img{display:block;width:100%;height:auto;border:1px solid #46535f;border-radius:8px}
+  figcaption{margin-top:8px}
+  li{margin:8px 0}
+  dt{font-weight:700;margin-top:12px}
+  dd{margin-left:0}
+  details{margin:16px 0}
+  summary{cursor:pointer;font-weight:700}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;margin:10px 0}
+  th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid #46535f}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>เข้าใจฐานข้อมูล IGENCO</h1>
+  <p class="english" lang="en">IGENCO Database Guide</p>
+  <p>ลองตามข่าวหนึ่งรายการ ตั้งแต่พนักงานสร้างข่าวไปจนถึงคนอ่านเห็นข่าวบนเว็บ เรื่องเดียวกันนี้อธิบายได้สามแบบ โดยแต่ละแบบตอบคำถามคนละข้อ</p>
+  <p class="english" lang="en">Follow one news article from editing to publication. Each view answers a different question.</p>
+  <nav aria-label="สารบัญ"><a href="#schema">เก็บที่ไหน / Schema</a> · <a href="#workflow">กดอะไร / Workflow</a> · <a href="#flow">ข้อมูลไปไหน / Data Flow</a> · <a href="#products">ข้อมูลสินค้า / Product Data</a></nav>
+</header>
+<section id="schema">
+  <h2>เก็บข้อมูลที่ไหน / Database Schema</h2>
+  <p><strong>ตัวอย่าง</strong> ตาราง <code>news_articles</code> เก็บชื่อและเนื้อหาข่าว ส่วนรหัส <code>created_by_id</code> ใช้อ้างถึงบัญชีผู้สร้างใน <code>admin_users</code> หัวลูกศรใน ERD ชี้จากคอลัมน์อ้างอิงไปยังคอลัมน์ปลายทาง</p>
+  <p class="english" lang="en">The <code>news_articles</code> table stores news titles and content. Its <code>created_by_id</code> refers to the creator’s account in <code>admin_users</code>. The ERD arrow points from the referencing column to the referenced column.</p>
+  <figure>
+    <a href="igenco-schema-interactive.html"><img src="igenco-schema-diagram.svg" width="1276" height="1250" alt="กล่องตารางหลักหกตารางและลูกศรสี่เส้น พร้อมคำอธิบายภาษาไทย"></a>
+    <figcaption>ภาพย่อ 6 ตาราง / 6-table overview · <a href="igenco-schema-interactive.html">เปิดแล้วคลิกเส้นให้ค้าง / Select a relationship</a></figcaption>
+  </figure>
+  <p><strong>รูปปก / Cover image</strong> ตาราง <code>files</code> เก็บข้อมูลไฟล์ เช่น ชื่อและ URL ส่วน <code>files_related_mph</code> ระบุว่าไฟล์ใช้กับรายการใดและช่องไหน คอลัมน์ <code>file_id</code> เชื่อมไปยัง <code>files.id</code> ส่วน <code>related_type</code>, <code>related_id</code> และ <code>field</code> ช่วยให้ Strapi ระบุว่าไฟล์นี้เป็นรูปปกของข่าวหรือใช้กับข้อมูลประเภทอื่น</p>
+  <p class="english" lang="en">The <code>files</code> table stores file metadata. Strapi uses <code>files_related_mph</code> to associate files with a record and field. <code>file_id</code> is a database foreign key. Strapi resolves the associated record using its type and ID.</p>
+</section>
+<section id="workflow">
+  <h2>พนักงานต้องกดอะไร / Workflow</h2>
+  <ol>
+    <li>เปิด IGENCO Admin แล้วเพิ่มข่าว กรอกชื่อ เนื้อหา และเลือกรูปปกถ้ามี<br><span class="english" lang="en">Open IGENCO Admin, create an article, and enter its title, content, and optional cover image.</span></li>
+    <li>กด <strong>บันทึกฉบับร่าง</strong> เพื่อเก็บไว้ตรวจหรือแก้ต่อ ข่าวร่างใหม่ยังไม่ขึ้นเว็บ<br><span class="english" lang="en">Save a draft for review or further editing. A new draft stays out of the public feed.</span></li>
+    <li>ผู้มีสิทธิ์กด <strong>บันทึกและเผยแพร่</strong> หน้าเว็บจึงอ่านฉบับที่เผยแพร่ได้<br><span class="english" lang="en">An authorized user publishes the article. The public site can then read the published version.</span></li>
+  </ol>
+</section>
+<section id="flow">
+  <h2>ข้อมูลเดินทางไปไหน / Data Flow</h2>
+  <h3>ตอนพนักงานบันทึก / When staff save</h3>
+  <div class="flow"><span class="step">IGENCO Admin</span><span class="arrow">→</span><span class="step">Nuxt Admin API</span><span class="arrow">→</span><span class="step">Strapi Content Manager</span><span class="arrow">→</span><span class="step">ฐานข้อมูล / Database</span></div>
+  <h3>ตอนคนอ่านเปิดเว็บ / When visitors open the site</h3>
+  <div class="flow"><span class="step">เว็บไซต์ Vercel ขอข่าว / Vercel requests news</span><span class="arrow">→</span><span class="step">Strapi <code>/api/news-articles</code></span></div>
+  <div class="flow"><span class="step">Strapi ส่งฉบับเผยแพร่ / Strapi returns published articles</span><span class="arrow">→</span><span class="step">หน้าเว็บแสดงข่าว / Site displays articles</span></div>
+  <p>จากการตรวจระบบ <code>localhost:3000/admin</code> เชื่อม Strapi ในเครื่อง ส่วนเว็บไซต์และหน้าแอดมินบน Vercel เชื่อม Strapi บน Railway จึงเห็นข่าวคนละชุดได้ ผังตารางอ้างอิง PostgreSQL ในเครื่อง ส่วนฐานข้อมูลฝั่ง Railway ยังรอยืนยันรายละเอียด</p>
+  <p class="english" lang="en">Local Admin uses local Strapi. The Vercel site and Admin use Strapi on Railway. These environments can show different articles. The table diagram is based on the local PostgreSQL schema. The Railway database instance remains unverified.</p>
+</section>
+<section id="products">
+  <h2>ข้อมูลสินค้า / Product Data</h2>
+  <p>ใช้ i-SmartSoft เป็นตัวอย่าง ตอนเปิดแก้ไขในแอดมิน แท็บการ์ดแคตตาล็อกและแท็บหน้ารายละเอียดแก้ข้อมูลคนละช่องของสินค้ารายการเดียวกันในตาราง <code>products</code></p>
+  <p class="english" lang="en">The catalog and detail tabs edit different fields of the same product in the <code>products</code> table.</p>
+  <dl>
+    <dt>ชื่อและคำอธิบายบนการ์ด / Catalog name and summary</dt><dd><code>name</code> เก็บชื่อสินค้า และ <code>short_desc</code> เก็บคำอธิบายย่อบนการ์ด</dd>
+    <dt>ชื่อใน URL / URL slug</dt><dd><code>slug</code> ระบุหน้าสินค้า เช่น <code>i-smartsoft</code> ใช้ใน <code>/products/i-smartsoft</code></dd>
+    <dt>เนื้อหาหน้ารายละเอียด / Detail content</dt><dd><code>blocks</code> เก็บชื่อหน้ารายละเอียด หัวข้อ ข้อความ และรูปเรียงตามลำดับที่กำหนดในแอดมิน</dd>
+    <dt>รูปการ์ดสินค้า / Catalog image</dt><dd>รูปที่เลือกจากคลังสื่อเชื่อมผ่าน <code>files_related_mph.file_id</code> ไปที่ <code>files.id</code> ส่วน <code>fallback_image_url</code> ใช้เก็บที่อยู่รูปสำรอง</dd>
+    <dt>สถานะเผยแพร่ / Publication state</dt><dd><code>document_id</code> ใช้อ้างถึงสินค้าเดียวกันระหว่างฉบับร่างและฉบับเผยแพร่ เว็บไซต์ขอเฉพาะฉบับเผยแพร่จาก Strapi</dd>
+  </dl>
+  <div class="flow"><span class="step">IGENCO Admin</span><span class="arrow">→</span><span class="step">Strapi บน Railway / Strapi on Railway</span><span class="arrow">→</span><span class="step">เว็บบน Vercel อ่านฉบับเผยแพร่ / Vercel reads the published version</span></div>
+  <p>ตรวจจาก API สาธารณะหลังการกู้ข้อมูลแล้ว พบสินค้าเผยแพร่ 11 รายการและบล็อกรายละเอียดรวม 149 บล็อก ตัวเลขนี้เป็นผลตรวจ ณ เวลานั้น ส่วนผัง 48 ตารางด้านล่างมาจาก SQL ที่ส่งออกจาก PostgreSQL ในเครื่อง</p>
+  <p class="english" lang="en">A post-restoration API check found 11 published products and 149 detail blocks. The 48-table diagram comes from a local PostgreSQL export.</p>
+  <details>
+    <summary>ความหมายของทั้ง 21 คอลัมน์ในตารางสินค้า / All product columns</summary>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">คอลัมน์ / Column</th><th scope="col">ชนิด / Type</th><th scope="col">เก็บอะไร / Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>integer</td><td>รหัสประจำแถว · Primary key</td></tr>
+        <tr><td><code>document_id</code></td><td>varchar(255)</td><td>รหัสสินค้าเดียวกันข้ามฉบับร่างและเผยแพร่ · Strapi document ID</td></tr>
+        <tr><td><code>name</code></td><td>varchar(255)</td><td>ชื่อที่ใช้บนการ์ดสินค้า · Catalog name</td></tr>
+        <tr><td><code>slug</code></td><td>varchar(255)</td><td>ส่วนชื่อสินค้าใน URL · URL identifier</td></tr>
+        <tr><td><code>category</code></td><td>varchar(255)</td><td>หมวดที่ใช้กรองรายการสินค้า · Catalog category</td></tr>
+        <tr><td><code>badge</code></td><td>varchar(255)</td><td>ข้อความป้ายบนการ์ด · Card badge</td></tr>
+        <tr><td><code>short_desc</code></td><td>text</td><td>คำอธิบายย่อของสินค้า · Short description</td></tr>
+        <tr><td><code>full_details</code></td><td>text</td><td>คำอธิบายแบบยาวที่ใช้ได้เมื่อยังไม่มีบล็อก · Long-form description</td></tr>
+        <tr><td><code>features</code></td><td>jsonb</td><td>รายการคุณสมบัติสินค้า · Feature list</td></tr>
+        <tr><td><code>fallback_image_url</code></td><td>varchar(255)</td><td>ที่อยู่รูปสำรอง · Fallback image URL</td></tr>
+        <tr><td><code>detail_route</code></td><td>varchar(255)</td><td>เส้นทางรายละเอียดหรือลิงก์ที่บันทึกไว้ · Configured detail route</td></tr>
+        <tr><td><code>created_at</code></td><td>timestamp(6)</td><td>เวลาที่สร้างแถว · Creation time</td></tr>
+        <tr><td><code>updated_at</code></td><td>timestamp(6)</td><td>เวลาที่อัปเดตแถว · Last update time</td></tr>
+        <tr><td><code>published_at</code></td><td>timestamp(6)</td><td>เวลาที่บันทึกการเผยแพร่ · Publication time</td></tr>
+        <tr><td><code>created_by_id</code></td><td>integer</td><td>รหัสอ้างอิงบัญชีผู้สร้าง ถ้ามี · Creator account reference</td></tr>
+        <tr><td><code>updated_by_id</code></td><td>integer</td><td>รหัสอ้างอิงบัญชีผู้แก้ล่าสุด ถ้ามี · Editor account reference</td></tr>
+        <tr><td><code>locale</code></td><td>varchar(255)</td><td>รหัสภาษาของรายการเมื่อมีการใช้ · Content locale</td></tr>
+        <tr><td><code>sort_order</code></td><td>integer</td><td>ค่าที่ใช้จัดลำดับสินค้า · Catalog sort order</td></tr>
+        <tr><td><code>seo_title</code></td><td>varchar(255)</td><td>ชื่อหน้าที่ตั้งสำหรับผลค้นหา · SEO title</td></tr>
+        <tr><td><code>seo_description</code></td><td>text</td><td>คำอธิบายหน้าที่ตั้งสำหรับผลค้นหา · SEO description</td></tr>
+        <tr><td><code>blocks</code></td><td>jsonb</td><td>บล็อกเนื้อหาตามลำดับ เช่น หัวข้อ ข้อความ และรูป · Ordered detail blocks</td></tr>
+      </tbody>
+    </table></div>
+  </details>
+  <p><a href="igenco-schema-map.html#products">เปิดตารางสินค้า / Open the products table</a></p>
+</section>
+<section>
+  <h2>คำที่เจอบ่อย / Glossary</h2>
+  <dl>
+    <dt>ตาราง / Table</dt><dd>ชุดข้อมูลเรื่องเดียวกัน เช่น ตารางข่าว <span class="english" lang="en">· A collection of records about one subject.</span></dd>
+    <dt>แถว / Row และคอลัมน์ / Column</dt><dd>แถวคือรายการหนึ่งในตาราง คอลัมน์คือข้อมูลแต่ละช่อง เช่น ชื่อข่าว <span class="english" lang="en">· A row is one record. A column defines one field, such as a title.</span></dd>
+    <dt>คีย์หลัก / Primary Key (PK)</dt><dd>รหัสระบุแถว เช่น <code>id</code> <span class="english" lang="en">· Identifies a row.</span></dd>
+    <dt>คีย์อ้างอิง / Foreign Key (FK)</dt><dd>คอลัมน์ที่ฐานข้อมูลตรวจว่าอ้างถึงข้อมูลปลายทางได้ เช่น <code>created_by_id</code> <span class="english" lang="en">· A database constraint that enforces the reference.</span></dd>
+    <dt>รหัสเอกสาร / Document ID</dt><dd><code>documentId</code> ใช้เรียกข่าวเดียวกันใน Strapi ส่วน <code>id</code> ระบุแถวในฐานข้อมูล ฉบับร่างกับฉบับเผยแพร่อาจเป็นคนละแถวของเอกสารเดียวกัน <span class="english" lang="en">· Strapi identifies the document across versions, while the database ID identifies a particular row.</span></dd>
+  </dl>
+  <p><a href="igenco-schema-full.svg">ภาพ ERD ครบ 48 ตาราง / Full ERD</a> · <a href="igenco-schema-map.html">ค้นหาตารางและคอลัมน์ / Search tables and columns</a> · <a href="IGENCO_DATA_DICTIONARY.md">พจนานุกรมข้อมูล / Data Dictionary</a></p>
+</section>
+</main>
+</body>
+</html>

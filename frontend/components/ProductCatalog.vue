@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import {
   ArrowUpRight,
   Box,
@@ -21,7 +21,7 @@ import {
 import { useTheme } from '~/composables/useTheme'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { productPath } from '~/shared/productBlocks'
-import { useLiveRefresh, contentSignature } from '~/composables/useLiveRefresh'
+import { useStablePublishedData } from '~/composables/useStablePublishedData'
 
 const { showToast } = useTheme()
 const { getProducts } = useStrapiContent()
@@ -40,56 +40,6 @@ const inquiryButtonThemes: Record<string, string> = {
   '/products/i-realestate': 'bg-teal-700 text-white',
   '/products/ipos': 'bg-pink-700 text-white'
 }
-
-// โหลดสินค้าล่าสุดจาก Strapi และอัปเดตเฉพาะเมื่อข้อมูลเปลี่ยนจริง (Strapi ออฟไลน์ = ใช้สินค้าในโค้ด)
-let lastProductsSignature = ''
-const loadStrapiProducts = async () => {
-  const strapiProducts = await getProducts()
-  if (strapiProducts && strapiProducts.length > 0) {
-    const signature = contentSignature(strapiProducts)
-    if (signature === lastProductsSignature) return
-    lastProductsSignature = signature
-    const mapped = strapiProducts.map((sp, idx) => ({
-      id: sp.id || (2000 + idx),
-      title: sp.name,
-      category: sp.category,
-      desc: sp.shortDesc,
-      detailedDesc: sp.fullDetails || sp.shortDesc,
-      price: sp.badge || 'ENTERPRISE GRADE',
-      tags: sp.features?.slice(0, 4) || ['IGENCO Solution'],
-      specs: (sp.features || []).map((f, i) => ({ label: `คุณสมบัติ ${i + 1}`, value: f })),
-      image: sp.image,
-      accentColor: '#00C864',
-      glowColor: 'rgba(0, 200, 100, 0.25)',
-      icon: 'Box',
-      link: productPath(sp) || undefined
-    }))
-    const matchesProduct = (first: ProductItem, second: ProductItem) =>
-      first.title.trim() === second.title.trim() || Boolean(first.link && first.link === second.link)
-    // เรียงตามลำดับจาก Strapi (sortOrder ที่จัดในหน้าแอดมิน) ทั้งหมด
-    // แต่ยังใช้สีธีม/ลิงก์ของสินค้าที่กำหนดไว้ในโค้ด (ถ้าชื่อหรือลิงก์ตรงกัน) เพื่อคงหน้าตาการ์ดเดิม
-    const orderedProducts = mapped.map(product => {
-      const local = products.find(candidate => matchesProduct(product, candidate))
-      if (!local) return product
-      const theme = local.link && inquiryButtonThemes[local.link] ? local : product
-      return {
-        ...product,
-        // ลิงก์จาก Strapi มาก่อน (/products/<slug> หรือลิงก์ภายนอกที่ตั้งไว้) ถ้าไม่มีใช้ลิงก์เดิมในโค้ด
-        link: product.link || local.link,
-        image: local === finsoftProduct ? local.image : product.image,
-        accentColor: theme.accentColor,
-        glowColor: theme.glowColor
-      }
-    })
-    // สินค้าในโค้ดที่ไม่มีใน Strapi ต่อท้ายตามลำดับเดิม
-    const remainingStatic = products.filter(product => !mapped.some(cmsProduct => matchesProduct(product, cmsProduct)))
-    activeProductsList.value = [...orderedProducts, ...remainingStatic]
-  }
-}
-
-onMounted(loadStrapiProducts)
-// อัปเดตอัตโนมัติ: กลับมาที่แท็บ / ทุก 15 วินาที / ทันทีเมื่อหน้าแอดมินบันทึก
-useLiveRefresh(loadStrapiProducts)
 
 export interface ProductItem {
   id: number
@@ -322,9 +272,35 @@ const products: ProductItem[] = [
   }
 ]
 
-const activeProductsList = ref(products)
+const publishedProducts = await useStablePublishedData('home-published-products', getProducts)
+const catalogueThemes = new Map(products.map(product => [product.link, product]))
 
-const itemsPerPage = 6
+const activeProductsList = computed(() => {
+  const strapiProducts = publishedProducts.value
+  if (strapiProducts === null) return products
+  return strapiProducts.map((sp, idx) => ({
+    id: sp.id || (2000 + idx),
+    title: sp.name,
+    category: sp.category,
+    desc: sp.shortDesc,
+    detailedDesc: sp.fullDetails || sp.shortDesc,
+    price: sp.badge || 'ENTERPRISE GRADE',
+    tags: sp.features?.slice(0, 4) || ['IGENCO Solution'],
+    specs: (sp.features || []).map((f, i) => ({ label: `คุณสมบัติ ${i + 1}`, value: f })),
+    image: sp.image,
+    accentColor: catalogueThemes.get(productPath(sp))?.accentColor || '#00C864',
+    glowColor: catalogueThemes.get(productPath(sp))?.glowColor || 'rgba(0, 200, 100, 0.25)',
+    icon: 'Box',
+    link: productPath(sp) || undefined
+  }))
+})
+const productCategories = reactive([...categories])
+watch(activeProductsList, items => {
+  productCategories.splice(categories.length, Infinity, ...new Set(items.map(item => item.category).filter(category => category && !categories.includes(category))))
+}, { immediate: true })
+
+
+const itemsPerPage = 12
 const {
   activeCategory,
   filteredItems: filteredProducts,
@@ -334,7 +310,7 @@ const {
   selectCategory,
   prevPage,
   nextPage
-} = useSectionPagination(activeProductsList, categories, itemsPerPage, 'products', 'cat', 'productsPage')
+} = useSectionPagination(activeProductsList, productCategories, itemsPerPage, 'products', 'cat', 'productsPage')
 
 // Selected Product for Detail Modal
 const selectedProduct = ref<ProductItem | null>(null)
@@ -387,7 +363,7 @@ const inquireProduct = (title: string) => {
       <!-- Categories Filter Tabs (Liquid Glass Capsule Tray) -->
       <div class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-full spatial-glass border border-current/10 reveal-init reveal-right">
         <button
-          v-for="cat in categories"
+          v-for="cat in productCategories"
           :key="cat"
           type="button"
           :class="[

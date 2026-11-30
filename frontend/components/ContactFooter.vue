@@ -18,16 +18,28 @@ import {
 } from 'lucide-vue-next'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useTheme } from '~/composables/useTheme'
+import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
+import { productPath } from '~/shared/productBlocks'
 import { mergeContactPage, telDigits } from '~/shared/contactPage'
 
 // hideInquiry: ซ่อนส่วนแบบฟอร์มขอคำปรึกษาด้านบนของส่วนท้าย (ใช้ในหน้า /contact ซึ่งมีแบบฟอร์มของตัวเองแล้ว)
 defineProps<{ hideInquiry?: boolean }>()
 
-const { submitInquiry, getContactPage } = useStrapiContent()
+const { submitInquiry, getContactPage, getProducts } = useStrapiContent()
 // ที่อยู่และเบอร์โทร ใช้ข้อมูลเดียวกับหน้าติดต่อเรา (แก้ได้จากแอดมิน แท็บ "หน้าติดต่อเรา")
 const { data: fetchedContact, refresh: refreshContact } = await useAsyncData('contact-page-content', getContactPage)
 const contact = computed(() => fetchedContact.value || mergeContactPage(null))
+const products = await useStablePublishedData('footer-published-products', getProducts)
+const solutionLinks = computed(() => {
+  const links = new Map<string, string>()
+  for (const product of products.value || []) {
+    const path = productPath(product)
+    const name = product.name?.trim()
+    if (/^\/products\/[^/?#]+$/.test(path) && name && !links.has(path)) links.set(path, name)
+  }
+  return [...links].map(([path, name]) => ({ path, name }))
+})
 useLiveRefresh(async () => { await refreshContact() })
 const { showToast } = useTheme()
 
@@ -289,14 +301,14 @@ const scrollToTop = () => {
             </div>
           </div>
 
-          <!-- Column 2: Navigation Links (2.5 Cols) -->
+          <!-- Column 2: Navigation Links -->
           <div class="lg:col-span-2 space-y-4">
             <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88]">
               NAVIGATION // เมนูหลัก
             </h3>
             <ul class="space-y-2.5 text-sm text-slate-300">
               <li>
-                <NuxtLink to="/#top" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
+                <NuxtLink to="/" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
                   <span>หน้าแรก</span>
                 </NuxtLink>
@@ -308,7 +320,7 @@ const scrollToTop = () => {
                 </NuxtLink>
               </li>
               <li>
-                <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
+                <NuxtLink to="/about" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
                   <span>เกี่ยวกับเรา</span>
                 </NuxtLink>
@@ -337,50 +349,34 @@ const scrollToTop = () => {
                   <span>ตำแหน่งที่ตั้งสำนักงาน</span>
                 </NuxtLink>
               </li>
+              <li>
+                <NuxtLink to="/careers" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
+                  <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
+                  <span>สมัครงาน</span>
+                </NuxtLink>
+              </li>
+              <li>
+                <NuxtLink to="/privacy-policy" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
+                  <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
+                  <span>นโยบายความเป็นส่วนตัว</span>
+                </NuxtLink>
+              </li>
             </ul>
           </div>
 
-          <!-- Column 3: Solutions & Services (2.5 Cols) -->
-          <div class="lg:col-span-2 space-y-4">
+          <div v-if="solutionLinks.length" class="space-y-4 lg:col-span-3">
             <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88]">
               SOLUTIONS // ผลิตภัณฑ์
             </h3>
             <ul class="space-y-2.5 text-sm text-slate-300">
-              <li>
-                <NuxtLink to="/products/regist-ai" class="hover:text-[#00FF88] transition-colors">
-                  Regist.ai (ระบบลงทะเบียน & i-Queue)
-                </NuxtLink>
-              </li>
-              <li>
-                <NuxtLink to="/news/5" class="hover:text-[#00FF88] transition-colors">
-                  iSmartFlow (สำนักงานอิเล็กทรอนิกส์)
-                </NuxtLink>
-              </li>
-              <li>
-                <NuxtLink to="/news/3" class="hover:text-[#00FF88] transition-colors">
-                  I-SERFF (ระบบยื่นแบบ คปภ.)
-                </NuxtLink>
-              </li>
-              <li>
-                <NuxtLink to="/news/4" class="hover:text-[#00FF88] transition-colors">
-                  EFMS (ระบบเชื่อมต่อข้อมูล สคฝ.)
-                </NuxtLink>
-              </li>
-              <li>
-                <NuxtLink to="/#products" class="hover:text-[#00FF88] transition-colors">
-                  Enterprise Cloud & Data Lake
-                </NuxtLink>
-              </li>
-              <li>
-                <NuxtLink to="/#products" class="hover:text-[#00FF88] transition-colors">
-                  AI Analytics & Machine Learning
-                </NuxtLink>
+              <li v-for="item in solutionLinks" :key="item.path">
+                <NuxtLink :to="item.path" class="hover:text-[#00FF88] transition-colors">{{ item.name }}</NuxtLink>
               </li>
             </ul>
           </div>
 
-          <!-- Column 4: Contact & Location in Don Mueang (3.5 Cols) -->
-          <div class="lg:col-span-4 space-y-4">
+          <!-- Column 4: Contact & Location in Don Mueang -->
+          <div :class="solutionLinks.length ? 'lg:col-span-3' : 'lg:col-span-6'" class="space-y-4">
             <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88]">
               HEADQUARTERS // ที่ตั้งสำนักงาน
             </h3>

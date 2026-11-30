@@ -1,4 +1,6 @@
 import { activityDocumentMiddleware, loginLogMiddleware } from './utils/activityLog'
+import { restorePublishedProductDetails } from './restorePublishedProductDetails'
+import { restorePublishedNewsDetails } from './restorePublishedNewsDetails'
 
 const weddingApp = {
   name: 'iMme Application (บันทึกงานแต่ง)',
@@ -325,65 +327,68 @@ export default {
     // Import products that previously existed only in the frontend catalog.
     try {
       const catalogImport = strapi.store({ type: 'core', name: 'igenco', key: 'catalog-products-v1' })
-      if (await catalogImport.get()) return
+      if (!await catalogImport.get()) {
+        const products = strapi.documents('api::product.product')
+        const additions = [
+          {
+            name: 'i-FINSOFT – ERP',
+            slug: 'i-finsoft',
+            category: 'Enterprise Software',
+            shortDesc: 'โปรแกรมบริหารทรัพยากรองค์กร ครอบคลุมงบประมาณ บัญชี พัสดุ บุคลากร และเงินเดือน',
+            features: ['งบประมาณแบบมุ่งเน้นผลงาน', 'บัญชีการเงินและบัญชีต้นทุน', 'พัสดุและทะเบียนครุภัณฑ์', 'บุคลากรและเงินเดือน'],
+            fallbackImageUrl: '/images/products/i-finsoft-logo.png',
+            detailRoute: '/products/i-finsoft'
+          },
+          {
+            name: 'i-SmartSoft',
+            slug: 'i-smartsoft',
+            category: 'Enterprise Software',
+            shortDesc: 'โปรแกรมระบบบริหารสำนักงานอิเล็กทรอนิกส์ (e-Office)',
+            features: ['สารบรรณและเอกสารอิเล็กทรอนิกส์', 'ระบบประชุมและจองห้อง', 'ใบลาและงานสำนักงานผ่านเว็บ'],
+            fallbackImageUrl: '/images/products/i-smartsoft-mascot.png',
+            detailRoute: '/products/i-smartsoft'
+          },
+          {
+            name: 'i-SmartFlow',
+            slug: 'i-smartflow',
+            category: 'Enterprise Software',
+            shortDesc: 'เครื่องมือสำหรับออกแบบกระบวนการและกำหนดเส้นทางการทำงาน (Workflow)',
+            features: ['ออกแบบ Workflow แบบ Drag & Drop', 'แม่แบบและ eForm', 'Dashboard และการแจ้งเตือน'],
+            fallbackImageUrl: '/images/products/i-smartflow-logo.png',
+            detailRoute: '/products/i-smartflow'
+          },
+          {
+            name: 'i-RealEstate (ระบบบริหารธุรกิจอสังหาริมทรัพย์)',
+            slug: 'i-realestate',
+            category: 'E-Commerce',
+            shortDesc: 'ระบบบริหารจัดการงานขาย การจอง และข้อมูลโครงการอสังหาริมทรัพย์ ทั้งคอนโดมิเนียม โครงการบ้านจัดสรร และอาคารพาณิชย์',
+            features: ['แสดงผังโครงการและยูนิตว่าง', 'จองออนไลน์และจัดการสัญญา', 'ติดตามงวดผ่อนดาวน์และลูกค้า'],
+            fallbackImageUrl: '/images/products/i-realestate.svg'
+          },
+          {
+            name: 'iPOS (ระบบบริหารจุดขายและการจัดการร้านค้า)',
+            slug: 'ipos',
+            category: 'E-Commerce',
+            shortDesc: 'ระบบสำหรับธุรกิจค้าปลีก รองรับการขายหน้าร้าน ตัดสต็อกอัตโนมัติ และดูยอดขายได้ทุกที่',
+            features: ['ระบบขายหน้าร้าน', 'ตัดสต็อกอัตโนมัติ', 'รายงานยอดขายและสาขา'],
+            fallbackImageUrl: '/images/products/ipos.svg'
+          }
+        ]
 
-      const products = strapi.documents('api::product.product')
-      const additions = [
-        {
-          name: 'i-FINSOFT – ERP',
-          slug: 'i-finsoft',
-          category: 'Enterprise Software',
-          shortDesc: 'โปรแกรมบริหารทรัพยากรองค์กร ครอบคลุมงบประมาณ บัญชี พัสดุ บุคลากร และเงินเดือน',
-          features: ['งบประมาณแบบมุ่งเน้นผลงาน', 'บัญชีการเงินและบัญชีต้นทุน', 'พัสดุและทะเบียนครุภัณฑ์', 'บุคลากรและเงินเดือน'],
-          fallbackImageUrl: '/images/products/i-finsoft-logo.png',
-          detailRoute: '/products/i-finsoft'
-        },
-        {
-          name: 'i-SmartSoft',
-          slug: 'i-smartsoft',
-          category: 'Enterprise Software',
-          shortDesc: 'โปรแกรมระบบบริหารสำนักงานอิเล็กทรอนิกส์ (e-Office)',
-          features: ['สารบรรณและเอกสารอิเล็กทรอนิกส์', 'ระบบประชุมและจองห้อง', 'ใบลาและงานสำนักงานผ่านเว็บ'],
-          fallbackImageUrl: '/images/products/i-smartsoft-mascot.png',
-          detailRoute: '/products/i-smartsoft'
-        },
-        {
-          name: 'i-SmartFlow',
-          slug: 'i-smartflow',
-          category: 'Enterprise Software',
-          shortDesc: 'เครื่องมือสำหรับออกแบบกระบวนการและกำหนดเส้นทางการทำงาน (Workflow)',
-          features: ['ออกแบบ Workflow แบบ Drag & Drop', 'แม่แบบและ eForm', 'Dashboard และการแจ้งเตือน'],
-          fallbackImageUrl: '/images/products/i-smartflow-logo.png',
-          detailRoute: '/products/i-smartflow'
-        },
-        {
-          name: 'i-RealEstate (ระบบบริหารธุรกิจอสังหาริมทรัพย์)',
-          slug: 'i-realestate',
-          category: 'E-Commerce',
-          shortDesc: 'ระบบบริหารจัดการงานขาย การจอง และข้อมูลโครงการอสังหาริมทรัพย์ ทั้งคอนโดมิเนียม โครงการบ้านจัดสรร และอาคารพาณิชย์',
-          features: ['แสดงผังโครงการและยูนิตว่าง', 'จองออนไลน์และจัดการสัญญา', 'ติดตามงวดผ่อนดาวน์และลูกค้า'],
-          fallbackImageUrl: '/images/products/i-realestate.svg'
-        },
-        {
-          name: 'iPOS (ระบบบริหารจุดขายและการจัดการร้านค้า)',
-          slug: 'ipos',
-          category: 'E-Commerce',
-          shortDesc: 'ระบบสำหรับธุรกิจค้าปลีก รองรับการขายหน้าร้าน ตัดสต็อกอัตโนมัติ และดูยอดขายได้ทุกที่',
-          features: ['ระบบขายหน้าร้าน', 'ตัดสต็อกอัตโนมัติ', 'รายงานยอดขายและสาขา'],
-          fallbackImageUrl: '/images/products/ipos.svg'
+        for (const product of additions) {
+          const existing = await products.findFirst({
+            filters: { $or: [{ slug: product.slug }, { name: product.name }] }
+          })
+          if (!existing) await products.create({ data: product, status: 'published' })
         }
-      ]
 
-      for (const product of additions) {
-        const existing = await products.findFirst({
-          filters: { $or: [{ slug: product.slug }, { name: product.name }] }
-        })
-        if (!existing) await products.create({ data: product, status: 'published' })
+        await catalogImport.set({ value: true })
       }
-
-      await catalogImport.set({ value: true })
     } catch (err) {
       console.warn('[IGENCO STRAPI] Catalog import skipped:', err)
     }
+
+    await restorePublishedProductDetails(strapi)
+    await restorePublishedNewsDetails(strapi)
   }
 }

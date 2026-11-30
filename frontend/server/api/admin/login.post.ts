@@ -1,4 +1,4 @@
-import { defineEventHandler, readBody, setCookie, createError } from 'h3'
+import { defineEventHandler, getRequestProtocol, readBody, setCookie, createError } from 'h3'
 import { ADMIN_COOKIE_NAME, getStrapiBaseUrl, adminHeaders } from '../../utils/strapiAdmin'
 
 export default defineEventHandler(async (event) => {
@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
 
     setCookie(event, ADMIN_COOKIE_NAME, res.data.token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: process.env.VERCEL === '1' || getRequestProtocol(event) === 'https',
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24 * 7 // 7 days
@@ -56,7 +56,7 @@ export default defineEventHandler(async (event) => {
     }
     throw createError({
       statusCode: 503,
-      statusMessage: `ไม่สามารถเชื่อมต่อหลังบ้าน Strapi (${strapiUrl}) ได้ — หากใช้งานบน Vercel กรุณา Deploy Strapi ขึ้น Cloud และตั้งค่า NUXT_PUBLIC_STRAPI_URL`
+      statusMessage: 'ไม่สามารถเชื่อมต่อระบบจัดการเนื้อหาได้ กรุณาลองใหม่หรือติดต่อผู้ดูแลระบบ'
     })
   }
 })

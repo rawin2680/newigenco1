@@ -1,0 +1,2560 @@
+[
+  {
+    "slug": "hr-ai",
+    "blocks": [
+      {
+        "id": "hr-ai-content-1",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "HR.ai (ระบบบริหารทรัพยากรมนุษย์อัจฉริยะ)",
+          "accent": "#16723d",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "hero",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-2",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "โลโก้ HR.ai",
+              "url": "/images/products/hr-ai-logo.png",
+              "caption": ""
+            },
+            {
+              "alt": "ภาพรวม HRM, HRD และ OD",
+              "url": "/images/products/hr-ai-office-banner.jpg",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-3",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ระบบบริหารทรัพยากรมนุษย์อัจฉริยะ",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-4",
+        "data": {
+          "url": "",
+          "text": "HR.ai ครอบคลุมงานบริหารบุคคล (HRM) งานพัฒนาบุคลากร (HRD) และงานพัฒนาองค์กร (OD) ช่วยรวมข้อมูลให้เป็นระบบ ลดขั้นตอนการทำงาน และให้ผู้บริหารเข้าถึงข้อมูลประกอบการตัดสินใจ\n\nระบบทำงานผ่านเว็บเบราว์เซอร์บนเครือข่าย Intranet หรือ Internet รองรับคอมพิวเตอร์ โน้ตบุ๊ก และสมาร์ทโฟน พร้อมรองรับการเชื่อมต่อ Active Directory สำหรับ Single Sign-on\n\n[เข้าสู่เว็บไซต์ HR.ai](https://www.hraicloud.com/)",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-5",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "รางวัล The Winner ในงาน OIIO 2019",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-6",
+        "data": {
+          "url": "",
+          "text": "ระบบบริหารทรัพยากรมนุษย์ของบริษัท ไอเจนโก้ จำกัด ได้รับรางวัล The Winner ในงาน OIIO Thailand Techland 2019",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-7",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "รางวัล OIIO Thailand Techland 2019",
+              "url": "/images/products/hr-ai-award-trophy.jpg",
+              "caption": ""
+            },
+            {
+              "alt": "ภาพการรับรางวัล",
+              "url": "/images/products/hr-ai-award-ceremony.jpg",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-8",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ระบบให้บริการข้อมูลสารสนเทศ (EIS)",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-9",
+        "data": {
+          "url": "",
+          "text": "- หน้าแรกแสดงโครงสร้างองค์กร ทำเนียบผู้บริหารและบุคลากร และข่าวประชาสัมพันธ์\n- บริการตนเองสำหรับพนักงาน (ESS) และผู้จัดการ (MSS)\n- แดชบอร์ด e-MIS สำหรับสถิติ เช่น อัตราการคงอยู่ การลาออก ตำแหน่งว่าง ค่าตอบแทน ล่วงเวลา การขาดงาน การฝึกอบรม และผล KPI\n- ระบบอนุมัติและติดตามเอกสาร (e-Workflow) พร้อมแจ้งเตือนรายการรออนุมัติ\n- กระดานข่าว (e-Webboard) สำหรับแชร์ความรู้และสร้างชุมชนนักปฏิบัติ",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-10",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ระบบบริหารงานบุคคล (HRM)",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-11",
+        "data": {
+          "url": "",
+          "text": "- ทะเบียนประวัติพนักงานและบริหารอัตรากำลัง\n- สรรหาภายในและภายนอก บรรจุและแต่งตั้ง\n- ลงเวลา เงินเดือน และค่าตอบแทน\n- สวัสดิการ สุขภาพและความปลอดภัย รวมถึงการเบิกค่ารักษาพยาบาล\n- ระเบียบวินัย การลาออก และการเกษียณ",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-12",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ระบบพัฒนาบุคลากร (HRD)",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-13",
+        "data": {
+          "url": "",
+          "text": "- ฝึกอบรมและพัฒนาบุคลากร พร้อมแผนพัฒนารายบุคคล (IDP) และ Talent Management\n- ประเมินและวัดผล KPI\n- ประเมินศักยภาพและพฤติกรรม (Competencies Evaluation)",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-14",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ระบบพัฒนาองค์กร (OD)",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-15",
+        "data": {
+          "url": "",
+          "text": "- บันทึกโครงสร้างองค์กรและตำแหน่งงาน\n- บันทึกลักษณะงาน หน้าที่ และความรับผิดชอบ (Job Description)\n- เก็บข้อมูลพื้นฐานเชิงนโยบาย",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-16",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ระบบจัดการความรู้ (KM)",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-17",
+        "data": {
+          "url": "",
+          "text": "ใช้กระดานข่าวเพื่อแลกเปลี่ยนความรู้และสนับสนุนชุมชนนักปฏิบัติภายในองค์กร",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-18",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ข้อมูลเพิ่มเติมและนัดสาธิต",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-19",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "โบรชัวร์ระบบ HR.ai",
+              "url": "/images/products/hr-ai-brochure.png",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "hr-ai-content-20",
+        "data": {
+          "url": "",
+          "text": "[เปิดโบรชัวร์ HR.ai](/images/products/hr-ai-brochure.png)\n\nสอบถามเพิ่มเติมหรือนัดสาธิตกับคุณทวีวัตร โทร. [081-752-9549](tel:0817529549)",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      }
+    ]
+  },
+  {
+    "slug": "i-finsoft",
+    "blocks": [
+      {
+        "id": "ifinsoft-content-1",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "i-FINSOFT – ERP",
+          "accent": "#b91c1c",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "hero",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-2",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "โปรแกรมเพื่อการบริหารทรัพยากรขององค์กร",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-3",
+        "data": {
+          "url": "",
+          "text": "**Enterprise Resource Planning (i-FINSOFT – ERP)**\n\ni-FINSOFT ช่วยให้หน่วยงานราชการและองค์กรเอกชนบริหารทรัพยากร จัดทำรายงาน และนำผลวิเคราะห์ไปใช้วางแผนได้ ระบบงานรองรับทั้งการทำงานแยกกันและการเชื่อมโยงแลกเปลี่ยนข้อมูลระหว่างระบบ",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-4",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "โลโก้ i-FINSOFT – ERP",
+              "url": "/images/products/i-finsoft-logo.png",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-5",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ระบบวางแผนงบประมาณแบบมุ่งเน้นผลงาน",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-6",
+        "data": {
+          "url": "",
+          "text": "Performance-Based Budgeting System\n\nรองรับการวางแผนวงเงินงบประมาณทั้งด้านรับและจ่าย ตั้งแต่ระดับหน่วยงาน งบประมาณ แผนงาน ผลผลิต งานหรือโครงการ ไปจนถึงการบริหาร ติดตาม และควบคุมการดำเนินงานตามแผน",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-7",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ระบบบัญชีการเงินและระบบบัญชีต้นทุน",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-8",
+        "data": {
+          "url": "",
+          "text": "Financial Accounting System\n\nครอบคลุมการเงินรับ การเงินจ่าย บัญชีแยกประเภท บัญชีเจ้าหนี้ และบัญชีลูกหนี้ เชื่อมข้อมูลตั้งแต่การตั้งหนี้ถึงการชำระเงิน และตั้งลูกหนี้ถึงการรับชำระเงิน ระบบสามารถสร้างรายการบัญชีอัตโนมัติเข้าบัญชีแยกประเภท พร้อมจัดทำรายงานและวิเคราะห์งบการเงินแยกตามหน่วยงาน แผนงบประมาณ ผลผลิต โครงการ และกิจกรรม",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-9",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ระบบบริหารงานพัสดุและทะเบียนครุภัณฑ์",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-10",
+        "data": {
+          "url": "",
+          "text": "Procurement and Fixed Asset Management System\n\nครอบคลุมการจัดซื้อจัดจ้าง พัสดุคงคลัง ทะเบียนครุภัณฑ์ การจำหน่ายครุภัณฑ์ และการตรวจนับพัสดุ เชื่อมข้อมูลตั้งแต่ขอซื้อหรือขอจ้าง ออกใบสั่งซื้อหรือสั่งจ้าง จนถึงตรวจรับ ติดตามความเคลื่อนไหวของวัสดุคงคลังและเชื่อมโยงรายการกับบัญชีแยกประเภทตามที่กำหนดได้",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-11",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ระบบบริหารงานบุคลากรและเงินเดือน",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-12",
+        "data": {
+          "url": "",
+          "text": "Human Resource Management System\n\nบันทึกและเชื่อมโยงประวัติบุคลากรตั้งแต่ก่อนเริ่มงาน ระหว่างทำงาน จนถึงออกจากงาน พร้อมรองรับงานเงินเดือนและการให้บริการข้อมูลของฝ่ายทรัพยากรมนุษย์ ผู้บังคับบัญชาดูข้อมูลพนักงานในสังกัดได้ และพนักงานปรับข้อมูลส่วนตัวที่ไม่ต้องใช้หลักฐานการเปลี่ยนแปลงได้",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-13",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "เอกสารและนัดสาธิตระบบ",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ifinsoft-content-14",
+        "data": {
+          "url": "",
+          "text": "[ดาวน์โหลดคุณสมบัติระบบ (PDF)](https://www.igenco.co.th/path/iFinSoft/IGENCO_iFinSoft_V1_0.pdf)\n\nติดต่อฝ่ายการตลาดและการขาย คุณภณิดาพร จูมมณี โทร. [09 6294 9236](tel:0962949236)",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      }
+    ]
+  },
+  {
+    "slug": "igenq",
+    "blocks": [
+      {
+        "id": "igenq-content-1",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "iGenQ (ระบบบริหารคิวอัจฉริยะ)",
+          "accent": "#0369a1",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "hero",
+        "visible": true
+      },
+      {
+        "id": "igenq-content-2",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "ภาพแนะนำระบบคิว iGenQ แบบ New Normal",
+              "url": "/images/products/igenq-poster-1.jpg",
+              "caption": ""
+            },
+            {
+              "alt": "ภาพประกอบระบบจัดการคิว iGenQ",
+              "url": "/images/products/igenq-poster-2.jpg",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "igenq-content-3",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "กดบัตรคิวแบบ New Normal",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "igenq-content-4",
+        "data": {
+          "url": "",
+          "text": "ผู้ใช้สแกน QR Code ของร้านหรือจุดบริการเพื่อกดบัตรคิวผ่านโทรศัพท์ได้ โดยไม่ต้องติดตั้งแอป สามารถดูสถานะคิวทางมือถือ และเมื่อเจ้าหน้าที่เรียกคิว ระบบจะแสดงผลบนหน้าจอที่จุดบริการ",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "igenq-content-5",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ข้อดีของระบบบริหารคิว iGenQ",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "igenq-content-6",
+        "data": {
+          "url": "",
+          "text": "- ระบบทำงานบน Cloud Hosting จึงไม่ต้องซื้อเซิร์ฟเวอร์สำหรับติดตั้งที่หน้างาน\n- เพิ่มจุดบริการ (Counter Service) ตามการใช้งานได้\n- แสดงผลคิวบน Google TV หรือ Android TV ผ่าน Wi-Fi\n- สร้างแบบประเมินความพึงพอใจแยกตามจุดบริการได้\n- เจ้าหน้าที่สามารถเรียกคิวผ่านมือถือ Tablet, PC หรือ Notebook และดูคิวปัจจุบันกับคิวที่รออยู่ได้",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "igenq-content-7",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ผลงานการใช้งาน",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "igenq-content-8",
+        "data": {
+          "url": "",
+          "text": "- ที่ทำการปกครองอำเภอเขาคิชฌกูฏ\n- บริษัท เพอร์เฟค คอมพาเนียน กรุ๊ป จำกัด (PCG)\n- ศูนย์บริการภาครัฐจังหวัดจันทบุรี (CGSC)\n- โรงพยาบาลซีจีเอช (CGH Hospital)\n\n[ดูผลงานและความสำเร็จของ iGenQ](/products/igenq-portfolio)",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "igenq-source-1",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "วิดีโอแนะนำและคู่มือการใช้งาน",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "igenq-source-2",
+        "data": {
+          "url": "",
+          "text": "[ดูวิดีโอแนะนำระบบคิว iGenQ](https://www.youtube.com/watch?v=sR7L1oThLOA)\n\n[เปิดคู่มือการใช้งาน](https://igenq.com/index.php/iuser-manual) สำหรับลูกค้าและพนักงานขาย · [คำถามเกี่ยวกับการใช้งานระบบคิว](https://igenq.com/index.php/contact-us-igenq/?id=9&option=com_content&view=article)",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "igenq-source-3",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "แพ็กเกจและรูปแบบติดตั้ง",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "igenq-source-4",
+        "data": {
+          "url": "",
+          "text": "- **Cloud S** เหมาะกับร้านขนาดเล็ก มี 1 ห้องคิวและ 1 จุดบริการ\n- **Cloud M** เหมาะกับคลินิกหรือร้านอาหาร มี 1 ห้องคิวและ 3 จุดบริการ\n- **Cloud L** เหมาะกับองค์กรที่มีหลายจุดบริการ รองรับสูงสุด 10 จุดบริการและ 10 บัญชีผู้ใช้\n- **On-Premise** สำหรับองค์กรที่ต้องการติดตั้งและปรับระบบตามขอบเขตงาน ติดต่อทีมงานเพื่อประเมินรายละเอียด\n\n[ดูราคาและเงื่อนไขแพ็กเกจ](https://igenq.com/index.php/plans-and-pricing-igenq) · [ดาวน์โหลดข้อเสนอและคุณสมบัติระบบ](https://igenq.com/images/brochure/Proposal_iGenQ.pdf)",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "igenq-source-5",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "เอกสารและเข้าสู่ระบบ",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "igenq-source-6",
+        "data": {
+          "url": "",
+          "text": "[หนังสือรับรองผลงานจากสำนักงานจังหวัดจันทบุรี](/images/products/igenq-cert-chanthaburi.jpg) · [เอกสารลิขสิทธิ์](https://drive.google.com/file/d/1gGA7notTLil-SHNMrnYROxBZka0dfM8B/view) · [เข้าสู่ระบบคิว iGenQ](https://app.igenq.com/igenq-client/index.php) · [ติดต่อทีมงาน](https://igenq.com/index.php/contact-us-igenq)",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "igenq-content-9",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ข้อมูลเพิ่มเติมและติดต่อทีมงาน",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "igenq-content-10",
+        "data": {
+          "url": "",
+          "text": "[เว็บไซต์ iGenQ](https://igenq.com/) · [เอกสารแนะนำระบบ](https://drive.google.com/file/d/1gGA7notTLil-SHNMrnYROxBZka0dfM8B/view?usp=sharing)\n\nโทร. [02-532-5151](tel:025325151) หรือ [02-532-5160](tel:025325160)\nLINE ID: thaweewat_wee\nอีเมล i-regist@igenco.co.th",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      }
+    ]
+  },
+  {
+    "slug": "imme-application",
+    "blocks": [
+      {
+        "id": "imme-content-1",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "iMme Application (บันทึกงานแต่ง)",
+          "accent": "#c2410c",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "hero",
+        "visible": true
+      },
+      {
+        "id": "imme-content-2",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "iMme (i Merry, Merry me) คืออะไร?",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "imme-content-3",
+        "data": {
+          "url": "",
+          "text": "iMme เป็นแอปสำหรับคู่รักที่กำลังเตรียมงานแต่ง ช่วยจัดการเรื่องที่ต้องทำ เช่น ค้นหาสถานที่ ส่งบัตรเชิญ ประเมินจำนวนแขก และแจ้งเตือนกำหนดการ\n\nแอปยังใช้เก็บความทรงจำตั้งแต่เริ่มวางแผนไปจนถึงวันแต่งงาน ทั้งความรู้สึกของคู่บ่าวสาว บรรยากาศงาน และคำอวยพรจากแขก เพื่อกลับมาเปิดดูภายหลังได้",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "imme-content-4",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ค้นหาสถานที่และจัดการรายชื่อแขก",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "imme-content-5",
+        "data": {
+          "url": "",
+          "text": "- ค้นหาสถานที่จัดงานโดยกำหนดจุดและรัศมีเป็นกิโลเมตร\n- ส่งบัตรเชิญพร้อมวันและสถานที่จัดงาน\n- ให้แขกยืนยันการเข้าร่วมและระบุจำนวนผู้ติดตาม เพื่อประเมินจำนวนผู้ร่วมงาน\n- ใช้ข้อมูลตอบรับเพื่อจัดโต๊ะและที่นั่ง เช่น งานที่จัดเลี้ยงแบบโต๊ะจีน",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "imme-content-6",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "แจ้งเตือนกำหนดการ",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "imme-content-7",
+        "data": {
+          "url": "",
+          "text": "แจ้งเตือนกำหนดการสำหรับคู่บ่าวสาวและผู้ร่วมงาน พร้อมระบบเตือนความทรงจำให้กลับมาเปิดดูภายหลัง",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "imme-content-8",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "เก็บรูปและคำอวยพรจากแขก",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "imme-content-9",
+        "data": {
+          "url": "",
+          "text": "แขกสามารถถ่ายและอัปโหลดรูป เขียนคำอวยพร กดถูกใจ และแสดงความคิดเห็นได้ รูปที่ส่งสามารถแสดงผ่านเว็บไซต์บนโปรเจกเตอร์ระหว่างงาน และนำจำนวนการกดถูกใจไปใช้กับกิจกรรมมอบรางวัลได้",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      }
+    ]
+  },
+  {
+    "slug": "ipos",
+    "blocks": [
+      {
+        "id": "ipos-content-1",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "iPOS ตอบโจทย์การบริหารจัดการคุณได้อย่างไร?",
+          "accent": "#be185d",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "hero",
+        "visible": true
+      },
+      {
+        "id": "ipos-content-2",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "ภาพรวมการทำงานของ iPOS",
+              "url": "/images/products/ipos-overview.png",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "ipos-content-3",
+        "data": {
+          "url": "",
+          "text": "iPOS เป็นระบบบริหารจุดขายและร้านค้ารูปแบบ Web Application ใช้งานผ่านเว็บเบราว์เซอร์ เช่น Chrome หรือ Firefox และจัดเก็บข้อมูลออนไลน์บน Cloud จึงเข้าถึงงานได้จากอุปกรณ์ที่เชื่อมต่ออินเทอร์เน็ต รองรับการจัดการคลังสินค้า คำสั่งซื้อ ใบเสนอราคา ใบสั่งขาย และการขายผ่านเครื่อง POS",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ipos-content-4",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "การจัดการสินค้าและสต๊อกสินค้า",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ipos-content-5",
+        "data": {
+          "url": "",
+          "text": "- จัดการสินค้าคงคลังและนำเข้าสินค้าเพื่อจำหน่าย\n- กำหนดราคาทุนและราคาขาย\n- พิมพ์บาร์โค้ดสินค้า\n- ปรับปรุงและโอนย้ายสินค้า\n- ตรวจนับสินค้า",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ipos-content-6",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "การซื้อสินค้าและการออกใบสั่งซื้อ",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ipos-content-7",
+        "data": {
+          "url": "",
+          "text": "- ดูรายการสั่งซื้อทั้งหมดและเพิ่มรายการสั่งซื้อ\n- จัดการรายการค่าใช้จ่าย\n- จัดทำใบเสนอราคา",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ipos-content-8",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "การขายสินค้า",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ipos-content-9",
+        "data": {
+          "url": "",
+          "text": "- ออกใบสั่งขาย\n- ขายผ่านหน้าร้าน POS\n- ขายออนไลน์",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      }
+    ]
+  },
+  {
+    "slug": "i-realestate",
+    "blocks": [
+      {
+        "id": "irealestate-content-1",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "i-Real Estate (ระบบบริหารการขายและจองคอนโด)",
+          "accent": "#0f766e",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "hero",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-2",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "Real Estate Management System",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-3",
+        "data": {
+          "url": "",
+          "text": "โปรแกรมบริหารโครงการสำหรับคอนโดมิเนียมและอาคารชุด รองรับการวางแผนโครงการและผังห้องชุด การเก็บข้อมูลลูกค้าเยี่ยมชม การกำหนดราคาและโปรโมชัน การเสนอราคา การจอง การทำสัญญา การผ่อนดาวน์ การรับชำระ และการโอนกรรมสิทธิ์ พร้อมติดตามสถานะการขายของแต่ละห้องชุดได้",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-4",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "โมดูลระบบ i-Real Estate",
+              "url": "/images/products/i-realestate-modules.png",
+              "caption": ""
+            },
+            {
+              "alt": "ตัวอย่างแดชบอร์ดการจอง สัญญา รับชำระ และโอนกรรมสิทธิ์",
+              "url": "/images/products/i-realestate-dashboard.png",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-5",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "1. ความปลอดภัยและสิทธิการใช้งาน",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-6",
+        "data": {
+          "url": "",
+          "text": "- กำหนดเงื่อนไของค์กร\n- กำหนดกลุ่มผู้ใช้และผู้ใช้งาน\n- กำหนดเมนูระบบ",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-7",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "2. ข้อมูลหลักของโครงการ",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-8",
+        "data": {
+          "url": "",
+          "text": "- กำหนดข้อมูลและรายละเอียดโครงการ\n- จัดทำแผนผังอาคารและห้องชุด\n- กำหนดข้อมูลการขายและการเงิน",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-9",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "3. ระบบงานฝ่ายขาย",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-10",
+        "data": {
+          "url": "",
+          "text": "- กำหนดราคาขายและโปรโมชัน\n- จัดเก็บข้อมูลลูกค้าคาดหวัง\n- ออกใบเสนอราคาและใบจอง\n- ทำสัญญาและจัดการการผ่อนดาวน์\n- บันทึกการโอนกรรมสิทธิ์และออกใบเสร็จรับเงินชั่วคราว",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-11",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "4. ระบบงานการเงิน",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-12",
+        "data": {
+          "url": "",
+          "text": "- ออกใบเสร็จรับเงินจอง\n- ออกใบเสร็จรับเงินทำสัญญา\n- ออกใบเสร็จรับเงินผ่อนดาวน์\n- ออกใบเสร็จรับเงินโอนกรรมสิทธิ์",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-13",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ติดต่อสอบถามและนัดสาธิต",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "irealestate-content-14",
+        "data": {
+          "url": "",
+          "text": "ฝ่ายการตลาดและการขาย คุณภณิดาพร จูมมณี โทร. [09 6294 9236](tel:0962949236)",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      }
+    ]
+  },
+  {
+    "slug": "i-smartflow",
+    "blocks": [
+      {
+        "id": "ismartflow-content-1",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "i-SMARTFLOW",
+          "accent": "#4b5563",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "hero",
+        "visible": true
+      },
+      {
+        "id": "ismartflow-content-2",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ออกแบบกระบวนการและกำหนดเส้นทางการทำงาน (Workflow)",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartflow-content-3",
+        "data": {
+          "url": "",
+          "text": "**Workflow Application Tools**\n\ni-SMARTFLOW ช่วยให้ผู้ใช้สร้างแอปพลิเคชันธุรกิจอัตโนมัติสำหรับองค์กร รองรับการกำหนดขั้นตอน กำกับการปฏิบัติงาน และติดตามความคืบหน้าได้ในแต่ละขั้นตอน",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartflow-content-4",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "โลโก้ i-SMARTFLOW",
+              "url": "/images/products/i-smartflow-logo.png",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "ismartflow-content-5",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ออกแบบ Workflow ด้วย Drag & Drop",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartflow-content-6",
+        "data": {
+          "url": "",
+          "text": "ลากและวางเพื่อสร้างเส้นทางการทำงาน (Route) ได้โดยไม่ต้องเขียนโปรแกรม รองรับเส้นทางที่ซับซ้อนและสร้างต้นแบบ Workflow เพื่อนำกลับมาใช้ซ้ำได้",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartflow-content-7",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "สร้างแบบฟอร์มเอกสาร (eForm)",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartflow-content-8",
+        "data": {
+          "url": "",
+          "text": "กำหนดชื่อ ขนาด ข้อมูล และประเภทข้อมูลของแบบฟอร์มได้เอง แล้วนำแบบฟอร์มไปใช้กับระบบงานต่าง ๆ",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartflow-content-9",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ติดตามงานจาก Dashboard และ Inbox",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartflow-content-10",
+        "data": {
+          "url": "",
+          "text": "ใช้งานผ่านเว็บเบราว์เซอร์ ผู้ใช้ดูสถานะและรายการงาน (Workflow Tasks) ในแต่ละ Inbox ได้ พร้อมการแจ้งเตือนผ่านระบบและอีเมล",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartflow-content-11",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "กำหนด Workflow สำหรับงานเฉพาะกิจหรืองานเร่งด่วน",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartflow-content-12",
+        "data": {
+          "url": "",
+          "text": "รองรับ Ad-hoc Workflow และ Quick Workflow สำหรับงานที่เกิดขึ้นนอกแผน โดยกำหนดเส้นทางให้เหมาะกับงานแต่ละกรณีได้",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      }
+    ]
+  },
+  {
+    "slug": "i-smartsoft",
+    "blocks": [
+      {
+        "id": "ismartsoft-content-1",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "i-SMARTSOFT (โปรแกรมระบบบริหารสำนักงานอิเล็กทรอนิกส์)",
+          "accent": "#854d0e",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "hero",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-2",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ระบบบริหารสำนักงานอิเล็กทรอนิกส์",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-3",
+        "data": {
+          "url": "",
+          "text": "**Office Automation Systems (e-Office)**\n\ni-SMARTSOFT เป็นโปรแกรมบริหารสำนักงานอัตโนมัติสำหรับหน่วยงานภาครัฐ รัฐวิสาหกิจ องค์การมหาชน และภาคเอกชน ช่วยลดภาระงานเอกสาร รองรับทั้งภาษาไทยและภาษาอังกฤษ ใช้งานผ่านเว็บเบราว์เซอร์และรองรับการทำงานพร้อมกันของหลายผู้ใช้",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-4",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "มาสคอต i-SMARTSOFT",
+              "url": "/images/products/i-smartsoft-mascot.png",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-5",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "1. ระบบสารบรรณอิเล็กทรอนิกส์",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-6",
+        "data": {
+          "url": "",
+          "text": "eDocument Flow System\n\nจัดการหนังสือตั้งแต่สร้าง รับ และจัดเก็บ ไปจนถึงส่งต่อเพื่อลงนามหรือเวียนหนังสือ รองรับการลงนามรับทราบและกำหนดสิทธิ์ตามระดับผู้ใช้ ทำงานออนไลน์ผ่านเว็บ ช่วยลดกระดาษและค้นหนังสือได้สะดวก",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-7",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "2. ระบบจัดเก็บเอกสารอิเล็กทรอนิกส์",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-8",
+        "data": {
+          "url": "",
+          "text": "eDocument Management System\n\nจัดเก็บเอกสารและไฟล์อิเล็กทรอนิกส์ในโครงสร้างแฟ้มที่กำหนดได้หลายระดับ รองรับการตั้งรูปแบบจัดเก็บ การค้นหา และการแสดงผลข้อมูล",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-9",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "3. ระบบจองห้องประชุมออนไลน์",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-10",
+        "data": {
+          "url": "",
+          "text": "eRoom Management System\n\nช่วยจองห้องประชุม บันทึกรายละเอียดการจอง และค้นหาหรือตรวจสอบข้อมูลการจองได้ผ่านระบบ",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-11",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "4. ระบบจัดการประชุมออนไลน์",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-12",
+        "data": {
+          "url": "",
+          "text": "eMeeting Management System\n\nรองรับการจัดหัวข้อประชุม เชิญผู้เข้าร่วม จัดประชุมออนไลน์ ลงมติ ค้นหาข้อมูล และเผยแพร่ข้อมูลการประชุม",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-13",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "5. ระบบปฏิทินนัดหมาย",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-14",
+        "data": {
+          "url": "",
+          "text": "e-Calendar Management System\n\nรองรับการนัดหมายและกิจกรรมภายในองค์กร แจ้งเตือนกิจกรรม ให้ผู้ใช้ตอบรับหรือปฏิเสธ และตรวจสถานะกิจกรรมผ่านปฏิทินส่วนบุคคล",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-15",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "6. ระบบใบลาออนไลน์",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-16",
+        "data": {
+          "url": "",
+          "text": "e-Leave Management System\n\nพนักงานยื่นใบลาตามสิทธิ์ผ่านระบบออนไลน์ ตรวจวันลาสะสมและรายงานสถิติการลาได้ หัวหน้างานหรือผู้บริหารพิจารณาอนุมัติในระบบ",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-17",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "7. ระบบสนับสนุนการปฏิบัติงานนอกสำนักงาน",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-18",
+        "data": {
+          "url": "",
+          "text": "Time and Work from Home\n\nรองรับการลงเวลาทั้งในสำนักงานและนอกสำนักงานด้วยตำแหน่ง GPS บันทึกผลปฏิบัติงานรายวันเพื่อรายงานผู้บังคับบัญชา และรองรับขั้นตอนอนุมัติการทำงานจากที่บ้าน",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-19",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "8. ระบบบริหารงานยานพาหนะ",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-20",
+        "data": {
+          "url": "",
+          "text": "eCar Management System\n\nจัดการทะเบียนและประวัติรถ การซ่อมบำรุง การขอใช้รถออนไลน์ และการอนุมัติจัดรถ รวมถึงบันทึกค่าใช้จ่าย ประเมินพนักงานขับรถ บันทึกการทำผิดจราจร อุบัติเหตุ และการต่อภาษีประจำปี",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-21",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "9. ระบบจัดการองค์ความรู้ (KM)",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-22",
+        "data": {
+          "url": "",
+          "text": "ให้บุคลากรเขียนและจัดหมวดหมู่บทความ แบ่งปันความรู้หรือเก็บเป็นส่วนตัว แสดงความคิดเห็น และเชื่อมโยงกับสื่อสังคมออนไลน์ได้",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-23",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "10. ระบบบริหารครุภัณฑ์",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-24",
+        "data": {
+          "url": "",
+          "text": "Asset Management System\n\nจัดการทะเบียนและประวัติครุภัณฑ์ รองรับการโอนย้าย การยืมคืน การคิดค่าเสื่อมราคา และการตรวจนับประจำปีผ่าน QR Code",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-25",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ติดต่อสอบถามและนัดสาธิต",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ismartsoft-content-26",
+        "data": {
+          "url": "",
+          "text": "ฝ่ายการตลาดและการขาย คุณภณิดาพร จูมมณี โทร. [09 6294 9236](tel:0962949236)",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      }
+    ]
+  },
+  {
+    "slug": "outsource-service",
+    "blocks": [
+      {
+        "id": "outsource-content-1",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "OutSource Service",
+          "accent": "#4338ca",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "hero",
+        "visible": true
+      },
+      {
+        "id": "outsource-content-2",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "ทีมงานร่วมประชุมวางแผน",
+              "url": "/images/products/outsource-service-overview.png",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "outsource-content-3",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "บริการจัดหาทีมงานไอที",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "outsource-content-4",
+        "data": {
+          "url": "",
+          "text": "บริษัท ไอเจนโก้ จำกัด ให้บริการ OutSource Service โดยจัดบุคลากรไอทีเข้าปฏิบัติงานประจำที่สำนักงานของลูกค้า เพื่อพัฒนาระบบงาน ดูแลระบบ และให้คำปรึกษาตามความต้องการ",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "outsource-content-5",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "กำหนดขอบเขตงานและงบประมาณได้",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "outsource-content-6",
+        "data": {
+          "url": "",
+          "text": "บริการนี้เหมาะกับองค์กรที่ต้องการลดภาระและความเสี่ยงด้านไอที ลูกค้าสามารถกำหนดขอบเขตงานและเงื่อนไขที่ต้องการ พร้อมวางแผนงานและงบประมาณให้เหมาะกับองค์กรได้",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      }
+    ]
+  },
+  {
+    "slug": "regist-ai",
+    "blocks": [
+      {
+        "id": "regist-content-1",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "Regist.ai (ระบบบริหารการลงทะเบียนอัจฉริยะ)",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "hero",
+        "visible": true
+      },
+      {
+        "id": "regist-content-2",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "Regist.ai ตอบโจทย์ทุกการลงทะเบียน",
+              "url": "/images/products/regist-ai-banner.png",
+              "caption": ""
+            },
+            {
+              "alt": "มาสคอต Regist.ai",
+              "url": "/images/products/regist-ai-mascot.png",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "regist-content-3",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ระบบบริหารการลงทะเบียนอัจฉริยะ และระบบจัดการคิว i-Queue",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "regist-content-4",
+        "data": {
+          "url": "",
+          "text": "Regist.ai ช่วยประชาสัมพันธ์และเปิดรับลงทะเบียนงานสัมมนา ฝึกอบรม และกิจกรรมเผยแพร่ความรู้ รองรับทั้ง Online และ Offline และสามารถใช้งานฐานข้อมูลร่วมกับเว็บไซต์องค์กร เช่น Joomla และ WordPress\n\nผู้จัดงานกำหนดข้อมูลโครงการ หลักสูตร สถานที่ ห้อง ค่าใช้จ่าย จำนวนผู้เข้าร่วม และประเภทอาหารได้ พร้อมตรวจรายชื่อ จัดการลงทะเบียนแบบกลุ่ม และพิมพ์รายงานสำหรับหน้างาน",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "regist-content-5",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ขั้นตอนลงทะเบียนออนไลน์",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "regist-content-6",
+        "data": {
+          "url": "",
+          "text": "ผู้เข้าร่วมเลือกหลักสูตรและลงทะเบียน ตรวจสอบอีเมล แล้วพิมพ์ใบตอบรับพร้อม QR Code สำหรับ Check-in กรณีมีค่าลงทะเบียน ระบบรองรับใบแจ้งชำระเงิน การแจ้งหลักฐานการโอน และการตรวจสอบผลการลงทะเบียน",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "regist-content-7",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "ขั้นตอนลงทะเบียนออนไลน์ ทั้งแบบมีและไม่มีค่าลงทะเบียน",
+              "url": "/images/products/regist-ai-workflow.jpg",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "regist-content-8",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "สำหรับผู้ดูแลระบบ",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "regist-content-9",
+        "data": {
+          "url": "",
+          "text": "- กำหนดข้อมูลพื้นฐาน เช่น ประเภทสมาชิก หลักสูตร อัตราค่าลงทะเบียน สถานที่ ห้อง ประเภทอาหาร และข้อมูลพื้นที่\n- บันทึกข้อมูลสมาชิก วิทยากร ประวัติวิทยากร และข้อมูลโครงการ\n- ลงทะเบียนแบบกลุ่มด้วย Excel Loader\n- อนุมัติหรือยืนยันการสมัครสมาชิกและการลงทะเบียน\n- พิมพ์รายชื่อ ใบเซ็นชื่อ ป้ายชื่อ ใบแจ้งหนี้ ใบตอบรับ ใบเสร็จรับเงิน และใบประกาศนียบัตร",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "regist-content-10",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "สำหรับผู้ใช้งานทั่วไป",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "regist-content-11",
+        "data": {
+          "url": "",
+          "text": "- ดูข้อมูลโครงการ สถานที่ วัน เวลา และกำหนดการ พร้อมแผนที่ผ่าน Google Maps\n- สมัครสมาชิก ลงทะเบียน และตรวจสอบผลการลงทะเบียน\n- แจ้งชำระเงินและพิมพ์ใบตอบรับที่มี QR Code\n- ทำแบบประเมินออนไลน์ผ่าน Google Forms\n- แก้ไขข้อมูลส่วนตัวและเปลี่ยนรหัสผ่าน",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "regist-content-12",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "เหมาะสำหรับใคร",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "regist-content-13",
+        "data": {
+          "url": "",
+          "text": "เหมาะกับบริษัทฝึกอบรม หน่วยงานออกมาตรฐาน หน่วยงานภาครัฐ มหาวิทยาลัย สมาคม โรงพยาบาล และบริษัทเอกชนที่จัดฝึกอบรม สัมมนา หรือกิจกรรมลงทะเบียน",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "regist-content-14",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "i-Queue by Regist.ai",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "regist-content-15",
+        "data": {
+          "url": "",
+          "text": "ระบบจัดการคิวสำหรับโรงพยาบาล จุดตรวจสุขภาพ จุดฉีดวัคซีน ร้านอาหาร และจุดบริการอื่น ๆ\n\n- ลงทะเบียนจองคิวล่วงหน้าผ่านสมาร์ทโฟน\n- แสดงคิวให้เจ้าหน้าที่สแกนและพิมพ์บัตรคิวหรือแบบฟอร์มเข้าร่วมงาน\n- ตั้งหลายจุดบริการในสถานที่เดียว และพิมพ์รายงานจำนวนผู้รับบริการตามจุด Check-Point\n- ใช้หมายเลขคิวเดียวต่อเนื่องในหลายช่องบริการ เช่น จุดคัดกรอง จุดฉีดวัคซีน และจุดสังเกตอาการ\n- สำหรับร้านอาหาร ลูกค้ากดบัตรคิวที่หน้าร้านผ่าน Tablet หรือ Smart Phone เจ้าหน้าที่เรียกคิวผ่านหน้าจอ และระบบแจ้งเตือนเมื่อโต๊ะใกล้ครบกำหนดเวลาได้",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "regist-content-16",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "ภาพรวมระบบจัดการคิว i-Queue",
+              "url": "/images/products/iqueue-banner.jpg",
+              "caption": ""
+            },
+            {
+              "alt": "ขั้นตอนจัดคิวแบบหลายจุดบริการ",
+              "url": "/images/products/iqueue-hospital-flowchart.png",
+              "caption": ""
+            },
+            {
+              "alt": "ขั้นตอนจัดคิวสำหรับร้านอาหาร",
+              "url": "/images/products/iqueue-restaurant-flowchart.jpg",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "regist-content-17",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "ข้อมูลเพิ่มเติมและติดต่อ",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "regist-content-18",
+        "data": {
+          "url": "",
+          "text": "ดูข้อมูลเพิ่มเติมที่ [i-regist.com](https://www.i-regist.com/)\n\n[ดาวน์โหลดคุณสมบัติระบบไอรีจิส](https://www.i-regist.com/index.php/brochure-i-regist/member-management-system) · [Download i-Regist Brochure](https://i-regist.com/index.php/th/brochure-i-regist/registration-system)\n\nโทร. [02-532-5151](tel:025325151) หรือ [081-752-9549](tel:0817529549)\nอีเมล thaweewat@igenco.co.th",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      }
+    ]
+  },
+  {
+    "slug": "software-ondemand",
+    "blocks": [
+      {
+        "id": "ondemand-content-1",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "Software OnDemand",
+          "accent": "#0e7490",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "hero",
+        "visible": true
+      },
+      {
+        "id": "ondemand-content-2",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [
+            {
+              "alt": "ภาพประกอบบริการ Software OnDemand",
+              "url": "/images/products/software-ondemand-overview.png",
+              "caption": ""
+            }
+          ],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "gallery",
+        "visible": true
+      },
+      {
+        "id": "ondemand-content-3",
+        "data": {
+          "url": "",
+          "text": "",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "บริการพัฒนาซอฟต์แวร์ตามความต้องการ",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "heading",
+        "visible": true
+      },
+      {
+        "id": "ondemand-content-4",
+        "data": {
+          "url": "",
+          "text": "บริษัท ไอเจนโก้ จำกัด พัฒนาโปรแกรมตามความต้องการของลูกค้าให้สอดคล้องกับลักษณะและกระบวนการทำงานจริงขององค์กร ด้วยทีมงานที่มีประสบการณ์มากกว่า 10 ปี\n\nบริการนี้รองรับธุรกิจทั้งขนาดเล็กและขนาดใหญ่ เพื่อให้องค์กรเลือกใช้เทคโนโลยีที่เหมาะกับงาน เพิ่มขีดความสามารถในการแข่งขัน และบริหารธุรกิจได้อย่างมีประสิทธิภาพ",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      },
+      {
+        "id": "ondemand-content-5",
+        "data": {
+          "url": "",
+          "text": "**Infinite Possibility - เรามุ่งมั่นพัฒนาระบบอย่างมืออาชีพเพื่อความสำเร็จและประโยชน์ของท่าน**",
+          "items": [],
+          "label": "",
+          "media": [],
+          "title": "",
+          "accent": "",
+          "buttons": [],
+          "subtitle": ""
+        },
+        "type": "paragraph",
+        "visible": true
+      }
+    ]
+  }
+]

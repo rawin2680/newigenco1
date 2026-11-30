@@ -1,28 +1,30 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends NewsBlock | ProductSection">
 import { blankBlock, blankMedia, type NewsBlock } from '~/shared/newsBlocks'
+import type { ProductSection } from '~/shared/productBlocks'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { resolveNewsImage } from '~/composables/useNews'
 
-const blocks = defineModel<NewsBlock[]>({ required: true })
+const props = defineProps<{ createBlock?: (type: EditableType) => T }>()
+const blocks = defineModel<T[]>({ required: true })
 const emit = defineEmits<{ busy: [boolean] }>()
 const strapiUrl = useRuntimeConfig().public.strapiUrl as string
 const uploading = ref(false)
 const error = ref('')
 const editor = ref<HTMLElement | null>(null)
-const dragged = ref<NewsBlock | null>(null)
+const dragged = shallowRef<T | null>(null)
 let scrollArea: HTMLElement | null = null
 let pointerId: number | null = null
 let pointerX = 0
 let pointerY = 0
-const target = ref<{ block: NewsBlock; after: boolean } | null>(null)
+const target = shallowRef<{ block: T; after: boolean } | null>(null)
 const types = { heading: 'หัวข้อ', paragraph: 'หัวข้อย่อย', gallery: 'รูปภาพ', image: 'รูปภาพ' } as const
 type EditableType = keyof typeof types
 const editable = computed(() => blocks.value.filter(block => Object.hasOwn(types, block.type)))
 const field = 'w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm'
 const button = 'rounded-lg border border-current/15 px-3 py-2 text-xs font-bold disabled:opacity-40'
 
-function add(type: EditableType, parent?: NewsBlock) {
-  const block = blankBlock(type)
+function add(type: EditableType, parent?: T) {
+  const block = props.createBlock ? props.createBlock(type) : blankBlock(type) as T
   let position = blocks.value.length
   if (parent) {
     const start = blocks.value.indexOf(parent)
@@ -35,7 +37,7 @@ function add(type: EditableType, parent?: NewsBlock) {
   }
 }
 
-function move(block: NewsBlock, direction: number) {
+function move(block: T, direction: number) {
   const neighbor = editable.value[editable.value.indexOf(block) + direction]
   if (!neighbor) return
   const from = blocks.value.indexOf(block)
@@ -44,7 +46,7 @@ function move(block: NewsBlock, direction: number) {
   blocks.value.splice(to, 0, block)
 }
 
-function movePhoto(block: NewsBlock, index: number, direction: -1 | 1) {
+function movePhoto(block: T, index: number, direction: -1 | 1) {
   const targetIndex = index + direction
   if (targetIndex < 0 || targetIndex >= block.data.media.length) return
   const media = block.data.media
@@ -71,7 +73,7 @@ function scrollWhileDragging(event: WheelEvent) {
   markDrop()
 }
 
-function startDrag(event: PointerEvent, block: NewsBlock) {
+function startDrag(event: PointerEvent, block: T) {
   if (uploading.value || pointerId !== null || event.button !== 0) return
   const handle = event.currentTarget as HTMLElement
   event.preventDefault()
@@ -118,12 +120,12 @@ function dropBlock(event: PointerEvent) {
 
 onBeforeUnmount(endDrag)
 
-function remove(block: NewsBlock) {
+function remove(block: T) {
   const index = blocks.value.indexOf(block)
   if (index >= 0) blocks.value.splice(index, 1)
 }
 
-async function addPhotos(event: Event, block: NewsBlock) {
+async function addPhotos(event: Event, block: T) {
   const input = event.target as HTMLInputElement
   const files = Array.from(input.files || [])
   input.value = ''

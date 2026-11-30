@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
-import { useLiveRefresh } from '~/composables/useLiveRefresh'
+import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
-import { hasProductDetail } from '~/shared/productBlocks'
+import { productDetailBlocks } from '~/shared/productDetailDefaults'
 
 // หน้าสินค้าที่ทำมือไว้เดิม ใช้เป็นค่าสำรองเมื่อสินค้ายังไม่มีเนื้อหาหน้ารายละเอียดใน Strapi
 const legacyPages: Record<string, () => Promise<{ default: Component }>> = {
@@ -17,7 +17,6 @@ const legacyPages: Record<string, () => Promise<{ default: Component }>> = {
   'imme-application': () => import('~/components/products/legacy/imme-application.vue'),
   'ipos': () => import('~/components/products/legacy/ipos.vue'),
   'outsource-service': () => import('~/components/products/legacy/outsource-service.vue'),
-  'regist-ai': () => import('~/components/products/legacy/regist-ai.vue'),
   'smart-edge-iot': () => import('~/components/products/legacy/smart-edge-iot.vue'),
   'software-ondemand': () => import('~/components/products/legacy/software-ondemand.vue')
 }
@@ -25,30 +24,29 @@ const legacyPages: Record<string, () => Promise<{ default: Component }>> = {
 const route = useRoute()
 const slug = computed(() => String(route.params.slug || ''))
 const { getProducts } = useStrapiContent()
-const { data: products, refresh } = await useAsyncData('product-detail-catalog', async () => (await getProducts()) || [])
+const products = await useStablePublishedData('product-detail-catalog', getProducts)
 const product = computed(() => (products.value || []).find(item =>
   item.slug === slug.value || item.detailRoute === '/products/' + slug.value))
-const useTemplate = computed(() => Boolean(product.value && hasProductDetail(product.value.blocks)))
 const legacyLoader = computed(() => legacyPages[slug.value])
 const legacy = computed(() => legacyLoader.value ? defineAsyncComponent(legacyLoader.value) : null)
+const useLegacyDetail = computed(() => Boolean(legacyLoader.value) &&
+  (!product.value || (productDetailBlocks(product.value) == null && !product.value.fullDetails?.trim())))
 
-if (import.meta.server && !useTemplate.value && !legacyLoader.value && !product.value) {
+if (import.meta.server && !legacyLoader.value && !product.value) {
   const event = useRequestEvent()
   if (event) setResponseStatus(event, 404)
 }
 
-useLiveRefresh(async () => { await refresh() })
 
 useSeoMeta({
-  title: () => useTemplate.value ? (product.value?.seoTitle || product.value!.name + ' | IGENCO') : undefined,
-  description: () => useTemplate.value ? (product.value?.seoDescription || product.value?.shortDesc) : undefined
+  title: () => product.value ? (product.value?.seoTitle || product.value!.name + ' | IGENCO') : undefined,
+  description: () => product.value ? (product.value?.seoDescription || product.value?.shortDesc) : undefined
 })
 </script>
 
 <template>
-  <ProductDetailTemplate v-if="useTemplate && product" :product="product" />
-  <component :is="legacy" v-else-if="legacy" />
-  <ProductDetailTemplate v-else-if="product" :product="product" />
+  <component :is="legacy" v-if="useLegacyDetail" />
+  <ProductArticleDetail v-else-if="product" :product="product" :catalog="products || []" />
   <div v-else class="min-h-screen">
     <AppHeader />
     <main class="mx-auto max-w-4xl space-y-4 px-5 pb-20 pt-32 text-center">
