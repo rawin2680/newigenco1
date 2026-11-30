@@ -2,6 +2,7 @@
 import type { StrapiProductItem } from '~/types/strapi'
 import { mergeStrapiNews } from '~/composables/useNews'
 import { normalizeProductSections, productDetailHeading } from '~/shared/productBlocks'
+import { productDetailBlocks } from '~/shared/productDetailDefaults'
 import type { NewsBlock } from '~/shared/newsBlocks'
 
 const props = defineProps<{ product: StrapiProductItem; catalog?: StrapiProductItem[]; preview?: boolean }>()
@@ -18,9 +19,10 @@ function productArticle(product: StrapiProductItem, blocks: NewsBlock[] = []) {
   }, undefined, product.id, undefined, true)
 }
 
-const sections = computed(() => normalizeProductSections(props.product.blocks))
+const detailBlocks = computed(() => productDetailBlocks(props.product))
+const sections = computed(() => normalizeProductSections(detailBlocks.value))
 const detailHeading = computed(() => productDetailHeading(sections.value) ||
-  (props.product.blocks == null ? props.product.name : ''))
+  (detailBlocks.value == null ? props.product.name : ''))
 
 const accents: Record<string, string> = {
   'regist-ai': '#6d28d9',
@@ -50,7 +52,7 @@ const theme = computed(() => {
 })
 
 const article = computed(() => {
-  if (props.product.blocks == null) {
+  if (detailBlocks.value == null) {
     const { image, name, fullDetails, shortDesc } = props.product
     const text = fullDetails?.trim() || shortDesc?.trim()
     const data = { title: '', text: '', level: 'h2' as const, url: '', media: [], columns: [], rows: [] }

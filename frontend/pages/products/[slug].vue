@@ -2,6 +2,7 @@
 import type { Component } from 'vue'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
+import { productDetailBlocks } from '~/shared/productDetailDefaults'
 
 // หน้าสินค้าที่ทำมือไว้เดิม ใช้เป็นค่าสำรองเมื่อสินค้ายังไม่มีเนื้อหาหน้ารายละเอียดใน Strapi
 const legacyPages: Record<string, () => Promise<{ default: Component }>> = {
@@ -28,7 +29,8 @@ const product = computed(() => (products.value || []).find(item =>
   item.slug === slug.value || item.detailRoute === '/products/' + slug.value))
 const legacyLoader = computed(() => legacyPages[slug.value])
 const legacy = computed(() => legacyLoader.value ? defineAsyncComponent(legacyLoader.value) : null)
-const useLegacyDetail = computed(() => Boolean(legacyLoader.value) && product.value?.blocks == null && !product.value?.fullDetails?.trim())
+const useLegacyDetail = computed(() => Boolean(legacyLoader.value) &&
+  (!product.value || (productDetailBlocks(product.value) == null && !product.value.fullDetails?.trim())))
 
 if (import.meta.server && !legacyLoader.value && !product.value) {
   const event = useRequestEvent()

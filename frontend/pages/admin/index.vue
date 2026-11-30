@@ -39,6 +39,7 @@ import { newsEditorFields } from '~/shared/newsEditorFields'
 import { articleBlocks } from '~/composables/articleBlocks'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productDetailHeading, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
+import { productDetailBlocks } from '~/shared/productDetailDefaults'
 import { matchesStaticNews, mergeStrapiNews, resolveNewsImage, useNews } from '~/composables/useNews'
 
 useHead({
@@ -808,7 +809,7 @@ const openProductModal = (item?: any) => {
         detailRoute: item.detailRoute || '',
         seoTitle: item.seoTitle || '',
         seoDescription: item.seoDescription || '',
-        blocks: normalizeProductSections(JSON.parse(JSON.stringify(item.blocks || []))),
+        blocks: normalizeProductSections(JSON.parse(JSON.stringify(productDetailBlocks(item) ?? []))),
         imageId: item.image?.id || null,
         previewUrl: resolveImage(item.image, item.fallbackImageUrl),
         fallbackImageUrl: item.fallbackImageUrl || ''
