@@ -1,3 +1,5 @@
+import { restorePublishedProductDetails } from './restorePublishedProductDetails'
+
 const weddingApp = {
   name: 'iMme Application (บันทึกงานแต่ง)',
   slug: 'imme-application',
@@ -374,5 +376,7 @@ export default {
     } catch (err) {
       console.warn('[IGENCO STRAPI] Catalog import skipped:', err)
     }
+
+    await restorePublishedProductDetails(strapi)
   }
 }
