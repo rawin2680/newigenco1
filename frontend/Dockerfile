@@ -5,10 +5,8 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
-
-COPY package.json ./
-RUN pnpm install || npm install
+COPY package.json package-lock.json* ./
+RUN npm ci || npm install
 
 COPY . .
 
