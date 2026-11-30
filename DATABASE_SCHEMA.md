@@ -25,6 +25,33 @@ flowchart LR
 
 ## แผนผังข้อมูลหลัก
 
+### แหล่งข้อมูลข่าวในแต่ละสภาพแวดล้อม
+
+```mermaid
+flowchart LR
+    subgraph Local["เครื่องพัฒนา"]
+        LA["IGENCO Admin · localhost:3000"] -->|Nuxt Admin API| LS["Strapi · localhost:1337"]
+        LS --> LD[("PostgreSQL ใน Docker Compose")]
+    end
+    subgraph Production["ระบบออนไลน์"]
+        PA["IGENCO Admin · Vercel /admin"] -->|Nuxt Admin API| PS["Strapi บน Railway"]
+        PW["เว็บไซต์ Vercel"] -->|Public API · ข่าวเผยแพร่| PS
+        PS -.-> PD[("ฐานข้อมูล production · รอยืนยัน instance")]
+    end
+```
+
+ค่าที่กำหนด Strapi ของแต่ละ Nuxt deployment คือ `NUXT_PUBLIC_STRAPI_URL` จากการตรวจครั้งล่าสุด API สาธารณะของ Strapi ในเครื่องคืนข่าวเผยแพร่ 5 รายการ ส่วน Railway คืน 4 รายการ ตัวเลขนี้เป็นผลตรวจ ณ เวลานั้น และเปลี่ยนตามการเผยแพร่ข่าว
+
+### จากฉบับร่างถึงหน้าเว็บ
+
+1. IGENCO Admin ส่งคำขอสร้างหรือแก้ไขไปยัง Nuxt Admin API ซึ่งส่งต่อให้ Strapi Content Manager ตามสิทธิ์ของบัญชีที่เข้าสู่ระบบ
+2. Strapi ใช้ `documentId` ใน API และ `document_id` ใน PostgreSQL เพื่ออ้างอิงข่าวเดียวกันข้ามฉบับร่างกับฉบับเผยแพร่ แต่ละแถวมี `id` ของตัวเอง
+3. เมื่อผู้มีสิทธิ์กดเผยแพร่ ฉบับเผยแพร่จะถูกส่งผ่าน `/api/news-articles` ให้เว็บไซต์นำไปแสดง การถอนเผยแพร่จะนำข่าวออกจากผลลัพธ์สาธารณะ โดยยังมีฉบับร่างใน CMS
+
+ไฟล์อ้างอิง [ฟอร์มแอดมิน](frontend/pages/admin/index.vue) · [การเชื่อม Strapi ฝั่งแอดมิน](frontend/server/utils/strapiAdmin.ts) · [API ข่าวฝั่งเว็บไซต์](frontend/composables/useStrapiContent.ts)
+
+### ตารางและคีย์ที่เกี่ยวข้อง
+
 แผนผังแสดงเฉพาะคอลัมน์ที่ใช้ติดตามงานบ่อย เส้นไปยังตารางสื่อแสดงความสัมพันธ์เชิงตรรกะ โดย Strapi ใช้ `related_type`, `related_id` และ `field` ระบุเจ้าของไฟล์ ชื่อประเภทอย่าง `json` ในแผนผังหมายถึงข้อมูล JSON ในระดับแอป
 
 ```mermaid
