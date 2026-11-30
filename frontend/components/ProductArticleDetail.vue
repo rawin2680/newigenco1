@@ -19,7 +19,8 @@ function productArticle(product: StrapiProductItem, blocks: NewsBlock[] = []) {
 }
 
 const sections = computed(() => normalizeProductSections(props.product.blocks))
-const detailHeading = computed(() => productDetailHeading(sections.value))
+const detailHeading = computed(() => productDetailHeading(sections.value) ||
+  (props.product.blocks == null ? props.product.name : ''))
 
 const accents: Record<string, string> = {
   'regist-ai': '#6d28d9',
@@ -49,6 +50,20 @@ const theme = computed(() => {
 })
 
 const article = computed(() => {
+  if (props.product.blocks == null) {
+    const { image, name, fullDetails, shortDesc } = props.product
+    const text = fullDetails?.trim() || shortDesc?.trim()
+    const data = { title: '', text: '', level: 'h2' as const, url: '', media: [], columns: [], rows: [] }
+    const blocks: NewsBlock[] = []
+    if (image) blocks.push({
+      id: 'product-cover', type: 'image', visible: true,
+      data: { ...data, media: [{ url: image, alt: name, caption: '' }] }
+    })
+    if (text) blocks.push({
+      id: 'product-description', type: 'paragraph', visible: true, data: { ...data, text }
+    })
+    return productArticle(props.product, blocks)
+  }
   const blocks = sections.value.flatMap((section): NewsBlock[] => {
     if (section.type !== 'heading' && section.type !== 'paragraph' && section.type !== 'gallery') return []
     const { title, text, media } = section.data

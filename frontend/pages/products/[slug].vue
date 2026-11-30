@@ -28,6 +28,7 @@ const product = computed(() => (products.value || []).find(item =>
   item.slug === slug.value || item.detailRoute === '/products/' + slug.value))
 const legacyLoader = computed(() => legacyPages[slug.value])
 const legacy = computed(() => legacyLoader.value ? defineAsyncComponent(legacyLoader.value) : null)
+const useLegacyDetail = computed(() => Boolean(legacyLoader.value) && product.value?.blocks == null && !product.value?.fullDetails?.trim())
 
 if (import.meta.server && !legacyLoader.value && !product.value) {
   const event = useRequestEvent()
@@ -42,8 +43,8 @@ useSeoMeta({
 </script>
 
 <template>
-  <ProductArticleDetail v-if="product" :product="product" :catalog="products || []" />
-  <component :is="legacy" v-else-if="legacy" />
+  <component :is="legacy" v-if="useLegacyDetail" />
+  <ProductArticleDetail v-else-if="product" :product="product" :catalog="products || []" />
   <div v-else class="min-h-screen">
     <AppHeader />
     <main class="mx-auto max-w-4xl space-y-4 px-5 pb-20 pt-32 text-center">
