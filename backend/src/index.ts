@@ -1,4 +1,5 @@
 import { restorePublishedProductDetails } from './restorePublishedProductDetails'
+import { restorePublishedNewsDetails } from './restorePublishedNewsDetails'
 
 const weddingApp = {
   name: 'iMme Application (บันทึกงานแต่ง)',
@@ -378,5 +379,6 @@ export default {
     }
 
     await restorePublishedProductDetails(strapi)
+    await restorePublishedNewsDetails(strapi)
   }
 }
