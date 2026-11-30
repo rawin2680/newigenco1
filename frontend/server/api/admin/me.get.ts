@@ -1,5 +1,5 @@
 import { defineEventHandler, createError } from 'h3'
-import { getStrapiBaseUrl, requireAdminToken } from '../../utils/strapiAdmin'
+import { getStrapiBaseUrl, requireAdminToken, adminHeaders } from '../../utils/strapiAdmin'
 
 export default defineEventHandler(async (event) => {
   const token = requireAdminToken(event)
@@ -7,9 +7,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     const res = await $fetch<{ data: any }>(`${strapiUrl}/admin/users/me`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
+      headers: adminHeaders(event, token)
     })
     return { user: res?.data || res }
   } catch {

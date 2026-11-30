@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
-import { assertAllowedUid, getStrapiBaseUrl, requireAdminToken } from '../../../utils/strapiAdmin'
+import { assertAllowedUid, getStrapiBaseUrl, requireAdminToken, adminHeaders } from '../../../utils/strapiAdmin'
 
 import { validateNewsPayload } from '../../../utils/validateNewsPayload'
 import { validateProductPayload } from '../../../utils/validateProductPayload'
@@ -21,9 +21,7 @@ export default defineEventHandler(async (event) => {
   try {
     const created: any = await $fetch(`${strapiUrl}/content-manager/collection-types/${uid}`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`
-      },
+      headers: adminHeaders(event, token),
       body: payload
     })
 
@@ -31,9 +29,7 @@ export default defineEventHandler(async (event) => {
     if (shouldPublish && docId) {
       return await $fetch(`${strapiUrl}/content-manager/collection-types/${uid}/${docId}/actions/publish`, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`
-        },
+        headers: adminHeaders(event, token),
         body: {}
       })
     }

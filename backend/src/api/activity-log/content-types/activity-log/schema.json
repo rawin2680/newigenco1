@@ -1,0 +1,48 @@
+{
+  "kind": "collectionType",
+  "collectionName": "activity_logs",
+  "info": {
+    "singularName": "activity-log",
+    "pluralName": "activity-logs",
+    "displayName": "Activity Log",
+    "description": "ประวัติการใช้งานระบบ (บันทึกอย่างเดียว ห้ามแก้หรือลบ)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "action": {
+      "type": "enumeration",
+      "enum": ["create", "update", "delete", "login", "logout", "publish"],
+      "required": true
+    },
+    "entityType": {
+      "type": "string"
+    },
+    "entityId": {
+      "type": "string"
+    },
+    "entityTitle": {
+      "type": "string"
+    },
+    "userId": {
+      "type": "string"
+    },
+    "userEmail": {
+      "type": "string"
+    },
+    "changes": {
+      "type": "json"
+    },
+    "ipAddress": {
+      "type": "string"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": ["success", "failed"],
+      "default": "success",
+      "required": true
+    }
+  }
+}

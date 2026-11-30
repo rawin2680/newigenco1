@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
-import { assertAllowedUid, getStrapiBaseUrl, requireAdminToken } from '../../../../../utils/strapiAdmin'
+import { assertAllowedUid, getStrapiBaseUrl, requireAdminToken, adminHeaders } from '../../../../../utils/strapiAdmin'
 
 export default defineEventHandler(async (event) => {
   const token = requireAdminToken(event)
@@ -18,9 +18,7 @@ export default defineEventHandler(async (event) => {
   try {
     return await $fetch(`${strapiUrl}/content-manager/collection-types/${uid}/${id}/actions/${action}`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`
-      },
+      headers: adminHeaders(event, token),
       body: {}
     })
   } catch (err: any) {

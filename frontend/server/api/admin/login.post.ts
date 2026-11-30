@@ -1,5 +1,5 @@
 import { defineEventHandler, readBody, setCookie, createError } from 'h3'
-import { ADMIN_COOKIE_NAME, getStrapiBaseUrl } from '../../utils/strapiAdmin'
+import { ADMIN_COOKIE_NAME, getStrapiBaseUrl, adminHeaders } from '../../utils/strapiAdmin'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody<{ email?: string; password?: string }>(event)
@@ -15,6 +15,7 @@ export default defineEventHandler(async (event) => {
   try {
     const res = await $fetch<{ data: { token: string; user: any } }>(`${strapiUrl}/admin/login`, {
       method: 'POST',
+      headers: adminHeaders(event),
       body: {
         email: body.email.trim(),
         password: body.password
@@ -30,6 +31,7 @@ export default defineEventHandler(async (event) => {
 
     setCookie(event, ADMIN_COOKIE_NAME, res.data.token, {
       httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24 * 7 // 7 days

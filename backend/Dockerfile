@@ -7,6 +7,8 @@ RUN apk update && apk add --no-cache build-base gcc autoconf automake zlib-dev l
 
 WORKDIR /app
 
+# package-lock.json is made on macOS and lacks Linux/musl native bindings
+# (e.g. @swc/core), so resolve dependencies fresh inside the container.
 COPY package.json ./
 RUN npm install
 
@@ -27,13 +29,14 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/build ./build
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/package.json ./package.json
+# tsconfig.json tells "strapi start" to run the compiled code in dist/
+COPY --from=build /app/tsconfig.json ./tsconfig.json
 COPY --from=build /app/config ./config
 COPY --from=build /app/src ./src
+COPY --from=build /app/database ./database
 COPY --from=build /app/public ./public
-COPY --from=build /app/favicon.png ./favicon.png
 
 EXPOSE 1337
 

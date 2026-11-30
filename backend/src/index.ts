@@ -1,3 +1,5 @@
+import { activityDocumentMiddleware, loginLogMiddleware } from './utils/activityLog'
+
 const weddingApp = {
   name: 'iMme Application (บันทึกงานแต่ง)',
   slug: 'imme-application',
@@ -23,7 +25,16 @@ export default {
    * An asynchronous register function that runs before
    * your application is initialized.
    */
-  register(/*{ strapi }*/) {},
+  register({ strapi }: { strapi: any }) {
+    // Activity log: record content changes and admin logins. Each hook catches its own errors,
+    // so a failed log write never stops the save or login itself.
+    try {
+      strapi.documents.use(activityDocumentMiddleware(strapi))
+      strapi.server.use(loginLogMiddleware(strapi))
+    } catch (err) {
+      console.warn('[IGENCO STRAPI] Activity log hooks not registered:', err)
+    }
+  },
 
   /**
    * An asynchronous bootstrap function that runs before

@@ -8,6 +8,9 @@ export default defineNuxtConfig({
   ],
 
   runtimeConfig: {
+    // Server-only Strapi address (e.g. http://backend:1337 inside Docker).
+    // Set with NUXT_STRAPI_INTERNAL_URL. Empty means "use public.strapiUrl".
+    strapiInternalUrl: '',
     public: {
       strapiUrl: process.env.NUXT_PUBLIC_STRAPI_URL || 'http://localhost:1337',
       siteName: 'VERDANT // LABS',

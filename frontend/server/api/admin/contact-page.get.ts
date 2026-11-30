@@ -1,5 +1,5 @@
 import { defineEventHandler, createError } from 'h3'
-import { getStrapiBaseUrl, requireAdminToken } from '../../utils/strapiAdmin'
+import { getStrapiBaseUrl, requireAdminToken, adminHeaders } from '../../utils/strapiAdmin'
 
 const UID = 'api::contact-page.contact-page'
 
@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   const token = requireAdminToken(event)
   try {
     const res: any = await $fetch(`${getStrapiBaseUrl()}/content-manager/single-types/${UID}`, {
-      headers: { Authorization: `Bearer ${token}` }
+      headers: adminHeaders(event, token)
     })
     return { data: res?.data ?? res ?? null }
   } catch (err: any) {

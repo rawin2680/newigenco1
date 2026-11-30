@@ -1,0 +1,110 @@
+# =========================================================================
+# PRODUCTION (VPS) — Postgres + Strapi + Nuxt behind Caddy (auto HTTPS)
+#
+#   cp .env.production.example .env      # then fill in real secrets
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Only Caddy publishes ports (80/443). Postgres and Strapi stay on the
+# internal Docker network. Public routes:
+#   https://DOMAIN               -> Nuxt (site + /admin editor page)
+#   https://api.DOMAIN/api/*     -> Strapi content API (public read, inquiries)
+#   https://api.DOMAIN/uploads/* -> Strapi media files
+# The Strapi admin panel and admin APIs are NOT exposed; Nuxt's server
+# talks to Strapi at http://backend:1337 inside the network.
+# =========================================================================
+name: igenco-prod
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # no "ports:" on purpose
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 1337
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${POSTGRES_DB}
+      DATABASE_USERNAME: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_SSL: "false"
+      APP_KEYS: ${APP_KEYS:?set APP_KEYS in .env}
+      API_TOKEN_SALT: ${API_TOKEN_SALT:?set API_TOKEN_SALT in .env}
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:?set ADMIN_JWT_SECRET in .env}
+      TRANSFER_TOKEN_SALT: ${TRANSFER_TOKEN_SALT:?set TRANSFER_TOKEN_SALT in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    volumes:
+      - strapi_uploads:/app/public/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [internal]
+    # no "ports:" on purpose
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NUXT_HOST: 0.0.0.0
+      NUXT_PORT: 3000
+      # Browser-facing Strapi URL (content API + images)
+      NUXT_PUBLIC_STRAPI_URL: https://api.${DOMAIN:?set DOMAIN in .env}
+      # Server-only Strapi URL used by /api/admin/* (login, edit, upload)
+      NUXT_STRAPI_INTERNAL_URL: http://backend:1337
+    depends_on: [backend]
+    networks: [internal]
+    # no "ports:" on purpose
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [frontend, backend]
+    networks:
+      internal:
+        # Lets Nuxt SSR reach https://api.DOMAIN without leaving the server.
+        aliases:
+          - api.${DOMAIN}
+
+volumes:
+  postgres_data:
+  strapi_uploads:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal:

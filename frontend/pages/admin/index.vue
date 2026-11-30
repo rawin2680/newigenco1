@@ -30,7 +30,8 @@ import {
   GripVertical,
   Lock,
   Undo2,
-  Redo2
+  Redo2,
+  History as HistoryIcon
 } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
@@ -107,7 +108,7 @@ const userRoleLabel = computed(() => {
 // =========================================================================
 // 2. COLLECTIONS DATA & FETCHING
 // =========================================================================
-type AdminTab = 'dashboard' | 'inquiries' | 'news' | 'products' | 'contact'
+type AdminTab = 'dashboard' | 'inquiries' | 'news' | 'products' | 'contact' | 'activity'
 const activeTab = ref<AdminTab>('dashboard')
 const isLoadingData = ref(false)
 
@@ -1169,6 +1170,20 @@ onMounted(() => {
                 <span>หน้าติดต่อเรา</span>
               </span>
             </button>
+
+            <button
+              type="button"
+              :class="[
+                'w-full px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-between transition-all cursor-pointer',
+                activeTab === 'activity' ? 'bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] shadow-md' : 'hover:bg-black/5 dark:hover:bg-white/5 opacity-80 hover:opacity-100'
+              ]"
+              @click="goTab('activity')"
+            >
+              <span class="flex items-center gap-3">
+                <HistoryIcon class="w-4 h-4" />
+                <span>ประวัติการใช้งาน</span>
+              </span>
+            </button>
           </nav>
         </div>
 
@@ -1220,6 +1235,7 @@ onMounted(() => {
               </span>
               <span v-else-if="activeTab === 'products'">จัดการสินค้าและบริการ</span>
               <span v-else-if="activeTab === 'contact'">แก้ไขหน้าติดต่อเรา</span>
+              <span v-else-if="activeTab === 'activity'">ประวัติการใช้งาน</span>
             </h1>
           </div>
 
@@ -1642,6 +1658,8 @@ onMounted(() => {
              TAB 4: PRODUCTS MANAGEMENT (Compact List Layout)
         ====================================================== -->
         <ContactPageEditor v-if="activeTab === 'contact'" ref="contactEditor" />
+
+        <ActivityLogViewer v-if="activeTab === 'activity'" />
 
         <div v-if="activeTab === 'products'" class="space-y-5">
           <!-- Category Filter Pills & Instant Search Bar -->
