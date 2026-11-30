@@ -6,7 +6,8 @@ import { safeNewsUrl, selectNewsBlocks } from '~/shared/newsBlocks'
 
 const props = defineProps<{ article: NewsItem; catalog: NewsItem[]; preview?: boolean; product?: boolean; heading?: string }>()
 const route = useRoute()
-const displayHeading = computed(() => (props.heading ?? props.article.detailHeading ?? '').trim())
+const displayHeading = computed(() => props.heading?.trim() ??
+  (props.article.detailHeading?.trim() || (props.product ? '' : props.article.title.trim())))
 const blocks = computed(() => articleBlocks(props.article))
 const strapiUrl = useRuntimeConfig().public.strapiUrl as string
 const mediaUrl = (url: string) => {
@@ -14,7 +15,24 @@ const mediaUrl = (url: string) => {
   return /^(https?:\/\/|\/)/.test(value) ? value : ''
 }
 const orderedBlocks = computed(() => blocks.value.filter(block => ['heading', 'paragraph', 'gallery', 'image'].includes(block.type)))
-const visible = computed(() => selectNewsBlocks(orderedBlocks.value, [], mediaUrl))
+const visible = computed(() => {
+  const content = selectNewsBlocks(orderedBlocks.value, [], mediaUrl)
+  if (props.product || content.some(block => block.type === 'image' || block.type === 'gallery')) return content
+
+  const urls = [...new Set([props.article.image, ...(props.article.coverGallery || [])].map(mediaUrl).filter(Boolean))]
+  if (!urls.length) return content
+
+  const cover = selectNewsBlocks([{
+    id: 'article-cover',
+    type: 'gallery',
+    visible: true,
+    data: {
+      title: '', text: '', level: 'h2', url: '', columns: [], rows: [],
+      media: urls.map(url => ({ url, alt: displayHeading.value, caption: '' }))
+    }
+  }], [], mediaUrl)
+  return [...cover, ...content]
+})
 const counts = computed(() => {
   const counts = new Map<string, number>()
   for (const news of props.catalog) {
