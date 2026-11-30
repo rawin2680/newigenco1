@@ -39,7 +39,7 @@ import { newsEditorFields } from '~/shared/newsEditorFields'
 import { articleBlocks } from '~/composables/articleBlocks'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productDetailHeading, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
-import { productDetailBlocks } from '~/shared/productDetailDefaults'
+import { originalProductDetailBlocks, productDetailBlocks } from '~/shared/productDetailDefaults'
 import { matchesStaticNews, mergeStrapiNews, resolveNewsImage, useNews } from '~/composables/useNews'
 
 useHead({
@@ -776,6 +776,14 @@ const blankProductForm = () => ({
   fallbackImageUrl: '/images/products/software-ondemand.svg'
 })
 const productForm = ref<any>(blankProductForm())
+const restorableProductBlocks = computed(() => productForm.value.documentId && !productForm.value.blocks.length
+  ? originalProductDetailBlocks(productForm.value)
+  : null)
+const restoreProductDetails = () => {
+  if (restorableProductBlocks.value) {
+    productForm.value.blocks = normalizeProductSections(JSON.parse(JSON.stringify(restorableProductBlocks.value)))
+  }
+}
 const detailHeading = computed({
   get: () => productDetailHeading(productForm.value.blocks),
   set: (title: string) => {
@@ -2146,6 +2154,10 @@ onMounted(() => {
                 <div>
                   <h4 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">เนื้อหาหน้ารายละเอียดสินค้า (เรียงลำดับและลากย้ายได้)</h4>
                   <p class="mt-0.5 text-[11px] opacity-70">เพิ่มหัวข้อ หัวข้อย่อย หรือรูปหลายใบ แล้วลากเพื่อจัดลำดับเหมือนหน้าข่าว</p>
+                </div>
+                <div v-if="restorableProductBlocks" class="flex flex-wrap items-center gap-3">
+                  <button type="button" class="rounded-xl bg-emerald-500/15 px-3.5 py-2 text-xs font-bold cursor-pointer" @click="restoreProductDetails">โหลดรายละเอียดเดิม</button>
+                  <p class="text-xs opacity-75">นำหัวข้อ ข้อความ และรูปเดิมมาใส่ในฟอร์ม ตรวจแก้ก่อนบันทึกและเผยแพร่ได้</p>
                 </div>
                 <label class="block space-y-1.5 text-xs font-bold">
                   <span>ชื่อบนหน้ารายละเอียดสินค้า</span>
