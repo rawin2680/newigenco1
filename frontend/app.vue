@@ -75,5 +75,8 @@ useHead({
 
     <!-- Page Content -->
     <NuxtPage />
+
+    <!-- Floating AI Assistant Widget (Public Pages) -->
+    <AiAssistantWidget v-if="isPublicPage" />
   </div>
 </template>

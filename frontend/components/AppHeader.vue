@@ -1,15 +1,100 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
-import { Contrast, Menu, X, ArrowUpRight, Home, Box, Newspaper, Mail, Building2, Users, ChevronDown, ChevronRight } from 'lucide-vue-next'
+import { Contrast, Menu, X, ArrowUpRight, ArrowRight, Home, Box, Newspaper, Mail, Building2, ChevronDown, ChevronRight } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
+import { useLocale, type SiteLocale } from '~/composables/useLocale'
 
 const route = useRoute()
 const { toggleTheme } = useTheme()
+const { locale, setLocale } = useLocale()
 const isMobileMenuOpen = ref(false)
 const mobileOpenDropdown = ref<string | null>(null)
 const mobileSubDropdown = ref<string | null>(null)
 const isScrolled = ref(false)
+const isHeroTop = computed(() => route.path === '/' && !isScrolled.value)
+
+const langOptions: { code: SiteLocale; label: string }[] = [
+  { code: 'th', label: 'TH' },
+  { code: 'en', label: 'EN' },
+  { code: 'zh', label: 'ZH' }
+]
+
+const headerCopy = computed(() => {
+  if (locale.value === 'en') {
+    return {
+      companySub: 'IGENCO Co., Ltd.',
+      home: 'Home',
+      products: 'Products & Services',
+      news: 'News',
+      about: 'About Us',
+      contact: 'Contact',
+      allProducts: 'View All Products (11 Systems)',
+      catEnterprise: 'Enterprise Software',
+      catService: 'System Dev & Consulting',
+      catEcommerce: 'B2B/B2C E-Commerce',
+      aboutHistory: 'Company History',
+      aboutPolicy: 'Company Policy',
+      aboutValues: 'Core Values & Culture',
+      aboutOrg: 'Organization Chart',
+      aboutCareers: 'Careers',
+      aboutPrivacy: 'Privacy & Data Protection',
+      privacyPolicy: 'Privacy Policy',
+      cookiePolicy: 'Cookie Policy',
+      contactLocation: 'Company Location & Map',
+      contactSales: 'Contact Sales / Request Demo',
+      consult: 'Consult Us'
+    }
+  }
+  if (locale.value === 'zh') {
+    return {
+      companySub: 'IGENCO 有限公司',
+      home: '首页',
+      products: '产品与服务',
+      news: '新闻动态',
+      about: '关于我们',
+      contact: '联系我们',
+      allProducts: '查看全部产品 (11 套系统)',
+      catEnterprise: '企业管理软件',
+      catService: '系统开发与咨询',
+      catEcommerce: 'B2B/B2C 电商系统',
+      aboutHistory: '公司历程',
+      aboutPolicy: '公司政策',
+      aboutValues: '企业价值观与文化',
+      aboutOrg: '组织架构',
+      aboutCareers: '加入我们',
+      aboutPrivacy: '个人数据保护',
+      privacyPolicy: '隐私政策',
+      cookiePolicy: 'Cookie 政策',
+      contactLocation: '公司地址与地图',
+      contactSales: '联系销售 / 预约演示',
+      consult: '免费咨询'
+    }
+  }
+  return {
+    companySub: 'บริษัท ไอเจนโก้ จำกัด',
+    home: 'หน้าแรก',
+    products: 'ผลิตภัณฑ์และบริการ',
+    news: 'ข่าวสาร',
+    about: 'เกี่ยวกับเรา',
+    contact: 'ติดต่อเรา',
+    allProducts: 'ดูผลิตภัณฑ์ทั้งหมด (11 ระบบ)',
+    catEnterprise: 'ซอฟต์แวร์บริหารองค์กร',
+    catService: 'พัฒนาระบบและที่ปรึกษา',
+    catEcommerce: 'ระบบค้าขายออนไลน์ B2B/B2C',
+    aboutHistory: 'ประวัติความเป็นมา',
+    aboutPolicy: 'นโยบายบริษัท',
+    aboutValues: 'ค่านิยมและวัฒนธรรมองค์กร',
+    aboutOrg: 'แผนผังการบริหาร',
+    aboutCareers: 'สมัครงาน',
+    aboutPrivacy: 'การคุ้มครองข้อมูลส่วนบุคคล',
+    privacyPolicy: 'นโยบายความเป็นส่วนตัว',
+    cookiePolicy: 'นโยบายการใช้คุกกี้',
+    contactLocation: 'ติดต่อบริษัท (สถานที่ & แผนที่)',
+    contactSales: 'ติดต่อฝ่ายขาย / นัดสาธิตระบบ',
+    consult: 'สอบถาม / ขอคำปรึกษา'
+  }
+})
 
 interface NavSubChildItem {
   name: string
@@ -33,41 +118,17 @@ interface NavItem {
   children?: NavSubItem[]
 }
 
-const navLinks: NavItem[] = [
-  { name: 'หน้าแรก', href: '/#top', sectionId: 'top', icon: Home },
-  { name: 'ข่าวสาร', href: '/#news', sectionId: 'news', icon: Newspaper },
+const navLinks = computed<NavItem[]>(() => [
+  { name: headerCopy.value.home, href: '/#top', sectionId: 'top', icon: Home },
   {
-    name: 'เกี่ยวกับเรา',
-    href: '/#about',
-    sectionId: 'about',
-    icon: Building2,
-    hasDropdown: true,
-    children: [
-      { name: 'ประวัติความเป็นมา', href: '/about/history' },
-      { name: 'นโยบายบริษัท', href: '/about/policy' },
-      { name: 'ค่านิยมและวัฒนธรรมองค์กร', href: '/about/values' },
-      { name: 'แผนผังการบริหาร', href: '/about/organization' },
-      { name: 'สมัครงาน', href: '/careers' },
-      {
-        name: 'การคุ้มครองข้อมูลส่วนบุคคล',
-        href: '/privacy-policy',
-        hasSubmenu: true,
-        children: [
-          { name: 'นโยบายความเป็นส่วนตัว', href: '/privacy-policy' },
-          { name: 'นโยบายการใช้คุกกี้', href: '/cookie-policy' }
-        ]
-      }
-    ]
-  },
-  {
-    name: 'ผลิตภัณฑ์และบริการ',
+    name: headerCopy.value.products,
     href: '/#products',
     sectionId: 'products',
     icon: Box,
     hasDropdown: true,
     children: [
       {
-        name: 'Enterprise Software',
+        name: headerCopy.value.catEnterprise,
         href: '/?cat=Enterprise%20Software#products',
         hasSubmenu: true,
         children: [
@@ -80,7 +141,7 @@ const navLinks: NavItem[] = [
         ]
       },
       {
-        name: 'Service Development',
+        name: headerCopy.value.catService,
         href: '/?cat=Service%20Development#products',
         hasSubmenu: true,
         children: [
@@ -89,7 +150,7 @@ const navLinks: NavItem[] = [
         ]
       },
       {
-        name: 'E-Commerce',
+        name: headerCopy.value.catEcommerce,
         href: '/?cat=E-Commerce#products',
         hasSubmenu: true,
         children: [
@@ -100,28 +161,50 @@ const navLinks: NavItem[] = [
       }
     ]
   },
-  { name: 'กลุ่มผู้ใช้ผลิตภัณฑ์', href: '/#clients', sectionId: 'clients', icon: Users },
+  { name: headerCopy.value.news, href: '/#news', sectionId: 'news', icon: Newspaper },
   {
-    name: 'ติดต่อเรา',
+    name: headerCopy.value.about,
+    href: '/#about',
+    sectionId: 'about',
+    icon: Building2,
+    hasDropdown: true,
+    children: [
+      { name: headerCopy.value.aboutHistory, href: '/about/history' },
+      { name: headerCopy.value.aboutPolicy, href: '/about/policy' },
+      { name: headerCopy.value.aboutValues, href: '/about/values' },
+      { name: headerCopy.value.aboutOrg, href: '/about/organization' },
+      { name: headerCopy.value.aboutCareers, href: '/careers' },
+      {
+        name: headerCopy.value.aboutPrivacy,
+        href: '/privacy-policy',
+        hasSubmenu: true,
+        children: [
+          { name: headerCopy.value.privacyPolicy, href: '/privacy-policy' },
+          { name: headerCopy.value.cookiePolicy, href: '/cookie-policy' }
+        ]
+      }
+    ]
+  },
+  {
+    name: headerCopy.value.contact,
     href: '/contact',
     sectionId: 'contact',
     icon: Mail,
     hasDropdown: true,
     children: [
-      { name: 'ติดต่อสอบถามหรือ ขอคำปรึกษา', href: '/contact' },
-      { name: 'ตำแหน่งที่ตั้ง', href: '/contact/location' }
+      { name: headerCopy.value.contactLocation, href: '/contact/location' },
+      { name: headerCopy.value.contactSales, href: '/contact' }
     ]
   }
-]
+])
 
 // All sections on homepage in actual vertical order from top to bottom
 const homeSections = [
   { id: 'top', tabIndex: 0 },
-  { id: 'clients', tabIndex: 4 },
-  { id: 'products', tabIndex: 3 },
-  { id: 'news', tabIndex: 1 },
-  { id: 'about', tabIndex: 2 },
-  { id: 'contact', tabIndex: 5 }
+  { id: 'products', tabIndex: 1 },
+  { id: 'news', tabIndex: 2 },
+  { id: 'about', tabIndex: 3 },
+  { id: 'contact', tabIndex: 4 }
 ]
 
 // Navigation tab and dropdown state
@@ -138,17 +221,16 @@ const resolveActiveIndex = (): number => {
   const path = route.path || '/'
   const hash = route.hash || ''
 
-  if (path.startsWith('/contact')) return 5
-  if (path.startsWith('/products')) return 3
-  if (path.startsWith('/about') || path === '/careers' || path === '/privacy-policy' || path === '/cookie-policy') return 2
-  if (path.startsWith('/news')) return 1
+  if (path.startsWith('/contact')) return 4
+  if (path.startsWith('/products')) return 1
+  if (path.startsWith('/about') || path === '/careers' || path === '/privacy-policy' || path === '/cookie-policy') return 3
+  if (path.startsWith('/news')) return 2
 
   if (path === '/') {
-    if (hash === '#contact') return 5
-    if (hash === '#clients') return 4
-    if (hash === '#about') return 2
-    if (hash === '#news') return 1
-    if (hash === '#products') return 3
+    if (hash === '#contact') return 4
+    if (hash === '#about') return 3
+    if (hash === '#news') return 2
+    if (hash === '#products') return 1
     if (hash === '#top') return 0
     return activeIndex.value ?? 0
   }
@@ -173,10 +255,11 @@ const isTabActive = (idx: number) => {
 
 const onTabEnter = (idx: number) => {
   clearTimeout(dropdownTimeout)
+  const item = navLinks.value[idx]
   if (activeDropdown.value !== idx) {
-    activeSubmenu.value = navLinks[idx]?.sectionId === 'products' ? 'Enterprise Software' : null
+    activeSubmenu.value = item?.sectionId === 'products' ? (item.children?.[0]?.name || null) : null
   }
-  if (navLinks[idx]?.hasDropdown) {
+  if (item?.hasDropdown) {
     activeDropdown.value = idx
   } else {
     activeDropdown.value = null
@@ -278,10 +361,12 @@ onBeforeUnmount(() => {
 <template>
   <header
     :class="[
-      'fixed top-0 left-0 right-0 z-50 backdrop-blur-md transition-all duration-300 border-b',
-      isScrolled
-        ? 'bg-[#F6F9F7]/95 dark:bg-[#020806]/95 border-[#00C864]/20 shadow-md shadow-[#00C864]/5'
-        : 'bg-[#F6F9F7]/85 dark:bg-[#020806]/85 border-[#022C22]/10 dark:border-[#00FF88]/20'
+      'fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b',
+      isHeroTop
+        ? 'bg-gradient-to-b from-[#021a11]/85 via-[#021a11]/45 to-transparent border-white/10 backdrop-blur-[2px] text-white'
+        : isScrolled
+          ? 'bg-[#F6F9F7]/95 dark:bg-[#020806]/95 border-[#00C864]/20 shadow-md shadow-[#00C864]/5 backdrop-blur-md'
+          : 'bg-[#F6F9F7]/85 dark:bg-[#020806]/85 border-[#022C22]/10 dark:border-[#00FF88]/20 backdrop-blur-md'
     ]"
   >
     <div
@@ -292,23 +377,40 @@ onBeforeUnmount(() => {
     >
       
       <!-- Logo (Direct link back to home) -->
-      <NuxtLink to="/" class="flex items-center gap-2.5 group">
-        <span class="w-3 h-3 rounded-full bg-[#00C864] dark:bg-[#00FF88] shadow-[0_0_12px_#00C864]" />
-        <span class="font-display font-extrabold text-lg sm:text-xl tracking-wider text-[#022C22] dark:text-[#F4FBF7]">
-          IGENCO<span class="text-[#00C864] dark:text-[#00FF88]">//</span>TECH
+      <NuxtLink to="/" class="flex items-center gap-3 group">
+        <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-[#00FF88] to-[#00A854] text-[#022C22] font-display font-black text-base shadow-[0_0_16px_rgba(0,255,136,0.4)]">
+          iG
+        </span>
+        <span class="leading-tight">
+          <span
+            :class="[
+              'block font-display font-extrabold text-base sm:text-lg tracking-wider',
+              isHeroTop ? 'text-white' : 'text-[#022C22] dark:text-[#F4FBF7]'
+            ]"
+          >
+            IGENCO
+          </span>
+          <span
+            :class="[
+              'block text-[11px] font-medium tracking-wide',
+              isHeroTop ? 'text-emerald-100/80' : 'text-[#022C22]/65 dark:text-[#F4FBF7]/65'
+            ]"
+          >
+            {{ headerCopy.companySub }}
+          </span>
         </span>
       </NuxtLink>
 
-      <!-- Desktop Glassy Navigation Tabs (Apple VisionOS Liquid Glass Style) -->
+      <!-- Desktop Navigation -->
       <nav
-        class="hidden lg:flex relative items-center p-1 rounded-full liquid-glass-tray transition-all duration-300 gap-1"
+        class="hidden lg:flex relative items-center gap-1"
         @mouseleave="onTabLeave"
         @keydown.esc="closeAllDropdowns"
       >
         <!-- Tab Items -->
         <div
           v-for="(link, idx) in navLinks"
-          :key="link.name"
+          :key="link.sectionId"
           class="relative"
           @mouseenter="onTabEnter(idx)"
           @focusout="event => { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) onTabLeave() }"
@@ -317,47 +419,40 @@ onBeforeUnmount(() => {
           <NuxtLink
             :to="link.href"
             :class="[
-              'relative z-10 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs tracking-wide select-none cursor-pointer transition-all duration-200 border-[1.5px]',
-              isTabActive(idx)
-                ? 'nav-tab-active font-bold text-[#022C22] dark:text-[#00FF88]'
-                : 'border-transparent text-[#022C22]/75 dark:text-[#F4FBF7]/75 hover:text-[#00C864] dark:hover:text-[#00FF88] hover:bg-black/5 dark:hover:bg-white/5 font-semibold'
+              'relative z-10 flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-[13px] tracking-wide select-none cursor-pointer transition-all duration-200',
+              isHeroTop
+                ? isTabActive(idx)
+                  ? 'font-bold text-white border-b-2 border-white'
+                  : 'font-medium text-white/85 hover:text-white border-b-2 border-transparent'
+                : isTabActive(idx)
+                  ? 'font-bold text-[#008A45] dark:text-[#00FF88] border-b-2 border-[#00C864] dark:border-[#00FF88]'
+                  : 'font-medium text-[#022C22]/80 dark:text-[#F4FBF7]/80 hover:text-[#00C864] dark:hover:text-[#00FF88] border-b-2 border-transparent'
             ]"
             @click="onTabClick(idx, link.sectionId)"
             @focus="onTabEnter(idx)"
           >
-            <!-- Vector Icon (Lucide Icon) -->
-            <component
-              :is="link.icon"
-              :class="[
-                'w-3.5 h-3.5 transition-transform duration-200 shrink-0',
-                isTabActive(idx)
-                  ? 'scale-110 text-[#00C864] dark:text-[#00FF88]'
-                  : 'opacity-70 group-hover:opacity-100'
-              ]"
-            />
             <span>{{ link.name }}</span>
             <ChevronDown
               v-if="link.hasDropdown"
               :class="[
-                'w-3 h-3 transition-transform duration-200 shrink-0 opacity-60',
-                activeDropdown === idx ? 'rotate-180 text-[#00C864] dark:text-[#00FF88]' : (isTabActive(idx) ? 'text-[#00C864] dark:text-[#00FF88]' : '')
+                'w-3.5 h-3.5 transition-transform duration-200 shrink-0 opacity-75',
+                activeDropdown === idx ? 'rotate-180' : ''
               ]"
             />
           </NuxtLink>
 
-          <!-- Glassy Dropdown Menu -->
+          <!-- Clean Dropdown Menu -->
           <div
             v-if="link.hasDropdown && activeDropdown === idx"
             :class="[
-              'absolute top-full pt-2.5 z-50 min-w-[260px] pointer-events-auto',
+              'absolute top-full pt-3 z-50 min-w-[260px] pointer-events-auto',
               idx === navLinks.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'
             ]"
             @mouseenter="keepDropdownOpen"
             @mouseleave="onTabLeave"
           >
-            <div class="p-2 rounded-2xl bg-white/95 dark:bg-[#03150e]/95 border border-[#00C864]/30 shadow-2xl backdrop-blur-xl space-y-1">
+            <div class="p-2 rounded-2xl bg-white dark:bg-[#03150e] border border-black/10 dark:border-[#00C864]/30 shadow-2xl space-y-1">
               <template v-for="sub in link.children" :key="sub.name">
-                <!-- If item has submenu (e.g. การคุ้มครองข้อมูลส่วนบุคคล) -->
                 <div
                   v-if="sub.hasSubmenu"
                   class="relative"
@@ -369,26 +464,26 @@ onBeforeUnmount(() => {
                     :class="[
                       'flex w-full items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold transition-all cursor-pointer select-none',
                       activeSubmenu === sub.name
-                        ? 'bg-[#00C864] text-[#022C22] shadow-md'
-                        : 'text-[#022C22] dark:text-white hover:bg-[#00C864]/10 dark:hover:bg-[#00FF88]/15 hover:text-[#00C864] dark:hover:text-[#00FF88]'
+                        ? 'bg-[#00C864]/15 text-[#008A45] dark:text-[#00FF88]'
+                        : 'text-[#0F172A] dark:text-white hover:bg-[#00C864]/10 dark:hover:bg-[#00FF88]/15'
                     ]"
                     @click="activeSubmenu = sub.name"
                     @focus="activeSubmenu = sub.name"
                   >
                     <span>{{ sub.name }}</span>
-                    <ChevronRight :class="['w-3.5 h-3.5 transition-transform', activeSubmenu === sub.name ? 'text-white' : 'opacity-60']" />
+                    <ChevronRight class="w-3.5 h-3.5 opacity-60" />
                   </button>
 
-                  <!-- Flyout Submenu to the right -->
+                  <!-- Flyout Submenu -->
                   <div
                     v-if="activeSubmenu === sub.name"
-                    class="absolute left-full top-0 z-50 min-w-[200px] p-2 rounded-2xl bg-white/95 dark:bg-[#03150e]/95 border border-[#00C864]/30 shadow-2xl backdrop-blur-xl space-y-1 animate-in fade-in duration-150"
+                    class="absolute left-full top-0 z-50 min-w-[210px] p-2 rounded-2xl bg-white dark:bg-[#03150e] border border-black/10 dark:border-[#00C864]/30 shadow-2xl space-y-1"
                   >
                     <NuxtLink
                       v-for="child in sub.children"
                       :key="child.name"
                       :to="child.href"
-                      class="block px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#022C22] dark:text-white hover:bg-[#00C864]/10 dark:hover:bg-[#00FF88]/15 hover:text-[#00C864] dark:hover:text-[#00FF88] transition-all"
+                      class="block px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#0F172A] dark:text-white hover:bg-[#00C864]/10 dark:hover:bg-[#00FF88]/15 hover:text-[#008A45] dark:hover:text-[#00FF88] transition-all"
                       @click="closeAllDropdowns"
                     >
                       {{ child.name }}
@@ -396,10 +491,10 @@ onBeforeUnmount(() => {
                     <NuxtLink
                       v-if="link.sectionId === 'products'"
                       :to="sub.href"
-                      class="block rounded-xl border-t border-current/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-300"
+                      class="block rounded-xl border-t border-current/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
                       @click="closeAllDropdowns"
                     >
-                      ดูทั้งหมดในหมวด
+                      {{ headerCopy.allProducts }}
                     </NuxtLink>
                   </div>
                 </div>
@@ -412,44 +507,99 @@ onBeforeUnmount(() => {
                   @click="closeAllDropdowns"
                   @mouseenter="activeSubmenu = null"
                 >
-                  <div class="text-xs font-semibold text-[#022C22] dark:text-white group-hover:text-[#00C864] dark:group-hover:text-[#00FF88] flex items-center justify-between">
+                  <div class="text-xs font-semibold text-[#0F172A] dark:text-white group-hover:text-[#008A45] dark:group-hover:text-[#00FF88] flex items-center justify-between">
                     <span>{{ sub.name }}</span>
                     <ArrowUpRight v-if="sub.desc" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#00C864] dark:text-[#00FF88]" />
                   </div>
-                  <div v-if="sub.desc" class="text-[11px] opacity-65 leading-tight mt-0.5 line-clamp-1 font-mono">
-                    {{ sub.desc }}
-                  </div>
                 </NuxtLink>
               </template>
+
+              <!-- Footer link inside Products dropdown -->
+              <NuxtLink
+                v-if="link.sectionId === 'products'"
+                to="/#products"
+                class="flex items-center justify-between border-t border-black/10 dark:border-white/10 px-3.5 py-2.5 mt-1 text-xs font-bold text-[#008A45] dark:text-[#00FF88] hover:bg-[#00C864]/10 rounded-xl transition-colors"
+                @click="closeAllDropdowns"
+              >
+                <span>{{ headerCopy.allProducts }}</span>
+                <ArrowRight class="w-3.5 h-3.5" />
+              </NuxtLink>
             </div>
           </div>
         </div>
       </nav>
 
-      <!-- Right Buttons (โหมดมืด + ปุ่มติดต่อเรา) -->
-      <div class="hidden lg:flex items-center gap-3.5">
-        <!-- Theme Toggle -->
+      <!-- Right Controls: Language Switcher (TH | EN | ZH) + Theme Toggle -->
+      <div class="hidden lg:flex items-center gap-2.5">
+        <!-- Language Switcher Pill -->
+        <div
+          role="group"
+          aria-label="เลือกภาษา"
+          :class="[
+            'inline-flex items-center p-1 rounded-full border text-xs font-bold transition-colors',
+            isHeroTop
+              ? 'bg-black/30 border-white/25 text-white'
+              : 'bg-black/5 dark:bg-white/5 border-current/15 text-[#022C22] dark:text-white'
+          ]"
+        >
+          <button
+            v-for="lang in langOptions"
+            :key="lang.code"
+            type="button"
+            :aria-pressed="locale === lang.code"
+            :class="[
+              'px-2.5 py-1 rounded-full transition-all cursor-pointer',
+              locale === lang.code
+                ? 'bg-[#00994C] text-white shadow-sm'
+                : 'opacity-75 hover:opacity-100'
+            ]"
+            @click="setLocale(lang.code)"
+          >
+            {{ lang.label }}
+          </button>
+        </div>
+
+        <!-- Theme Toggle (Keep!) -->
         <button
           type="button"
           aria-label="Toggle Theme"
-          class="p-2.5 rounded-xl border border-current/15 hover:bg-[#00C864]/10 dark:hover:bg-[#00FF88]/10 transition-colors"
+          :class="[
+            'p-2.5 rounded-full border transition-colors cursor-pointer',
+            isHeroTop
+              ? 'border-white/25 bg-black/25 text-white hover:bg-white/15'
+              : 'border-current/15 hover:bg-[#00C864]/10 dark:hover:bg-[#00FF88]/10'
+          ]"
           @click="toggleTheme"
         >
           <Contrast class="w-4 h-4" />
         </button>
-
-        <!-- Main CTA Button -->
-        <NuxtLink
-          to="/#contact"
-          class="px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 transition-all flex items-center gap-1.5 shadow-md hover:shadow-lg hover:scale-105 active:scale-95"
-        >
-          <span>สอบถาม / ขอคำปรึกษา</span>
-          <ArrowUpRight class="w-4 h-4" />
-        </NuxtLink>
       </div>
 
-      <!-- Mobile Hamburger Button -->
-      <div class="flex items-center gap-2 lg:hidden">
+      <!-- Mobile Controls: Language + Theme + Hamburger -->
+      <div class="flex items-center gap-1.5 lg:hidden">
+        <div
+          role="group"
+          aria-label="เลือกภาษา"
+          :class="[
+            'inline-flex items-center p-0.5 rounded-full border text-[11px] font-bold',
+            isHeroTop
+              ? 'bg-black/30 border-white/25 text-white'
+              : 'bg-black/5 dark:bg-white/5 border-current/15 text-[#022C22] dark:text-white'
+          ]"
+        >
+          <button
+            v-for="lang in langOptions"
+            :key="lang.code"
+            type="button"
+            :class="[
+              'px-2 py-1 rounded-full transition-all cursor-pointer',
+              locale === lang.code ? 'bg-[#00994C] text-white' : 'opacity-75'
+            ]"
+            @click="setLocale(lang.code)"
+          >
+            {{ lang.label }}
+          </button>
+        </div>
         <button
           type="button"
           aria-label="Toggle Theme"
@@ -461,7 +611,10 @@ onBeforeUnmount(() => {
         <button
           type="button"
           aria-label="Open Menu"
-          class="p-2 rounded-lg border border-current/15 text-[#022C22] dark:text-[#F4FBF7]"
+          :class="[
+            'p-2 rounded-lg border border-current/15',
+            isHeroTop ? 'text-white' : 'text-[#022C22] dark:text-[#F4FBF7]'
+          ]"
           @click="isMobileMenuOpen = !isMobileMenuOpen"
         >
           <Menu v-if="!isMobileMenuOpen" class="w-6 h-6" />
