@@ -192,6 +192,16 @@ async function addPhotos(event: Event, block: T) {
                 <span class="text-[10px] opacity-60">{{ i + 1 }}</span>
                 <button type="button" class="px-1.5 py-0.5 rounded border border-current/15 text-[11px] font-bold disabled:opacity-30 cursor-pointer" :disabled="i === block.data.media.length - 1 || uploading" aria-label="เลื่อนรูปไปทางขวา" @click="movePhoto(block, i, 1)">→</button>
               </div>
+              <label class="block w-36 space-y-1 px-0.5 pb-0.5 text-xs font-semibold">
+                <span>คำบรรยายใต้ภาพ {{ i + 1 }}</span>
+                <textarea
+                  v-model="photo.caption"
+                  rows="2"
+                  maxlength="500"
+                  placeholder="พิมพ์คำบรรยาย"
+                  class="block w-full rounded-md border border-current/20 bg-transparent px-2 py-1.5 text-xs font-normal"
+                />
+              </label>
             </div>
           </template>
         </div>
