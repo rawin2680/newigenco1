@@ -13,8 +13,8 @@ export default defineNuxtConfig({
     strapiInternalUrl: '',
     public: {
       strapiUrl: process.env.NUXT_PUBLIC_STRAPI_URL || 'http://localhost:1337',
-      siteName: 'VERDANT // LABS',
-      siteDescription: 'Spatial Enterprise & AI Architecture'
+      siteName: 'IGENCO',
+      siteDescription: 'บริษัท ไอเจนโก้ จำกัด (IGENCO) ผู้พัฒนาซอฟต์แวร์องค์กรและโซลูชันดิจิทัลครบวงจร มาตรฐานสากล ISO/IEC 29110'
     }
   },
 
@@ -24,7 +24,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'VERDANT // LABS — Spatial Enterprise & AI Architecture',
+      title: 'IGENCO | บริษัท ไอเจนโก้ จำกัด — ซอฟต์แวร์องค์กรและโซลูชันดิจิทัล',
       htmlAttrs: {
         lang: 'th',
         class: 'scroll-smooth'
@@ -32,7 +32,7 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'สถาปัตยกรรมดิจิทัลยุคใหม่สำหรับองค์กร เว็บไซต์ 3D Spatial และโครงสร้าง AI อัจฉริยะ' },
+        { name: 'description', content: 'บริษัท ไอเจนโก้ จำกัด (IGENCO) ผู้พัฒนาซอฟต์แวร์องค์กรและโซลูชันดิจิทัลครบวงจร มาตรฐานสากล ISO/IEC 29110' },
         { name: 'theme-color', content: '#00C864' }
       ],
       link: [

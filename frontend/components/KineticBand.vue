@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
-import { Sparkles } from 'lucide-vue-next'
-import SectionHeading from '~/components/SectionHeading.vue'
+import { Handshake } from 'lucide-vue-next'
 
 type LogoItem = {
   id: string
@@ -65,39 +64,70 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section id="clients" class="py-16 sm:py-20 overflow-hidden relative z-20 reveal-init scroll-mt-24">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-10">
-      <div class="mb-12">
-        <SectionHeading
-          eyebrow="CLIENTS & PARTNER ECOSYSTEM // กลุ่มผู้ใช้ผลิตภัณฑ์และพันธมิตร"
-          title-prefix="กลุ่มผู้ใช้ผลิตภัณฑ์และพันธมิตรที่"
-          title-highlight="ให้ความไว้วางใจ IGENCO"
-          align="center"
-          size="md"
-          :show-radial-grid="true"
-          :icon="Sparkles"
-        />
+  <section id="clients" class="relative z-20 overflow-hidden reveal-init scroll-mt-24 bg-[#F8FAFC] dark:bg-[#020c08]">
+    <!-- Top Dark Emerald Banner with Flowing Wave -->
+    <div class="relative bg-gradient-to-br from-[#022C22] via-[#044736] to-[#021e17] pt-16 sm:pt-20 pb-28 sm:pb-32 overflow-hidden">
+      <!-- Subtle Emerald Spotlights & Dot Texture -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+        <div class="absolute -top-24 left-1/4 w-[480px] h-[300px] rounded-full bg-[#00C864]/20 blur-[110px]" />
+        <div class="absolute top-0 right-[-80px] w-[420px] h-[280px] rounded-full bg-[#00FF88]/15 blur-[100px]" />
+        <svg class="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 1440 320" fill="none" preserveAspectRatio="none">
+          <path d="M-40 220 C 320 120, 640 280, 1020 170 C 1220 110, 1360 150, 1480 120" stroke="#00FF88" stroke-opacity="0.45" stroke-width="1.5" />
+          <path d="M-40 250 C 360 150, 720 300, 1100 190 C 1280 135, 1380 170, 1480 145" stroke="#00C864" stroke-opacity="0.3" stroke-width="1" />
+        </svg>
       </div>
 
-      <!-- Single-Row 5-Logo Showcase in Clean White Frame -->
-      <div class="content-card p-6 sm:p-10">
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 items-center justify-items-center gap-6 sm:gap-10">
-        <div
-          v-for="(item, idx) in slots"
-          :key="idx"
-          class="relative w-full h-32 sm:h-36 lg:h-40 flex items-center justify-center"
-        >
-          <Transition name="blur-focus" mode="out-in">
-            <img
-              :key="`${item.id}-${batchCounter}`"
-              :src="item.image"
-              :alt="item.name"
-              :title="item.name"
-              class="max-h-28 sm:max-h-32 lg:max-h-36 max-w-full w-auto object-contain select-none transition-transform duration-300 hover:scale-110"
-              loading="lazy"
-            />
-          </Transition>
+      <!-- Heading -->
+      <div class="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-10 text-center space-y-4">
+        <div class="inline-flex items-center justify-center gap-3 text-xs font-mono uppercase tracking-[0.22em] text-emerald-200/90">
+          <span class="w-8 h-px bg-[#00C864]/60" />
+          <Handshake class="w-4 h-4 text-[#00FF88]" />
+          <span>OUR CLIENTS</span>
+          <span class="w-8 h-px bg-[#00C864]/60" />
         </div>
+
+        <h2 class="font-display font-black tracking-tight text-2xl sm:text-4xl lg:text-[2.6rem] text-white leading-snug">
+          กลุ่มผู้ใช้ผลิตภัณฑ์และพันธมิตรที่ให้ความไว้วางใจ
+          <span class="text-[#00C864] dark:text-[#00FF88]">IGENCO</span>
+        </h2>
+
+        <div class="flex justify-center pt-1">
+          <span class="w-16 h-1 rounded-full bg-gradient-to-r from-[#00C864] to-[#00FF88] shadow-[0_0_14px_rgba(0,255,136,0.5)]" />
+        </div>
+      </div>
+
+      <!-- Bottom Curved Wave Transition -->
+      <svg
+        aria-hidden="true"
+        class="pointer-events-none absolute bottom-0 inset-x-0 w-full h-14 sm:h-20 text-[#F8FAFC] dark:text-[#020c08]"
+        viewBox="0 0 1440 100"
+        fill="currentColor"
+        preserveAspectRatio="none"
+      >
+        <path d="M0,45 C360,105 1080,-15 1440,55 L1440,100 L0,100 Z" />
+      </svg>
+    </div>
+
+    <!-- Floating Frosted Showcase Tray Straddling the Wave -->
+    <div class="relative z-20 max-w-[1360px] mx-auto px-5 sm:px-10 -mt-20 sm:-mt-24 pb-16 sm:pb-20">
+      <div class="rounded-3xl bg-white/85 dark:bg-[#0a1914]/90 backdrop-blur-xl border border-[#00C864]/30 dark:border-[#00FF88]/25 shadow-[0_20px_50px_rgba(0,168,84,0.14)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.55)] p-4 sm:p-6">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 items-center justify-items-center gap-4 sm:gap-5">
+          <div
+            v-for="(item, idx) in slots"
+            :key="idx"
+            class="relative w-full h-32 sm:h-36 lg:h-40 rounded-2xl bg-white border border-slate-100 shadow-[0_4px_16px_rgba(15,23,42,0.05)] p-4 flex items-center justify-center overflow-hidden"
+          >
+            <Transition name="blur-focus" mode="out-in">
+              <img
+                :key="`${item.id}-${batchCounter}`"
+                :src="item.image"
+                :alt="item.name"
+                :title="item.name"
+                class="max-h-24 sm:max-h-28 lg:max-h-32 max-w-full w-auto object-contain select-none transition-transform duration-300 hover:scale-105"
+                loading="lazy"
+              />
+            </Transition>
+          </div>
         </div>
       </div>
     </div>
