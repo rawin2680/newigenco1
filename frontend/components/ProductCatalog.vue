@@ -555,25 +555,24 @@ const inquireProduct = (title: string) => {
           <div class="flex flex-wrap items-center gap-3.5 pt-1">
             <a
               href="#contact"
-              class="magnetic-btn inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-xs sm:text-sm bg-gradient-to-r from-[#00C864] to-[#00C864] text-white dark:from-[#00C864] dark:to-[#00FF88] dark:text-[#022C22] shadow-[0_8px_24px_rgba(0,168,89,0.28)] dark:shadow-[0_0_25px_rgba(0,255,136,0.35)] hover:shadow-[0_12px_30px_rgba(0,168,89,0.4)] active:scale-95"
+              class="magnetic-btn inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-xs sm:text-sm bg-gradient-to-r from-[#00C864] to-[#00A854] text-white dark:from-[#00C864] dark:to-[#00FF88] dark:text-[#022C22] shadow-[0_8px_24px_rgba(0,168,89,0.28)] dark:shadow-[0_0_25px_rgba(0,255,136,0.35)] hover:shadow-[0_12px_30px_rgba(0,168,89,0.4)] active:scale-95"
               :style="magneticStyle('hero-demo')"
               @mousemove="onMagneticMove($event, 'hero-demo')"
               @mouseleave="onMagneticLeave('hero-demo')"
             >
               <Zap class="w-4 h-4" />
-              <span>ขอรับ Demo</span>
+              <span>ติดต่อสอบถาม</span>
             </a>
-            <button
-              type="button"
+            <NuxtLink
+              to="/products"
               class="magnetic-btn inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-xs sm:text-sm bg-white hover:bg-emerald-50 text-slate-800 border border-emerald-200 shadow-sm dark:bg-white/5 dark:hover:bg-white/10 dark:text-white dark:border-white/20 backdrop-blur-md hover:border-[#00C864] dark:hover:border-[#00FF88]/50 active:scale-95 cursor-pointer"
               :style="magneticStyle('hero-all')"
               @mousemove="onMagneticMove($event, 'hero-all')"
               @mouseleave="onMagneticLeave('hero-all')"
-              @click="scrollToCatalogGrid"
             >
               <span>ดูผลิตภัณฑ์ทั้งหมด ({{ activeProductsList.length }})</span>
               <ArrowRight class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
-            </button>
+            </NuxtLink>
           </div>
         </div>
 
@@ -628,7 +627,7 @@ const inquireProduct = (title: string) => {
               <article
                 v-for="product in bentoLeft"
                 :key="product.link || product.title"
-                class="bento-glass-card flex-1 rounded-2xl p-5 flex flex-col justify-between group cursor-pointer relative overflow-hidden"
+                class="bento-glass-card bg-white dark:bg-[#072017] border border-slate-200 dark:border-[#00FF88]/25 shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-[#00FF88]/55 flex-1 rounded-2xl p-5 flex flex-col justify-between group cursor-pointer relative overflow-hidden"
                 @mousemove="onCardMouseMove($event, product.link || product.title)"
                 @mouseleave="onCardMouseLeave(product.link || product.title)"
               >
@@ -838,7 +837,7 @@ const inquireProduct = (title: string) => {
               <!-- Bottom Center Wide Bento Card (6th item in Bento Stage) -->
               <article
                 v-if="bentoCenterBottom"
-                class="bento-glass-card rounded-2xl p-5 flex items-center justify-between gap-5 group cursor-pointer relative overflow-hidden"
+                class="bento-glass-card bg-white dark:bg-[#072017] border border-slate-200 dark:border-[#00FF88]/25 shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-[#00FF88]/55 rounded-2xl p-5 flex items-center justify-between gap-5 group cursor-pointer relative overflow-hidden"
                 @mousemove="onCardMouseMove($event, 'center-bottom')"
                 @mouseleave="onCardMouseLeave('center-bottom')"
               >
@@ -920,7 +919,7 @@ const inquireProduct = (title: string) => {
               <article
                 v-for="product in bentoRight"
                 :key="product.link || product.title"
-                class="bento-glass-card flex-1 rounded-2xl p-5 flex flex-col justify-between group cursor-pointer relative overflow-hidden"
+                class="bento-glass-card bg-white dark:bg-[#072017] border border-slate-200 dark:border-[#00FF88]/25 shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-[#00FF88]/55 flex-1 rounded-2xl p-5 flex flex-col justify-between group cursor-pointer relative overflow-hidden"
                 @mousemove="onCardMouseMove($event, product.link || product.title)"
                 @mouseleave="onCardMouseLeave(product.link || product.title)"
               >
@@ -1005,7 +1004,7 @@ const inquireProduct = (title: string) => {
             <article
               v-for="product in extraProducts"
               :key="product.link || product.title"
-              class="bento-glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between group relative overflow-hidden"
+              class="bento-glass-card bg-white dark:bg-[#072017] border border-slate-200 dark:border-[#00FF88]/25 shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-[#00FF88]/55 rounded-2xl p-5 sm:p-6 flex flex-col justify-between group relative overflow-hidden"
               :style="{ borderColor: `${product.accentColor || '#00C864'}45` }"
               @mousemove="onCardMouseMove($event, 'grid-' + (product.link || product.title))"
               @mouseleave="onCardMouseLeave('grid-' + (product.link || product.title))"
@@ -1313,27 +1312,11 @@ const inquireProduct = (title: string) => {
 
 <style scoped>
 .bento-glass-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 .bento-glass-card:hover {
   transform: translateY(-3px);
-  border-color: #cbd5e1;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
-}
-
-:global(.dark) .bento-glass-card {
-  background: #0a1914;
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-}
-
-:global(.dark) .bento-glass-card:hover {
-  border-color: rgba(0, 255, 136, 0.45);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
 }
 
 .tilt-card {

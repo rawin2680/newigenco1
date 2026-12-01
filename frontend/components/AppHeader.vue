@@ -19,6 +19,7 @@ const langOptions: { code: SiteLocale; label: string }[] = [
   { code: 'en', label: 'EN' },
   { code: 'zh', label: 'ZH' }
 ]
+const activeLangIndex = computed(() => Math.max(0, langOptions.findIndex(l => l.code === locale.value)))
 
 const headerCopy = computed(() => {
   if (locale.value === 'en') {
@@ -239,19 +240,17 @@ const resolveActiveIndex = (): number => {
 }
 
 watch(
-  () => [route.path, route.hash],
+  () => [route.path, route.hash, route.fullPath],
   () => {
     activeIndex.value = resolveActiveIndex()
+    activeDropdown.value = null
+    activeSubmenu.value = null
+    isMobileMenuOpen.value = false
   },
   { immediate: true }
 )
 
-const isTabActive = (idx: number) => {
-  if (activeDropdown.value !== null) {
-    return activeDropdown.value === idx
-  }
-  return activeIndex.value === idx
-}
+const isTabActive = (idx: number) => activeIndex.value === idx
 
 const onTabEnter = (idx: number) => {
   clearTimeout(dropdownTimeout)
@@ -259,18 +258,15 @@ const onTabEnter = (idx: number) => {
   if (activeDropdown.value !== idx) {
     activeSubmenu.value = item?.sectionId === 'products' ? (item.children?.[0]?.name || null) : null
   }
-  if (item?.hasDropdown) {
-    activeDropdown.value = idx
-  } else {
-    activeDropdown.value = null
-  }
+  activeDropdown.value = item?.hasDropdown ? idx : null
 }
 
 const onTabLeave = () => {
+  clearTimeout(dropdownTimeout)
   dropdownTimeout = setTimeout(() => {
     activeDropdown.value = null
     activeSubmenu.value = null
-  }, 180)
+  }, 120)
 }
 
 const keepDropdownOpen = () => {
@@ -282,19 +278,21 @@ const closeAllDropdowns = () => {
   activeDropdown.value = null
   activeSubmenu.value = null
   isMobileMenuOpen.value = false
+  if (import.meta.client && document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur()
+  }
 }
 
 const onTabClick = (idx: number, sectionId: string) => {
   activeIndex.value = idx
-  activeDropdown.value = null
-  activeSubmenu.value = null
+  closeAllDropdowns()
 
   if (import.meta.client && route.path === '/') {
     isClickScrolling = true
     clearTimeout(clickScrollTimeout)
     clickScrollTimeout = setTimeout(() => {
       isClickScrolling = false
-    }, 1000)
+    }, 650)
 
     const section = document.getElementById(sectionId)
     if (section) {
@@ -413,8 +411,6 @@ onBeforeUnmount(() => {
           :key="link.sectionId"
           class="relative"
           @mouseenter="onTabEnter(idx)"
-          @focusout="event => { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) onTabLeave() }"
-          @mouseleave="onTabLeave"
         >
           <NuxtLink
             :to="link.href"
@@ -429,7 +425,6 @@ onBeforeUnmount(() => {
                   : 'font-medium text-[#022C22]/80 dark:text-[#F4FBF7]/80 hover:text-[#00C864] dark:hover:text-[#00FF88] border-b-2 border-transparent'
             ]"
             @click="onTabClick(idx, link.sectionId)"
-            @focus="onTabEnter(idx)"
           >
             <span>{{ link.name }}</span>
             <ChevronDown
@@ -445,11 +440,10 @@ onBeforeUnmount(() => {
           <div
             v-if="link.hasDropdown && activeDropdown === idx"
             :class="[
-              'absolute top-full pt-3 z-50 min-w-[260px] pointer-events-auto',
+              'absolute top-full pt-2.5 z-50 min-w-[260px] pointer-events-auto',
               idx === navLinks.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'
             ]"
             @mouseenter="keepDropdownOpen"
-            @mouseleave="onTabLeave"
           >
             <div class="p-2 rounded-2xl bg-white dark:bg-[#03150e] border border-black/10 dark:border-[#00C864]/30 shadow-2xl space-y-1">
               <template v-for="sub in link.children" :key="sub.name">
@@ -474,11 +468,12 @@ onBeforeUnmount(() => {
                     <ChevronRight class="w-3.5 h-3.5 opacity-60" />
                   </button>
 
-                  <!-- Flyout Submenu -->
+                  <!-- Flyout Submenu (with hover bridge pl-1.5) -->
                   <div
                     v-if="activeSubmenu === sub.name"
-                    class="absolute left-full top-0 z-50 min-w-[210px] p-2 rounded-2xl bg-white dark:bg-[#03150e] border border-black/10 dark:border-[#00C864]/30 shadow-2xl space-y-1"
+                    class="absolute left-full top-0 z-50 pl-1.5"
                   >
+                    <div class="min-w-[210px] p-2 rounded-2xl bg-white dark:bg-[#03150e] border border-black/10 dark:border-[#00C864]/30 shadow-2xl space-y-1">
                     <NuxtLink
                       v-for="child in sub.children"
                       :key="child.name"
@@ -496,6 +491,7 @@ onBeforeUnmount(() => {
                     >
                       {{ headerCopy.allProducts }}
                     </NuxtLink>
+                    </div>
                   </div>
                 </div>
 
@@ -517,8 +513,9 @@ onBeforeUnmount(() => {
               <!-- Footer link inside Products dropdown -->
               <NuxtLink
                 v-if="link.sectionId === 'products'"
-                to="/#products"
+                to="/products"
                 class="flex items-center justify-between border-t border-black/10 dark:border-white/10 px-3.5 py-2.5 mt-1 text-xs font-bold text-[#008A45] dark:text-[#00FF88] hover:bg-[#00C864]/10 rounded-xl transition-colors"
+                @mouseenter="activeSubmenu = null"
                 @click="closeAllDropdowns"
               >
                 <span>{{ headerCopy.allProducts }}</span>
@@ -531,27 +528,39 @@ onBeforeUnmount(() => {
 
       <!-- Right Controls: Language Switcher (TH | EN | ZH) + Theme Toggle -->
       <div class="hidden lg:flex items-center gap-2.5">
-        <!-- Language Switcher Pill -->
+        <!-- Sliding Glass Pill Language Switcher -->
         <div
           role="group"
           aria-label="เลือกภาษา"
           :class="[
-            'inline-flex items-center p-1 rounded-full border text-xs font-bold transition-colors',
+            'relative inline-grid grid-cols-3 p-[3px] rounded-full border backdrop-blur-md text-[11px] font-bold transition-colors',
             isHeroTop
-              ? 'bg-black/30 border-white/25 text-white'
-              : 'bg-black/5 dark:bg-white/5 border-current/15 text-[#022C22] dark:text-white'
+              ? 'bg-white/15 border-white/25 text-white/85'
+              : 'bg-slate-200/65 dark:bg-white/10 border-slate-300/60 dark:border-white/15 text-slate-600 dark:text-slate-300'
           ]"
         >
+          <!-- Spring-Animated Sliding Active White Pill -->
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute top-[3px] bottom-[3px] left-[3px] rounded-full bg-white shadow-sm"
+            :style="{
+              width: 'calc((100% - 6px) / 3)',
+              transform: `translateX(${activeLangIndex * 100}%)`,
+              transition: 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1)'
+            }"
+          />
           <button
             v-for="lang in langOptions"
             :key="lang.code"
             type="button"
             :aria-pressed="locale === lang.code"
             :class="[
-              'px-2.5 py-1 rounded-full transition-all cursor-pointer',
+              'relative z-10 w-10 py-1 rounded-full bg-transparent border-0 text-center transition-colors duration-200 cursor-pointer select-none',
               locale === lang.code
-                ? 'bg-[#00994C] text-white shadow-sm'
-                : 'opacity-75 hover:opacity-100'
+                ? 'text-[#008A45] font-extrabold'
+                : isHeroTop
+                  ? 'text-white/85 hover:text-white'
+                  : 'text-slate-600 hover:text-[#022C22] dark:text-slate-300 dark:hover:text-white'
             ]"
             @click="setLocale(lang.code)"
           >
@@ -581,19 +590,32 @@ onBeforeUnmount(() => {
           role="group"
           aria-label="เลือกภาษา"
           :class="[
-            'inline-flex items-center p-0.5 rounded-full border text-[11px] font-bold',
+            'relative inline-grid grid-cols-3 p-[2px] rounded-full border backdrop-blur-md text-[10px] font-bold',
             isHeroTop
-              ? 'bg-black/30 border-white/25 text-white'
-              : 'bg-black/5 dark:bg-white/5 border-current/15 text-[#022C22] dark:text-white'
+              ? 'bg-white/15 border-white/25 text-white/85'
+              : 'bg-slate-200/65 dark:bg-white/10 border-slate-300/60 dark:border-white/15 text-slate-600 dark:text-slate-300'
           ]"
         >
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute top-[2px] bottom-[2px] left-[2px] rounded-full bg-white shadow-sm"
+            :style="{
+              width: 'calc((100% - 4px) / 3)',
+              transform: `translateX(${activeLangIndex * 100}%)`,
+              transition: 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1)'
+            }"
+          />
           <button
             v-for="lang in langOptions"
             :key="lang.code"
             type="button"
             :class="[
-              'px-2 py-1 rounded-full transition-all cursor-pointer',
-              locale === lang.code ? 'bg-[#00994C] text-white' : 'opacity-75'
+              'relative z-10 w-8 py-0.5 rounded-full bg-transparent border-0 text-center transition-colors duration-200 cursor-pointer select-none',
+              locale === lang.code
+                ? 'text-[#008A45] font-extrabold'
+                : isHeroTop
+                  ? 'text-white/85'
+                  : 'text-slate-600 dark:text-slate-300'
             ]"
             @click="setLocale(lang.code)"
           >

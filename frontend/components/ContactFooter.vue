@@ -32,14 +32,41 @@ const { data: fetchedContact, refresh: refreshContact } = await useAsyncData('co
 const contact = computed(() => fetchedContact.value || mergeContactPage(null))
 const products = await useStablePublishedData('footer-published-products', getProducts)
 const solutionLinks = computed(() => {
-  const links = new Map<string, string>()
+  const links = new Map<string, { path: string; name: string; category: string }>()
   for (const product of products.value || []) {
     const path = productPath(product)
     const name = product.name?.trim()
-    if (/^\/products\/[^/?#]+$/.test(path) && name && !links.has(path)) links.set(path, name)
+    const category = product.category?.trim() || 'Enterprise Software'
+    if (/^\/products\/[^/?#]+$/.test(path) && name && !links.has(path)) {
+      links.set(path, { path, name, category })
+    }
   }
-  return [...links].map(([path, name]) => ({ path, name }))
+  return [...links.values()]
 })
+
+const categoryLabels: Record<string, string> = {
+  'Enterprise Software': 'ซอฟต์แวร์บริหารองค์กร',
+  'Service Development': 'พัฒนาระบบและที่ปรึกษา',
+  'E-Commerce': 'ระบบค้าขายออนไลน์ B2B/B2C'
+}
+
+const solutionGroups = computed(() => {
+  const grouped = new Map<string, { path: string; name: string }[]>()
+  for (const item of solutionLinks.value) {
+    if (!grouped.has(item.category)) grouped.set(item.category, [])
+    grouped.get(item.category)!.push({ path: item.path, name: item.name })
+  }
+  return [...grouped.entries()].map(([category, items]) => ({
+    category,
+    label: categoryLabels[category] || category,
+    items
+  }))
+})
+
+const openSolutionCategory = ref<string | null>(null)
+const toggleSolutionCategory = (category: string) => {
+  openSolutionCategory.value = openSolutionCategory.value === category ? null : category
+}
 useLiveRefresh(async () => { await refreshContact() })
 const { showToast } = useTheme()
 
@@ -115,6 +142,17 @@ const scrollToTop = () => {
   if (import.meta.client) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+}
+
+// Collapsible Footer Columns (collapsed by default for a clean, compact footer)
+const openFooterSections = ref<{ nav: boolean; solutions: boolean; hq: boolean }>({
+  nav: false,
+  solutions: false,
+  hq: false
+})
+
+const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
+  openFooterSections.value[key] = !openFooterSections.value[key]
 }
 </script>
 
@@ -301,12 +339,12 @@ const scrollToTop = () => {
             </div>
           </div>
 
-          <!-- Column 2: Navigation Links -->
-          <div class="lg:col-span-2 space-y-4">
-            <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88]">
+          <!-- Column 2: Navigation Links (Essential links + Expandable More) -->
+          <div class="lg:col-span-2 space-y-3">
+            <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88] pb-2 border-b border-white/10">
               NAVIGATION // เมนูหลัก
             </h3>
-            <ul class="space-y-2.5 text-sm text-slate-300">
+            <ul class="space-y-2 text-sm text-slate-300">
               <li>
                 <NuxtLink to="/" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
@@ -314,11 +352,43 @@ const scrollToTop = () => {
                 </NuxtLink>
               </li>
               <li>
-                <NuxtLink to="/#news" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
+                <NuxtLink to="/products" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
+                  <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
+                  <span>ผลิตภัณฑ์</span>
+                </NuxtLink>
+              </li>
+              <li>
+                <NuxtLink to="/news" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
                   <span>ข่าวสาร</span>
                 </NuxtLink>
               </li>
+              <li>
+                <NuxtLink to="/contact" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
+                  <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
+                  <span>ติดต่อเรา</span>
+                </NuxtLink>
+              </li>
+            </ul>
+
+            <button
+              type="button"
+              :aria-expanded="openFooterSections.nav"
+              class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl !bg-[#06261c] hover:!bg-[#0a3628] border border-white/15 hover:border-[#00FF88]/40 text-xs font-semibold !text-slate-200 transition-all cursor-pointer"
+              @click="toggleFooterSection('nav')"
+            >
+              <span>เมนูอื่นๆ</span>
+              <ChevronDown
+                :class="[
+                  'w-3.5 h-3.5 text-[#00FF88] shrink-0 transition-transform duration-300',
+                  openFooterSections.nav ? 'rotate-180' : ''
+                ]"
+              />
+            </button>
+            <ul
+              v-show="openFooterSections.nav"
+              class="space-y-2 text-xs sm:text-sm text-slate-300 pl-1"
+            >
               <li>
                 <NuxtLink to="/about" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
@@ -326,21 +396,9 @@ const scrollToTop = () => {
                 </NuxtLink>
               </li>
               <li>
-                <NuxtLink to="/#products" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
-                  <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>ผลิตภัณฑ์</span>
-                </NuxtLink>
-              </li>
-              <li>
                 <NuxtLink to="/#clients" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
                   <span>กลุ่มผู้ใช้ผลิตภัณฑ์</span>
-                </NuxtLink>
-              </li>
-              <li>
-                <NuxtLink to="/contact" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
-                  <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>ติดต่อสอบถาม / ขอคำปรึกษา</span>
                 </NuxtLink>
               </li>
               <li>
@@ -364,96 +422,139 @@ const scrollToTop = () => {
             </ul>
           </div>
 
-          <div v-if="solutionLinks.length" class="space-y-4 lg:col-span-3">
-            <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88]">
+          <!-- Column 3: Solutions Grouped by Category (Click category to expand sub-items) -->
+          <div v-if="solutionGroups.length" class="space-y-3 lg:col-span-3">
+            <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88] pb-2 border-b border-white/10">
               SOLUTIONS // ผลิตภัณฑ์
             </h3>
-            <ul class="space-y-2.5 text-sm text-slate-300">
-              <li v-for="item in solutionLinks" :key="item.path">
-                <NuxtLink :to="item.path" class="hover:text-[#00FF88] transition-colors">{{ item.name }}</NuxtLink>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Column 4: Contact & Location in Don Mueang -->
-          <div :class="solutionLinks.length ? 'lg:col-span-3' : 'lg:col-span-6'" class="space-y-4">
-            <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88]">
-              HEADQUARTERS // ที่ตั้งสำนักงาน
-            </h3>
-            
-            <!-- Address with MapPin -->
-            <div class="flex items-start gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-              <MapPin class="w-4 h-4 text-[#00FF88] shrink-0 mt-1" />
-              <span>
-                {{ contact.address }}
-              </span>
-            </div>
-
-            <!-- Dedicated Location Page Link -->
-            <div class="pt-1">
-              <NuxtLink
-                to="/contact/location"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#00FF88] text-slate-200 hover:text-[#020806] text-xs font-semibold transition-all group"
+            <div class="space-y-2">
+              <div
+                v-for="group in solutionGroups"
+                :key="group.category"
+                class="rounded-xl bg-[#06261c] border border-white/15 overflow-hidden transition-colors"
               >
-                <Compass class="w-3.5 h-3.5 text-[#00FF88] group-hover:text-[#020806]" />
-                <span>ดูตำแหน่งที่ตั้งและแผนที่สำนักงาน</span>
+                <button
+                  type="button"
+                  :aria-expanded="openSolutionCategory === group.category"
+                  class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold !bg-transparent hover:!bg-white/5 !text-white transition-colors cursor-pointer"
+                  @click="toggleSolutionCategory(group.category)"
+                >
+                  <span>{{ group.label }}</span>
+                  <span class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-1.5 py-0.5 rounded-md bg-[#00FF88]/15 text-[11px] font-mono text-[#00FF88]">{{ group.items.length }}</span>
+                    <ChevronDown
+                      :class="[
+                        'w-4 h-4 text-[#00FF88] transition-transform duration-300',
+                        openSolutionCategory === group.category ? 'rotate-180' : ''
+                      ]"
+                    />
+                  </span>
+                </button>
+                <ul
+                  v-show="openSolutionCategory === group.category"
+                  class="px-3.5 pb-3 pt-1.5 space-y-1.5 border-t border-white/10 bg-[#031811] text-xs sm:text-sm text-slate-300"
+                >
+                  <li v-for="item in group.items" :key="item.path">
+                    <NuxtLink
+                      :to="item.path"
+                      class="block py-1 hover:text-[#00FF88] transition-colors"
+                    >
+                      {{ item.name }}
+                    </NuxtLink>
+                  </li>
+                </ul>
+              </div>
+
+              <NuxtLink
+                to="/products"
+                class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00FF88] text-[#00FF88] hover:text-[#020806] border border-[#00FF88]/30 text-xs font-bold transition-all"
+              >
+                <span>ดูผลิตภัณฑ์ทั้งหมด ({{ solutionLinks.length }} ระบบ)</span>
                 <ArrowUpRight class="w-3.5 h-3.5" />
               </NuxtLink>
             </div>
+          </div>
 
-            <!-- Phone Numbers with One-Click Copy -->
-            <div class="space-y-2 pt-1">
-              <div class="text-xs font-semibold text-slate-400">เบอร์โทรศัพท์ติดต่อ (คลิกเพื่อโทรหรือคัดลอก) :</div>
+          <!-- Column 4: Contact & Location in Don Mueang (Compact Summary + Expandable Details) -->
+          <div :class="solutionLinks.length ? 'lg:col-span-3' : 'lg:col-span-6'" class="space-y-3">
+            <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88] pb-2 border-b border-white/10">
+              HEADQUARTERS // ที่ตั้งสำนักงาน
+            </h3>
+
+            <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <MapPin class="w-4 h-4 text-[#00FF88] shrink-0 mt-0.5" />
+              <span class="line-clamp-2">{{ contact.address }}</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <a
+                href="mailto:sales@igenco.co.th"
+                class="px-3 py-1.5 rounded-xl bg-[#06261c] hover:bg-[#00FF88] text-slate-200 hover:text-[#020806] border border-white/15 text-xs font-mono font-semibold transition-all flex items-center gap-1.5"
+              >
+                <Mail class="w-3.5 h-3.5 text-[#00FF88]" />
+                <span>sales@igenco.co.th</span>
+              </a>
+              <button
+                type="button"
+                title="คัดลอกอีเมล"
+                class="p-1.5 rounded-xl !bg-[#06261c] hover:!bg-[#00FF88] !text-slate-200 hover:!text-[#020806] border border-white/15 transition-all text-xs cursor-pointer"
+                @click="copyToClipboard('sales@igenco.co.th', 'email')"
+              >
+                <Check v-if="copiedEmail" class="w-3.5 h-3.5 text-[#00FF88]" />
+                <Copy v-else class="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              :aria-expanded="openFooterSections.hq"
+              class="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl !bg-[#06261c] hover:!bg-[#0a3628] border border-white/15 hover:border-[#00FF88]/40 text-xs font-semibold !text-slate-200 transition-all cursor-pointer"
+              @click="toggleFooterSection('hq')"
+            >
+              <span>เบอร์โทรทั้งหมด &amp; แผนที่สำนักงาน</span>
+              <ChevronDown
+                :class="[
+                  'w-4 h-4 text-[#00FF88] shrink-0 transition-transform duration-300',
+                  openFooterSections.hq ? 'rotate-180' : ''
+                ]"
+              />
+            </button>
+
+            <div v-show="openFooterSections.hq" class="space-y-3 pt-1">
+              <!-- Phone Numbers with One-Click Copy -->
               <div class="flex flex-wrap items-center gap-2">
                 <a
                   v-for="(phone, i) in contact.phones"
                   :key="phone.number + phone.label"
                   :href="'tel:' + telDigits(phone.number)"
                   :title="'โทร ' + phone.number + (phone.label ? ' (' + phone.label + ')' : '')"
-                  class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#00FF88] hover:text-[#020806] text-xs font-mono font-semibold transition-all"
+                  class="px-3 py-1.5 rounded-xl bg-[#06261c] hover:bg-[#00FF88] text-slate-200 hover:text-[#020806] border border-white/15 text-xs font-mono font-semibold transition-all"
                   :class="i === 0 && 'flex items-center gap-1.5'"
                 >
                   <Phone v-if="i === 0" class="w-3 h-3 text-[#00FF88]" />
                   <span>{{ phone.number }}{{ phone.label ? ' (' + phone.label + ')' : '' }}</span>
                 </a>
 
-                <!-- One-Click Copy Phone Button -->
                 <button
                   type="button"
                   title="คัดลอกเบอร์โทรติดต่อทั้งหมด"
-                  class="p-1.5 rounded-xl bg-white/10 hover:bg-[#00FF88] hover:text-[#020806] transition-all text-xs cursor-pointer"
+                  class="p-1.5 rounded-xl !bg-[#06261c] hover:!bg-[#00FF88] !text-slate-200 hover:!text-[#020806] border border-white/15 transition-all text-xs cursor-pointer"
                   @click="copyToClipboard(contact.phones.map(phone => phone.number).join(', '), 'phone')"
                 >
                   <Check v-if="copiedPhone" class="w-3.5 h-3.5 text-[#00FF88]" />
                   <Copy v-else class="w-3.5 h-3.5" />
                 </button>
               </div>
-            </div>
 
-            <!-- Email with One-Click Copy -->
-            <div class="space-y-1.5 pt-1">
-              <div class="text-xs font-semibold text-slate-400">อีเมลติดต่อฝ่ายขายและบริการ :</div>
-              <div class="flex items-center gap-2">
-                <a
-                  href="mailto:sales@igenco.co.th"
-                  class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#00FF88] hover:text-[#020806] text-xs font-mono font-semibold transition-all flex items-center gap-1.5"
-                >
-                  <Mail class="w-3.5 h-3.5 text-[#00FF88]" />
-                  <span>sales@igenco.co.th</span>
-                </a>
-                <!-- One-Click Copy Email Button -->
-                <button
-                  type="button"
-                  title="คัดลอกอีเมล"
-                  class="p-1.5 rounded-xl bg-white/10 hover:bg-[#00FF88] hover:text-[#020806] transition-all text-xs cursor-pointer"
-                  @click="copyToClipboard('sales@igenco.co.th', 'email')"
-                >
-                  <Check v-if="copiedEmail" class="w-3.5 h-3.5 text-[#00FF88]" />
-                  <Copy v-else class="w-3.5 h-3.5" />
-                </button>
-              </div>
+              <NuxtLink
+                to="/contact/location"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#06261c] hover:bg-[#00FF88] text-slate-200 hover:text-[#020806] border border-white/15 text-xs font-semibold transition-all group"
+              >
+                <Compass class="w-3.5 h-3.5 text-[#00FF88] group-hover:text-[#020806]" />
+                <span>ดูตำแหน่งที่ตั้งและแผนที่สำนักงาน</span>
+                <ArrowUpRight class="w-3.5 h-3.5" />
+              </NuxtLink>
             </div>
-
           </div>
 
         </div>
@@ -469,7 +570,7 @@ const scrollToTop = () => {
             <span class="hidden md:inline text-slate-500">ISO/IEC 29110 QUALITY STANDARDS</span>
             <button
               type="button"
-              class="hover:text-[#00FF88] transition-colors flex items-center gap-1 font-bold"
+              class="!bg-transparent hover:!bg-white/10 !text-slate-300 hover:!text-[#00FF88] px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 font-bold cursor-pointer"
               @click="scrollToTop"
             >
               <span>กลับขึ้นด้านบน</span>
