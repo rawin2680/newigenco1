@@ -305,12 +305,46 @@ const {
   activeCategory,
   filteredItems: filteredProducts,
   displayedItems: displayedProducts,
-  currentPage,
-  totalPages,
-  selectCategory,
-  prevPage,
-  nextPage
+  selectCategory
 } = useSectionPagination(activeProductsList, productCategories, itemsPerPage, 'products', 'cat', 'productsPage')
+
+// Active Spotlight Product in the Split-Stage Dossier
+const selectedIndex = ref(0)
+
+watch(filteredProducts, () => {
+  selectedIndex.value = 0
+})
+
+const activeProduct = computed(() => {
+  return filteredProducts.value[selectedIndex.value] ?? filteredProducts.value[0] ?? null
+})
+
+const selectProduct = (idx: number) => {
+  if (idx >= 0 && idx < filteredProducts.value.length) {
+    selectedIndex.value = idx
+  }
+}
+
+const stepProduct = (delta: number) => {
+  const len = filteredProducts.value.length
+  if (len === 0) return
+  selectedIndex.value = (selectedIndex.value + delta + len) % len
+}
+
+const getCategoryCount = (cat: string) => {
+  if (cat === productCategories[0]) return activeProductsList.value.length
+  return activeProductsList.value.filter(item => item.category === cat).length
+}
+
+const formatIndex = (idx: number) => String(idx + 1).padStart(2, '0')
+
+const splitProductTitle = (title: string) => {
+  const match = title.match(/^([^(]+)\s*\((.+)\)$/)
+  if (match) {
+    return { name: match[1].trim(), subtitle: match[2].trim() }
+  }
+  return { name: title, subtitle: '' }
+}
 
 // Selected Product for Detail Modal
 const selectedProduct = ref<ProductItem | null>(null)
@@ -348,222 +382,290 @@ const inquireProduct = (title: string) => {
 </script>
 
 <template>
-  <section id="products" class="scroll-mt-20 py-24 px-5 sm:px-10 lg:px-16 max-w-[1440px] mx-auto relative z-10">
-    
-    <!-- Section Title & Filter Tabs -->
-    <div class="sticky top-16 sm:top-20 z-20 py-4 bg-[#F6F9F7]/95 dark:bg-[#020806]/95 backdrop-blur-md flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12 border-b border-current/10 -mx-5 px-5 sm:-mx-10 sm:px-10 lg:-mx-16 lg:px-16 transition-all">
-      <SectionHeading
-        eyebrow="CATALOG // ผลิตภัณฑ์และบริการ"
-        title-prefix="ผลิตภัณฑ์และ"
-        title-highlight="โซลูชันของเรา"
-        size="lg"
-        :icon="Box"
-      />
+  <section id="products" class="scroll-mt-20 py-20 sm:py-28 px-5 sm:px-10 lg:px-16 max-w-[1440px] mx-auto relative z-10">
+    <!-- Top Editorial Header + Architectural Category Tabs -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 mb-10 border-b border-[#022C22]/15 dark:border-[#00FF88]/15">
+      <div class="space-y-3">
+        <div class="inline-flex items-center gap-2.5 text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-[#022C22]/65 dark:text-[#00FF88]/80">
+          <span class="w-5 h-[1.5px] bg-[#00C864] dark:bg-[#00FF88]" aria-hidden="true" />
+          <span>PRODUCT INDEX · {{ formatIndex(activeProductsList.length - 1) }} SOLUTIONS</span>
+        </div>
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight leading-[1.15] text-[#022C22] dark:text-[#F4FBF7]">
+          ผลิตภัณฑ์และ<span class="text-[#00994D] dark:text-[#00FF88]">โซลูชันองค์กร</span>
+        </h2>
+      </div>
 
-      <!-- Categories Filter Tabs (Liquid Glass Capsule Tray) -->
-      <div class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-full spatial-glass border border-current/10 reveal-init reveal-right">
+      <!-- Precision Underline Category Tabs -->
+      <nav
+        aria-label="หมวดหมู่ผลิตภัณฑ์"
+        class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-transparent"
+      >
         <button
           v-for="cat in productCategories"
           :key="cat"
           type="button"
           :class="[
-            'px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 select-none cursor-pointer',
+            'group relative pb-2.5 text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer select-none flex items-baseline gap-1.5',
             activeCategory === cat
-              ? 'bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] shadow-md font-bold scale-105'
-              : 'opacity-70 hover:opacity-100 hover:bg-current/5'
+              ? 'text-[#022C22] dark:text-[#F4FBF7]'
+              : 'text-[#022C22]/55 dark:text-[#F4FBF7]/50 hover:text-[#022C22] dark:hover:text-[#F4FBF7]'
           ]"
           @click="selectCategory(cat)"
         >
-          {{ cat }}
-        </button>
-      </div>
-    </div>
-
-    <!-- Product Cards Grid: Modern Filterable Cards with Fluid Spring Motion -->
-    <div class="relative min-h-[500px]">
-      <Transition name="catalog-page" mode="out-in">
-        <div
-          :key="activeCategory + '-' + currentPage"
-          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
-        >
-          <div
-            v-for="product in displayedProducts"
-            :key="product.link || product.title"
-            class="product-card spatial-glass rounded-3xl overflow-hidden flex flex-col justify-between group hover:-translate-y-2.5 transition-all duration-300 border border-current/10 relative"
-            :style="{
-              '--brand-accent': product.accentColor,
-              '--brand-glow': product.glowColor
-            }"
+          <span>{{ cat }}</span>
+          <span
+            class="text-[11px] font-mono tabular-nums"
+            :class="activeCategory === cat ? 'text-[#00994D] dark:text-[#00FF88] font-bold' : 'opacity-60'"
           >
-        <!-- Top Image Frame: Equal Aspect Ratio (16/10) with Clean Border & Ambient Glow -->
-        <component
-          :is="product.link ? 'NuxtLink' : 'div'"
-          :to="product.link"
-          class="relative aspect-[16/10] w-full overflow-hidden bg-black/15 border-b border-current/10 block"
-        >
-          <img
-            v-if="product.image"
-            :src="product.image"
-            :alt="product.title"
-            :class="[
-              'w-full h-full transition-transform duration-700 ease-out',
-              { 'object-top origin-top': product.link === '/products/igenq' },
-              product.link === '/products/i-smartsoft'
-                ? 'object-contain p-4 bg-white group-hover:scale-105'
-                : product.link === '/products/i-smartflow' || product.link === '/products/i-finsoft'
-                  ? 'object-contain p-6 bg-white group-hover:scale-105'
-                  : product.link === '/products/regist-ai'
-                    ? 'object-contain object-center px-2 bg-purple-100 dark:bg-purple-950/50'
-                    : 'object-cover group-hover:scale-108'
-            ]"
-            loading="lazy"
-            @error="handleImageError"
-          >
-          <div v-else class="grid h-full place-items-center bg-[var(--brand-tint)]">
-            <Cpu class="size-12 text-[var(--brand-ink)]" aria-hidden="true" />
-          </div>
-          
-          <!-- Category Badge -->
-          <div class="absolute top-3.5 left-3.5 z-10">
-            <span class="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-[#022C22]/85 text-white dark:bg-[#051811]/90 backdrop-blur-md border border-white/10 shadow-sm">
-              {{ product.category }}
-            </span>
-          </div>
-          <span class="absolute right-3.5 top-3.5 z-10 rounded-full bg-[#022C22]/90 px-2.5 py-1 text-xs font-bold tabular-nums text-white" :aria-label="`ลำดับ ${activeProductsList.indexOf(product) + 1}`">
-            {{ activeProductsList.indexOf(product) + 1 }}
+            ({{ getCategoryCount(cat) }})
           </span>
-
-          <!-- Subtle Brand Accent Border Light -->
-          <div 
-            class="absolute inset-0 border-2 border-transparent group-hover:border-[var(--brand-accent)] transition-colors duration-400 pointer-events-none rounded-t-3xl"
+          <span
+            class="absolute bottom-0 left-0 right-0 h-[2px] transition-transform duration-300 origin-left"
+            :class="activeCategory === cat ? 'scale-x-100 bg-[#00C864] dark:bg-[#00FF88]' : 'scale-x-0 bg-current/30 group-hover:scale-x-100'"
           />
-        </component>
-
-        <!-- Product Info Body -->
-        <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
-          <div class="space-y-2.5">
-            <div class="flex items-center gap-2">
-              <span
-                class="w-2 h-2 rounded-full"
-                :style="{ backgroundColor: product.accentColor }"
-              />
-              <span class="text-[11px] font-mono uppercase tracking-wider opacity-60">
-                ENTERPRISE GRADE
-              </span>
-            </div>
-
-            <NuxtLink
-              v-if="product.link"
-              :to="product.link"
-              class="block text-xl sm:text-2xl font-bold leading-snug transition-colors duration-300 group-hover:text-[var(--brand-accent)] hover:underline"
-            >
-              {{ product.title }}
-            </NuxtLink>
-            <h3 
-              v-else
-              class="text-xl sm:text-2xl font-bold leading-snug transition-colors duration-300 group-hover:text-[var(--brand-accent)]"
-            >
-              {{ product.title }}
-            </h3>
-
-            <p class="text-xs sm:text-sm opacity-75 line-clamp-3 leading-relaxed">
-              {{ product.desc }}
-            </p>
-          </div>
-
-          <!-- Clean Action Bar: Left-aligned Dual Buttons (ดูรายละเอียด & สอบถามสินค้านี้) -->
-          <div class="pt-4 border-t border-current/10">
-            <div class="flex flex-wrap items-center justify-start gap-2.5">
-              <!-- 1. ปุ่มดูรายละเอียด (View Details) -> ถ้ามี link ให้เข้าหน้าแยกทันที -->
-              <NuxtLink
-                v-if="product.link"
-                :to="product.link"
-                class="product-detail-action px-4 py-2 rounded-xl text-xs font-bold active:scale-95 transition-all flex items-center justify-center gap-1.5 border shadow-sm"
-              >
-                <Info class="w-3.5 h-3.5 opacity-90" />
-                <span>ดูรายละเอียด</span>
-                <ArrowUpRight class="w-3 h-3 ml-0.5" />
-              </NuxtLink>
-              <button
-                v-else
-                type="button"
-                class="product-detail-action px-4 py-2 rounded-xl text-xs font-bold active:scale-95 transition-all flex items-center justify-center gap-1.5 border shadow-sm cursor-pointer"
-                @click="openProductDetail(product)"
-              >
-                <Info class="w-3.5 h-3.5 opacity-75" />
-                <span>ดูรายละเอียด</span>
-              </button>
-
-              <!-- 2. ปุ่มสอบถามสินค้านี้ (Inquire Product) -->
-              <button
-                type="button"
-                class="px-4 py-2 rounded-xl text-xs font-bold hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-md hover:shadow-lg hover:scale-105 cursor-pointer"
-                :class="inquiryButtonThemes[product.link || ''] || 'bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806]'"
-                @click="inquireProduct(product.title)"
-              >
-                <span>สอบถามสินค้านี้</span>
-                <ArrowUpRight class="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        </div>
-          </div>
-        </div>
-      </Transition>
+        </button>
+      </nav>
     </div>
 
-    <!-- =========================================================
-         BOTTOM PAGINATION BAR (< >)
-         แสดงปุ่ม < > ย้อนกลับและถัดไปอยู่มุมล่างขวา เมื่อสินค้าเกิน 6 ชิ้น
-    ========================================================== -->
-    <div
-      v-if="totalPages > 1"
-      class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 sm:mt-12 pt-6 border-t border-current/10"
-    >
-      <div class="text-xs font-mono opacity-65">
-        แสดงผลิตภัณฑ์ {{ ((currentPage - 1) * itemsPerPage) + 1 }} - {{ Math.min(currentPage * itemsPerPage, filteredProducts.length) }} จากทั้งหมด {{ filteredProducts.length }} รายการ
+    <!-- Mobile / Tablet Horizontal Product Strip (< lg) -->
+    <div class="lg:hidden mb-6 -mx-5 px-5 overflow-x-auto no-scrollbar">
+      <div class="flex items-stretch gap-2.5 min-w-max pb-2">
+        <button
+          v-for="(product, idx) in displayedProducts"
+          :key="product.link || product.title"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl border text-left transition-all duration-200 cursor-pointer flex items-center gap-2.5"
+          :class="selectedIndex === idx
+            ? 'bg-[#022C22] text-[#F6F9F7] border-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] dark:border-[#00FF88] shadow-sm'
+            : 'bg-white/80 dark:bg-[#061811]/70 border-[#022C22]/12 dark:border-[#00FF88]/15 text-[#022C22] dark:text-[#F4FBF7]'"
+          @click="selectProduct(idx)"
+        >
+          <span class="text-[11px] font-mono tabular-nums opacity-65">{{ formatIndex(idx) }}</span>
+          <span class="text-xs font-bold whitespace-nowrap">{{ splitProductTitle(product.title).name }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Asymmetric Split-Stage Architectural Dossier -->
+    <div v-if="activeProduct" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <!-- LEFT RAIL (lg:col-span-5): Interactive Product Index Ledger -->
+      <div class="hidden lg:block lg:col-span-5 border border-[#022C22]/12 dark:border-[#00FF88]/15 rounded-2xl overflow-hidden bg-white/75 dark:bg-[#04120D]/80 backdrop-blur-sm">
+        <div class="px-5 py-3.5 border-b border-[#022C22]/10 dark:border-[#00FF88]/10 flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-[#022C22]/55 dark:text-[#F4FBF7]/50">
+          <span>สารบัญระบบ ({{ displayedProducts.length }})</span>
+          <span>คลิกเพื่อดูรายละเอียด</span>
+        </div>
+
+        <div class="divide-y divide-[#022C22]/10 dark:divide-[#00FF88]/10">
+          <button
+            v-for="(product, idx) in displayedProducts"
+            :key="product.link || product.title"
+            type="button"
+            class="w-full text-left px-5 py-3.5 transition-all duration-200 cursor-pointer flex items-center justify-between gap-4 relative group"
+            :class="selectedIndex === idx
+              ? 'bg-[#022C22] text-[#F6F9F7] dark:bg-[#0A291E] dark:text-[#F4FBF7]'
+              : 'hover:bg-[#022C22]/[0.035] dark:hover:bg-[#00FF88]/[0.05] text-[#022C22] dark:text-[#F4FBF7]'"
+            @click="selectProduct(idx)"
+          >
+            <!-- Crisp left accent bar when active -->
+            <span
+              class="absolute left-0 top-0 bottom-0 w-[3.5px] transition-opacity duration-200"
+              :style="{ backgroundColor: selectedIndex === idx ? product.accentColor : 'transparent' }"
+              aria-hidden="true"
+            />
+
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span
+                class="text-xs font-mono tabular-nums shrink-0 transition-colors"
+                :class="selectedIndex === idx ? 'text-[#00FF88] font-bold' : 'opacity-45 group-hover:opacity-80'"
+              >
+                {{ formatIndex(idx) }}
+              </span>
+
+              <div class="min-w-0">
+                <div class="text-sm font-bold truncate leading-snug">
+                  {{ splitProductTitle(product.title).name }}
+                </div>
+                <div
+                  v-if="splitProductTitle(product.title).subtitle"
+                  class="text-xs truncate mt-0.5"
+                  :class="selectedIndex === idx ? 'text-[#F6F9F7]/70 dark:text-[#F4FBF7]/70' : 'opacity-55'"
+                >
+                  {{ splitProductTitle(product.title).subtitle }}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span
+                class="w-2 h-2 rounded-[2px] shrink-0"
+                :style="{ backgroundColor: product.accentColor }"
+                aria-hidden="true"
+              />
+              <ArrowUpRight
+                class="w-4 h-4 transition-transform duration-200"
+                :class="selectedIndex === idx ? 'text-[#00FF88] translate-x-0.5 -translate-y-0.5' : 'opacity-30 group-hover:opacity-75'"
+              />
+            </div>
+          </button>
+        </div>
       </div>
 
-      <!-- Controls: < > at bottom right -->
-      <div class="flex items-center gap-2 p-1.5 px-3 rounded-2xl spatial-glass border border-current/10 shadow-sm sm:ml-auto">
-        <!-- Previous Button (<) -->
-        <button
-          type="button"
-          :disabled="currentPage === 1"
-          aria-label="ย้อนกลับ"
-          title="ย้อนกลับ"
-          :class="[
-            'w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer',
-            currentPage === 1
-              ? 'opacity-30 cursor-not-allowed'
-              : 'hover:bg-[#00C864] hover:text-[#022C22] dark:hover:bg-[#00FF88] dark:hover:text-[#020806] active:scale-90'
-          ]"
-          @click="prevPage"
-        >
-          <ChevronLeft class="w-4 h-4" />
-        </button>
+      <!-- RIGHT STAGE (lg:col-span-7): Sticky Editorial Spotlight Canvas -->
+      <div class="lg:col-span-7 lg:sticky lg:top-28">
+        <Transition name="dossier-fade" mode="out-in">
+          <article
+            :key="activeProduct.link || activeProduct.title"
+            class="border border-[#022C22]/15 dark:border-[#00FF88]/20 rounded-2xl overflow-hidden bg-white dark:bg-[#051610] shadow-[0_20px_50px_-24px_rgba(2,44,34,0.14)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)]"
+          >
+            <!-- Top Stage Bar: Index + Category + Prev/Next Stepper -->
+            <div class="px-5 sm:px-7 py-3.5 border-b border-[#022C22]/10 dark:border-[#00FF88]/12 flex items-center justify-between gap-4 bg-[#F6F9F7]/70 dark:bg-[#030E0A]">
+              <div class="flex items-center gap-3 min-w-0">
+                <span
+                  class="w-2.5 h-2.5 rounded-[2px] shrink-0"
+                  :style="{ backgroundColor: activeProduct.accentColor }"
+                />
+                <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#022C22]/80 dark:text-[#F4FBF7]/85 truncate">
+                  {{ formatIndex(selectedIndex) }} / {{ formatIndex(displayedProducts.length - 1) }} · {{ activeProduct.category }}
+                </span>
+              </div>
 
-        <!-- Page Indicator (e.g. 1 / 2) -->
-        <span class="text-xs font-mono font-bold px-2 opacity-80 select-none">
-          {{ currentPage }} / {{ totalPages }}
-        </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  aria-label="ผลิตภัณฑ์ก่อนหน้า"
+                  class="w-8 h-8 rounded-lg border border-[#022C22]/15 dark:border-[#00FF88]/20 flex items-center justify-center hover:bg-[#022C22] hover:text-white dark:hover:bg-[#00FF88] dark:hover:text-[#020806] transition-colors cursor-pointer"
+                  @click="stepProduct(-1)"
+                >
+                  <ChevronLeft class="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="ผลิตภัณฑ์ถัดไป"
+                  class="w-8 h-8 rounded-lg border border-[#022C22]/15 dark:border-[#00FF88]/20 flex items-center justify-center hover:bg-[#022C22] hover:text-white dark:hover:bg-[#00FF88] dark:hover:text-[#020806] transition-colors cursor-pointer"
+                  @click="stepProduct(1)"
+                >
+                  <ChevronRight class="w-4 h-4" />
+                </button>
+              </div>
+            </div>
 
-        <!-- Next Button (>) -->
-        <button
-          type="button"
-          :disabled="currentPage === totalPages"
-          aria-label="ถัดไป"
-          title="ถัดไป"
-          :class="[
-            'w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer',
-            currentPage === totalPages
-              ? 'opacity-30 cursor-not-allowed'
-              : 'hover:bg-[#00C864] hover:text-[#022C22] dark:hover:bg-[#00FF88] dark:hover:text-[#020806] active:scale-90'
-          ]"
-          @click="nextPage"
-        >
-          <ChevronRight class="w-4 h-4" />
-        </button>
+            <!-- Visual Frame (Architectural Registration Marks, No Fake Device Bezels) -->
+            <component
+              :is="activeProduct.link ? 'NuxtLink' : 'div'"
+              :to="activeProduct.link"
+              class="relative block aspect-[16/9] w-full overflow-hidden border-b border-[#022C22]/10 dark:border-[#00FF88]/12 bg-[#EEF3F0] dark:bg-[#020B08] group"
+            >
+              <!-- Subtle corner crosshairs -->
+              <span class="absolute top-3 left-3 z-10 text-[11px] font-mono text-[#022C22]/35 dark:text-[#F4FBF7]/30 select-none pointer-events-none">+</span>
+              <span class="absolute top-3 right-3 z-10 text-[11px] font-mono text-[#022C22]/35 dark:text-[#F4FBF7]/30 select-none pointer-events-none">+</span>
+              <span class="absolute bottom-3 left-3 z-10 text-[11px] font-mono text-[#022C22]/35 dark:text-[#F4FBF7]/30 select-none pointer-events-none">+</span>
+              <span class="absolute bottom-3 right-3 z-10 text-[11px] font-mono text-[#022C22]/35 dark:text-[#F4FBF7]/30 select-none pointer-events-none">+</span>
+
+              <img
+                v-if="activeProduct.image"
+                :src="activeProduct.image"
+                :alt="activeProduct.title"
+                :class="[
+                  'w-full h-full transition-transform duration-700 ease-out',
+                  { 'object-top origin-top': activeProduct.link === '/products/igenq' },
+                  activeProduct.link === '/products/i-smartsoft' ||
+                  activeProduct.link === '/products/i-smartflow' ||
+                  activeProduct.link === '/products/i-finsoft'
+                    ? 'object-contain p-8 sm:p-10 bg-white group-hover:scale-[1.03]'
+                    : activeProduct.link === '/products/regist-ai'
+                      ? 'object-contain p-4 sm:p-6 bg-purple-50 dark:bg-purple-950/40 group-hover:scale-[1.03]'
+                      : 'object-cover group-hover:scale-[1.04]'
+                ]"
+                @error="handleImageError"
+              >
+              <div v-else class="grid h-full place-items-center">
+                <Cpu class="size-12 opacity-40" aria-hidden="true" />
+              </div>
+
+              <!-- Subtle Deployment / Readiness Tag -->
+              <div class="absolute bottom-3.5 left-5 z-10">
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-[11px] font-mono font-semibold bg-[#022C22]/90 text-[#F6F9F7] dark:bg-[#020806]/90 dark:text-[#00FF88] backdrop-blur-sm border border-white/10">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#00FF88]" />
+                  {{ activeProduct.price }}
+                </span>
+              </div>
+            </component>
+
+            <!-- Dossier Body -->
+            <div class="p-6 sm:p-8 space-y-6">
+              <div class="space-y-3">
+                <h3 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#022C22] dark:text-[#F4FBF7] leading-snug">
+                  {{ activeProduct.title }}
+                </h3>
+                <p class="text-sm sm:text-[15px] text-[#022C22]/75 dark:text-[#F4FBF7]/75 leading-relaxed">
+                  {{ activeProduct.detailedDesc || activeProduct.desc }}
+                </p>
+              </div>
+
+              <!-- 2x2 Technical Specs Matrix (Hairline Grid) -->
+              <div
+                v-if="activeProduct.specs && activeProduct.specs.length"
+                class="grid grid-cols-1 sm:grid-cols-2 border border-[#022C22]/12 dark:border-[#00FF88]/15 rounded-xl overflow-hidden divide-y sm:divide-y-0 sm:gap-px bg-[#022C22]/10 dark:bg-[#00FF88]/12"
+              >
+                <div
+                  v-for="spec in activeProduct.specs.slice(0, 4)"
+                  :key="spec.label"
+                  class="p-3.5 sm:p-4 bg-white dark:bg-[#051610] space-y-1"
+                >
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-[#022C22]/50 dark:text-[#F4FBF7]/50">
+                    {{ spec.label }}
+                  </div>
+                  <div class="text-xs sm:text-sm font-semibold text-[#022C22] dark:text-[#F4FBF7] leading-snug">
+                    {{ spec.value }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Minimalist Tags -->
+              <div v-if="activeProduct.tags && activeProduct.tags.length" class="flex flex-wrap gap-2">
+                <span
+                  v-for="tag in activeProduct.tags"
+                  :key="tag"
+                  class="px-2.5 py-1 rounded-md text-[11px] font-mono text-[#022C22]/70 dark:text-[#F4FBF7]/70 bg-[#022C22]/[0.045] dark:bg-white/[0.05] border border-[#022C22]/10 dark:border-white/10"
+                >
+                  {{ tag }}
+                </span>
+              </div>
+
+              <!-- Action Bar -->
+              <div class="pt-5 border-t border-[#022C22]/10 dark:border-[#00FF88]/12 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                  <NuxtLink
+                    v-if="activeProduct.link"
+                    :to="activeProduct.link"
+                    class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#022C22] text-[#F6F9F7] hover:bg-[#033d2f] dark:bg-[#00FF88] dark:text-[#020806] dark:hover:bg-[#00e077] transition-all flex items-center gap-2 shadow-sm active:scale-[0.98]"
+                  >
+                    <span>ดูรายละเอียดฉบับเต็ม</span>
+                    <ArrowUpRight class="w-4 h-4" />
+                  </NuxtLink>
+                  <button
+                    v-else
+                    type="button"
+                    class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#022C22] text-[#F6F9F7] hover:bg-[#033d2f] dark:bg-[#00FF88] dark:text-[#020806] dark:hover:bg-[#00e077] transition-all flex items-center gap-2 shadow-sm active:scale-[0.98] cursor-pointer"
+                    @click="openProductDetail(activeProduct)"
+                  >
+                    <Info class="w-4 h-4" />
+                    <span>ดูรายละเอียด</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-[#022C22]/20 dark:border-[#00FF88]/30 text-[#022C22] dark:text-[#F4FBF7] hover:border-[#022C22] dark:hover:border-[#00FF88] hover:bg-[#022C22]/[0.04] dark:hover:bg-[#00FF88]/10 transition-all flex items-center gap-2 cursor-pointer active:scale-[0.98]"
+                    @click="inquireProduct(activeProduct.title)"
+                  >
+                    <span>สอบถามสินค้านี้</span>
+                    <ArrowUpRight class="w-4 h-4 opacity-70" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </Transition>
       </div>
     </div>
 
@@ -710,43 +812,24 @@ const inquireProduct = (title: string) => {
 </template>
 
 <style scoped>
-.product-card {
-  --brand-tint: color-mix(in srgb, var(--brand-accent) 9%, transparent);
-  --brand-ink: color-mix(in srgb, var(--brand-accent) 68%, #0f172a);
+.dossier-fade-enter-active,
+.dossier-fade-leave-active {
+  transition: opacity 0.18s ease-out, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-:global(html.dark) .product-card {
-  --brand-tint: color-mix(in srgb, var(--brand-accent) 20%, transparent);
-  --brand-ink: color-mix(in srgb, var(--brand-accent) 42%, white);
-}
-
-.product-detail-action {
-  color: var(--brand-ink);
-  background-color: var(--brand-tint);
-  border-color: var(--brand-glow);
-}
-
-.product-detail-action:hover,
-.product-detail-action:focus-visible {
-  border-color: var(--brand-accent);
-}
-
-.product-card:hover {
-  box-shadow: 0 20px 40px var(--brand-glow);
-  border-color: var(--brand-accent);
-}
-
-/* Fluid Transition for Category Switching */
-.catalog-page-enter-active,
-.catalog-page-leave-active {
-  transition: opacity 0.2s ease-out, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.catalog-page-enter-from {
+.dossier-fade-enter-from {
   opacity: 0;
-  transform: translateY(12px) scale(0.99);
+  transform: translateY(6px);
 }
-.catalog-page-leave-to {
+.dossier-fade-leave-to {
   opacity: 0;
-  transform: translateY(-8px) scale(0.99);
+  transform: translateY(-4px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 </style>
