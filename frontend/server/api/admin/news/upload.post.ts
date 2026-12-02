@@ -2,9 +2,10 @@ import { createError, defineEventHandler, getHeader, getQuery, readMultipartForm
 import { requireAdminUser } from '../../../utils/auth'
 import { getPrisma } from '../../../utils/prisma'
 import { logActivity } from '../../../utils/activityLog'
+import { MAX_IMAGE_UPLOAD_MIB } from '../../../../shared/compressImage'
 
 const limits = {
-  image: { maxMb: 1.5, mime: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] },
+  image: { maxMb: MAX_IMAGE_UPLOAD_MIB, mime: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] },
   file: {
     maxMb: 4,
     mime: [
@@ -33,7 +34,7 @@ export default defineEventHandler(async (event) => {
   if (!Number.isSafeInteger(length) || length <= 0 || length > max + 64 * 1024) {
     throw createError({
       statusCode: 413,
-      statusMessage: isImage ? 'ขนาดรูปภาพเกิน 1.5 MB กรุณาย่อรูปก่อนอัปโหลด' : 'ไฟล์มีขนาดเกินกำหนด (10 MB)'
+      statusMessage: isImage ? `ขนาดรูปภาพเกิน ${limit.maxMb} MB กรุณาย่อรูปก่อนอัปโหลด` : 'ไฟล์มีขนาดเกินกำหนด (4 MB)'
     })
   }
 

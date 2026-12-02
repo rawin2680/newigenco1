@@ -39,7 +39,7 @@ import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { newsEditorFields } from '~/shared/newsEditorFields'
 import { articleBlocks } from '~/composables/articleBlocks'
-import { compressImageIfNeeded } from '~/shared/compressImage'
+import { compressImageIfNeeded, MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from '~/shared/compressImage'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productDetailHeading, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
 import { originalProductDetailBlocks, productDetailBlocks } from '~/shared/productDetailDefaults'
@@ -261,7 +261,7 @@ const fetchAllCollections = async () => {
 
 const resolveImage = (media: any, fallback?: string) => {
   if (media?.url) {
-    return media.url.startsWith('http') ? media.url : `${strapiUrl}${media.url}`
+    return media.url.startsWith('/api/media/') || media.url.startsWith('http') ? media.url : `${strapiUrl}${media.url}`
   }
   return fallback || '/images/news/igenco-iso29110-ceremony.jpg'
 }
@@ -470,14 +470,20 @@ const onDrop = async (uid: string, listRef: Ref<any[]>, visibleList: any[], targ
 // 4. SHARED IMAGE UPLOAD HELPER
 // =========================================================================
 const uploadingImage = ref(false)
+const imageUploadError = ref('')
 const uploadImageFile = async (event: Event): Promise<{ id: number; url: string } | null> => {
   const input = event.target as HTMLInputElement
   const rawFile = input.files?.[0]
   if (!rawFile) return null
 
   uploadingImage.value = true
+  imageUploadError.value = ''
   try {
     const file = await compressImageIfNeeded(rawFile)
+    if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+      imageUploadError.value = `รูปมีขนาดเกิน ${MAX_IMAGE_UPLOAD_MIB} MB กรุณาลดขนาดไฟล์แล้วลองใหม่`
+      return null
+    }
     const formData = new FormData()
     formData.append('files', file)
     const uploaded: any[] = await $fetch('/api/admin/upload', {
@@ -488,8 +494,9 @@ const uploadImageFile = async (event: Event): Promise<{ id: number; url: string 
       showToast('อัปโหลดรูปภาพลงฐานข้อมูลสำเร็จ')
       return uploaded[0]
     }
+    imageUploadError.value = 'ระบบไม่ได้รับข้อมูลรูปภาพ กรุณาลองใหม่'
   } catch (err: any) {
-    showToast(err?.data?.statusMessage || 'อัปโหลดรูปภาพไม่สำเร็จ กรุณาลองใหม่')
+    imageUploadError.value = err?.data?.statusMessage || 'อัปโหลดรูปภาพไม่สำเร็จ กรุณาลองใหม่'
   } finally {
     uploadingImage.value = false
     input.value = ''
@@ -572,6 +579,7 @@ const newsForm = ref<any>({
 })
 
 const openNewsModal = (item?: any) => {
+  imageUploadError.value = ''
   previewNews.value = false
   newsStep.value = 'main'
   newsCoverError.value = ''
@@ -681,7 +689,7 @@ const onNewsImageSelect = async (e: Event) => {
   const uploaded = await uploadImageFile(e)
   if (uploaded) {
     newsForm.value.coverImageId = uploaded.id
-    newsForm.value.previewUrl = uploaded.url.startsWith('http') ? uploaded.url : `${strapiUrl}${uploaded.url}`
+    newsForm.value.previewUrl = uploaded.url
   }
 }
 
@@ -916,6 +924,7 @@ const detailHeading = computed({
 })
 
 const openProductModal = (item?: any) => {
+  imageUploadError.value = ''
   productStep.value = 'main'
   productSaveError.value = ''
   productMediaBusy.value = false
@@ -974,7 +983,7 @@ const onProductImageSelect = async (e: Event) => {
   const uploaded = await uploadImageFile(e)
   if (uploaded) {
     productForm.value.imageId = uploaded.id
-    productForm.value.previewUrl = uploaded.url.startsWith('http') ? uploaded.url : `${strapiUrl}${uploaded.url}`
+    productForm.value.previewUrl = uploaded.url
   }
 }
 
@@ -2423,9 +2432,10 @@ onMounted(() => {
                   <label class="px-4 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] hover:text-white text-xs font-bold cursor-pointer flex items-center gap-2 transition-all">
                     <Upload class="w-4 h-4" />
                     <span>{{ uploadingImage ? 'กำลังอัปโหลด...' : 'เลือกรูปภาพจากเครื่อง' }}</span>
-                    <input type="file" accept="image/*" class="hidden" @change="onNewsImageSelect">
+                    <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage" @change="onNewsImageSelect">
                   </label>
                 </div>
+                <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
               </div>
 
               <div>
@@ -2546,9 +2556,10 @@ onMounted(() => {
                   <label class="px-4 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] hover:text-white text-xs font-bold cursor-pointer flex items-center gap-2 transition-all">
                     <Upload class="w-4 h-4" />
                     <span>{{ uploadingImage ? 'กำลังอัปโหลด...' : 'เลือกรูปภาพจากเครื่อง' }}</span>
-                    <input type="file" accept="image/*" class="hidden" @change="onProductImageSelect">
+                    <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage" @change="onProductImageSelect">
                   </label>
                 </div>
+                <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
               </div>
 
               <div>

@@ -3,9 +3,7 @@ import { defineEventHandler, readMultipartFormData, createError } from 'h3'
 import { requireAdminUser } from '../../utils/auth'
 import { getPrisma } from '../../utils/prisma'
 import { logActivity } from '../../utils/activityLog'
-
-const MAX_IMAGE_BYTES = Math.round(1.5 * 1024 * 1024) // ~1.5 MB
-const MAX_GIF_BYTES = 4 * 1024 * 1024 // 4 MB for animated GIF
+import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from '../../../shared/compressImage'
 
 export default defineEventHandler(async (event) => {
   const actor = requireAdminUser(event)
@@ -24,13 +22,11 @@ export default defineEventHandler(async (event) => {
   for (const part of parts) {
     if (part.name === 'files' && part.data) {
       const mime = part.type || 'image/jpeg'
-      const limit = mime === 'image/gif' ? MAX_GIF_BYTES : MAX_IMAGE_BYTES
-      if (part.data.length > limit) {
+      if (part.data.length > MAX_IMAGE_UPLOAD_BYTES) {
         const mb = (part.data.length / (1024 * 1024)).toFixed(1)
-        const maxLabel = mime === 'image/gif' ? '4 MB' : '1.5 MB'
         throw createError({
           statusCode: 413,
-          statusMessage: `ไฟล์มีขนาด ${mb} MB เกินกำหนด (สูงสุด ${maxLabel}) กรุณาย่อไฟล์ก่อนอัปโหลด`
+          statusMessage: `ไฟล์มีขนาด ${mb} MB เกินกำหนด (สูงสุด ${MAX_IMAGE_UPLOAD_MIB} MB) กรุณาย่อไฟล์ก่อนอัปโหลด`
         })
       }
 
