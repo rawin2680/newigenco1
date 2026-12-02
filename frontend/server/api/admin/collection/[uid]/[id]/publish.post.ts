@@ -1,30 +1,72 @@
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
-import { assertAllowedUid, getStrapiBaseUrl, requireAdminToken, adminHeaders } from '../../../../../utils/strapiAdmin'
+import { requireAdminUser } from '../../../../../utils/auth'
+import { getPrisma } from '../../../../../utils/prisma'
+import { logActivity } from '../../../../../utils/activityLog'
+import { mapNewsRow, mapPortfolioRow, mapProductRow } from '../../../../../utils/mappers'
+
+const whereByDocOrId = (idParam: string) =>
+  /^\d+$/.test(idParam) ? { OR: [{ documentId: idParam }, { id: Number(idParam) }] } : { documentId: idParam }
 
 export default defineEventHandler(async (event) => {
-  const token = requireAdminToken(event)
+  const actor = requireAdminUser(event)
   const uid = decodeURIComponent(getRouterParam(event, 'uid') || '')
-  const id = getRouterParam(event, 'id')
-  assertAllowedUid(uid)
+  const idParam = decodeURIComponent(getRouterParam(event, 'id') || '')
+  const body = await readBody<{ action?: 'publish' | 'unpublish' }>(event).catch(() => ({}))
+  const isUnpublish = body?.action === 'unpublish'
+  const nextPublishedAt = isUnpublish ? null : new Date()
+  const prisma = await getPrisma()
+  const where = whereByDocOrId(idParam)
 
-  if (!id) {
-    throw createError({ statusCode: 400, statusMessage: 'Missing entry ID' })
+  if (uid === 'api::product.product') {
+    const cur = await prisma.cmsProduct.findFirst({ where })
+    if (!cur) throw createError({ statusCode: 404, statusMessage: 'ไม่พบรายการที่ต้องการอัปเดตสถานะ' })
+    const updated = await prisma.cmsProduct.update({
+      where: { id: cur.id },
+      data: { publishedAt: nextPublishedAt, updatedAt: new Date() }
+    })
+    await logActivity(event, {
+      actor,
+      action: isUnpublish ? 'UNPUBLISH' : 'PUBLISH',
+      entity: 'product',
+      entityId: updated.documentId,
+      summary: `${isUnpublish ? 'ซ่อน' : 'เผยแพร่'}สินค้า "${updated.name}"`
+    })
+    return { data: mapProductRow(updated) }
   }
 
-  const body = await readBody<{ action?: 'publish' | 'unpublish' }>(event)
-  const action = body?.action === 'unpublish' ? 'unpublish' : 'publish'
-  const strapiUrl = getStrapiBaseUrl()
-
-  try {
-    return await $fetch(`${strapiUrl}/content-manager/collection-types/${uid}/${id}/actions/${action}`, {
-      method: 'POST',
-      headers: adminHeaders(event, token),
-      body: {}
+  if (uid === 'api::news-article.news-article') {
+    const cur = await prisma.cmsNewsArticle.findFirst({ where })
+    if (!cur) throw createError({ statusCode: 404, statusMessage: 'ไม่พบรายการที่ต้องการอัปเดตสถานะ' })
+    const updated = await prisma.cmsNewsArticle.update({
+      where: { id: cur.id },
+      data: { publishedAt: nextPublishedAt, updatedAt: new Date() }
     })
-  } catch (err: any) {
-    throw createError({
-      statusCode: err?.statusCode || err?.response?.status || 400,
-      statusMessage: err?.data?.error?.message || `ไม่สามารถ ${action} ข้อมูลได้`
+    await logActivity(event, {
+      actor,
+      action: isUnpublish ? 'UNPUBLISH' : 'PUBLISH',
+      entity: 'news',
+      entityId: updated.documentId,
+      summary: `${isUnpublish ? 'ซ่อน' : 'เผยแพร่'}ข่าวสาร "${updated.title}"`
     })
+    return { data: mapNewsRow(updated) }
   }
+
+  if (uid === 'api::portfolio-case.portfolio-case') {
+    const cur = await prisma.cmsPortfolioCase.findFirst({ where })
+    if (!cur) throw createError({ statusCode: 404, statusMessage: 'ไม่พบรายการที่ต้องการอัปเดตสถานะ' })
+    const updated = await prisma.cmsPortfolioCase.update({
+      where: { id: cur.id },
+      data: { publishedAt: nextPublishedAt, updatedAt: new Date() }
+    })
+    await logActivity(event, {
+      actor,
+      action: isUnpublish ? 'UNPUBLISH' : 'PUBLISH',
+      entity: 'portfolio',
+      entityId: updated.documentId,
+      summary: `${isUnpublish ? 'ซ่อน' : 'เผยแพร่'}ผลงาน "${updated.title}"`
+    })
+    return { data: mapPortfolioRow(updated) }
+  }
+
+  throw createError({ statusCode: 400, statusMessage: `Unsupported collection: ${uid}` })
 })

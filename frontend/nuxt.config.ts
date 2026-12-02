@@ -1,7 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
-  devtools: { enabled: true },
+  devtools: { enabled: false },
 
   modules: [
     '@nuxtjs/tailwindcss'
@@ -12,7 +12,7 @@ export default defineNuxtConfig({
     // Set with NUXT_STRAPI_INTERNAL_URL. Empty means "use public.strapiUrl".
     strapiInternalUrl: '',
     public: {
-      strapiUrl: process.env.NUXT_PUBLIC_STRAPI_URL || 'http://localhost:1337',
+      strapiUrl: '',
       siteName: 'IGENCO',
       siteDescription: 'บริษัท ไอเจนโก้ จำกัด (IGENCO) ผู้พัฒนาซอฟต์แวร์องค์กรและโซลูชันดิจิทัลครบวงจร มาตรฐานสากล ISO/IEC 29110'
     }
@@ -64,6 +64,8 @@ export default defineNuxtConfig({
     server: {
       watch: {
         usePolling: true,
+        interval: 1000,
+        ignored: ['**/node_modules/**', '**/.nuxt/**', '**/.output/**', '**/.git/**', '**/public/uploads/**'],
       },
       hmr: {
         clientPort: Number(process.env.FRONTEND_PORT) || 3001,

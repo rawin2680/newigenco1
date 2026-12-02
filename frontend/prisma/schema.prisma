@@ -1,0 +1,127 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CmsAdminUser {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  firstname    String?  @default("Admin")
+  lastname     String?  @default("IGENCO")
+  role         String   @default("admin")
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("cms_admin_users")
+}
+
+model CmsProduct {
+  id          Int       @id @default(autoincrement())
+  documentId  String    @unique @map("document_id")
+  name        String
+  slug        String?   @unique
+  category    String?   @default("")
+  shortDesc   String?   @default("") @map("short_desc")
+  fullDetails String?   @default("") @map("full_details")
+  badge       String?   @default("ENTERPRISE GRADE")
+  sortOrder   Int?      @default(0) @map("sort_order")
+  imageUrl    String?   @default("") @map("image_url")
+  features    Json?     @default("[]")
+  blocks      Json?
+  publishedAt DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_products")
+}
+
+model CmsNewsArticle {
+  id               Int       @id @default(autoincrement())
+  documentId       String    @unique @map("document_id")
+  title            String
+  slug             String?   @unique
+  category         String?   @default("")
+  dateText         String?   @default("") @map("date_text")
+  readTime         String?   @default("") @map("read_time")
+  excerpt          String?   @default("")
+  content          String?   @default("")
+  sortOrder        Int?      @default(0) @map("sort_order")
+  coverImageUrl    String?   @default("") @map("cover_image_url")
+  fallbackImageUrl String?   @default("") @map("fallback_image_url")
+  detail           Json?
+  publishedAt      DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt        DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_news_articles")
+}
+
+model CmsPortfolioCase {
+  id              Int       @id @default(autoincrement())
+  documentId      String    @unique @map("document_id")
+  title           String
+  clientName      String?   @default("") @map("client_name")
+  category        String?   @default("")
+  metricHighlight String?   @default("") @map("metric_highlight")
+  summary         String?   @default("")
+  coverImageUrl   String?   @default("") @map("cover_image_url")
+  publishedAt     DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt       DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_portfolio_cases")
+}
+
+model CmsInquiry {
+  id             Int       @id @default(autoincrement())
+  documentId     String    @unique @map("document_id")
+  name           String
+  email          String
+  phone          String?   @default("")
+  projectSummary String?   @default("") @map("project_summary")
+  status         String?   @default("new")
+  createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_inquiries")
+}
+
+model CmsContactPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_contact_page")
+}
+
+model CmsMediaFile {
+  id        Int       @id @default(autoincrement())
+  url       String
+  name      String?   @default("")
+  mime      String?   @default("")
+  data      Bytes?
+  sizeBytes Int?      @map("size_bytes")
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("cms_media_files")
+}
+
+model ActivityLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int?     @map("actor_id")
+  actorEmail String   @default("system") @map("actor_email")
+  actorRole  String   @default("system") @map("actor_role")
+  action     String
+  entity     String
+  entityId   String?  @default("") @map("entity_id")
+  summary    String   @default("")
+  meta       Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt(sort: Desc)])
+  @@map("activity_logs")
+}

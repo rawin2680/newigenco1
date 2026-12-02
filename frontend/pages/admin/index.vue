@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount, type Ref } from 'vue'
 import {
   LayoutDashboard,
@@ -31,13 +31,15 @@ import {
   Lock,
   Undo2,
   Redo2,
-  History as HistoryIcon
+  Users,
+  KeyRound
 } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { newsEditorFields } from '~/shared/newsEditorFields'
 import { articleBlocks } from '~/composables/articleBlocks'
+import { compressImageIfNeeded, MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from '~/shared/compressImage'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productDetailHeading, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
 import { originalProductDetailBlocks, productDetailBlocks } from '~/shared/productDetailDefaults'
@@ -49,7 +51,7 @@ useHead({
 })
 
 const config = useRuntimeConfig()
-const strapiUrl = (config.public.strapiUrl as string) || 'http://localhost:1337'
+const strapiUrl = (config.public.strapiUrl as string) || ''
 const { toggleTheme, showToast } = useTheme()
 
 // =========================================================================
@@ -67,11 +69,22 @@ const checkAuth = async () => {
   try {
     const res = await $fetch<{ user: any }>('/api/admin/me')
     currentUser.value = res.user
-    await fetchAllCollections()
+    if (res.user?.role !== 'pending') {
+      await fetchAllCollections()
+    }
   } catch {
     currentUser.value = null
   } finally {
     isCheckingAuth.value = false
+  }
+}
+
+const refreshPendingStatus = async () => {
+  await checkAuth()
+  if (currentUser.value?.role === 'pending') {
+    showToast('บัญชีของคุณยังอยู่ระหว่างรอการอนุมัติสิทธิ์จาก adminsystem')
+  } else if (currentUser.value) {
+    showToast(`บัญชีของคุณได้รับการอนุมัติเป็น ${currentUser.value.role} แล้ว`)
   }
 }
 
@@ -84,8 +97,10 @@ const handleLogin = async () => {
       body: loginForm.value
     })
     currentUser.value = res.user
-    showToast(`ยินดีต้อนรับคุณ ${res.user?.firstname || 'Admin'} เข้าสู่ระบบจัดการ IGENCO`)
-    await fetchAllCollections()
+    if (res.user?.role !== 'pending') {
+      showToast(`ยินดีต้อนรับคุณ ${res.user?.firstname || 'Admin'} เข้าสู่ระบบจัดการ IGENCO`)
+      await fetchAllCollections()
+    }
   } catch (err: any) {
     loginError.value = err?.data?.statusMessage || err?.statusMessage || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'
   } finally {
@@ -109,13 +124,102 @@ const userRoleLabel = computed(() => {
 // =========================================================================
 // 2. COLLECTIONS DATA & FETCHING
 // =========================================================================
-type AdminTab = 'dashboard' | 'inquiries' | 'news' | 'products' | 'contact' | 'activity'
+type AdminTab = 'dashboard' | 'inquiries' | 'news' | 'products' | 'contact' | 'users'
 const activeTab = ref<AdminTab>('dashboard')
 const isLoadingData = ref(false)
+const isAdminSystem = computed(() => currentUser.value?.role === 'adminsystem')
+const isPendingUser = computed(() => currentUser.value?.role === 'pending')
 
 const inquiries = ref<any[]>([])
 const newsList = ref<any[]>([])
 const productsList = ref<any[]>([])
+const currentUsersList = ref<any[]>([])
+const activityLogsList = ref<any[]>([])
+const pendingUsersList = computed(() => currentUsersList.value.filter(u => u.role === 'pending'))
+const approvedUsersList = computed(() => currentUsersList.value.filter(u => u.role !== 'pending'))
+
+const newUserForm = ref({
+  email: '',
+  firstname: '',
+  lastname: '',
+  password: '',
+  role: 'admin' as 'admin' | 'adminsystem'
+})
+const isSavingUser = ref(false)
+const userPasswordDraft = ref<Record<number, string>>({})
+
+const fetchAdminUsers = async () => {
+  if (!isAdminSystem.value) return
+  try {
+    const res: any = await $fetch('/api/admin/users')
+    currentUsersList.value = res?.results || []
+  } catch {
+    currentUsersList.value = []
+  }
+}
+
+const createAdminUser = async () => {
+  if (!newUserForm.value.email || !newUserForm.value.password) {
+    showToast('กรุณากรอกอีเมลและรหัสผ่าน')
+    return
+  }
+  isSavingUser.value = true
+  try {
+    await $fetch('/api/admin/users', {
+      method: 'POST',
+      body: newUserForm.value
+    })
+    showToast('สร้างบัญชีผู้ดูแลระบบเรียบร้อยแล้ว')
+    newUserForm.value = { email: '', firstname: '', lastname: '', password: '', role: 'admin' }
+    await fetchAdminUsers()
+  } catch (err: any) {
+    showToast(err?.data?.statusMessage || 'ไม่สามารถสร้างบัญชีได้')
+  } finally {
+    isSavingUser.value = false
+  }
+}
+
+const updateAdminUserRole = async (u: any, role: 'admin' | 'adminsystem' | 'pending') => {
+  try {
+    await $fetch(`/api/admin/users/${u.id}`, {
+      method: 'PUT',
+      body: { role }
+    })
+    showToast(`อัปเดตตำแหน่งของ ${u.email} เป็น ${role} แล้ว`)
+    await fetchAdminUsers()
+  } catch (err: any) {
+    showToast(err?.data?.statusMessage || 'ไม่สามารถเปลี่ยนตำแหน่งได้')
+  }
+}
+
+const updateAdminUserPassword = async (u: any) => {
+  const pwd = (userPasswordDraft.value[u.id] || '').trim()
+  if (pwd.length < 6) {
+    showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร')
+    return
+  }
+  try {
+    await $fetch(`/api/admin/users/${u.id}`, {
+      method: 'PUT',
+      body: { password: pwd }
+    })
+    userPasswordDraft.value[u.id] = ''
+    showToast(`เปลี่ยนรหัสผ่านของ ${u.email} เรียบร้อยแล้ว`)
+  } catch (err: any) {
+    showToast(err?.data?.statusMessage || 'ไม่สามารถเปลี่ยนรหัสผ่านได้')
+  }
+}
+
+const deleteAdminUser = async (u: any) => {
+  if (!confirm(`ต้องการลบบัญชี ${u.email} ใช่หรือไม่?`)) return
+  try {
+    await $fetch(`/api/admin/users/${u.id}`, { method: 'DELETE' })
+    showToast('ลบบัญชีผู้ดูแลระบบเรียบร้อยแล้ว')
+    await fetchAdminUsers()
+  } catch (err: any) {
+    showToast(err?.data?.statusMessage || 'ไม่สามารถลบบัญชีได้')
+  }
+}
 
 // ข่าวและสินค้าเรียงตาม sortOrder (จัดลำดับได้จากปุ่มเลื่อนขึ้น/ลง) ส่วนรายการอื่นเรียงจากใหม่ไปเก่า
 const ORDERED_SORT = 'sortOrder:asc,id:desc'
@@ -125,6 +229,15 @@ const fetchCollection = async (uid: string, sort = 'id:desc') => {
     query: { page: 1, pageSize: 100, sort }
   })
   return res?.results || res?.data || []
+}
+
+const fetchActivityLogs = async () => {
+  try {
+    const res: any = await $fetch('/api/admin/activity-logs', { query: { limit: 20 } })
+    activityLogsList.value = res?.results || []
+  } catch {
+    activityLogsList.value = []
+  }
 }
 
 const fetchAllCollections = async () => {
@@ -138,6 +251,7 @@ const fetchAllCollections = async () => {
     inquiries.value = inq
     newsList.value = news
     productsList.value = prod
+    await Promise.all([fetchAdminUsers(), fetchActivityLogs()])
   } catch (err: any) {
     showToast('โหลดข้อมูลบางส่วนไม่สำเร็จ กรุณาลองรีเฟรชอีกครั้ง')
   } finally {
@@ -147,7 +261,7 @@ const fetchAllCollections = async () => {
 
 const resolveImage = (media: any, fallback?: string) => {
   if (media?.url) {
-    return media.url.startsWith('http') ? media.url : `${strapiUrl}${media.url}`
+    return media.url.startsWith('/api/media/') || media.url.startsWith('http') ? media.url : `${strapiUrl}${media.url}`
   }
   return fallback || '/images/news/igenco-iso29110-ceremony.jpg'
 }
@@ -356,13 +470,20 @@ const onDrop = async (uid: string, listRef: Ref<any[]>, visibleList: any[], targ
 // 4. SHARED IMAGE UPLOAD HELPER
 // =========================================================================
 const uploadingImage = ref(false)
+const imageUploadError = ref('')
 const uploadImageFile = async (event: Event): Promise<{ id: number; url: string } | null> => {
   const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  if (!file) return null
+  const rawFile = input.files?.[0]
+  if (!rawFile) return null
 
   uploadingImage.value = true
+  imageUploadError.value = ''
   try {
+    const file = await compressImageIfNeeded(rawFile)
+    if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+      imageUploadError.value = `รูปมีขนาดเกิน ${MAX_IMAGE_UPLOAD_MIB} MB กรุณาลดขนาดไฟล์แล้วลองใหม่`
+      return null
+    }
     const formData = new FormData()
     formData.append('files', file)
     const uploaded: any[] = await $fetch('/api/admin/upload', {
@@ -370,11 +491,12 @@ const uploadImageFile = async (event: Event): Promise<{ id: number; url: string 
       body: formData
     })
     if (uploaded && uploaded[0]) {
-      showToast('อัปโหลดรูปภาพเข้า Media Library สำเร็จ')
+      showToast('อัปโหลดรูปภาพลงฐานข้อมูลสำเร็จ')
       return uploaded[0]
     }
-  } catch {
-    showToast('อัปโหลดรูปภาพไม่สำเร็จ กรุณาลองใหม่')
+    imageUploadError.value = 'ระบบไม่ได้รับข้อมูลรูปภาพ กรุณาลองใหม่'
+  } catch (err: any) {
+    imageUploadError.value = err?.data?.statusMessage || 'อัปโหลดรูปภาพไม่สำเร็จ กรุณาลองใหม่'
   } finally {
     uploadingImage.value = false
     input.value = ''
@@ -457,6 +579,7 @@ const newsForm = ref<any>({
 })
 
 const openNewsModal = (item?: any) => {
+  imageUploadError.value = ''
   previewNews.value = false
   newsStep.value = 'main'
   newsCoverError.value = ''
@@ -566,7 +689,7 @@ const onNewsImageSelect = async (e: Event) => {
   const uploaded = await uploadImageFile(e)
   if (uploaded) {
     newsForm.value.coverImageId = uploaded.id
-    newsForm.value.previewUrl = uploaded.url.startsWith('http') ? uploaded.url : `${strapiUrl}${uploaded.url}`
+    newsForm.value.previewUrl = uploaded.url
   }
 }
 
@@ -801,6 +924,7 @@ const detailHeading = computed({
 })
 
 const openProductModal = (item?: any) => {
+  imageUploadError.value = ''
   productStep.value = 'main'
   productSaveError.value = ''
   productMediaBusy.value = false
@@ -859,7 +983,7 @@ const onProductImageSelect = async (e: Event) => {
   const uploaded = await uploadImageFile(e)
   if (uploaded) {
     productForm.value.imageId = uploaded.id
-    productForm.value.previewUrl = uploaded.url.startsWith('http') ? uploaded.url : `${strapiUrl}${uploaded.url}`
+    productForm.value.previewUrl = uploaded.url
   }
 }
 
@@ -870,13 +994,11 @@ const saveProduct = async (publish: boolean) => {
     productSaveError.value = 'กรุณากรอกชื่อสินค้าและคำอธิบายย่อ'
     return
   }
-  // ถ้าไม่ได้ใส่ slug จะสร้างจากชื่อสินค้า (ใช้เป็นที่อยู่หน้า /products/<slug>)
-  const slug = (productForm.value.slug || '').trim().toLowerCase() || productSlugFromName(productForm.value.name)
-  if (!slug) {
-    changeProductStep('main')
-    productSaveError.value = 'กรุณากำหนด Slug เป็นภาษาอังกฤษ เช่น smart-queue (ชื่อสินค้าเป็นภาษาไทยล้วนจึงสร้างให้อัตโนมัติไม่ได้)'
-    return
-  }
+  // ถ้าไม่ได้ใส่ slug จะสร้างจากชื่อสินค้า (ถ้าเป็นภาษาไทยล้วนจะสร้างรหัสให้อัตโนมัติ)
+  const slug =
+    (productForm.value.slug || '').trim().toLowerCase() ||
+    productSlugFromName(productForm.value.name) ||
+    `product-${Date.now().toString(36)}`
   savingProduct.value = true
   try {
     const uid = encodeURIComponent('api::product.product')
@@ -987,6 +1109,17 @@ onMounted(() => window.addEventListener('keydown', onEditorKeydown))
 onBeforeUnmount(() => window.removeEventListener('keydown', onEditorKeydown))
 
 onMounted(() => {
+  if (typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search)
+    const googleError = params.get('googleError')
+    if (googleError) {
+      loginError.value = googleError
+      params.delete('googleError')
+      const nextSearch = params.toString()
+      const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`
+      window.history.replaceState({}, '', nextUrl)
+    }
+  }
   checkAuth()
 })
 </script>
@@ -1019,7 +1152,7 @@ onMounted(() => {
             เข้าสู่ระบบจัดการเว็บไซต์
           </h1>
           <p class="text-xs opacity-75 leading-relaxed">
-            ใช้บัญชีอีเมลและรหัสผ่านเดียวกับผู้ดูแลระบบ Strapi เพื่อจัดการข่าวสาร ผลงาน สินค้า และข้อความลูกค้า
+            เข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบ หรือ Google Account (เฉพาะอีเมลที่ได้รับสิทธิ์ในระบบ)
           </p>
         </div>
 
@@ -1070,6 +1203,80 @@ onMounted(() => {
             <ArrowUpRight class="w-4 h-4" />
           </button>
         </form>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-current/10" />
+          <span class="px-3 text-[11px] font-semibold uppercase tracking-wider opacity-50">หรือ</span>
+          <div class="flex-grow border-t border-current/10" />
+        </div>
+
+        <a
+          href="/api/admin/google"
+          class="w-full py-3.5 px-4 rounded-xl font-bold text-sm bg-white/90 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 border border-current/15 transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer"
+        >
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+          </svg>
+          <span>เข้าสู่ระบบด้วย Google</span>
+        </a>
+
+        <div class="pt-4 border-t border-current/10 flex items-center justify-between text-xs opacity-70">
+          <NuxtLink to="/" class="hover:text-[#00C864] flex items-center gap-1">
+            <span>← กลับหน้าเว็บหลัก</span>
+          </NuxtLink>
+          <button type="button" class="flex items-center gap-1 hover:text-[#00C864] cursor-pointer" @click="toggleTheme">
+            <Contrast class="w-3.5 h-3.5" />
+            <span>สลับโหมดสี</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 1.5: PENDING ACCESS APPROVAL SCREEN
+    ========================================================== -->
+    <div v-else-if="isPendingUser" class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative z-10">
+      <div class="w-full max-w-lg spatial-glass rounded-3xl p-8 sm:p-10 shadow-2xl border border-amber-500/30 space-y-6 text-center">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-wider">
+            <Clock class="w-3.5 h-3.5" />
+            <span>Pending Approval // รอการอนุมัติสิทธิ์</span>
+          </div>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">
+            บัญชีของคุณกำลังรอการอนุมัติ
+          </h1>
+          <p class="text-xs sm:text-sm opacity-75 leading-relaxed">
+            ระบบบันทึกคำขอเข้าใช้งานของคุณเรียบร้อยแล้ว กรุณารอผู้ดูแลระบบหลัก (<span class="font-mono font-bold">adminsystem</span>) อนุมัติและกำหนดตำแหน่ง (<span class="font-mono font-bold">admin</span> หรือ <span class="font-mono font-bold">adminsystem</span>) ก่อนเข้าใช้งาน
+          </p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-black/[0.04] dark:bg-white/[0.04] border border-current/10 text-left space-y-1">
+          <div class="text-[11px] uppercase font-bold opacity-55">บัญชีที่เข้าสู่ระบบ</div>
+          <div class="font-bold text-sm">{{ currentUser?.firstname }} {{ currentUser?.lastname }}</div>
+          <div class="text-xs font-mono opacity-80">{{ currentUser?.email }}</div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button
+            type="button"
+            class="flex-1 py-3.5 px-4 rounded-xl font-bold text-sm bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+            @click="refreshPendingStatus"
+          >
+            <RefreshCw class="w-4 h-4" />
+            <span>ตรวจสอบสถานะอีกครั้ง</span>
+          </button>
+          <button
+            type="button"
+            class="py-3.5 px-5 rounded-xl font-bold text-sm bg-black/5 dark:bg-white/10 hover:bg-red-500/15 hover:text-red-500 border border-current/10 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            @click="handleLogout"
+          >
+            <LogOut class="w-4 h-4" />
+            <span>ออกจากระบบ</span>
+          </button>
+        </div>
 
         <div class="pt-4 border-t border-current/10 flex items-center justify-between text-xs opacity-70">
           <NuxtLink to="/" class="hover:text-[#00C864] flex items-center gap-1">
@@ -1196,16 +1403,26 @@ onMounted(() => {
             </button>
 
             <button
+              v-if="isAdminSystem"
               type="button"
               :class="[
                 'w-full px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-between transition-all cursor-pointer',
-                activeTab === 'activity' ? 'bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] shadow-md' : 'hover:bg-black/5 dark:hover:bg-white/5 opacity-80 hover:opacity-100'
+                activeTab === 'users' ? 'bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] shadow-md' : 'hover:bg-black/5 dark:hover:bg-white/5 opacity-80 hover:opacity-100'
               ]"
-              @click="goTab('activity')"
+              @click="goTab('users')"
             >
               <span class="flex items-center gap-3">
-                <HistoryIcon class="w-4 h-4" />
-                <span>ประวัติการใช้งาน</span>
+                <Users class="w-4 h-4" />
+                <span>จัดการผู้ดูแลระบบ</span>
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span
+                  v-if="pendingUsersList.length > 0"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white"
+                >
+                  รอ {{ pendingUsersList.length }}
+                </span>
+                <span class="text-[11px] font-mono opacity-60">{{ approvedUsersList.length }}</span>
               </span>
             </button>
           </nav>
@@ -1213,6 +1430,10 @@ onMounted(() => {
 
         <!-- Bottom Sidebar Actions -->
         <div class="space-y-2 pt-4 border-t border-current/10 text-xs">
+          <div class="px-3.5 py-2 rounded-xl bg-[#00C864]/10 border border-[#00C864]/20 flex items-center justify-between">
+            <span class="opacity-70">สิทธิ์ของคุณ</span>
+            <span class="font-mono font-bold text-[#00A854] dark:text-[#00FF88]">{{ currentUser?.role || 'admin' }}</span>
+          </div>
           <NuxtLink
             to="/"
             target="_blank"
@@ -1221,15 +1442,6 @@ onMounted(() => {
             <span>เปิดดูหน้าเว็บหลัก</span>
             <ExternalLink class="w-3.5 h-3.5 opacity-60" />
           </NuxtLink>
-          <a
-            :href="`${strapiUrl}/admin`"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-[#00C864]/15 font-semibold flex items-center justify-between transition-colors"
-          >
-            <span>ตั้งค่าขั้นสูง (Strapi)</span>
-            <ExternalLink class="w-3.5 h-3.5 opacity-60" />
-          </a>
           <button
             type="button"
             class="w-full px-3.5 py-2.5 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-500/10 font-bold flex items-center gap-2 transition-colors cursor-pointer"
@@ -1259,7 +1471,7 @@ onMounted(() => {
               </span>
               <span v-else-if="activeTab === 'products'">จัดการสินค้าและบริการ</span>
               <span v-else-if="activeTab === 'contact'">แก้ไขหน้าติดต่อเรา</span>
-              <span v-else-if="activeTab === 'activity'">ประวัติการใช้งาน</span>
+              <span v-else-if="activeTab === 'users'">จัดการบัญชีผู้ดูแลระบบ</span>
             </h1>
           </div>
 
@@ -1400,6 +1612,45 @@ onMounted(() => {
                   </div>
                   <Plus class="w-5 h-5 text-[#00C864]" />
                 </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity Logs (Prisma -> activity_logs) -->
+          <div class="p-6 rounded-3xl spatial-glass border border-current/10 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-base flex items-center gap-2">
+                <Clock class="w-4 h-4 text-[#00C864]" />
+                <span>ประวัติการใช้งานล่าสุด (activity_logs)</span>
+              </h2>
+              <button
+                type="button"
+                class="text-xs font-bold text-[#00A854] dark:text-[#00FF88] hover:underline cursor-pointer"
+                @click="fetchActivityLogs"
+              >
+                รีเฟรชประวัติ
+              </button>
+            </div>
+            <div v-if="activityLogsList.length === 0" class="text-xs opacity-60 py-4 text-center">
+              ยังไม่มีประวัติการใช้งาน
+            </div>
+            <div v-else class="space-y-2 max-h-64 overflow-y-auto pr-1">
+              <div
+                v-for="log in activityLogsList"
+                :key="log.id"
+                class="p-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-current/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+              >
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="px-2 py-0.5 rounded-md font-mono font-bold text-[10px] bg-[#00C864]/15 text-[#00A854] dark:text-[#00FF88] shrink-0">
+                    {{ log.action }}
+                  </span>
+                  <span class="font-medium truncate">{{ log.summary }}</span>
+                </div>
+                <div class="flex items-center gap-2 text-[11px] opacity-65 shrink-0 font-mono">
+                  <span>{{ log.actorEmail }}</span>
+                  <span>•</span>
+                  <span>{{ new Date(log.createdAt).toLocaleString('th-TH') }}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1683,7 +1934,198 @@ onMounted(() => {
         ====================================================== -->
         <ContactPageEditor v-if="activeTab === 'contact'" ref="contactEditor" />
 
-        <ActivityLogViewer v-if="activeTab === 'activity'" />
+        <!-- =====================================================
+             TAB 5: ADMIN USERS MANAGEMENT (adminsystem ONLY)
+        ====================================================== -->
+        <div v-if="activeTab === 'users' && isAdminSystem" class="space-y-6">
+          <!-- Create New Admin User Form -->
+          <div class="spatial-glass rounded-3xl p-6 border border-current/10 space-y-4">
+            <h2 class="text-base font-extrabold flex items-center gap-2">
+              <Plus class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
+              <span>สร้างบัญชีผู้ดูแลระบบใหม่</span>
+            </h2>
+            <form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" @submit.prevent="createAdminUser">
+              <input
+                v-model="newUserForm.email"
+                type="email"
+                required
+                placeholder="อีเมล (เช่น staff@igenco.co.th)"
+                class="px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
+              >
+              <input
+                v-model="newUserForm.firstname"
+                type="text"
+                placeholder="ชื่อจริง"
+                class="px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
+              >
+              <input
+                v-model="newUserForm.lastname"
+                type="text"
+                placeholder="นามสกุล"
+                class="px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
+              >
+              <input
+                v-model="newUserForm.password"
+                type="password"
+                required
+                minlength="6"
+                placeholder="รหัสผ่าน (6+ ตัว)"
+                class="px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
+              >
+              <div class="flex items-center gap-2">
+                <select
+                  v-model="newUserForm.role"
+                  class="flex-1 px-3 py-2.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs font-semibold focus:outline-none focus:border-[#00C864]"
+                >
+                  <option value="admin">admin</option>
+                  <option value="adminsystem">adminsystem</option>
+                </select>
+                <button
+                  type="submit"
+                  :disabled="isSavingUser"
+                  class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 cursor-pointer shrink-0 disabled:opacity-50"
+                >
+                  {{ isSavingUser ? 'กำลังสร้าง...' : 'เพิ่มบัญชี' }}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Pending Access Requests (Google Auth waiting for role) -->
+          <div
+            v-if="pendingUsersList.length > 0"
+            class="spatial-glass rounded-3xl p-6 border border-amber-500/35 bg-amber-500/[0.04] space-y-4"
+          >
+            <h2 class="text-base font-extrabold flex items-center gap-2 text-amber-600 dark:text-amber-400">
+              <Clock class="w-4 h-4" />
+              <span>คำขอรอการอนุมัติสิทธิ์ ({{ pendingUsersList.length }})</span>
+            </h2>
+            <div class="space-y-3">
+              <div
+                v-for="u in pendingUsersList"
+                :key="u.id"
+                class="p-4 rounded-2xl bg-white/60 dark:bg-black/30 border border-amber-500/25 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              >
+                <div class="space-y-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-sm">{{ u.email }}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                      pending
+                    </span>
+                  </div>
+                  <div class="text-xs opacity-70">
+                    {{ u.firstname }} {{ u.lastname }}
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    class="px-3.5 py-2 rounded-xl bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    @click="updateAdminUserRole(u, 'admin')"
+                  >
+                    <CheckCircle2 class="w-3.5 h-3.5" />
+                    <span>อนุมัติเป็น admin</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="px-3.5 py-2 rounded-xl bg-emerald-700/15 text-emerald-700 dark:bg-[#00FF88]/15 dark:text-[#00FF88] hover:bg-emerald-700/25 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    @click="updateAdminUserRole(u, 'adminsystem')"
+                  >
+                    <ShieldCheck class="w-3.5 h-3.5" />
+                    <span>อนุมัติเป็น adminsystem</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                    @click="deleteAdminUser(u)"
+                  >
+                    <Trash2 class="w-3.5 h-3.5" />
+                    <span>ปฏิเสธ/ลบ</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Existing Admin Accounts List -->
+          <div class="spatial-glass rounded-3xl p-6 border border-current/10 space-y-4">
+            <h2 class="text-base font-extrabold flex items-center gap-2">
+              <Users class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
+              <span>รายชื่อผู้ดูแลทั้งหมด ({{ approvedUsersList.length }})</span>
+            </h2>
+            <div class="space-y-3">
+              <div
+                v-for="u in approvedUsersList"
+                :key="u.id"
+                class="p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-current/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              >
+                <div class="space-y-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-sm">{{ u.email }}</span>
+                    <span
+                      :class="[
+                        'px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold',
+                        u.role === 'adminsystem'
+                          ? 'bg-[#00C864]/20 text-[#00A854] dark:text-[#00FF88] border border-[#00C864]/40'
+                          : 'bg-slate-200/80 text-slate-700 dark:bg-white/10 dark:text-slate-200'
+                      ]"
+                    >
+                      {{ u.role }}
+                    </span>
+                    <span v-if="u.id === currentUser?.id" class="text-[10px] font-mono opacity-60">(คุณ)</span>
+                  </div>
+                  <div class="text-xs opacity-65">
+                    {{ u.firstname }} {{ u.lastname }}
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <!-- Role Switcher -->
+                  <select
+                    :value="u.role"
+                    :disabled="u.id === currentUser?.id"
+                    class="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs font-semibold disabled:opacity-50"
+                    @change="updateAdminUserRole(u, ($event.target as HTMLSelectElement).value as 'admin' | 'adminsystem')"
+                  >
+                    <option value="admin">admin</option>
+                    <option value="adminsystem">adminsystem</option>
+                  </select>
+
+                  <!-- Change Password -->
+                  <div class="flex items-center gap-1.5">
+                    <input
+                      v-model="userPasswordDraft[u.id]"
+                      type="password"
+                      placeholder="รหัสผ่านใหม่..."
+                      class="w-32 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
+                    >
+                    <button
+                      type="button"
+                      title="เปลี่ยนรหัสผ่าน"
+                      class="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-[#00C864] hover:text-[#022C22] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                      @click="updateAdminUserPassword(u)"
+                    >
+                      <KeyRound class="w-3.5 h-3.5" />
+                      <span>บันทึกรหัส</span>
+                    </button>
+                  </div>
+
+                  <!-- Delete User -->
+                  <button
+                    type="button"
+                    :disabled="u.id === currentUser?.id"
+                    title="ลบบัญชี"
+                    class="p-2 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-500/15 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                    @click="deleteAdminUser(u)"
+                  >
+                    <Trash2 class="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div v-if="activeTab === 'products'" class="space-y-5">
           <!-- Category Filter Pills & Instant Search Bar -->
@@ -1990,9 +2432,10 @@ onMounted(() => {
                   <label class="px-4 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] hover:text-white text-xs font-bold cursor-pointer flex items-center gap-2 transition-all">
                     <Upload class="w-4 h-4" />
                     <span>{{ uploadingImage ? 'กำลังอัปโหลด...' : 'เลือกรูปภาพจากเครื่อง' }}</span>
-                    <input type="file" accept="image/*" class="hidden" @change="onNewsImageSelect">
+                    <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage" @change="onNewsImageSelect">
                   </label>
                 </div>
+                <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
               </div>
 
               <div>
@@ -2113,9 +2556,10 @@ onMounted(() => {
                   <label class="px-4 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] hover:text-white text-xs font-bold cursor-pointer flex items-center gap-2 transition-all">
                     <Upload class="w-4 h-4" />
                     <span>{{ uploadingImage ? 'กำลังอัปโหลด...' : 'เลือกรูปภาพจากเครื่อง' }}</span>
-                    <input type="file" accept="image/*" class="hidden" @change="onProductImageSelect">
+                    <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage" @change="onProductImageSelect">
                   </label>
                 </div>
+                <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
               </div>
 
               <div>

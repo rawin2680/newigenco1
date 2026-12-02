@@ -8,5 +8,13 @@ export async function useStablePublishedData<T>(key: string, fetchItems: () => P
   })
   const { data } = await useAsyncData(key, async () => ({ items: await fetchItems() }))
   items.value = data.value?.items ?? null
+  if (import.meta.client) {
+    onMounted(async () => {
+      if (items.value === null) {
+        const latest = await fetchItems()
+        if (latest !== null) items.value = latest
+      }
+    })
+  }
   return items
 }

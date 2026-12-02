@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import { ref, computed, watch, reactive, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, reactive, onMounted, onBeforeUnmount, resolveComponent } from 'vue'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
@@ -31,6 +31,7 @@ import { productPath } from '~/shared/productBlocks'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 
 const { showToast } = useTheme()
+const NuxtLinkComp = resolveComponent('NuxtLink')
 const { getProducts } = useStrapiContent()
 
 const categories = ['ทั้งหมด', 'Enterprise Software', 'Service Development', 'E-Commerce']
@@ -365,6 +366,13 @@ const focusInSpotlight = (product: ProductItem) => {
   }
 }
 
+const productOrderLabel = (product: ProductItem) => {
+  const idx = activeProductsList.value.findIndex(
+    p => (product.link && p.link === product.link) || p.title === product.title
+  )
+  return idx !== -1 ? String(idx + 1).padStart(2, '0') : ''
+}
+
 const scrollToCatalogGrid = () => {
   selectCategory('ทั้งหมด')
   if (import.meta.client) {
@@ -555,25 +563,24 @@ const inquireProduct = (title: string) => {
           <div class="flex flex-wrap items-center gap-3.5 pt-1">
             <a
               href="#contact"
-              class="magnetic-btn inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-xs sm:text-sm bg-gradient-to-r from-[#00C864] to-[#00C864] text-white dark:from-[#00C864] dark:to-[#00FF88] dark:text-[#022C22] shadow-[0_8px_24px_rgba(0,168,89,0.28)] dark:shadow-[0_0_25px_rgba(0,255,136,0.35)] hover:shadow-[0_12px_30px_rgba(0,168,89,0.4)] active:scale-95"
+              class="magnetic-btn inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-xs sm:text-sm bg-gradient-to-r from-[#00C864] to-[#00A854] text-white dark:from-[#00C864] dark:to-[#00FF88] dark:text-[#022C22] shadow-[0_8px_24px_rgba(0,168,89,0.28)] dark:shadow-[0_0_25px_rgba(0,255,136,0.35)] hover:shadow-[0_12px_30px_rgba(0,168,89,0.4)] active:scale-95"
               :style="magneticStyle('hero-demo')"
               @mousemove="onMagneticMove($event, 'hero-demo')"
               @mouseleave="onMagneticLeave('hero-demo')"
             >
               <Zap class="w-4 h-4" />
-              <span>ขอรับ Demo</span>
+              <span>ติดต่อสอบถาม</span>
             </a>
-            <button
-              type="button"
+            <NuxtLink
+              to="/products"
               class="magnetic-btn inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-xs sm:text-sm bg-white hover:bg-emerald-50 text-slate-800 border border-emerald-200 shadow-sm dark:bg-white/5 dark:hover:bg-white/10 dark:text-white dark:border-white/20 backdrop-blur-md hover:border-[#00C864] dark:hover:border-[#00FF88]/50 active:scale-95 cursor-pointer"
               :style="magneticStyle('hero-all')"
               @mousemove="onMagneticMove($event, 'hero-all')"
               @mouseleave="onMagneticLeave('hero-all')"
-              @click="scrollToCatalogGrid"
             >
               <span>ดูผลิตภัณฑ์ทั้งหมด ({{ activeProductsList.length }})</span>
               <ArrowRight class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
-            </button>
+            </NuxtLink>
           </div>
         </div>
 
@@ -628,7 +635,7 @@ const inquireProduct = (title: string) => {
               <article
                 v-for="product in bentoLeft"
                 :key="product.link || product.title"
-                class="bento-glass-card flex-1 rounded-2xl p-5 flex flex-col justify-between group cursor-pointer relative overflow-hidden"
+                class="bento-glass-card bg-white dark:bg-[#072017] border border-slate-200 dark:border-[#00FF88]/25 shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-[#00FF88]/55 flex-1 rounded-2xl p-5 flex flex-col justify-between group cursor-pointer relative overflow-hidden"
                 @mousemove="onCardMouseMove($event, product.link || product.title)"
                 @mouseleave="onCardMouseLeave(product.link || product.title)"
               >
@@ -647,7 +654,7 @@ const inquireProduct = (title: string) => {
                         <component :is="categoryIcon(product.category)" class="w-4 h-4" />
                       </span>
                       <component
-                        :is="product.link ? 'NuxtLink' : 'button'"
+                        :is="product.link ? NuxtLinkComp : 'button'"
                         :to="product.link"
                         type="button"
                         class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-[#00C864] dark:text-white dark:group-hover:text-[#00FF88] transition-colors leading-snug text-left"
@@ -656,15 +663,23 @@ const inquireProduct = (title: string) => {
                         {{ product.title }}
                       </component>
                     </div>
-                    <button
-                      type="button"
-                      title="แสดงเป็นสินค้าเด่นตรงกลาง"
-                      aria-label="แสดงเป็นสินค้าเด่นตรงกลาง"
-                      class="shrink-0 p-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:border-[#00C864] hover:bg-[#00C864] text-[#00A854] hover:text-white dark:border-white/15 dark:bg-white/5 dark:hover:border-[#00FF88] dark:hover:bg-[#00FF88] dark:text-emerald-200/80 dark:hover:text-[#022C22] transition-all cursor-pointer"
-                      @click.stop="focusInSpotlight(product)"
-                    >
-                      <ArrowUpRight class="w-3.5 h-3.5" />
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span
+                        v-if="productOrderLabel(product)"
+                        class="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono font-bold tabular-nums text-[#00A854] dark:text-[#00FF88]"
+                      >
+                        #{{ productOrderLabel(product) }}
+                      </span>
+                      <button
+                        type="button"
+                        title="แสดงเป็นสินค้าเด่นตรงกลาง"
+                        aria-label="แสดงเป็นสินค้าเด่นตรงกลาง"
+                        class="shrink-0 p-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:border-[#00C864] hover:bg-[#00C864] text-[#00A854] hover:text-white dark:border-white/15 dark:bg-white/5 dark:hover:border-[#00FF88] dark:hover:bg-[#00FF88] dark:text-emerald-200/80 dark:hover:text-[#022C22] transition-all cursor-pointer"
+                        @click.stop="focusInSpotlight(product)"
+                      >
+                        <ArrowUpRight class="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <p class="text-xs text-slate-600 dark:text-emerald-50/85 line-clamp-2 leading-relaxed">
                     {{ product.desc }}
@@ -673,7 +688,7 @@ const inquireProduct = (title: string) => {
 
                 <div class="relative z-10 mt-4 flex items-end justify-between gap-2.5">
                   <component
-                    :is="product.link ? 'NuxtLink' : 'button'"
+                    :is="product.link ? NuxtLinkComp : 'button'"
                     :to="product.link"
                     type="button"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#00C864]/35 bg-emerald-50 hover:bg-[#00C864] text-[#00A854] hover:text-white dark:border-[#00FF88]/40 dark:bg-[#00FF88]/12 dark:hover:bg-[#00FF88] dark:text-[#00FF88] dark:hover:text-[#022C22] text-[11px] font-bold transition-all shrink-0 cursor-pointer"
@@ -683,7 +698,7 @@ const inquireProduct = (title: string) => {
                     <ArrowRight class="w-3.5 h-3.5" />
                   </component>
                   <component
-                    :is="product.link ? 'NuxtLink' : 'div'"
+                    :is="product.link ? NuxtLinkComp : 'div'"
                     :to="product.link"
                     class="flex-1 max-w-[180px] sm:max-w-[192px] shrink-0 group/screen"
                   >
@@ -775,7 +790,7 @@ const inquireProduct = (title: string) => {
                   <!-- Laptop Mockup Frame on Glowing Emerald Pedestal -->
                   <div class="sm:col-span-7 relative pt-2">
                     <component
-                      :is="spotlightProduct.link ? 'NuxtLink' : 'div'"
+                      :is="spotlightProduct.link ? NuxtLinkComp : 'div'"
                       :to="spotlightProduct.link"
                       class="block relative z-10"
                     >
@@ -838,7 +853,7 @@ const inquireProduct = (title: string) => {
               <!-- Bottom Center Wide Bento Card (6th item in Bento Stage) -->
               <article
                 v-if="bentoCenterBottom"
-                class="bento-glass-card rounded-2xl p-5 flex items-center justify-between gap-5 group cursor-pointer relative overflow-hidden"
+                class="bento-glass-card bg-white dark:bg-[#072017] border border-slate-200 dark:border-[#00FF88]/25 shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-[#00FF88]/55 rounded-2xl p-5 flex items-center justify-between gap-5 group cursor-pointer relative overflow-hidden"
                 @mousemove="onCardMouseMove($event, 'center-bottom')"
                 @mouseleave="onCardMouseLeave('center-bottom')"
               >
@@ -857,7 +872,7 @@ const inquireProduct = (title: string) => {
                         <component :is="categoryIcon(bentoCenterBottom.category)" class="w-4 h-4" />
                       </span>
                       <component
-                        :is="bentoCenterBottom.link ? 'NuxtLink' : 'button'"
+                        :is="bentoCenterBottom.link ? NuxtLinkComp : 'button'"
                         :to="bentoCenterBottom.link"
                         type="button"
                         class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-[#00C864] dark:text-white dark:group-hover:text-[#00FF88] transition-colors leading-snug text-left"
@@ -866,21 +881,29 @@ const inquireProduct = (title: string) => {
                         {{ bentoCenterBottom.title }}
                       </component>
                     </div>
-                    <button
-                      type="button"
-                      title="แสดงเป็นสินค้าเด่นตรงกลาง"
-                      aria-label="แสดงเป็นสินค้าเด่นตรงกลาง"
-                      class="shrink-0 p-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:border-[#00C864] hover:bg-[#00C864] text-[#00A854] hover:text-white dark:border-white/15 dark:bg-white/5 dark:hover:border-[#00FF88] dark:hover:bg-[#00FF88] dark:text-emerald-200/80 dark:hover:text-[#022C22] transition-all cursor-pointer"
-                      @click.stop="focusInSpotlight(bentoCenterBottom)"
-                    >
-                      <ArrowUpRight class="w-3.5 h-3.5" />
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span
+                        v-if="productOrderLabel(bentoCenterBottom)"
+                        class="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono font-bold tabular-nums text-[#00A854] dark:text-[#00FF88]"
+                      >
+                        #{{ productOrderLabel(bentoCenterBottom) }}
+                      </span>
+                      <button
+                        type="button"
+                        title="แสดงเป็นสินค้าเด่นตรงกลาง"
+                        aria-label="แสดงเป็นสินค้าเด่นตรงกลาง"
+                        class="shrink-0 p-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:border-[#00C864] hover:bg-[#00C864] text-[#00A854] hover:text-white dark:border-white/15 dark:bg-white/5 dark:hover:border-[#00FF88] dark:hover:bg-[#00FF88] dark:text-emerald-200/80 dark:hover:text-[#022C22] transition-all cursor-pointer"
+                        @click.stop="focusInSpotlight(bentoCenterBottom)"
+                      >
+                        <ArrowUpRight class="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <p class="text-xs text-slate-600 dark:text-emerald-50/85 line-clamp-2 leading-relaxed">
                     {{ bentoCenterBottom.desc }}
                   </p>
                   <component
-                    :is="bentoCenterBottom.link ? 'NuxtLink' : 'button'"
+                    :is="bentoCenterBottom.link ? NuxtLinkComp : 'button'"
                     :to="bentoCenterBottom.link"
                     type="button"
                     class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#00C864]/35 bg-emerald-50 hover:bg-[#00C864] text-[#00A854] hover:text-white dark:border-[#00FF88]/40 dark:bg-[#00FF88]/12 dark:hover:bg-[#00FF88] dark:text-[#00FF88] dark:hover:text-[#022C22] text-[11px] font-bold transition-all cursor-pointer"
@@ -892,7 +915,7 @@ const inquireProduct = (title: string) => {
                 </div>
 
                 <component
-                  :is="bentoCenterBottom.link ? 'NuxtLink' : 'div'"
+                  :is="bentoCenterBottom.link ? NuxtLinkComp : 'div'"
                   :to="bentoCenterBottom.link"
                   class="relative z-10 w-44 sm:w-52 shrink-0"
                 >
@@ -920,7 +943,7 @@ const inquireProduct = (title: string) => {
               <article
                 v-for="product in bentoRight"
                 :key="product.link || product.title"
-                class="bento-glass-card flex-1 rounded-2xl p-5 flex flex-col justify-between group cursor-pointer relative overflow-hidden"
+                class="bento-glass-card bg-white dark:bg-[#072017] border border-slate-200 dark:border-[#00FF88]/25 shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-[#00FF88]/55 flex-1 rounded-2xl p-5 flex flex-col justify-between group cursor-pointer relative overflow-hidden"
                 @mousemove="onCardMouseMove($event, product.link || product.title)"
                 @mouseleave="onCardMouseLeave(product.link || product.title)"
               >
@@ -939,7 +962,7 @@ const inquireProduct = (title: string) => {
                         <component :is="categoryIcon(product.category)" class="w-4 h-4" />
                       </span>
                       <component
-                        :is="product.link ? 'NuxtLink' : 'button'"
+                        :is="product.link ? NuxtLinkComp : 'button'"
                         :to="product.link"
                         type="button"
                         class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-[#00C864] dark:text-white dark:group-hover:text-[#00FF88] transition-colors leading-snug text-left"
@@ -948,15 +971,23 @@ const inquireProduct = (title: string) => {
                         {{ product.title }}
                       </component>
                     </div>
-                    <button
-                      type="button"
-                      title="แสดงเป็นสินค้าเด่นตรงกลาง"
-                      aria-label="แสดงเป็นสินค้าเด่นตรงกลาง"
-                      class="shrink-0 p-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:border-[#00C864] hover:bg-[#00C864] text-[#00A854] hover:text-white dark:border-white/15 dark:bg-white/5 dark:hover:border-[#00FF88] dark:hover:bg-[#00FF88] dark:text-emerald-200/80 dark:hover:text-[#022C22] transition-all cursor-pointer"
-                      @click.stop="focusInSpotlight(product)"
-                    >
-                      <ArrowUpRight class="w-3.5 h-3.5" />
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span
+                        v-if="productOrderLabel(product)"
+                        class="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono font-bold tabular-nums text-[#00A854] dark:text-[#00FF88]"
+                      >
+                        #{{ productOrderLabel(product) }}
+                      </span>
+                      <button
+                        type="button"
+                        title="แสดงเป็นสินค้าเด่นตรงกลาง"
+                        aria-label="แสดงเป็นสินค้าเด่นตรงกลาง"
+                        class="shrink-0 p-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:border-[#00C864] hover:bg-[#00C864] text-[#00A854] hover:text-white dark:border-white/15 dark:bg-white/5 dark:hover:border-[#00FF88] dark:hover:bg-[#00FF88] dark:text-emerald-200/80 dark:hover:text-[#022C22] transition-all cursor-pointer"
+                        @click.stop="focusInSpotlight(product)"
+                      >
+                        <ArrowUpRight class="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <p class="text-xs text-slate-600 dark:text-emerald-50/85 line-clamp-2 leading-relaxed">
                     {{ product.desc }}
@@ -965,7 +996,7 @@ const inquireProduct = (title: string) => {
 
                 <div class="relative z-10 mt-4 flex items-end justify-between gap-2.5">
                   <component
-                    :is="product.link ? 'NuxtLink' : 'button'"
+                    :is="product.link ? NuxtLinkComp : 'button'"
                     :to="product.link"
                     type="button"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#00C864]/35 bg-emerald-50 hover:bg-[#00C864] text-[#00A854] hover:text-white dark:border-[#00FF88]/40 dark:bg-[#00FF88]/12 dark:hover:bg-[#00FF88] dark:text-[#00FF88] dark:hover:text-[#022C22] text-[11px] font-bold transition-all shrink-0 cursor-pointer"
@@ -975,7 +1006,7 @@ const inquireProduct = (title: string) => {
                     <ArrowRight class="w-3.5 h-3.5" />
                   </component>
                   <component
-                    :is="product.link ? 'NuxtLink' : 'div'"
+                    :is="product.link ? NuxtLinkComp : 'div'"
                     :to="product.link"
                     class="flex-1 max-w-[180px] sm:max-w-[192px] shrink-0 group/screen"
                   >
@@ -1005,7 +1036,7 @@ const inquireProduct = (title: string) => {
             <article
               v-for="product in extraProducts"
               :key="product.link || product.title"
-              class="bento-glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between group relative overflow-hidden"
+              class="bento-glass-card bg-white dark:bg-[#072017] border border-slate-200 dark:border-[#00FF88]/25 shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-[#00FF88]/55 rounded-2xl p-5 sm:p-6 flex flex-col justify-between group relative overflow-hidden"
               :style="{ borderColor: `${product.accentColor || '#00C864'}45` }"
               @mousemove="onCardMouseMove($event, 'grid-' + (product.link || product.title))"
               @mouseleave="onCardMouseLeave('grid-' + (product.link || product.title))"
@@ -1038,7 +1069,7 @@ const inquireProduct = (title: string) => {
                       <component :is="categoryIcon(product.category)" class="w-4 h-4" :style="{ color: product.accentColor || '#00C864' }" />
                     </span>
                     <component
-                      :is="product.link ? 'NuxtLink' : 'button'"
+                      :is="product.link ? NuxtLinkComp : 'button'"
                       :to="product.link"
                       type="button"
                       class="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-[#00C864] dark:text-white dark:group-hover:text-[#00FF88] transition-colors leading-snug text-left"
@@ -1047,18 +1078,26 @@ const inquireProduct = (title: string) => {
                       {{ product.title }}
                     </component>
                   </div>
-                  <component
-                    :is="product.link ? 'NuxtLink' : 'button'"
-                    :to="product.link"
-                    type="button"
-                    title="เปิดหน้าระบบ"
-                    aria-label="เปิดหน้าระบบ"
-                    class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-600 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
-                    @click.stop="!product.link && openProductDetail(product)"
-                  >
-                    <span>{{ product.tags?.[0] || 'ระบบ' }}</span>
-                    <ArrowUpRight class="w-3 h-3" />
-                  </component>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span
+                      v-if="productOrderLabel(product)"
+                      class="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono font-bold tabular-nums text-[#00A854] dark:text-[#00FF88]"
+                    >
+                      #{{ productOrderLabel(product) }}
+                    </span>
+                    <component
+                      :is="product.link ? NuxtLinkComp : 'button'"
+                      :to="product.link"
+                      type="button"
+                      title="เปิดหน้าระบบ"
+                      aria-label="เปิดหน้าระบบ"
+                      class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-600 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
+                      @click.stop="!product.link && openProductDetail(product)"
+                    >
+                      <span>{{ product.tags?.[0] || 'ระบบ' }}</span>
+                      <ArrowUpRight class="w-3 h-3" />
+                    </component>
+                  </div>
                 </div>
 
                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 min-h-[2.5rem] leading-relaxed">
@@ -1068,7 +1107,7 @@ const inquireProduct = (title: string) => {
 
               <!-- Middle: Clean Mini UI Window Preview -->
               <component
-                :is="product.link ? 'NuxtLink' : 'div'"
+                :is="product.link ? NuxtLinkComp : 'div'"
                 :to="product.link"
                 class="relative z-10 my-4 block rounded-xl border border-slate-200/90 dark:border-white/15 bg-[#F8FAFC] dark:bg-[#071812] overflow-hidden shadow-inner group/screen"
               >
@@ -1313,27 +1352,11 @@ const inquireProduct = (title: string) => {
 
 <style scoped>
 .bento-glass-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 .bento-glass-card:hover {
   transform: translateY(-3px);
-  border-color: #cbd5e1;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
-}
-
-:global(.dark) .bento-glass-card {
-  background: #0a1914;
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-}
-
-:global(.dark) .bento-glass-card:hover {
-  border-color: rgba(0, 255, 136, 0.45);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
 }
 
 .tilt-card {

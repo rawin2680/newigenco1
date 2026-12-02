@@ -122,19 +122,6 @@ onMounted(() => {
     />
 
     <div class="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16">
-      <!-- Top Interactive Kinetic Pill Badge -->
-      <div
-        :class="[
-          'inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#063827]/75 backdrop-blur-md border border-emerald-400/30 text-xs font-semibold mb-6 w-fit shadow-md hover:scale-105 transition-all duration-700 ease-out cursor-default',
-          isEntered ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-        ]"
-      >
-        <span class="w-2.5 h-2.5 rounded-full bg-[#00FF88] animate-ping" />
-        <span class="text-emerald-100 font-mono tracking-wider">
-          {{ heroCopy.badge }}
-        </span>
-      </div>
-
       <!-- Editorial Headline with Spotlight -->
       <div
         ref="headlineRef"
