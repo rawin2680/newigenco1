@@ -39,6 +39,7 @@ services:
       NUXT_HOST: 0.0.0.0
       NUXT_PORT: 3000
       FRONTEND_PORT: 3001
+      NUXT_LOCAL_BUILD_DIR: /app-build/.output
       CHOKIDAR_USEPOLLING: "true"
       WATCHPACK_POLLING: "true"
       DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-strapi_user}:${POSTGRES_PASSWORD:-strapi_secure_pass}@postgres:5432/${POSTGRES_DB:-strapi_db}}
@@ -48,7 +49,7 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
-    command: sh -c "npx prisma generate && npm run build && rm -rf /app/.output/public/uploads && ln -s /app/public/uploads /app/.output/public/uploads && node .output/server/index.mjs"
+    command: sh -c "npx prisma generate && npm run build && rm -rf /app-build/.output/public/uploads && ln -s /app/public/uploads /app-build/.output/public/uploads && node /app-build/.output/server/index.mjs"
     depends_on:
       postgres:
         condition: service_healthy
@@ -58,10 +59,12 @@ services:
       - ./frontend:/app
       - /app/node_modules
       - /app/.nuxt
+      - frontend_build:/app-build
     networks:
       - verdant_net
 
 volumes:
+  frontend_build:
   postgres_data:
     name: verdant_postgres_data
 

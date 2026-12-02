@@ -3,6 +3,10 @@ export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
   devtools: { enabled: false },
 
+  ...(process.env.NUXT_LOCAL_BUILD_DIR && {
+    nitro: { output: { dir: process.env.NUXT_LOCAL_BUILD_DIR } }
+  }),
+
   modules: [
     '@nuxtjs/tailwindcss'
   ],
