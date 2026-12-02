@@ -83,9 +83,9 @@ const headerCopy = computed(() => {
     about: 'เกี่ยวกับเรา',
     contact: 'ติดต่อเรา',
     allProducts: 'ดูผลิตภัณฑ์ทั้งหมด',
-    catEnterprise: 'ซอฟต์แวร์บริหารองค์กร',
-    catService: 'พัฒนาระบบและที่ปรึกษา',
-    catEcommerce: 'ระบบค้าขายออนไลน์ B2B/B2C',
+    catEnterprise: 'Enterprise Software',
+    catService: 'Service Development',
+    catEcommerce: 'B2B/B2C E-Commerce',
     aboutHistory: 'ประวัติความเป็นมา',
     aboutPolicy: 'นโยบายบริษัท',
     aboutValues: 'ค่านิยมและวัฒนธรรมองค์กร',
@@ -124,6 +124,9 @@ interface NavItem {
 
 const { getProducts } = useStrapiContent()
 const publishedProducts = await useStablePublishedData('header-published-products', getProducts)
+const shortProductName = (name: string) =>
+  name.replace(/\s*\([^)]*[\u0E00-\u0E7F][^)]*\)\s*/g, ' ').trim() || name
+
 const productMenu = computed<NavSubItem[]>(() => {
   const categories = new Map<string, NavSubItem & { children: NavSubChildItem[] }>()
   const labels: Record<string, string> = {
@@ -141,7 +144,7 @@ const productMenu = computed<NavSubItem[]>(() => {
       hasSubmenu: true,
       children: []
     }
-    group.children.push({ name: product.name, href })
+    group.children.push({ name: shortProductName(product.name), href })
     categories.set(category, group)
   }
   return [...categories.values()]
@@ -169,13 +172,13 @@ const navLinks = computed<NavItem[]>(() => [
       { name: headerCopy.value.aboutPolicy, href: '/about/policy' },
       { name: headerCopy.value.aboutValues, href: '/about/values' },
       { name: headerCopy.value.aboutOrg, href: '/about/organization' },
-      { name: headerCopy.value.aboutCareers, href: '/careers' },
+      { name: headerCopy.value.aboutCareers, href: '/about/careers' },
       {
         name: headerCopy.value.aboutPrivacy,
-        href: '/privacy-policy',
+        href: '/about/pdpa',
         hasSubmenu: true,
         children: [
-          { name: headerCopy.value.privacyPolicy, href: '/privacy-policy' },
+          { name: headerCopy.value.privacyPolicy, href: '/about/pdpa' },
           { name: headerCopy.value.cookiePolicy, href: '/cookie-policy' }
         ]
       }
@@ -370,10 +373,12 @@ onBeforeUnmount(() => {
     >
       
       <!-- Logo (Direct link back to home) -->
-      <NuxtLink to="/" class="flex items-center gap-3 group">
-        <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-[#00FF88] to-[#00A854] text-[#022C22] font-display font-black text-base shadow-[0_0_16px_rgba(0,255,136,0.4)]">
-          iG
-        </span>
+      <NuxtLink to="/" class="flex items-center gap-2.5 group">
+        <img
+          src="/images/igenco-logo-3d.png"
+          alt="IGENCO"
+          class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,200,100,0.35)] group-hover:scale-105 transition-transform duration-200"
+        >
         <span class="leading-tight">
           <span
             :class="[
@@ -385,7 +390,7 @@ onBeforeUnmount(() => {
           </span>
           <span
             :class="[
-              'block text-[11px] font-medium tracking-wide',
+              'block text-[10px] sm:text-[11px] font-medium tracking-wide whitespace-nowrap',
               isHeroTop ? 'text-emerald-100/80' : 'text-[#022C22]/65 dark:text-[#F4FBF7]/65'
             ]"
           >

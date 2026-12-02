@@ -45,9 +45,9 @@ const solutionLinks = computed(() => {
 })
 
 const categoryLabels: Record<string, string> = {
-  'Enterprise Software': 'ซอฟต์แวร์บริหารองค์กร',
-  'Service Development': 'พัฒนาระบบและที่ปรึกษา',
-  'E-Commerce': 'ระบบค้าขายออนไลน์ B2B/B2C'
+  'Enterprise Software': 'Enterprise Software',
+  'Service Development': 'Service Development',
+  'E-Commerce': 'B2B/B2C E-Commerce'
 }
 
 const solutionGroups = computed(() => {
@@ -250,10 +250,10 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   id="projectSummaryInput"
                   v-model="form.projectSummary"
                   required
-                  class="w-full px-4 py-3.5 pr-10 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all appearance-none cursor-pointer text-[#0A1A12] dark:text-[#F8FAFC]"
+                  class="w-full px-4 py-3.5 pr-10 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all appearance-none [-webkit-appearance:none] [-moz-appearance:none] bg-none cursor-pointer text-[#0A1A12] dark:text-[#F8FAFC]"
                 >
                   <option value="" disabled selected class="text-gray-400 dark:text-gray-500 bg-white dark:bg-[#0A1A12]">
-                    -- เลือกหัวข้อหรือโซลูชันที่ต้องการ --
+                    -- เลือกหัวข้อที่สนใจ --
                   </option>
                   <option
                     v-for="opt in solutionOptions"
@@ -483,7 +483,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
 
             <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
               <MapPin class="w-4 h-4 text-[#00FF88] shrink-0 mt-0.5" />
-              <span class="line-clamp-2">{{ contact.address }}</span>
+              <span>{{ contact.address }}</span>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -560,7 +560,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
         </div>
 
         <!-- Bottom Line: Copyright, Status, Scroll to Top -->
-        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-mono">
+        <div class="pt-8 pb-14 sm:pb-2 sm:pr-44 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-mono">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-[#00FF88] animate-pulse" />
             <span>© 2026 บริษัท ไอเจนโก้ จำกัด (IGENCO.Co.,Ltd) — ALL RIGHTS RESERVED</span>

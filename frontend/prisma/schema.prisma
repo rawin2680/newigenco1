@@ -98,6 +98,46 @@ model CmsContactPage {
   @@map("cms_contact_page")
 }
 
+model CmsHistoryPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_history_page")
+}
+
+model CmsPolicyPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_policy_page")
+}
+
+model CmsValuesPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_values_page")
+}
+
+model CmsCareersPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_careers_page")
+}
+
+model CmsPdpaPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_pdpa_page")
+}
+
 model CmsMediaFile {
   id        Int       @id @default(autoincrement())
   url       String

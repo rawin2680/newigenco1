@@ -314,6 +314,13 @@ const categoryCounts = computed(() => {
   return counts
 })
 
+const categoryLabels: Record<string, string> = {
+  'Enterprise Software': 'Enterprise Software',
+  'Service Development': 'Service Development',
+  'E-Commerce': 'B2B/B2C E-Commerce'
+}
+const categoryLabel = (cat: string) => categoryLabels[cat] || cat
+
 const categoryIcon = (cat: string) => {
   if (cat === 'ทั้งหมด') return LayoutGrid
   if (cat === 'Enterprise Software') return Building2
@@ -608,7 +615,7 @@ const inquireProduct = (title: string) => {
           @click="selectCategory(cat)"
         >
           <component :is="categoryIcon(cat)" class="w-4 h-4 shrink-0" />
-          <span>{{ cat }}</span>
+          <span>{{ categoryLabel(cat) }}</span>
           <span
             :class="[
               'px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums',
@@ -852,7 +859,7 @@ const inquireProduct = (title: string) => {
               <!-- Bottom Center Wide Bento Card (6th item in Bento Stage) -->
               <article
                 v-if="bentoCenterBottom"
-                class="bento-glass-card bg-white dark:bg-[#072017] border border-slate-200 dark:border-[#00FF88]/25 shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-[#00FF88]/55 rounded-2xl p-5 flex items-center justify-between gap-5 group cursor-pointer relative overflow-hidden"
+                class="bento-glass-card bg-white dark:bg-[#072017] border border-slate-200 dark:border-[#00FF88]/25 shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-[#00FF88]/55 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5 group cursor-pointer relative overflow-hidden"
                 @mousemove="onCardMouseMove($event, 'center-bottom')"
                 @mouseleave="onCardMouseLeave('center-bottom')"
               >
@@ -916,7 +923,7 @@ const inquireProduct = (title: string) => {
                 <component
                   :is="bentoCenterBottom.link ? NuxtLinkComp : 'div'"
                   :to="bentoCenterBottom.link"
-                  class="relative z-10 w-44 sm:w-52 shrink-0"
+                  class="relative z-10 w-full sm:w-52 shrink-0"
                 >
                   <div class="rounded-t-lg border border-emerald-500/35 bg-slate-800 dark:bg-[#061d14] p-1 shadow-lg">
                     <div class="aspect-[16/10] w-full rounded overflow-hidden bg-white flex items-center justify-center">

@@ -62,11 +62,16 @@ onMounted(() => {
   camera = new THREE.PerspectiveCamera(45, canvasRef.value.clientWidth / canvasRef.value.clientHeight, 0.1, 100)
   camera.position.set(0, 0, 5.5)
 
-  renderer = new THREE.WebGLRenderer({
-    canvas: canvasRef.value,
-    antialias: true,
-    alpha: true
-  })
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas: canvasRef.value,
+      antialias: true,
+      alpha: true
+    })
+  } catch {
+    renderer = null
+    return
+  }
   renderer.setSize(canvasRef.value.clientWidth, canvasRef.value.clientHeight)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 

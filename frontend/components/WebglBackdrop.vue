@@ -94,11 +94,16 @@ onMounted(() => {
   camera.position.set(0, 0, 7.0)
 
   // High performance WebGL setup (capped pixel ratio for silky smooth 60-120fps)
-  renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: true,
-    powerPreference: 'high-performance'
-  })
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    })
+  } catch {
+    renderer = null
+    return
+  }
   renderer.setSize(width, height)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25))
   renderer.domElement.style.position = 'absolute'

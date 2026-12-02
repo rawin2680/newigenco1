@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
   Users,
   UserCheck,
@@ -21,19 +19,12 @@ import {
   Network,
   Server,
   Layers,
-  ZoomIn,
-  ZoomOut,
-  RotateCcw,
-  Maximize2,
-  Minimize2,
   ChevronDown,
-  ChevronUp,
-  ChevronRight,
   CheckCircle2,
-  Sparkles,
   Building2,
-  Move,
-  Info,
+  Search,
+  LayoutGrid,
+  GitFork,
   X
 } from 'lucide-vue-next'
 
@@ -47,34 +38,47 @@ useHead({
   ]
 })
 
+interface OrgNodeDetail {
+  id: string
+  title: string
+  en: string
+  badge: string
+  icon: any
+  image?: string
+  desc: string
+  responsibilities: string[]
+  accent?: string
+}
+
 interface DepartmentNode {
   id: string
   name: string
   en: string
   icon: any
-  desc?: string
+  desc: string
   image?: string
-  responsibilities?: string[]
+  responsibilities: string[]
 }
 
 interface DivisionNode {
   id: string
   title: string
+  shortTitle: string
   en: string
   color: string
   icon: any
   image?: string
-  isCollapsed: boolean
   desc: string
+  responsibilities: string[]
   departments: DepartmentNode[]
 }
 
-// Executive Leadership Data
-const ceoNode = {
+const ceoNode: OrgNodeDetail = {
   id: 'ceo',
   title: 'กรรมการผู้จัดการบริษัท',
   en: 'Managing Director (CEO)',
-  role: 'Executive Leadership',
+  badge: 'EXECUTIVE LEADERSHIP',
+  icon: Building2,
   image: '/images/about/ceo-avatar.jpg',
   desc: 'กำหนดทิศทางยุทธศาสตร์ นโยบายคุณภาพ การลงทุน และการกำกับดูแลการดำเนินงานให้เป็นไปตามหลักธรรมาภิบาลและมาตรฐานสากล',
   responsibilities: [
@@ -85,16 +89,21 @@ const ceoNode = {
   ]
 }
 
-const divisions = ref<DivisionNode[]>([
+const divisions: DivisionNode[] = [
   {
     id: 'admin',
     title: 'รองกรรมการสายบริหาร',
+    shortTitle: 'สายบริหาร',
     en: 'Deputy Managing Director - Administration',
     color: '#00C864',
     icon: Briefcase,
     image: '/images/about/deputy-md-admin-avatar.jpg',
-    isCollapsed: false,
     desc: 'กำกับดูแลงานสนับสนุนองค์กร ทรัพยากรบุคคล การเงิน บัญชี และการจัดซื้อพัสดุ',
+    responsibilities: [
+      'บริหารจัดการทรัพยากรบุคคลและวัฒนธรรมองค์กร Small & Smart',
+      'กำกับดูแลการเงิน บัญชี และงบประมาณโครงการให้โปร่งใส',
+      'บริหารการจัดซื้อจัดจ้าง พัสดุ และระบบสนับสนุนสำนักงาน'
+    ],
     departments: [
       {
         id: 'hr',
@@ -140,9 +149,8 @@ const divisions = ref<DivisionNode[]>([
         name: 'ฝ่ายบัญชี - การเงิน',
         en: 'Accounting & Finance',
         icon: Calculator,
-        // ข้อความคำบรรยายบนการ์ดถูกลบตามคำขอผู้ใช้ คงไว้เฉพาะชื่อและข้อมูลหน้าที่
-        desc: '',
         image: '/images/about/accounting-finance-avatar.jpg',
+        desc: 'บริหารบัญชี การเงิน งบประมาณ และการตรวจสอบตามมาตรฐาน',
         responsibilities: [
           'จัดทำบัญชีการเงินและรายงานภาษีตามมาตรฐาน',
           'บริหารจัดการกระแสเงินสดและงบประมาณโครงการ',
@@ -154,12 +162,17 @@ const divisions = ref<DivisionNode[]>([
   {
     id: 'sales',
     title: 'รองกรรมการสายการขายและการตลาด',
+    shortTitle: 'สายการขายและการตลาด',
     en: 'Deputy Managing Director - Sales & Marketing',
-    color: '#00A852',
+    color: '#0EA5E9',
     icon: TrendingUp,
     image: '/images/about/deputy-md-sales-marketing-avatar.jpg',
-    isCollapsed: false,
     desc: 'ขับเคลื่อนกลยุทธ์การตลาด การขยายฐานลูกค้าภาครัฐและเอกชน และสร้างความสัมพันธ์ระยะยาว',
+    responsibilities: [
+      'กำหนดกลยุทธ์การตลาดและการขยายฐานลูกค้าภาครัฐ-เอกชน',
+      'กำกับดูแลการนำเสนอโซลูชันและประสานงานโครงการ',
+      'ดูแลบริการหลังการขายและสร้างความพึงพอใจระยะยาว'
+    ],
     departments: [
       {
         id: 'marketing',
@@ -205,11 +218,16 @@ const divisions = ref<DivisionNode[]>([
   {
     id: 'tech',
     title: 'รองกรรมการสายสารสนเทศ',
+    shortTitle: 'สายสารสนเทศ',
     en: 'Deputy Managing Director - Information Technology',
-    color: '#00D26A',
+    color: '#8B5CF6',
     icon: Cpu,
-    isCollapsed: false,
     desc: 'ผู้นำด้านวิศวกรรมซอฟต์แวร์ การวิจัยและพัฒนาระบบ Web Application และโครงสร้างพื้นฐานไอที',
+    responsibilities: [
+      'กำกับดูแลวิศวกรรมซอฟต์แวร์และนวัตกรรมดิจิทัลขององค์กร',
+      'ควบคุมมาตรฐาน ISO/IEC 29110 ในทุกกระบวนการพัฒนาซอฟต์แวร์',
+      'วางโครงสร้างพื้นฐานระบบเครือข่ายและความปลอดภัยไซเบอร์'
+    ],
     departments: [
       {
         id: 'biz-app',
@@ -265,741 +283,535 @@ const divisions = ref<DivisionNode[]>([
       }
     ]
   }
-])
+]
 
-// ==========================================
-// INTERACTIVE CANVAS (PAN & ZOOM CONTROLS)
-// ==========================================
-const canvasViewportRef = ref<HTMLElement | null>(null)
-const scale = ref(1)
-const pan = reactive({ x: 0, y: 0 })
-const isDragging = ref(false)
-const dragStart = reactive({ x: 0, y: 0 })
-const isFullscreen = ref(false)
-const viewMode = ref<'diagram' | 'list'>('diagram')
+const quickHighlights = [
+  { icon: Building2, value: '1 CEO', label: 'ผู้บริหารสูงสุดและกำหนดยุทธศาสตร์', accent: false },
+  { icon: Network, value: '3 สายงาน', label: 'บริหาร · การขายและการตลาด · สารสนเทศ', accent: true },
+  { icon: Users, value: '11 ฝ่าย', label: 'ทีมผู้เชี่ยวชาญเฉพาะด้านครบวงจร', accent: false },
+  { icon: ShieldCheck, value: 'ISO 29110', label: 'มาตรฐานวิศวกรรมซอฟต์แวร์สากล', accent: true }
+]
 
-const zoomIn = () => {
-  scale.value = Math.min(1.6, Number((scale.value + 0.15).toFixed(2)))
+const searchQuery = ref('')
+const activeDivision = ref<'all' | string>('all')
+const viewMode = ref<'tree' | 'grid'>('tree')
+const expandedDivisions = ref<Record<string, boolean>>({
+  admin: true,
+  sales: true,
+  tech: true
+})
+const selectedNode = ref<OrgNodeDetail>(ceoNode)
+
+const filteredDivisions = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase()
+  return divisions
+    .filter(d => activeDivision.value === 'all' || d.id === activeDivision.value)
+    .map(div => {
+      if (!q) return div
+      const divMatches =
+        div.title.toLowerCase().includes(q) ||
+        div.en.toLowerCase().includes(q) ||
+        div.desc.toLowerCase().includes(q)
+      const matchingDepts = div.departments.filter(
+        dept =>
+          dept.name.toLowerCase().includes(q) ||
+          dept.en.toLowerCase().includes(q) ||
+          dept.desc.toLowerCase().includes(q) ||
+          dept.responsibilities.some(r => r.toLowerCase().includes(q))
+      )
+      if (divMatches) return div
+      if (matchingDepts.length > 0) return { ...div, departments: matchingDepts }
+      return null
+    })
+    .filter((d): d is DivisionNode => d !== null)
+})
+
+function selectCeo() {
+  selectedNode.value = ceoNode
 }
 
-const zoomOut = () => {
-  scale.value = Math.max(0.65, Number((scale.value - 0.15).toFixed(2)))
-}
-
-const resetView = () => {
-  scale.value = 1
-  pan.x = 0
-  pan.y = 0
-}
-
-const toggleFullscreen = () => {
-  isFullscreen.value = !isFullscreen.value
-  if (!isFullscreen.value) {
-    resetView()
-  }
-}
-
-// Mouse Drag / Pan handlers
-const onMouseDown = (e: MouseEvent) => {
-  // Only drag on left mouse button and not on interactive buttons
-  if (e.button !== 0) return
-  const target = e.target as HTMLElement
-  if (target.closest('button') || target.closest('.no-drag')) return
-
-  isDragging.value = true
-  dragStart.x = e.clientX - pan.x
-  dragStart.y = e.clientY - pan.y
-}
-
-const onMouseMove = (e: MouseEvent) => {
-  if (!isDragging.value) return
-  pan.x = e.clientX - dragStart.x
-  pan.y = e.clientY - dragStart.y
-}
-
-const onMouseUp = () => {
-  isDragging.value = false
-}
-
-// Mouse Wheel Zoom
-const onWheel = (e: WheelEvent) => {
-  if (e.ctrlKey || e.metaKey || isFullscreen.value) {
-    e.preventDefault()
-    const zoomDelta = e.deltaY < 0 ? 0.08 : -0.08
-    scale.value = Math.min(1.6, Math.max(0.65, Number((scale.value + zoomDelta).toFixed(2))))
-  }
-}
-
-// Branch Collapse/Expand
-const toggleDivision = (divId: string) => {
-  const div = divisions.value.find((d) => d.id === divId)
-  if (div) {
-    div.isCollapsed = !div.isCollapsed
-  }
-}
-
-const expandAll = () => {
-  divisions.value.forEach((d) => (d.isCollapsed = false))
-}
-
-const collapseAll = () => {
-  divisions.value.forEach((d) => (d.isCollapsed = true))
-}
-
-const isAllCollapsed = computed(() => divisions.value.every((d) => d.isCollapsed))
-
-// Detail Modal
-const selectedNode = ref<any | null>(null)
-const isDetailModalOpen = ref(false)
-
-const openDetail = (node: any, divisionTitle?: string) => {
+function selectDivision(div: DivisionNode) {
   selectedNode.value = {
-    ...node,
-    divisionTitle: divisionTitle || ''
+    id: div.id,
+    title: div.title,
+    en: div.en,
+    badge: `${div.departments.length} แผนกภายใต้สายงาน`,
+    icon: div.icon,
+    image: div.image,
+    desc: div.desc,
+    responsibilities: div.responsibilities,
+    accent: div.color
   }
-  isDetailModalOpen.value = true
 }
 
-const closeDetail = () => {
-  isDetailModalOpen.value = false
-  selectedNode.value = null
+function selectDepartment(dept: DepartmentNode, div: DivisionNode) {
+  selectedNode.value = {
+    id: dept.id,
+    title: dept.name,
+    en: dept.en,
+    badge: div.shortTitle,
+    icon: dept.icon,
+    image: dept.image,
+    desc: dept.desc,
+    responsibilities: dept.responsibilities,
+    accent: div.color
+  }
 }
 
-// GSAP Entrance Reveal
-const sectionRef = ref<HTMLElement | null>(null)
-let ctx: gsap.Context | null = null
+function toggleDivision(id: string) {
+  expandedDivisions.value[id] = !expandedDivisions.value[id]
+}
 
-onMounted(() => {
-  if (import.meta.client && sectionRef.value) {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (!prefersReducedMotion) {
-      gsap.registerPlugin(ScrollTrigger)
-      ctx = gsap.context(() => {
-        // Smooth entrance reveal for diagram section
-        gsap.from('.org-diagram-viewport', {
-          scrollTrigger: {
-            trigger: '.org-diagram-viewport',
-            start: 'top 85%'
-          },
-          opacity: 0,
-          y: 25,
-          duration: 0.7,
-          ease: 'power2.out',
-          clearProps: 'all'
-        })
-      }, sectionRef.value)
-    }
+function setAllExpanded(open: boolean) {
+  for (const d of divisions) {
+    expandedDivisions.value[d.id] = open
   }
-})
-
-onBeforeUnmount(() => {
-  if (ctx) ctx.revert()
-})
+}
 </script>
 
 <template>
-  <div
-    ref="sectionRef"
-    class="min-h-screen bg-[#FBFDFB] dark:bg-[#030906] text-[#0F172A] dark:text-[#F1F5F9] transition-colors selection:bg-[#00C864] selection:text-[#022C22]"
-  >
+  <div class="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#020c08] text-[#0F172A] dark:text-[#F1F5F9] transition-colors selection:bg-[#00C864] selection:text-[#022C22]">
     <AppHeader />
 
-    <main class="pt-28 pb-24 max-w-[1360px] mx-auto px-5 sm:px-10 lg:px-16">
-      <!-- Breadcrumb -->
-      <div class="flex items-center gap-2 text-xs font-mono mb-10 opacity-70">
-        <NuxtLink to="/" class="hover:text-[#00A852] dark:hover:text-[#00FF88] flex items-center gap-1">
-          <ArrowLeft class="w-3.5 h-3.5" />
-          <span>หน้าแรก</span>
-        </NuxtLink>
-        <span>/</span>
-        <NuxtLink to="/about" class="hover:text-[#00A852] dark:hover:text-[#00FF88]">เกี่ยวกับเรา</NuxtLink>
-        <span>/</span>
-        <span class="text-[#00A852] dark:text-[#00FF88] font-bold">แผนผังการบริหาร</span>
+    <!-- Modern Emerald Hero Banner -->
+    <section class="relative pt-28 sm:pt-32 pb-20 sm:pb-24 bg-gradient-to-br from-[#022C22] via-[#044736] to-[#021e17] text-white overflow-hidden">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+        <div class="absolute -top-24 left-1/4 w-[520px] h-[320px] rounded-full bg-[#00C864]/20 blur-[120px]" />
+        <div class="absolute bottom-0 right-[-80px] w-[420px] h-[280px] rounded-full bg-[#00FF88]/15 blur-[110px]" />
       </div>
 
-      <!-- Header Section -->
-      <div class="pb-12 border-b border-black/10 dark:border-white/10 space-y-5 max-w-4xl">
-        <div class="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-[0.22em] uppercase text-[#00A852] dark:text-[#00FF88]">
-          <Users class="w-4 h-4" />
-          <span>ORGANIZATION TREE // แผนผังโครงสร้างการบริหาร</span>
-        </div>
-        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight text-[#0A1A12] dark:text-[#F8FAFC] leading-[1.15]">
-          แผนผังการบริหารแบบอินเทอร์แอคทีฟ
-        </h1>
-        <p class="text-lg sm:text-xl text-[#334155] dark:text-[#94A3B8] leading-relaxed font-light">
-          โครงสร้างองค์กรยุคใหม่ที่สามารถซูม ลากเลื่อน ย่อ-ขยายสายงาน และคลิกดูรายละเอียดหน้าที่ของแต่ละฝ่ายได้อย่างสะดวกและแม่นยำ
-        </p>
-      </div>
-
-      <!-- ========================================================
-           INTERACTIVE TOOLBAR CONTROLS (PAN, ZOOM, COLLAPSE, VIEW)
-      ========================================================= -->
-      <div class="py-6 flex flex-wrap items-center justify-between gap-4 border-b border-black/10 dark:border-white/10 text-xs font-mono">
-        <!-- Left: View Mode Switches -->
-        <div class="flex items-center p-1 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10">
-          <button
-            @click="viewMode = 'diagram'"
-            :class="[
-              'px-4 py-2 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-1.5',
-              viewMode === 'diagram'
-                ? 'bg-[#00C864] text-white shadow-md'
-                : 'text-current opacity-70 hover:opacity-100'
-            ]"
-          >
-            <Layers class="w-3.5 h-3.5" />
-            <span>แผนผังอินเทอร์แอคทีฟ (Interactive Tree)</span>
-          </button>
-          <button
-            @click="viewMode = 'list'"
-            :class="[
-              'px-4 py-2 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-1.5',
-              viewMode === 'list'
-                ? 'bg-[#00C864] text-white shadow-md'
-                : 'text-current opacity-70 hover:opacity-100'
-            ]"
-          >
-            <Building2 class="w-3.5 h-3.5" />
-            <span>มุมมองรายการ (List Grid)</span>
-          </button>
-        </div>
-
-        <!-- Right: Zoom & Branch Actions -->
-        <div class="flex items-center gap-2">
-          <!-- Expand / Collapse All -->
-          <button
-            @click="isAllCollapsed ? expandAll() : collapseAll()"
-            class="px-3.5 py-2 rounded-xl border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/[0.02] hover:border-[#00C864] text-current transition-all flex items-center gap-1.5 cursor-pointer"
-          >
-            <component :is="isAllCollapsed ? ChevronDown : ChevronUp" class="w-3.5 h-3.5 text-[#00A852] dark:text-[#00FF88]" />
-            <span>{{ isAllCollapsed ? 'ขยายทุกสายงาน' : 'ย่อทุกสายงาน' }}</span>
-          </button>
-
-          <!-- Zoom In / Out / Reset (Only for diagram mode) -->
-          <div v-if="viewMode === 'diagram'" class="flex items-center rounded-xl border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/[0.02] p-0.5">
-            <button
-              @click="zoomOut"
-              title="ซูมออก (-)"
-              class="p-2 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg text-current transition-colors cursor-pointer"
-            >
-              <ZoomOut class="w-3.5 h-3.5" />
-            </button>
-            <span class="px-2 font-bold min-w-[50px] text-center select-none text-[#00A852] dark:text-[#00FF88]">
-              {{ Math.round(scale * 100) }}%
-            </span>
-            <button
-              @click="zoomIn"
-              title="ซูมเข้า (+)"
-              class="p-2 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg text-current transition-colors cursor-pointer"
-            >
-              <ZoomIn class="w-3.5 h-3.5" />
-            </button>
-            <button
-              @click="resetView"
-              title="รีเซ็ตตำแหน่ง"
-              class="p-2 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg text-current transition-colors border-l border-black/10 dark:border-white/10 cursor-pointer"
-            >
-              <RotateCcw class="w-3.5 h-3.5" />
-            </button>
+      <div class="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 space-y-6">
+        <!-- Breadcrumb & Sub-nav -->
+        <div class="flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-emerald-100/75">
+          <div class="flex items-center gap-2">
+            <NuxtLink to="/" class="hover:text-[#00FF88] flex items-center gap-1 transition-colors">
+              <ArrowLeft class="w-3.5 h-3.5" />
+              <span>หน้าแรก</span>
+            </NuxtLink>
+            <span>/</span>
+            <NuxtLink to="/about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
+            <span>/</span>
+            <span class="text-[#00FF88] font-bold">แผนผังการบริหาร</span>
           </div>
 
-          <!-- Fullscreen Toggle -->
-          <button
-            v-if="viewMode === 'diagram'"
-            @click="toggleFullscreen"
-            title="ขยายเต็มหน้าจอ"
-            class="p-2 rounded-xl border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/[0.02] hover:border-[#00C864] text-current transition-all cursor-pointer"
-          >
-            <component :is="isFullscreen ? Minimize2 : Maximize2" class="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick Drag & Zoom Guide Banner -->
-      <div v-if="viewMode === 'diagram'" class="py-2.5 flex items-center justify-between text-[11px] font-mono text-[#475569] dark:text-[#94A3B8]">
-        <div class="flex items-center gap-2">
-          <Move class="w-3 h-3 text-[#00A852] dark:text-[#00FF88]" />
-          <span>คลิกลากเพื่อเลื่อนผัง (Pan) • กด Ctrl + เลื่อนลูกกลิ้งเพื่อซูม (Zoom) • คลิกที่การ์ดเพื่อดูหน้าที่</span>
-        </div>
-        <div class="hidden sm:flex items-center gap-2 text-[#00A852] dark:text-[#00FF88]">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#00A852] dark:bg-[#00FF88] animate-pulse" />
-          <span>Animated SVG Flow Active</span>
-        </div>
-      </div>
-
-      <!-- ========================================================
-           INTERACTIVE DIAGRAM CANVAS (PAN & ZOOM AREA)
-      ========================================================= -->
-      <div
-        v-if="viewMode === 'diagram'"
-        :class="[
-          'org-diagram-viewport relative rounded-3xl overflow-hidden border border-black/10 dark:border-white/10 transition-all select-none',
-          isFullscreen
-            ? 'fixed inset-0 z-50 rounded-none bg-[#FBFDFB] dark:bg-[#030906] p-6'
-            : 'h-[860px] bg-gradient-to-b from-white/95 via-[#F8FCF9] to-white/95 dark:from-[#04120a] dark:via-[#030906] dark:to-[#04120a] shadow-2xl'
-        ]"
-      >
-        <!-- Canvas Grid Background -->
-        <div
-          class="absolute inset-0 pointer-events-none opacity-[0.06] dark:opacity-[0.1]"
-          style="background-image: radial-gradient(#00C864 1px, transparent 1px); background-size: 24px 24px;"
-        />
-
-        <!-- Floating Fullscreen Close Button when active -->
-        <button
-          v-if="isFullscreen"
-          @click="toggleFullscreen"
-          class="absolute top-6 right-6 z-30 px-4 py-2 rounded-2xl bg-black/80 text-white font-mono text-xs flex items-center gap-2 shadow-2xl cursor-pointer"
-        >
-          <X class="w-4 h-4" />
-          <span>ปิดโหมดเต็มจอ</span>
-        </button>
-
-        <!-- Viewport Container with Transform -->
-        <div
-          ref="canvasViewportRef"
-          class="w-full h-full cursor-grab active:cursor-grabbing flex justify-center items-start pt-16 pb-20 overflow-hidden"
-          @mousedown="onMouseDown"
-          @mousemove="onMouseMove"
-          @mouseup="onMouseUp"
-          @mouseleave="onMouseUp"
-          @wheel="onWheel"
-        >
-          <!-- Transformable Tree Canvas Layer -->
-          <div
-            class="relative transition-transform duration-75 origin-top flex flex-col items-center"
-            :style="{
-              transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`
-            }"
-          >
-            <!-- ----------------------------------------------------
-                 LEVEL 0: MANAGING DIRECTOR (CEO) CARD
-            ----------------------------------------------------- -->
-            <div
-              class="org-ceo-card relative z-20 group cursor-pointer"
-              @click="openDetail(ceoNode)"
-            >
-              <!-- Glowing emerald ambient aura -->
-              <div class="absolute -inset-2 rounded-3xl bg-gradient-to-r from-[#00C864]/30 to-[#00FF88]/30 blur-xl opacity-75 group-hover:opacity-100 transition-opacity" />
-
-              <div class="relative px-8 py-5 rounded-3xl bg-gradient-to-br from-[#00C864] via-[#00B45A] to-[#009245] text-white shadow-2xl shadow-[#00C864]/30 border-2 border-white/30 flex items-center gap-4 hover:scale-[1.02] transition-transform">
-                <div
-                  v-if="ceoNode.image"
-                  class="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border-2 border-white/40 shadow-md"
-                >
-                  <img :src="ceoNode.image" :alt="ceoNode.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                </div>
-                <div v-else class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white shrink-0 border border-white/30 shadow-inner">
-                  <Users class="w-6 h-6" />
-                </div>
-                <div>
-                  <div class="text-[10px] font-mono tracking-widest uppercase text-white/80 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                    <span>EXECUTIVE LEADERSHIP</span>
-                  </div>
-                  <h3 class="text-xl font-bold font-display tracking-tight text-white">
-                    กรรมการผู้จัดการบริษัท
-                  </h3>
-                  <div class="text-xs text-white/90 font-mono">Managing Director (CEO)</div>
-                </div>
-
-                <div class="ml-4 pl-4 border-l border-white/20 text-xs font-mono opacity-80 group-hover:opacity-100 flex items-center gap-1">
-                  <span>ดูหน้าที่</span>
-                  <ArrowUpRight class="w-3.5 h-3.5" />
-                </div>
-              </div>
-            </div>
-
-            <!-- ----------------------------------------------------
-                 ANIMATED SVG CONNECTOR LINES: CEO -> 3 DIVISIONS
-            ----------------------------------------------------- -->
-            <div class="relative w-[980px] h-[90px] pointer-events-none -my-1 z-10">
-              <svg class="w-full h-full overflow-visible" viewBox="0 0 980 90">
-                <defs>
-                  <!-- Gradient for smooth emerald connectors -->
-                  <linearGradient id="connectorGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#00C864" stop-opacity="0.9" />
-                    <stop offset="100%" stop-color="#00FF88" stop-opacity="0.7" />
-                  </linearGradient>
-                </defs>
-
-                <!-- Static Background Bezier Paths (Subtle Guide) -->
-                <!-- Center: To Sales & Marketing (Straight down to 490) -->
-                <line x1="490" y1="0" x2="490" y2="90" stroke="currentColor" stroke-opacity="0.15" stroke-width="2" />
-                <!-- Left: To Administration (Smooth Bezier to x=150) -->
-                <path d="M 490 0 C 490 50, 150 40, 150 90" fill="none" stroke="currentColor" stroke-opacity="0.15" stroke-width="2" />
-                <!-- Right: To Information Technology (Smooth Bezier to x=830) -->
-                <path d="M 490 0 C 490 50, 830 40, 830 90" fill="none" stroke="currentColor" stroke-opacity="0.15" stroke-width="2" />
-
-                <!-- Animated Emerald Energy Pulse Stroke Lines -->
-                <line x1="490" y1="0" x2="490" y2="90" stroke="#00C864" stroke-width="2.5" class="animate-dash" />
-                <path d="M 490 0 C 490 50, 150 40, 150 90" fill="none" stroke="#00C864" stroke-width="2.5" class="animate-dash" />
-                <path d="M 490 0 C 490 50, 830 40, 830 90" fill="none" stroke="#00C864" stroke-width="2.5" class="animate-dash" />
-              </svg>
-            </div>
-
-            <!-- ----------------------------------------------------
-                 LEVEL 1: 3 EXECUTIVE DIVISIONS
-            ----------------------------------------------------- -->
-            <div class="grid grid-cols-3 gap-10 w-[980px] relative z-20">
-              <div
-                v-for="div in divisions"
-                :key="div.id"
-                class="flex flex-col items-center"
-              >
-                <!-- Division Card (Glassmorphism Node Card) -->
-                <div
-                  class="org-division-card w-[300px] p-5 rounded-3xl bg-white/95 dark:bg-[#071910]/95 backdrop-blur-xl border border-[#00C864]/30 dark:border-[#00FF88]/20 shadow-lg shadow-[#00C864]/5 space-y-3 relative group transition-all hover:border-[#00C864] hover:shadow-xl"
-                >
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-center gap-3">
-                      <div
-                        v-if="div.image"
-                        class="w-12 h-12 rounded-2xl overflow-hidden shrink-0 border border-[#00C864]/30 shadow-sm"
-                      >
-                        <img :src="div.image" :alt="div.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                      </div>
-                      <div
-                        v-else
-                        class="w-10 h-10 rounded-2xl bg-[#00A852]/10 dark:bg-[#00FF88]/10 text-[#00A852] dark:text-[#00FF88] flex items-center justify-center shrink-0 shadow-xs border border-[#00C864]/20"
-                      >
-                        <component :is="div.icon" class="w-5 h-5" />
-                      </div>
-                      <div class="min-w-0">
-                        <h4 class="text-sm font-bold text-[#0A1A12] dark:text-white leading-tight">
-                          {{ div.title }}
-                        </h4>
-                        <div class="text-[10px] font-mono text-[#00A852] dark:text-[#00FF88] opacity-80 truncate">{{ div.en }}</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Actions inside Division Card: View Detail & Collapse Toggle -->
-                  <div class="pt-2 flex items-center justify-between border-t border-black/5 dark:border-white/5 text-[11px] font-mono">
-                    <button
-                      @click="openDetail(div)"
-                      class="text-[#00A852] dark:text-[#00FF88] hover:underline flex items-center gap-1 cursor-pointer font-bold"
-                    >
-                      <span>หน้าที่สายงาน</span>
-                      <ArrowUpRight class="w-3 h-3" />
-                    </button>
-
-                    <!-- Collapsible Branch Button with Counter Badge -->
-                    <button
-                      @click="toggleDivision(div.id)"
-                      class="px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/10 hover:bg-[#00A852] hover:text-white transition-colors flex items-center gap-1 text-[10px] cursor-pointer"
-                      :title="div.isCollapsed ? 'คลิกเพื่อขยายสายงาน' : 'คลิกเพื่อย่อสายงาน'"
-                    >
-                      <span class="font-bold">{{ div.departments.length }} ฝ่าย</span>
-                      <component :is="div.isCollapsed ? ChevronDown : ChevronUp" class="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Animated Vertical Trunk Down to Departments -->
-                <div v-show="!div.isCollapsed" class="w-0.5 h-6 bg-black/15 dark:bg-white/15 my-1 relative overflow-hidden">
-                  <div class="w-full h-full bg-[#00C864] animate-pulse" />
-                </div>
-
-                <!-- ----------------------------------------------------
-                     LEVEL 2: DEPARTMENTS LIST UNDER THIS DIVISION
-                ----------------------------------------------------- -->
-                <div
-                  v-show="!div.isCollapsed"
-                  class="space-y-3 w-[300px] transition-all duration-300"
-                >
-                  <div
-                    v-for="dept in div.departments"
-                    :key="dept.id"
-                    class="org-dept-card px-4 py-3 rounded-2xl bg-white dark:bg-[#06140d] border border-black/10 dark:border-white/10 hover:border-[#00C864] hover:shadow-lg dark:hover:border-[#00FF88]/40 transition-all shadow-xs cursor-pointer flex items-center gap-3.5 group relative"
-                    @click="openDetail(dept, div.title)"
-                  >
-                    <!-- Avatar image if available OR Lucide Icon -->
-                    <div
-                      v-if="dept.image"
-                      class="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-[#00C864]/30 shadow-sm"
-                    >
-                      <img :src="dept.image" :alt="dept.name" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                    </div>
-                    <div
-                      v-else
-                      class="w-10 h-10 rounded-xl bg-[#00A852]/10 dark:bg-[#00FF88]/10 flex items-center justify-center text-[#00A852] dark:text-[#00FF88] shrink-0 border border-[#00C864]/20 group-hover:bg-[#00C864] group-hover:text-white transition-all shadow-xs"
-                    >
-                      <component :is="dept.icon" class="w-5 h-5" />
-                    </div>
-
-                    <!-- Department Name & English/Thai Subtitle -->
-                    <div class="min-w-0 flex-1">
-                      <div class="text-xs sm:text-sm font-bold text-[#0A1A12] dark:text-white group-hover:text-[#00A852] dark:group-hover:text-[#00FF88] transition-colors leading-snug">
-                        {{ dept.name }}
-                      </div>
-                      <div class="text-[10px] font-mono text-[#00A852] dark:text-[#00FF88] tracking-tight truncate pt-0.5">
-                        {{ dept.en }}
-                      </div>
-                    </div>
-
-                    <div class="opacity-0 group-hover:opacity-100 transition-opacity text-[#00A852] dark:text-[#00FF88] shrink-0">
-                      <ChevronRight class="w-4 h-4" />
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Placeholder collapsed indicator when hidden -->
-                <div
-                  v-if="div.isCollapsed"
-                  @click="toggleDivision(div.id)"
-                  class="mt-2 px-3 py-1.5 rounded-xl border border-dashed border-[#00C864]/40 text-[#00A852] dark:text-[#00FF88] text-[10px] font-mono flex items-center gap-1.5 cursor-pointer hover:bg-[#00C864]/5"
-                >
-                  <ChevronDown class="w-3 h-3" />
-                  <span>คลิกเพื่อคลี่ดู {{ div.departments.length }} ฝ่ายย่อย</span>
-                </div>
-
-              </div>
-            </div>
-
+          <div class="hidden sm:flex items-center gap-3 text-[11px]">
+            <NuxtLink to="/about/history" class="hover:text-[#00FF88] transition-colors">ประวัติความเป็นมา</NuxtLink>
+            <span>•</span>
+            <NuxtLink to="/about/policy" class="hover:text-[#00FF88] transition-colors">นโยบายบริษัท</NuxtLink>
+            <span>•</span>
+            <NuxtLink to="/about/values" class="hover:text-[#00FF88] transition-colors">ค่านิยม SMART</NuxtLink>
           </div>
         </div>
-      </div>
 
-      <!-- ========================================================
-           ALTERNATIVE VIEW: ACCESSIBLE LIST / GRID VIEW
-      ========================================================= -->
-      <div v-else class="py-12 space-y-12">
-        <!-- CEO Header in List Mode -->
-        <div
-          @click="openDetail(ceoNode)"
-          class="p-8 rounded-3xl bg-gradient-to-r from-[#00C864]/10 via-[#00A852]/10 to-transparent border border-[#00C864]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-6 cursor-pointer hover:border-[#00C864] transition-all"
-        >
-          <div class="flex items-center gap-4">
-            <div
-              v-if="ceoNode.image"
-              class="w-16 h-16 rounded-2xl overflow-hidden shrink-0 border-2 border-[#00C864] shadow-lg"
-            >
-              <img :src="ceoNode.image" :alt="ceoNode.title" class="w-full h-full object-cover" />
-            </div>
-            <div v-else class="w-14 h-14 rounded-2xl bg-[#00C864] text-white flex items-center justify-center shadow-lg">
-              <Users class="w-7 h-7" />
-            </div>
-            <div>
-              <span class="text-xs font-mono font-bold uppercase text-[#00A852] dark:text-[#00FF88]">EXECUTIVE LEADERSHIP</span>
-              <h3 class="text-2xl font-bold font-display text-[#0A1A12] dark:text-white">กรรมการผู้จัดการบริษัท (CEO)</h3>
-              <p class="text-xs text-[#475569] dark:text-[#94A3B8] pt-1">Managing Director — ผู้นำสูงสุดในการกำหนดทิศทางองค์กร</p>
-            </div>
+        <div class="max-w-4xl space-y-4 pt-2">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00FF88]/15 border border-[#00FF88]/30 text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#00FF88]">
+            <Network class="w-3.5 h-3.5" />
+            <span>ORGANIZATION CHART // แผนผังการบริหาร</span>
           </div>
-          <button class="px-4 py-2 rounded-xl bg-[#00C864] text-white font-mono text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto">
-            <span>ดูบทบาทหน้าที่</span>
-            <ArrowUpRight class="w-4 h-4" />
-          </button>
-        </div>
-
-        <!-- 3 Divisions Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div
-            v-for="div in divisions"
-            :key="div.id"
-            class="p-6 rounded-3xl border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/[0.02] space-y-6"
-          >
-            <div class="flex items-center gap-3 pb-4 border-b border-black/10 dark:border-white/10">
-              <img v-if="div.image" :src="div.image" class="w-12 h-12 rounded-2xl object-cover border border-[#00C864]/30" />
-              <component v-else :is="div.icon" class="w-6 h-6 text-[#00A852] dark:text-[#00FF88]" />
-              <div>
-                <h4 class="text-base font-bold text-[#0A1A12] dark:text-white">{{ div.title }}</h4>
-                <div class="text-xs font-mono opacity-60">{{ div.en }}</div>
-              </div>
-            </div>
-
-            <div class="space-y-3">
-              <div
-                v-for="dept in div.departments"
-                :key="dept.id"
-                @click="openDetail(dept, div.title)"
-                class="p-4 rounded-2xl border border-black/5 dark:border-white/5 bg-white/80 dark:bg-black/30 hover:border-[#00C864] transition-all cursor-pointer flex items-center gap-3"
-              >
-                <img v-if="dept.image" :src="dept.image" class="w-10 h-10 rounded-xl object-cover" />
-                <div v-else class="w-8 h-8 rounded-lg bg-black/5 dark:bg-white/5 flex items-center justify-center text-[#00A852]">
-                  <component :is="dept.icon" class="w-4 h-4" />
-                </div>
-                <div class="min-w-0 flex-1">
-                  <div class="text-sm font-bold">{{ dept.name }}</div>
-                  <div class="text-[11px] font-mono opacity-60">{{ dept.en }}</div>
-                  <p v-if="dept.desc" class="text-xs text-[#475569] dark:text-[#94A3B8] pt-0.5">{{ dept.desc }}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ========================================================
-           GOVERNANCE & AGILE PRINCIPLES
-      ========================================================= -->
-      <div class="py-16 border-b border-black/10 dark:border-white/10 space-y-8">
-        <div class="space-y-3 max-w-3xl">
-          <span class="text-xs font-mono font-bold tracking-widest uppercase text-[#00A852] dark:text-[#00FF88]">
-            MANAGEMENT PRINCIPLES // ปรัชญาการบริหารแบบยืดหยุ่น
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-[#0A1A12] dark:text-white">
-            การบริหารงานที่คล่องตัว รวดเร็ว และได้มาตรฐานสากล ISO/IEC 29110
-          </h2>
-          <p class="indent-8 text-base text-[#475569] dark:text-[#94A3B8] leading-[1.95] text-justify font-normal">
-            ด้วยโครงสร้างแบบ <strong class="text-[#00A852] dark:text-[#00FF88]">"Small & Smart"</strong> การบริหารงานในไอเจนโก้จึงเน้นการประสานงานที่ไร้รอยต่อระหว่างฝ่ายบริหาร ฝ่ายการตลาด และสายเทคโนโลยีสารสนเทศ ทุกสายงานสามารถสื่อสารและตัดสินใจได้อย่างรวดเร็ว เพื่อตอบสนองต่อโจทย์ความต้องการของลูกค้าและการเปลี่ยนแปลงของเทคโนโลยีในทันท่วงที
+          <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
+            โครงสร้างการบริหารงาน<br class="hidden sm:block">
+            แบบอินเทอร์แอคทีฟ <span class="text-[#00FF88]">(IGENCO)</span>
+          </h1>
+          <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
+            คลิกเลือกตำแหน่งหรือฝ่ายงานที่ต้องการเพื่อดูบทบาทหน้าที่และความรับผิดชอบของแต่ละสายงานภายใต้มาตรฐาน ISO/IEC 29110
           </p>
         </div>
+      </div>
+    </section>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="p-6 rounded-2xl border border-black/10 dark:border-white/10 space-y-2 bg-white/40 dark:bg-white/[0.01]">
-            <div class="text-xs font-mono font-bold text-[#00A852] dark:text-[#00FF88]">01 / คล่องตัว (Agile)</div>
-            <h4 class="text-base font-bold text-[#0A1A12] dark:text-white">ตัดสินใจรวดเร็ว ไม่ซับซ้อน</h4>
-            <p class="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-              ลดขั้นตอนที่ไม่จำเป็นในสายการบังคับบัญชา เพื่อส่งมอบงานได้ตรงเวลาและทันความต้องการ
-            </p>
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-10 lg:px-16 pb-20">
+      <!-- Floating Glass Highlights Bar -->
+      <div class="relative z-20 -mt-10 sm:-mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-10 sm:mb-12">
+        <div
+          v-for="stat in quickHighlights"
+          :key="stat.label"
+          class="rounded-2xl bg-white/95 dark:bg-[#071f16]/95 backdrop-blur-xl border border-emerald-500/20 dark:border-[#00FF88]/20 shadow-[0_12px_32px_rgba(2,44,34,0.08)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.45)] p-5 sm:p-6 space-y-2"
+        >
+          <div class="flex items-center justify-between">
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-[#00FF88]/15 border border-emerald-200 dark:border-[#00FF88]/30 text-[#00A854] dark:text-[#00FF88] flex items-center justify-center">
+              <component :is="stat.icon" class="w-4 h-4" />
+            </span>
           </div>
-
-          <div class="p-6 rounded-2xl border border-black/10 dark:border-white/10 space-y-2 bg-white/40 dark:bg-white/[0.01]">
-            <div class="text-xs font-mono font-bold text-[#00A852] dark:text-[#00FF88]">02 / มาตรฐานสากล</div>
-            <h4 class="text-base font-bold text-[#0A1A12] dark:text-white">ISO/IEC 29110 Certified</h4>
-            <p class="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-              ทุกฝ่ายยึดถือกฎเกณฑ์การบริหารโครงการและวิศวกรรมซอฟต์แวร์ตามมาตรฐานระดับโลก
-            </p>
+          <div
+            :class="[
+              'text-xl sm:text-2xl lg:text-3xl font-mono font-extrabold tracking-tight',
+              stat.accent ? 'text-[#00A854] dark:text-[#00FF88]' : 'text-[#022C22] dark:text-white'
+            ]"
+          >
+            {{ stat.value }}
           </div>
-
-          <div class="p-6 rounded-2xl border border-black/10 dark:border-white/10 space-y-2 bg-white/40 dark:bg-white/[0.01]">
-            <div class="text-xs font-mono font-bold text-[#00A852] dark:text-[#00FF88]">03 / ทีมเวิร์กเข้มแข็ง</div>
-            <h4 class="text-base font-bold text-[#0A1A12] dark:text-white">Synergy & Responsibility</h4>
-            <p class="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-              ทำงานร่วมกันอย่างโปร่งใส มีความรับผิดชอบ และสร้างความสำเร็จร่วมกับลูกค้าทุกองค์กร
-            </p>
+          <div class="text-xs font-medium text-slate-600 dark:text-emerald-100/70">
+            {{ stat.label }}
           </div>
         </div>
       </div>
 
-      <!-- Navigation to Next Section -->
-      <div class="pt-16 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
-          <NuxtLink to="/about/values" class="text-xs font-mono opacity-60 hover:opacity-100 flex items-center gap-1">
-            <ArrowLeft class="w-3.5 h-3.5" />
-            <span>อ่านค่านิยมและวัฒนธรรมองค์กร</span>
-          </NuxtLink>
-          <span>•</span>
-          <NuxtLink to="/about" class="text-xs font-mono opacity-60 hover:opacity-100">
-            ภาพรวมเกี่ยวกับเรา
-          </NuxtLink>
+      <!-- Interactive Filter & View Toolbar -->
+      <div class="mb-8 p-4 rounded-2xl bg-white dark:bg-[#071c14] border border-slate-200/90 dark:border-white/10 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Division Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            :class="[
+              'px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer',
+              activeDivision === 'all'
+                ? 'bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] shadow-sm'
+                : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10'
+            ]"
+            @click="activeDivision = 'all'"
+          >
+            ทั้งหมด (3 สายงาน)
+          </button>
+          <button
+            v-for="div in divisions"
+            :key="div.id"
+            type="button"
+            :class="[
+              'px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer',
+              activeDivision === div.id
+                ? 'bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] shadow-sm'
+                : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10'
+            ]"
+            @click="activeDivision = div.id; expandedDivisions[div.id] = true"
+          >
+            {{ div.shortTitle }}
+          </button>
         </div>
 
-        <NuxtLink to="/careers" class="inline-flex items-center gap-2 text-sm font-bold text-[#00A852] dark:text-[#00FF88] hover:underline">
-          <span>ร่วมงานกับเรา (เปิดรับสมัครงาน)</span>
+        <!-- Search + View Switcher + Expand/Collapse -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative flex-1 sm:w-60 sm:flex-none">
+            <Search class="w-3.5 h-3.5 text-[#00A854] dark:text-[#00FF88] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              v-model="searchQuery"
+              type="text"
+              placeholder="ค้นหาฝ่าย, ตำแหน่ง, หน้าที่..."
+              class="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/15 text-xs focus:outline-none focus:border-[#00C864]"
+            >
+            <button
+              v-if="searchQuery"
+              type="button"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100 cursor-pointer"
+              aria-label="ล้างคำค้นหา"
+              @click="searchQuery = ''"
+            >
+              <X class="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div class="flex items-center rounded-xl bg-slate-100 dark:bg-white/5 p-1">
+            <button
+              type="button"
+              :class="[
+                'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
+                viewMode === 'tree' ? 'bg-white dark:bg-[#071c14] text-[#00A854] dark:text-[#00FF88] shadow-sm' : 'opacity-65 hover:opacity-100'
+              ]"
+              @click="viewMode = 'tree'"
+            >
+              <GitFork class="w-3.5 h-3.5" />
+              <span>ผังโครงสร้าง</span>
+            </button>
+            <button
+              type="button"
+              :class="[
+                'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
+                viewMode === 'grid' ? 'bg-white dark:bg-[#071c14] text-[#00A854] dark:text-[#00FF88] shadow-sm' : 'opacity-65 hover:opacity-100'
+              ]"
+              @click="viewMode = 'grid'"
+            >
+              <LayoutGrid class="w-3.5 h-3.5" />
+              <span>มุมมองการ์ด</span>
+            </button>
+          </div>
+
+          <div v-if="viewMode === 'tree'" class="hidden sm:flex items-center gap-1">
+            <button
+              type="button"
+              class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-[11px] font-bold hover:border-[#00C864] cursor-pointer"
+              @click="setAllExpanded(true)"
+            >
+              กางทั้งหมด
+            </button>
+            <button
+              type="button"
+              class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-[11px] font-bold hover:border-[#00C864] cursor-pointer"
+              @click="setAllExpanded(false)"
+            >
+              ย่อทั้งหมด
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Workspace: Interactive Chart (Left) + Inspector & About Nav (Right) -->
+      <div class="pb-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start border-b border-slate-200/80 dark:border-white/10">
+        <!-- Left Column: Interactive Org Tree / Grid -->
+        <div class="lg:col-span-8 space-y-6">
+          <!-- TREE MODE -->
+          <div v-if="viewMode === 'tree'" class="space-y-6">
+            <!-- CEO Apex Node -->
+            <div class="flex flex-col items-center">
+              <button
+                type="button"
+                :class="[
+                  'w-full max-w-md p-5 rounded-3xl border text-left transition-all cursor-pointer flex items-center gap-4 shadow-sm',
+                  selectedNode.id === 'ceo'
+                    ? 'bg-gradient-to-br from-emerald-50 to-white dark:from-[#0a2b1d] dark:to-[#071c14] border-[#00C864] ring-2 ring-[#00C864]/30 shadow-md'
+                    : 'bg-white dark:bg-[#071c14] border-slate-200/90 dark:border-white/10 hover:border-[#00C864]/60'
+                ]"
+                @click="selectCeo"
+              >
+                <div class="w-14 h-14 rounded-2xl overflow-hidden bg-emerald-100 dark:bg-[#00FF88]/15 border border-[#00C864]/30 shrink-0 flex items-center justify-center">
+                  <img v-if="ceoNode.image" :src="ceoNode.image" :alt="ceoNode.title" class="w-full h-full object-cover">
+                  <Building2 v-else class="w-6 h-6 text-[#00A854]" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
+                    {{ ceoNode.badge }}
+                  </div>
+                  <div class="text-base sm:text-lg font-extrabold text-[#022C22] dark:text-white truncate">
+                    {{ ceoNode.title }}
+                  </div>
+                  <div class="text-xs font-mono opacity-60 truncate">{{ ceoNode.en }}</div>
+                </div>
+              </button>
+
+              <!-- Vertical Stem -->
+              <div class="w-0.5 h-6 bg-gradient-to-b from-[#00C864] to-slate-300 dark:to-white/20" />
+            </div>
+
+            <!-- Empty Search State -->
+            <div v-if="filteredDivisions.length === 0" class="p-10 rounded-3xl bg-white dark:bg-[#071c14] border border-slate-200 dark:border-white/10 text-center space-y-2">
+              <p class="text-sm font-bold">ไม่พบสายงานหรือฝ่ายที่ตรงกับ "{{ searchQuery }}"</p>
+              <button type="button" class="text-xs font-bold text-[#00A854] hover:underline cursor-pointer" @click="searchQuery = ''; activeDivision = 'all'">
+                แสดงโครงสร้างทั้งหมด
+              </button>
+            </div>
+
+            <!-- Divisions Columns -->
+            <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+              <div
+                v-for="div in filteredDivisions"
+                :key="div.id"
+                class="rounded-3xl bg-white dark:bg-[#071c14] border border-slate-200/90 dark:border-white/10 shadow-sm overflow-hidden flex flex-col"
+              >
+                <!-- Colored Top Accent -->
+                <div class="h-1.5 w-full" :style="{ backgroundColor: div.color }" />
+
+                <!-- Division Header (Clickable to Inspect) -->
+                <div class="p-4 border-b border-slate-100 dark:border-white/10 space-y-3">
+                  <div
+                    role="button"
+                    tabindex="0"
+                    :class="[
+                      'p-3 rounded-2xl border transition-all cursor-pointer flex items-start gap-3',
+                      selectedNode.id === div.id
+                        ? 'bg-emerald-50/80 dark:bg-[#00FF88]/10 border-[#00C864]'
+                        : 'bg-slate-50/70 dark:bg-white/[0.03] border-transparent hover:border-slate-200 dark:hover:border-white/15'
+                    ]"
+                    @click="selectDivision(div)"
+                    @keydown.enter="selectDivision(div)"
+                  >
+                    <div
+                      class="w-10 h-10 rounded-xl overflow-hidden shrink-0 flex items-center justify-center border"
+                      :style="{ backgroundColor: `${div.color}15`, borderColor: `${div.color}35`, color: div.color }"
+                    >
+                      <img v-if="div.image" :src="div.image" :alt="div.title" class="w-full h-full object-cover">
+                      <component :is="div.icon" v-else class="w-5 h-5" />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-sm font-extrabold text-[#022C22] dark:text-white leading-snug">
+                        {{ div.title }}
+                      </div>
+                      <div class="text-[10px] font-mono opacity-55 truncate mt-0.5">{{ div.en }}</div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between px-1">
+                    <span class="text-[11px] font-mono font-bold opacity-60">
+                      {{ div.departments.length }} ฝ่ายงาน
+                    </span>
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-1 text-[11px] font-bold text-[#00A854] dark:text-[#00FF88] hover:underline cursor-pointer"
+                      @click="toggleDivision(div.id)"
+                    >
+                      <span>{{ expandedDivisions[div.id] || searchQuery ? 'ซ่อนฝ่าย' : 'แสดงฝ่าย' }}</span>
+                      <ChevronDown
+                        class="w-3.5 h-3.5 transition-transform duration-200"
+                        :class="{ 'rotate-180': expandedDivisions[div.id] || searchQuery }"
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Departments Tree List -->
+                <div
+                  v-if="expandedDivisions[div.id] || searchQuery"
+                  class="p-3.5 space-y-2 bg-slate-50/40 dark:bg-black/15"
+                >
+                  <button
+                    v-for="dept in div.departments"
+                    :key="dept.id"
+                    type="button"
+                    :class="[
+                      'w-full p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3',
+                      selectedNode.id === dept.id
+                        ? 'bg-white dark:bg-[#0a2b1d] border-[#00C864] ring-1 ring-[#00C864]/40 shadow-sm'
+                        : 'bg-white/80 dark:bg-white/[0.03] border-slate-200/70 dark:border-white/10 hover:border-[#00C864]/50'
+                    ]"
+                    @click="selectDepartment(dept, div)"
+                  >
+                    <span
+                      class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border"
+                      :style="{ backgroundColor: `${div.color}15`, borderColor: `${div.color}30`, color: div.color }"
+                    >
+                      <component :is="dept.icon" class="w-4 h-4" />
+                    </span>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-bold text-[#022C22] dark:text-white truncate">
+                        {{ dept.name }}
+                      </div>
+                      <div class="text-[10px] font-mono opacity-55 truncate">{{ dept.en }}</div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GRID DIRECTORY MODE -->
+          <div v-else class="space-y-6">
+            <div v-if="filteredDivisions.length === 0" class="p-10 rounded-3xl bg-white dark:bg-[#071c14] border border-slate-200 dark:border-white/10 text-center space-y-2">
+              <p class="text-sm font-bold">ไม่พบสายงานหรือฝ่ายที่ตรงกับ "{{ searchQuery }}"</p>
+              <button type="button" class="text-xs font-bold text-[#00A854] hover:underline cursor-pointer" @click="searchQuery = ''; activeDivision = 'all'">
+                แสดงโครงสร้างทั้งหมด
+              </button>
+            </div>
+
+            <div
+              v-for="div in filteredDivisions"
+              :key="div.id"
+              class="rounded-3xl bg-white dark:bg-[#071c14] border border-slate-200/90 dark:border-white/10 p-5 sm:p-6 shadow-sm space-y-4"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-white/10 pb-3">
+                <div class="flex items-center gap-3">
+                  <span
+                    class="w-9 h-9 rounded-xl flex items-center justify-center border"
+                    :style="{ backgroundColor: `${div.color}15`, borderColor: `${div.color}35`, color: div.color }"
+                  >
+                    <component :is="div.icon" class="w-4 h-4" />
+                  </span>
+                  <div>
+                    <h2 class="text-base font-extrabold text-[#022C22] dark:text-white">{{ div.title }}</h2>
+                    <div class="text-[11px] font-mono opacity-55">{{ div.en }}</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="text-xs font-bold text-[#00A854] dark:text-[#00FF88] hover:underline cursor-pointer"
+                  @click="selectDivision(div)"
+                >
+                  ดูรายละเอียดสายงาน
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  v-for="dept in div.departments"
+                  :key="dept.id"
+                  type="button"
+                  :class="[
+                    'p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3',
+                    selectedNode.id === dept.id
+                      ? 'bg-emerald-50/70 dark:bg-[#00FF88]/10 border-[#00C864]'
+                      : 'bg-slate-50/80 dark:bg-white/[0.03] border-slate-200/70 dark:border-white/10 hover:border-[#00C864]/50'
+                  ]"
+                  @click="selectDepartment(dept, div)"
+                >
+                  <span
+                    class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border mt-0.5"
+                    :style="{ backgroundColor: `${div.color}15`, borderColor: `${div.color}30`, color: div.color }"
+                  >
+                    <component :is="dept.icon" class="w-4 h-4" />
+                  </span>
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="text-sm font-bold text-[#022C22] dark:text-white">{{ dept.name }}</div>
+                    <div class="text-[11px] font-mono opacity-55">{{ dept.en }}</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">{{ dept.desc }}</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Sticky Inspector + About Side Navigation -->
+        <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+          <!-- Selected Node Detail Inspector -->
+          <div class="p-6 rounded-3xl bg-white dark:bg-[#071c14] border border-[#00C864]/35 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-3">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
+                {{ selectedNode.badge }}
+              </span>
+              <span class="text-[10px] font-mono opacity-50">NODE DETAILS</span>
+            </div>
+
+            <div class="flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-2xl overflow-hidden bg-emerald-50 dark:bg-[#00FF88]/15 border border-[#00C864]/30 shrink-0 flex items-center justify-center">
+                <img v-if="selectedNode.image" :src="selectedNode.image" :alt="selectedNode.title" class="w-full h-full object-cover">
+                <component :is="selectedNode.icon" v-else class="w-6 h-6 text-[#00A854] dark:text-[#00FF88]" />
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-base sm:text-lg font-extrabold text-[#022C22] dark:text-white leading-snug">
+                  {{ selectedNode.title }}
+                </h3>
+                <div class="text-xs font-mono opacity-60 truncate">{{ selectedNode.en }}</div>
+              </div>
+            </div>
+
+            <p v-if="selectedNode.desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {{ selectedNode.desc }}
+            </p>
+
+            <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10">
+              <div class="text-xs font-bold text-[#022C22] dark:text-white">บทบาทและความรับผิดชอบหลัก:</div>
+              <ul class="space-y-2">
+                <li
+                  v-for="(item, idx) in selectedNode.responsibilities"
+                  :key="idx"
+                  class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+                >
+                  <CheckCircle2 class="w-3.5 h-3.5 text-[#00A854] dark:text-[#00FF88] shrink-0 mt-0.5" />
+                  <span>{{ item }}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Compact About Us Navigation -->
+          <AboutSideNav />
+        </div>
+      </div>
+
+      <!-- Navigation Footer -->
+      <div class="pt-10 flex flex-wrap items-center justify-between gap-4">
+        <NuxtLink
+          to="/about/careers"
+          class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] font-bold text-sm hover:opacity-90 transition-all shadow-md"
+        >
+          <span>ดูตำแหน่งงานและร่วมงานกับเราต่อไป</span>
           <ArrowUpRight class="w-4 h-4" />
+        </NuxtLink>
+        <NuxtLink
+          to="/about/values"
+          class="px-4 py-2.5 rounded-full border border-slate-300 dark:border-white/15 text-xs font-mono font-semibold hover:border-[#00C864] transition-colors"
+        >
+          ย้อนกลับไปค่านิยมองค์กร (SMART)
         </NuxtLink>
       </div>
     </main>
 
-    <!-- ========================================================
-         NODE DETAIL MODAL / DRAWER (รายละเอียดหน้าที่ตำแหน่งงาน)
-    ========================================================= -->
-    <div
-      v-if="isDetailModalOpen && selectedNode"
-      class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
-      @click="closeDetail"
-    >
-      <div
-        class="relative max-w-lg w-full bg-white dark:bg-[#071910] p-6 sm:p-8 rounded-3xl border border-white/20 shadow-2xl max-h-[90vh] overflow-y-auto space-y-6"
-        @click.stop
-      >
-        <!-- Modal Header -->
-        <div class="flex items-start justify-between gap-4 border-b border-black/10 dark:border-white/10 pb-5">
-          <div class="flex items-center gap-3">
-            <img
-              v-if="selectedNode.image"
-              :src="selectedNode.image"
-              class="w-12 h-12 rounded-2xl object-cover border border-black/10 dark:border-white/10 shadow-md"
-            />
-            <div
-              v-else
-              class="w-12 h-12 rounded-2xl bg-[#00A852]/10 dark:bg-[#00FF88]/10 text-[#00A852] dark:text-[#00FF88] flex items-center justify-center shadow-xs"
-            >
-              <component :is="selectedNode.icon || Users" class="w-6 h-6" />
-            </div>
-            <div>
-              <div v-if="selectedNode.divisionTitle" class="text-[10px] font-mono text-[#00A852] dark:text-[#00FF88] uppercase tracking-wider">
-                {{ selectedNode.divisionTitle }}
-              </div>
-              <h3 class="text-xl font-bold font-display text-[#0A1A12] dark:text-white">
-                {{ selectedNode.name || selectedNode.title }}
-              </h3>
-              <div class="text-xs font-mono opacity-60">{{ selectedNode.en }}</div>
-            </div>
-          </div>
-
-          <button
-            @click="closeDetail"
-            class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-current transition-colors cursor-pointer"
-          >
-            <X class="w-5 h-5" />
-          </button>
-        </div>
-
-        <!-- Description (if any) -->
-        <div v-if="selectedNode.desc" class="space-y-1.5">
-          <div class="text-xs font-mono font-bold text-[#00A852] dark:text-[#00FF88] uppercase">
-            บทบาทหน้าที่สำคัญ
-          </div>
-          <p class="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-            {{ selectedNode.desc }}
-          </p>
-        </div>
-
-        <!-- Key Responsibilities List (if available) -->
-        <div v-if="selectedNode.responsibilities && selectedNode.responsibilities.length" class="space-y-3">
-          <div class="text-xs font-mono font-bold text-[#0A1A12] dark:text-white uppercase">
-            ขอบเขตความรับผิดชอบหลัก
-          </div>
-          <ul class="space-y-2 text-xs text-[#334155] dark:text-[#CBD5E1]">
-            <li
-              v-for="r in selectedNode.responsibilities"
-              :key="r"
-              class="flex items-start gap-2.5 p-2 rounded-xl bg-black/[0.02] dark:bg-white/[0.02]"
-            >
-              <CheckCircle2 class="w-4 h-4 text-[#00A852] dark:text-[#00FF88] shrink-0 mt-0.5" />
-              <span class="leading-relaxed">{{ r }}</span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="pt-4 border-t border-black/10 dark:border-white/10 flex items-center justify-between text-xs font-mono">
-          <span class="opacity-60">บริษัท ไอเจนโก้ จำกัด</span>
-          <button
-            @click="closeDetail"
-            class="px-5 py-2 rounded-xl bg-[#00A852] text-white font-bold hover:bg-[#008f44] transition-colors cursor-pointer"
-          >
-            ปิดหน้าต่าง
-          </button>
-        </div>
-      </div>
-    </div>
-
     <ContactFooter />
   </div>
 </template>
-
-<style scoped>
-/* Animated SVG Stroke Dashoffset for flowing pulse lines */
-@keyframes dashFlow {
-  from {
-    stroke-dashoffset: 40;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.animate-dash {
-  stroke-dasharray: 6 10;
-  animation: dashFlow 1.5s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-dash {
-    animation: none !important;
-  }
-}
-</style>

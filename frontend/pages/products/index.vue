@@ -102,6 +102,13 @@ const goToPage = (page: number) => {
   }
 }
 
+const categoryLabels: Record<string, string> = {
+  'Enterprise Software': 'Enterprise Software',
+  'Service Development': 'Service Development',
+  'E-Commerce': 'B2B/B2C E-Commerce'
+}
+const categoryLabel = (cat: string) => categoryLabels[cat] || cat
+
 const categoryIcon = (cat: string) => {
   if (cat === 'ทั้งหมด') return LayoutGrid
   if (cat === 'Enterprise Software') return Box
@@ -156,7 +163,7 @@ const categoryIcon = (cat: string) => {
           @click="activeCategory = cat"
         >
           <component :is="categoryIcon(cat)" class="w-4 h-4 shrink-0" />
-          <span>{{ cat }}</span>
+          <span>{{ categoryLabel(cat) }}</span>
           <span
             :class="[
               'px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums',
@@ -198,7 +205,7 @@ const categoryIcon = (cat: string) => {
                   borderColor: `${product.accentColor}35`
                 }"
               >
-                {{ product.category }}
+                {{ categoryLabel(product.category) }}
               </span>
             </div>
 
