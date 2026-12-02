@@ -4,7 +4,7 @@
 	email {$ACME_EMAIL}
 }
 
-# Main site: Nuxt (public pages + the /admin editor)
+# Main site: Nuxt (public pages, the /admin editor and the /api/* server routes)
 {$DOMAIN} {
 	encode zstd gzip
 	reverse_proxy frontend:3000
@@ -13,19 +13,4 @@
 # Optional: send www to the bare domain (needs a DNS record for www too)
 www.{$DOMAIN} {
 	redir https://{$DOMAIN}{uri} permanent
-}
-
-# Strapi: only the public content API and media files
-api.{$DOMAIN} {
-	encode zstd gzip
-
-	@public path /api/* /uploads/*
-	handle @public {
-		reverse_proxy backend:1337
-	}
-
-	# Strapi admin panel, /admin/*, /content-manager/*, /upload, etc. stay closed.
-	handle {
-		respond "Not found" 404
-	}
 }

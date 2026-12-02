@@ -2,11 +2,13 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Copy package descriptors
-COPY package.json ./
+# Copy package descriptors and the Prisma schema
+# (npm install runs "prisma generate" in postinstall, which needs the schema)
+COPY package.json package-lock.json* ./
+COPY prisma ./prisma
 
-# Clean install dependencies
-RUN npm install
+# Install dependencies without lifecycle scripts, then generate the Prisma client
+RUN npm install --ignore-scripts && npx prisma generate
 
 # Expose Nuxt port
 EXPOSE 3000
