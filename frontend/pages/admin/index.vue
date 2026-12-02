@@ -486,11 +486,19 @@ const uploadImageFile = async (event: Event): Promise<{ id: number; url: string 
     }
     const formData = new FormData()
     formData.append('files', file)
-    const uploaded: any[] = await $fetch('/api/admin/upload', {
+    const uploaded = await $fetch<{ id: number; url: string }[]>('/api/admin/upload', {
       method: 'POST',
       body: formData
     })
-    if (uploaded && uploaded[0]) {
+    if (uploaded?.[0]?.id && uploaded[0].url) {
+      const preview = new Image()
+      preview.src = uploaded[0].url
+      try {
+        await preview.decode()
+      } catch {
+        imageUploadError.value = 'เปิดรูปที่อัปโหลดไม่ได้ กรุณาลองเลือกรูป JPG, PNG, WebP หรือ GIF ใหม่'
+        return null
+      }
       showToast('อัปโหลดรูปภาพลงฐานข้อมูลสำเร็จ')
       return uploaded[0]
     }
@@ -693,9 +701,20 @@ const onNewsImageSelect = async (e: Event) => {
   }
 }
 
+const onNewsCoverPreviewError = (event: Event) => {
+  const image = event.currentTarget as HTMLImageElement
+  if (image.getAttribute('src') !== newsForm.value.previewUrl || !newsForm.value.coverImageId) return
+  imageUploadError.value = 'เปิดรูปปกที่อัปโหลดไม่ได้ กรุณาเลือกรูปใหม่'
+}
+
 const saveNews = async (publish: boolean) => {
-  if (newsMediaBusy.value || savingNews.value) return
+  if (newsMediaBusy.value || savingNews.value || uploadingImage.value) return
   newsSaveError.value = ''
+  if (imageUploadError.value) {
+    changeNewsStep('main')
+    newsSaveError.value = 'กรุณาเลือกรูปปกใหม่ให้แสดงในตัวอย่างก่อนบันทึกข่าว'
+    return
+  }
   if (!newsForm.value.title.trim()) {
     newsEditorBody.value?.scrollTo({ top: 0, behavior: 'smooth' })
     newsSaveError.value = 'กรุณากรอกชื่อบนการ์ดข่าว'
@@ -1822,12 +1841,14 @@ onMounted(() => {
                 <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-emerald-500/10 text-sm font-bold tabular-nums text-emerald-800 dark:text-emerald-300" :aria-label="`ลำดับ ${newsList.indexOf(item) + 1}`">
                   {{ newsList.indexOf(item) + 1 }}
                 </span>
-                <div class="w-20 h-14 sm:w-24 sm:h-16 rounded-xl overflow-hidden bg-black/10 border border-current/10 shrink-0">
+                <div class="w-20 h-14 sm:w-24 sm:h-16 rounded-xl overflow-hidden bg-black/10 border border-current/10 shrink-0 grid place-items-center">
                   <img
+                    v-if="item.coverImage?.url || item.fallbackImageUrl"
                     :src="resolveImage(item.coverImage, item.fallbackImageUrl)"
                     :alt="item.title"
                     class="w-full h-full object-cover"
                   >
+                  <ImageIcon v-else class="w-6 h-6 opacity-40" aria-label="ไม่มีรูปปก" />
                 </div>
 
                 <div class="min-w-0 flex-1 space-y-1">
@@ -2426,7 +2447,7 @@ onMounted(() => {
                 <label class="block text-xs font-bold mb-1.5">รูปภาพการ์ดข่าว</label>
                 <div class="flex items-center gap-4">
                   <div class="w-32 h-20 rounded-xl overflow-hidden bg-black/10 border border-current/15 shrink-0 flex items-center justify-center">
-                    <img v-if="newsForm.previewUrl" :src="newsForm.previewUrl" class="w-full h-full object-cover">
+                    <img v-if="newsForm.previewUrl" :src="newsForm.previewUrl" class="w-full h-full object-cover" @error="onNewsCoverPreviewError">
                     <ImageIcon v-else class="w-6 h-6 opacity-40" />
                   </div>
                   <label class="px-4 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] hover:text-white text-xs font-bold cursor-pointer flex items-center gap-2 transition-all">
