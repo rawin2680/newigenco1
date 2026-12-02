@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iGenCo Schema v5</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700&family=Roboto+Mono:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#F7F7F5;--fg:#1F2328;--sub:#5B636E;--line:#D5D8DC;--accent:#2563EB}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font-family:"Noto Sans Thai",Thonburi,Tahoma,Inter,system-ui,sans-serif;display:flex;flex-direction:column;padding:14px 16px;gap:10px}
+header h1{font:800 20px Inter,sans-serif;margin:0 0 4px}
+header p{margin:0;color:var(--sub);font-size:13px;line-height:1.6;max-width:110ch}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 13px "Noto Sans Thai",Inter,sans-serif;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+#pct{font:600 13px Inter,sans-serif;color:var(--sub);min-width:48px}
+.hint{color:var(--sub);font-size:12px}
+#view{flex:1;min-height:300px;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#F7F7F5;cursor:grab;position:relative;touch-action:none}
+#view.drag{cursor:grabbing}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+#stage svg{display:block}
+</style></head><body>
+<header>
+<h1>iGenCo Website · Database Schema (เวอร์ชัน 5)</h1>
+<p>เวอร์ชัน 5: เหมือนเวอร์ชัน 4 แต่หมายเหตุเรื่อง status ละเอียดขึ้น (ยังไม่มี deleted_at / deleted_by_id)</p>
+</header>
+<div class="bar">
+<button id="fit" type="button">พอดีจอ</button>
+<button id="out" type="button">ย่อ −</button>
+<button id="in" type="button">ขยาย +</button>
+<button id="one" type="button">ขนาดจริง 100%</button>
+<span id="pct"></span>
+<span class="hint">ลากเพื่อเลื่อน · หมุนล้อเมาส์เพื่อซูม (หรือกด + / − / 0)</span>
+</div>
+<div id="view"><div id="stage">
+<svg id="sch" xmlns="http://www.w3.org/2000/svg" width="4790" height="2016" viewBox="0 0 4790 2016" xmlns:c2pa="http://c2pa.org/manifest">
+<rect x="0" y="0" width="4790" height="2016" fill="#F7F7F5"/>
+<text x="60" y="78" font-family="Inter" font-size="34" font-weight="800" fill="#1F2328">iGenCo Website · Database Schema</text>
+<text x="60" y="116" font-family="Noto Sans Thai" font-size="17" fill="#5B636E">PostgreSQL ที่ Strapi 5 สร้าง · 8 ตารางเนื้อหา + admin_users + files + files_related_mph · แสดงทุกคอลัมน์รวมคอลัมน์ระบบ</text>
+<text x="60" y="142" font-family="Noto Sans Thai" font-size="13" fill="#6B7280">ที่มา: database/igenco-schema.sql (pg_dump จริง) + backend/src/api/*/schema.json · เวอร์ชัน 4 (มีหัวลูกศร + status ที่เสนอเพิ่ม) · 30 พ.ย. 2026</text>
+<rect x="820.0" y="190.0" width="3150.0" height="1796.0" rx="18" fill="#FBFBFA" stroke="#E3E5E8" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="844.0" y="222.0" font-family="Noto Sans Thai" font-size="18" font-weight="700" fill="#1F2328" text-anchor="start">ตารางเนื้อหาของเว็บ 8 ตาราง</text>
+<text x="844.0" y="246.0" font-family="Noto Sans Thai" font-size="13" font-weight="400" fill="#5B636E" text-anchor="start">ไม่มี FK เชื่อมกันเอง · ทุกตารางมี created_by_id / updated_by_id ชี้ไปที่ admin_users (เส้นสีม่วง)</text>
+<path d="M4760,1200 L826,1200 L826,1162.0 L782,1162.0" fill="none" stroke="#4338CA" stroke-width="3"/>
+<text x="836.0" y="1152.0" font-family="Noto Sans Thai" font-size="13" font-weight="700" fill="#4338CA" text-anchor="start">ชี้ไปที่ admin_users.id (PK)</text>
+<line x1="1560.0" y1="900.0" x2="1580.0" y2="912.0" stroke="#4338CA" stroke-width="1.6"/>
+<line x1="1560.0" y1="924.0" x2="1580.0" y2="912.0" stroke="#4338CA" stroke-width="1.6"/>
+<path d="M1580,912.0 L1594,912.0 L1594,1200" fill="none" stroke="#4338CA" stroke-width="2"/>
+<line x1="2350.0" y1="924.0" x2="2370.0" y2="936.0" stroke="#4338CA" stroke-width="1.6"/>
+<line x1="2350.0" y1="948.0" x2="2370.0" y2="936.0" stroke="#4338CA" stroke-width="1.6"/>
+<path d="M2370,936.0 L2384,936.0 L2384,1200" fill="none" stroke="#4338CA" stroke-width="2"/>
+<line x1="3140.0" y1="828.0" x2="3160.0" y2="840.0" stroke="#4338CA" stroke-width="1.6"/>
+<line x1="3140.0" y1="852.0" x2="3160.0" y2="840.0" stroke="#4338CA" stroke-width="1.6"/>
+<path d="M3160,840.0 L3174,840.0 L3174,1200" fill="none" stroke="#4338CA" stroke-width="2"/>
+<line x1="3930.0" y1="1062.0" x2="3950.0" y2="1074.0" stroke="#4338CA" stroke-width="1.6"/>
+<line x1="3930.0" y1="1086.0" x2="3950.0" y2="1074.0" stroke="#4338CA" stroke-width="1.6"/>
+<path d="M3950,1074.0 L3964,1074.0 L3964,1200" fill="none" stroke="#4338CA" stroke-width="2"/>
+<line x1="1560.0" y1="1672.0" x2="1580.0" y2="1684.0" stroke="#4338CA" stroke-width="1.6"/>
+<line x1="1560.0" y1="1696.0" x2="1580.0" y2="1684.0" stroke="#4338CA" stroke-width="1.6"/>
+<path d="M1580,1684.0 L1594,1684.0 L1594,1200" fill="none" stroke="#4338CA" stroke-width="2"/>
+<line x1="2350.0" y1="1672.0" x2="2370.0" y2="1684.0" stroke="#4338CA" stroke-width="1.6"/>
+<line x1="2350.0" y1="1696.0" x2="2370.0" y2="1684.0" stroke="#4338CA" stroke-width="1.6"/>
+<path d="M2370,1684.0 L2384,1684.0 L2384,1200" fill="none" stroke="#4338CA" stroke-width="2"/>
+<line x1="3140.0" y1="1696.0" x2="3160.0" y2="1708.0" stroke="#4338CA" stroke-width="1.6"/>
+<line x1="3140.0" y1="1720.0" x2="3160.0" y2="1708.0" stroke="#4338CA" stroke-width="1.6"/>
+<path d="M3160,1708.0 L3174,1708.0 L3174,1200" fill="none" stroke="#4338CA" stroke-width="2"/>
+<line x1="3930.0" y1="1720.0" x2="3950.0" y2="1732.0" stroke="#4338CA" stroke-width="1.6"/>
+<line x1="3930.0" y1="1744.0" x2="3950.0" y2="1732.0" stroke="#4338CA" stroke-width="1.6"/>
+<path d="M3950,1732.0 L3964,1732.0 L3964,1200" fill="none" stroke="#4338CA" stroke-width="2"/>
+<line x1="4720.0" y1="1888.0" x2="4740.0" y2="1900.0" stroke="#4338CA" stroke-width="1.6"/>
+<line x1="4720.0" y1="1912.0" x2="4740.0" y2="1900.0" stroke="#4338CA" stroke-width="1.6"/>
+<path d="M4740,1900.0 L4760,1900.0 L4760,1200" fill="none" stroke="#4338CA" stroke-width="2"/>
+<path d="M4010,406.0 L3990,406.0 L3990,1352.0 L4008,1352.0" fill="none" stroke="#6B7280" stroke-width="2.5"/>
+<text x="4002.0" y="558.0" font-family="Roboto Mono" font-size="13" font-weight="700" fill="#6B7280" text-anchor="start">file_id → files.id (FK)</text>
+<path d="M4730,430.0 L4744,430.0 L4744,270 L1270.0,270" fill="none" stroke="#DB2777" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="1270.0" y1="270.0" x2="1270.0" y2="298.0" stroke="#DB2777" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="2060.0" y1="270.0" x2="2060.0" y2="298.0" stroke="#DB2777" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="2850.0" y1="270.0" x2="2850.0" y2="298.0" stroke="#DB2777" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="2450.0" y="260.0" font-family="Noto Sans Thai" font-size="12" font-weight="600" fill="#DB2777" text-anchor="start">related_id + related_type → แถวเนื้อหาที่ใช้รูป (polymorphic ไม่ใช่ FK จริง)</text>
+<g id="products">
+<rect x="850.0" y="300.0" width="720.0" height="668.0" rx="10" fill="#FFFFFF" stroke="#D5D8DC" stroke-width="1"/>
+<rect x="850.0" y="300.0" width="720.0" height="66.0" rx="10" fill="#EEF4FF" stroke="none" stroke-width="1"/>
+<rect x="850.0" y="356.0" width="720.0" height="10.0" rx="0" fill="#EEF4FF" stroke="none" stroke-width="1"/>
+<rect x="850.0" y="300.0" width="6.0" height="66.0" rx="0" fill="#2563EB" stroke="none" stroke-width="1"/>
+<line x1="850.0" y1="366.0" x2="1570.0" y2="366.0" stroke="#D5D8DC" stroke-width="1"/>
+<text x="870.0" y="328.0" font-family="Roboto Mono" font-size="18" font-weight="700" fill="#1F2328" text-anchor="start">products</text>
+<text x="870.0" y="352.0" font-family="Noto Sans Thai" font-size="14" font-weight="600" fill="#2563EB" text-anchor="start">สินค้าและโซลูชัน</text>
+<text x="1552.0" y="328.0" font-family="Noto Sans Thai" font-size="12" font-weight="600" fill="#5B636E" text-anchor="end">21 คอลัมน์</text>
+<text x="870.0" y="386.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#1F2328" text-anchor="start">id</text>
+<rect x="890.5" y="373.5" width="21.6" height="16.0" rx="4" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="901.3" y="385.5" font-family="Inter" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="1140.0" y="386.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="1270.0" y="386.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขประจำแถว สร้างอัตโนมัติ</text>
+<rect x="851.0" y="394.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="870.0" y="410.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">document_id</text>
+<text x="1140.0" y="410.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="410.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสเอกสารของ Strapi</text>
+<text x="870.0" y="434.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">name</text>
+<text x="907.0" y="435.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="1140.0" y="434.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="434.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชื่อสินค้า</text>
+<rect x="851.0" y="442.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="870.0" y="458.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">slug</text>
+<rect x="905.0" y="445.5" width="21.6" height="16.0" rx="4" fill="#EDE9FE" stroke="none" stroke-width="1"/>
+<text x="915.8" y="457.5" font-family="Inter" font-size="10" font-weight="700" fill="#6D28D9" text-anchor="middle">UQ</text>
+<text x="1140.0" y="458.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="458.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชื่อใน URL</text>
+<text x="870.0" y="482.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">category</text>
+<text x="936.0" y="483.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="1140.0" y="482.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="482.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หมวดหมู่</text>
+<rect x="851.0" y="490.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="870.0" y="506.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">badge</text>
+<text x="1140.0" y="506.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="506.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ป้ายกำกับเล็ก</text>
+<text x="870.0" y="530.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">short_desc</text>
+<text x="950.5" y="531.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="1140.0" y="530.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="1270.0" y="530.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">คำอธิบายสั้น</text>
+<rect x="851.0" y="538.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="870.0" y="554.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">full_details</text>
+<text x="1140.0" y="554.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="1270.0" y="554.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รายละเอียดเต็ม (rich text)</text>
+<text x="870.0" y="578.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">features</text>
+<text x="1140.0" y="578.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="1270.0" y="578.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รายการจุดเด่น</text>
+<rect x="851.0" y="586.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="870.0" y="602.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">fallback_image_url</text>
+<text x="1140.0" y="602.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="602.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ลิงก์รูปสำรองถ้าไม่มีรูปอัปโหลด</text>
+<text x="870.0" y="626.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">detail_route</text>
+<text x="1140.0" y="626.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="626.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ลิงก์หน้ารายละเอียด</text>
+<rect x="851.0" y="634.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="870.0" y="650.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">sort_order</text>
+<text x="1140.0" y="650.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="1270.0" y="650.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ลำดับการแสดงผล</text>
+<text x="870.0" y="674.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">seo_title</text>
+<text x="1140.0" y="674.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="674.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อสำหรับ Google (≤120)</text>
+<rect x="851.0" y="682.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="870.0" y="698.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">seo_description</text>
+<text x="1140.0" y="698.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="1270.0" y="698.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">คำอธิบายสำหรับ Google (≤320)</text>
+<text x="870.0" y="722.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">blocks</text>
+<text x="1140.0" y="722.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="1270.0" y="722.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">บล็อกเนื้อหาที่จัดหน้าเอง</text>
+<rect x="862.0" y="731.0" width="696.0" height="22.0" rx="5" fill="#DCFCE7" stroke="#15803D" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="870.0" y="746.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#15803D" text-anchor="start">status</text>
+<rect x="921.5" y="733.5" width="116.8" height="16.0" rx="4" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="979.9" y="745.5" font-family="Inter" font-size="10" font-weight="700" fill="#15803D" text-anchor="middle">ใหม่ · เสนอเพิ่ม</text>
+<text x="1140.0" y="746.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#15803D" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="746.5" font-family="Noto Sans Thai" font-size="10.0" font-weight="600" fill="#15803D" text-anchor="start">สถานะ: draft ร่าง/published เผยแพร่/archived เก็บถาวร</text>
+<rect x="862.0" y="758.0" width="696.0" height="24.0" rx="5" fill="#FCE7F3" stroke="none" stroke-width="1"/>
+<text x="870.0" y="774.5" font-family="Roboto Mono" font-size="12" font-weight="600" fill="#DB2777" text-anchor="start">image</text>
+<text x="1140.0" y="774.5" font-family="Noto Sans Thai" font-size="11" font-weight="400" fill="#DB2777" text-anchor="start">media (ไม่มีคอลัมน์)</text>
+<text x="1270.0" y="774.5" font-family="Noto Sans Thai" font-size="11" font-weight="400" fill="#DB2777" text-anchor="start">รูปสินค้า → files_related_mph</text>
+<line x1="864.0" y1="794.0" x2="1556.0" y2="794.0" stroke="#D5D8DC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="870.0" y="809.0" font-family="Noto Sans Thai" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">คอลัมน์ระบบที่ Strapi เพิ่มให้</text>
+<rect x="851.0" y="816.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="870.0" y="832.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">created_at</text>
+<text x="1140.0" y="832.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="1270.0" y="832.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่สร้าง</text>
+<rect x="851.0" y="840.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="870.0" y="856.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">updated_at</text>
+<text x="1140.0" y="856.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="1270.0" y="856.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่แก้ไขล่าสุด</text>
+<rect x="851.0" y="864.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="870.0" y="880.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">published_at</text>
+<text x="1140.0" y="880.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="1270.0" y="880.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาเผยแพร่ (ว่าง = ฉบับร่าง)</text>
+<rect x="851.0" y="888.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="870.0" y="904.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">created_by_id</text>
+<rect x="970.2" y="891.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="981.0" y="903.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="1140.0" y="904.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="1270.0" y="904.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่สร้าง → admin_users.id</text>
+<rect x="851.0" y="912.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="870.0" y="928.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">updated_by_id</text>
+<rect x="970.2" y="915.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="981.0" y="927.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="1140.0" y="928.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="1270.0" y="928.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่แก้ล่าสุด → admin_users.id</text>
+<rect x="851.0" y="936.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="870.0" y="952.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">locale</text>
+<text x="1140.0" y="952.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="952.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสภาษา (ยังไม่ได้ใช้หลายภาษา)</text>
+</g>
+<g id="news_articles">
+<rect x="1640.0" y="300.0" width="720.0" height="692.0" rx="10" fill="#FFFFFF" stroke="#D5D8DC" stroke-width="1"/>
+<rect x="1640.0" y="300.0" width="720.0" height="66.0" rx="10" fill="#EEF4FF" stroke="none" stroke-width="1"/>
+<rect x="1640.0" y="356.0" width="720.0" height="10.0" rx="0" fill="#EEF4FF" stroke="none" stroke-width="1"/>
+<rect x="1640.0" y="300.0" width="6.0" height="66.0" rx="0" fill="#2563EB" stroke="none" stroke-width="1"/>
+<line x1="1640.0" y1="366.0" x2="2360.0" y2="366.0" stroke="#D5D8DC" stroke-width="1"/>
+<text x="1660.0" y="328.0" font-family="Roboto Mono" font-size="18" font-weight="700" fill="#1F2328" text-anchor="start">news_articles</text>
+<text x="1660.0" y="352.0" font-family="Noto Sans Thai" font-size="14" font-weight="600" fill="#2563EB" text-anchor="start">ข่าวสารและกิจกรรม</text>
+<text x="2342.0" y="328.0" font-family="Noto Sans Thai" font-size="12" font-weight="600" fill="#5B636E" text-anchor="end">22 คอลัมน์</text>
+<text x="1660.0" y="386.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#1F2328" text-anchor="start">id</text>
+<rect x="1680.5" y="373.5" width="21.6" height="16.0" rx="4" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="1691.3" y="385.5" font-family="Inter" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="1930.0" y="386.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2060.0" y="386.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขประจำแถว สร้างอัตโนมัติ</text>
+<rect x="1641.0" y="394.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="410.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">document_id</text>
+<text x="1930.0" y="410.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="410.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสเอกสารของ Strapi</text>
+<text x="1660.0" y="434.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">title</text>
+<text x="1704.2" y="435.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="1930.0" y="434.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="434.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อ</text>
+<rect x="1641.0" y="442.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="458.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">category</text>
+<text x="1726.0" y="459.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="1930.0" y="458.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="458.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หมวดหมู่</text>
+<text x="1660.0" y="482.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">date_text</text>
+<text x="1733.2" y="483.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="1930.0" y="482.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="482.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันที่แบบข้อความ</text>
+<rect x="1641.0" y="490.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="506.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">read_time</text>
+<text x="1930.0" y="506.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="506.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เวลาอ่านโดยประมาณ</text>
+<text x="1660.0" y="530.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">excerpt</text>
+<text x="1718.8" y="531.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="1930.0" y="530.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="2060.0" y="530.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ข้อความย่อ</text>
+<rect x="1641.0" y="538.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="554.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">content</text>
+<text x="1930.0" y="554.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="2060.0" y="554.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เนื้อหาข่าว (rich text)</text>
+<text x="1660.0" y="578.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">fallback_image_url</text>
+<text x="1930.0" y="578.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="578.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ลิงก์รูปสำรองถ้าไม่มีรูปอัปโหลด</text>
+<rect x="1641.0" y="586.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="602.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">sort_order</text>
+<text x="1930.0" y="602.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2060.0" y="602.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ลำดับการแสดงผล</text>
+<text x="1660.0" y="626.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">detail</text>
+<text x="1930.0" y="626.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="2060.0" y="626.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ข้อมูลหน้ารายละเอียด</text>
+<rect x="1641.0" y="634.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="650.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">slug</text>
+<rect x="1695.0" y="637.5" width="21.6" height="16.0" rx="4" fill="#EDE9FE" stroke="none" stroke-width="1"/>
+<text x="1705.8" y="649.5" font-family="Inter" font-size="10" font-weight="700" fill="#6D28D9" text-anchor="middle">UQ</text>
+<text x="1930.0" y="650.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="650.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชื่อใน URL</text>
+<text x="1660.0" y="674.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">seo_title</text>
+<text x="1930.0" y="674.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="674.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อสำหรับ Google (≤120)</text>
+<rect x="1641.0" y="682.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="698.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">seo_description</text>
+<text x="1930.0" y="698.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="2060.0" y="698.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">คำอธิบายสำหรับ Google (≤320)</text>
+<text x="1660.0" y="722.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">blocks</text>
+<text x="1930.0" y="722.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="2060.0" y="722.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">บล็อกเนื้อหาที่จัดหน้าเอง</text>
+<rect x="1641.0" y="730.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="746.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">legacy_id</text>
+<rect x="1731.2" y="733.5" width="21.6" height="16.0" rx="4" fill="#EDE9FE" stroke="none" stroke-width="1"/>
+<text x="1742.0" y="745.5" font-family="Inter" font-size="10" font-weight="700" fill="#6D28D9" text-anchor="middle">UQ</text>
+<text x="1930.0" y="746.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2060.0" y="746.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขข่าวเดิม (ห้ามซ้ำ, ≥1)</text>
+<rect x="1652.0" y="755.0" width="696.0" height="22.0" rx="5" fill="#DCFCE7" stroke="#15803D" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="1660.0" y="770.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#15803D" text-anchor="start">status</text>
+<rect x="1711.5" y="757.5" width="116.8" height="16.0" rx="4" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="1769.9" y="769.5" font-family="Inter" font-size="10" font-weight="700" fill="#15803D" text-anchor="middle">ใหม่ · เสนอเพิ่ม</text>
+<text x="1930.0" y="770.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#15803D" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="770.5" font-family="Noto Sans Thai" font-size="10.0" font-weight="600" fill="#15803D" text-anchor="start">สถานะ: draft ร่าง/published เผยแพร่/archived เก็บถาวร</text>
+<rect x="1652.0" y="782.0" width="696.0" height="24.0" rx="5" fill="#FCE7F3" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="798.5" font-family="Roboto Mono" font-size="12" font-weight="600" fill="#DB2777" text-anchor="start">coverImage</text>
+<text x="1930.0" y="798.5" font-family="Noto Sans Thai" font-size="11" font-weight="400" fill="#DB2777" text-anchor="start">media (ไม่มีคอลัมน์)</text>
+<text x="2060.0" y="798.5" font-family="Noto Sans Thai" font-size="11" font-weight="400" fill="#DB2777" text-anchor="start">รูปปกข่าว → files_related_mph</text>
+<line x1="1654.0" y1="818.0" x2="2346.0" y2="818.0" stroke="#D5D8DC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="1660.0" y="833.0" font-family="Noto Sans Thai" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">คอลัมน์ระบบที่ Strapi เพิ่มให้</text>
+<rect x="1641.0" y="840.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="856.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">created_at</text>
+<text x="1930.0" y="856.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="2060.0" y="856.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่สร้าง</text>
+<rect x="1641.0" y="864.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="880.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">updated_at</text>
+<text x="1930.0" y="880.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="2060.0" y="880.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่แก้ไขล่าสุด</text>
+<rect x="1641.0" y="888.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="904.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">published_at</text>
+<text x="1930.0" y="904.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="2060.0" y="904.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาเผยแพร่ (ว่าง = ฉบับร่าง)</text>
+<rect x="1641.0" y="912.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="928.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">created_by_id</text>
+<rect x="1760.2" y="915.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="1771.0" y="927.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="1930.0" y="928.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2060.0" y="928.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่สร้าง → admin_users.id</text>
+<rect x="1641.0" y="936.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="952.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">updated_by_id</text>
+<rect x="1760.2" y="939.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="1771.0" y="951.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="1930.0" y="952.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2060.0" y="952.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่แก้ล่าสุด → admin_users.id</text>
+<rect x="1641.0" y="960.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="976.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">locale</text>
+<text x="1930.0" y="976.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="976.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสภาษา (ยังไม่ได้ใช้หลายภาษา)</text>
+</g>
+<g id="portfolio_cases">
+<rect x="2430.0" y="300.0" width="720.0" height="596.0" rx="10" fill="#FFFFFF" stroke="#D5D8DC" stroke-width="1"/>
+<rect x="2430.0" y="300.0" width="720.0" height="66.0" rx="10" fill="#EEF4FF" stroke="none" stroke-width="1"/>
+<rect x="2430.0" y="356.0" width="720.0" height="10.0" rx="0" fill="#EEF4FF" stroke="none" stroke-width="1"/>
+<rect x="2430.0" y="300.0" width="6.0" height="66.0" rx="0" fill="#2563EB" stroke="none" stroke-width="1"/>
+<line x1="2430.0" y1="366.0" x2="3150.0" y2="366.0" stroke="#D5D8DC" stroke-width="1"/>
+<text x="2450.0" y="328.0" font-family="Roboto Mono" font-size="18" font-weight="700" fill="#1F2328" text-anchor="start">portfolio_cases</text>
+<text x="2450.0" y="352.0" font-family="Noto Sans Thai" font-size="14" font-weight="600" fill="#2563EB" text-anchor="start">ผลงานติดตั้งระบบคิว iGenQ</text>
+<text x="3132.0" y="328.0" font-family="Noto Sans Thai" font-size="12" font-weight="600" fill="#5B636E" text-anchor="end">19 คอลัมน์</text>
+<text x="2450.0" y="386.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#1F2328" text-anchor="start">id</text>
+<rect x="2470.5" y="373.5" width="21.6" height="16.0" rx="4" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="2481.3" y="385.5" font-family="Inter" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="2720.0" y="386.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2850.0" y="386.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขประจำแถว สร้างอัตโนมัติ</text>
+<rect x="2431.0" y="394.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="410.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">document_id</text>
+<text x="2720.0" y="410.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="410.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสเอกสารของ Strapi</text>
+<text x="2450.0" y="434.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">client_name</text>
+<text x="2537.8" y="435.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="2720.0" y="434.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="434.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชื่อหน่วยงานลูกค้า</text>
+<rect x="2431.0" y="442.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="458.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">title</text>
+<text x="2494.2" y="459.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="2720.0" y="458.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="458.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อ</text>
+<text x="2450.0" y="482.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">category</text>
+<text x="2516.0" y="483.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="2720.0" y="482.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="482.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หมวดหมู่</text>
+<rect x="2431.0" y="490.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="506.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">location</text>
+<text x="2720.0" y="506.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="506.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">สถานที่ติดตั้ง</text>
+<text x="2450.0" y="530.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">service_points</text>
+<text x="2720.0" y="530.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="530.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">จำนวนจุดบริการ</text>
+<rect x="2431.0" y="538.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="554.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">queue_mode</text>
+<text x="2720.0" y="554.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="554.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รูปแบบการเรียกคิว</text>
+<text x="2450.0" y="578.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">highlight</text>
+<text x="2720.0" y="578.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="578.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">จุดเด่นของงาน</text>
+<rect x="2431.0" y="586.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="602.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">description</text>
+<text x="2720.0" y="602.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="2850.0" y="602.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">คำอธิบาย</text>
+<text x="2450.0" y="626.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">results</text>
+<text x="2720.0" y="626.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="2850.0" y="626.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ผลลัพธ์ (รายการ)</text>
+<rect x="2431.0" y="634.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="650.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">tags</text>
+<text x="2720.0" y="650.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="2850.0" y="650.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">แท็ก (รายการ)</text>
+<text x="2450.0" y="674.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">fallback_image_url</text>
+<text x="2720.0" y="674.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="674.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ลิงก์รูปสำรองถ้าไม่มีรูปอัปโหลด</text>
+<rect x="2442.0" y="686.0" width="696.0" height="24.0" rx="5" fill="#FCE7F3" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="702.5" font-family="Roboto Mono" font-size="12" font-weight="600" fill="#DB2777" text-anchor="start">image</text>
+<text x="2720.0" y="702.5" font-family="Noto Sans Thai" font-size="11" font-weight="400" fill="#DB2777" text-anchor="start">media (ไม่มีคอลัมน์)</text>
+<text x="2850.0" y="702.5" font-family="Noto Sans Thai" font-size="11" font-weight="400" fill="#DB2777" text-anchor="start">รูปผลงาน → files_related_mph</text>
+<line x1="2444.0" y1="722.0" x2="3136.0" y2="722.0" stroke="#D5D8DC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="2450.0" y="737.0" font-family="Noto Sans Thai" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">คอลัมน์ระบบที่ Strapi เพิ่มให้</text>
+<rect x="2431.0" y="744.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="760.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">created_at</text>
+<text x="2720.0" y="760.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="2850.0" y="760.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่สร้าง</text>
+<rect x="2431.0" y="768.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="784.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">updated_at</text>
+<text x="2720.0" y="784.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="2850.0" y="784.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่แก้ไขล่าสุด</text>
+<rect x="2431.0" y="792.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="808.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">published_at</text>
+<text x="2720.0" y="808.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="2850.0" y="808.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาเผยแพร่ (ว่าง = ฉบับร่าง)</text>
+<rect x="2431.0" y="816.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="832.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">created_by_id</text>
+<rect x="2550.2" y="819.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="2561.1" y="831.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="2720.0" y="832.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2850.0" y="832.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่สร้าง → admin_users.id</text>
+<rect x="2431.0" y="840.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="856.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">updated_by_id</text>
+<rect x="2550.2" y="843.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="2561.1" y="855.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="2720.0" y="856.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2850.0" y="856.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่แก้ล่าสุด → admin_users.id</text>
+<rect x="2431.0" y="864.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="880.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">locale</text>
+<text x="2720.0" y="880.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="880.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสภาษา (ยังไม่ได้ใช้หลายภาษา)</text>
+</g>
+<g id="contact_pages">
+<rect x="3220.0" y="300.0" width="720.0" height="830.0" rx="10" fill="#FFFFFF" stroke="#D5D8DC" stroke-width="1"/>
+<rect x="3220.0" y="300.0" width="720.0" height="66.0" rx="10" fill="#ECF8F6" stroke="none" stroke-width="1"/>
+<rect x="3220.0" y="356.0" width="720.0" height="10.0" rx="0" fill="#ECF8F6" stroke="none" stroke-width="1"/>
+<rect x="3220.0" y="300.0" width="6.0" height="66.0" rx="0" fill="#0F766E" stroke="none" stroke-width="1"/>
+<line x1="3220.0" y1="366.0" x2="3940.0" y2="366.0" stroke="#D5D8DC" stroke-width="1"/>
+<text x="3240.0" y="328.0" font-family="Roboto Mono" font-size="18" font-weight="700" fill="#1F2328" text-anchor="start">contact_pages</text>
+<text x="3240.0" y="352.0" font-family="Noto Sans Thai" font-size="14" font-weight="600" fill="#0F766E" text-anchor="start">เนื้อหาหน้าติดต่อเรา (มีแถวเดียว)</text>
+<text x="3922.0" y="328.0" font-family="Noto Sans Thai" font-size="12" font-weight="600" fill="#5B636E" text-anchor="end">30 คอลัมน์</text>
+<text x="3240.0" y="386.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#1F2328" text-anchor="start">id</text>
+<rect x="3260.5" y="373.5" width="21.6" height="16.0" rx="4" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="3271.3" y="385.5" font-family="Inter" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="3510.0" y="386.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="3640.0" y="386.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขประจำแถว สร้างอัตโนมัติ</text>
+<rect x="3221.0" y="394.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="410.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">document_id</text>
+<text x="3510.0" y="410.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="410.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสเอกสารของ Strapi</text>
+<text x="3240.0" y="434.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">badge</text>
+<text x="3510.0" y="434.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="434.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ป้ายบนหัวหน้า (≤200)</text>
+<rect x="3221.0" y="442.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="458.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">heading_main</text>
+<text x="3510.0" y="458.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="458.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อหลัก (≤200)</text>
+<text x="3240.0" y="482.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">heading_highlight</text>
+<text x="3510.0" y="482.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="482.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อส่วนเน้นสี (≤200)</text>
+<rect x="3221.0" y="490.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="506.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">intro</text>
+<text x="3510.0" y="506.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="3640.0" y="506.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ข้อความแนะนำ</text>
+<text x="3240.0" y="530.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">channels_title</text>
+<text x="3510.0" y="530.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="530.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อช่องทางติดต่อ</text>
+<rect x="3221.0" y="538.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="554.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">phones_label</text>
+<text x="3510.0" y="554.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="554.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ป้ายเบอร์โทร</text>
+<text x="3240.0" y="578.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">phones</text>
+<text x="3510.0" y="578.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="3640.0" y="578.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รายการเบอร์โทร</text>
+<rect x="3221.0" y="586.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="602.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">emails_label</text>
+<text x="3510.0" y="602.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="602.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ป้ายอีเมล</text>
+<text x="3240.0" y="626.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">emails</text>
+<text x="3510.0" y="626.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="3640.0" y="626.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รายการอีเมล</text>
+<rect x="3221.0" y="634.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="650.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">office_hours_title</text>
+<text x="3510.0" y="650.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="650.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อเวลาทำการ</text>
+<text x="3240.0" y="674.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">office_hours</text>
+<text x="3510.0" y="674.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="3640.0" y="674.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เวลาทำการ</text>
+<rect x="3221.0" y="682.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="698.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">location_title</text>
+<text x="3510.0" y="698.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="698.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อที่ตั้ง</text>
+<text x="3240.0" y="722.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">location_subtitle</text>
+<text x="3510.0" y="722.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="722.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">คำอธิบายที่ตั้ง (≤300)</text>
+<rect x="3221.0" y="730.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="746.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">address</text>
+<text x="3510.0" y="746.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="3640.0" y="746.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ที่อยู่บริษัท</text>
+<text x="3240.0" y="770.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">map_url</text>
+<text x="3510.0" y="770.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="770.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ลิงก์แผนที่ (≤500)</text>
+<rect x="3221.0" y="778.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="794.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">directions_url</text>
+<text x="3510.0" y="794.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="794.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ลิงก์นำทาง (≤500)</text>
+<text x="3240.0" y="818.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">trust_badges</text>
+<text x="3510.0" y="818.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="3640.0" y="818.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ป้ายความน่าเชื่อถือ</text>
+<rect x="3221.0" y="826.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="842.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">form_title</text>
+<text x="3510.0" y="842.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="842.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อฟอร์ม</text>
+<text x="3240.0" y="866.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">form_subtitle</text>
+<text x="3510.0" y="866.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="3640.0" y="866.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">คำอธิบายฟอร์ม</text>
+<rect x="3221.0" y="874.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="890.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">topic_options</text>
+<text x="3510.0" y="890.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="3640.0" y="890.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ตัวเลือกหัวข้อในฟอร์ม</text>
+<text x="3240.0" y="914.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">seo_title</text>
+<text x="3510.0" y="914.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="914.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อสำหรับ Google (≤120)</text>
+<rect x="3221.0" y="922.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="938.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">seo_description</text>
+<text x="3510.0" y="938.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="3640.0" y="938.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">คำอธิบายสำหรับ Google (≤320)</text>
+<line x1="3234.0" y1="956.0" x2="3926.0" y2="956.0" stroke="#D5D8DC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="3240.0" y="971.0" font-family="Noto Sans Thai" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">คอลัมน์ระบบที่ Strapi เพิ่มให้</text>
+<rect x="3221.0" y="978.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="994.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">created_at</text>
+<text x="3510.0" y="994.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="3640.0" y="994.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่สร้าง</text>
+<rect x="3221.0" y="1002.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1018.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">updated_at</text>
+<text x="3510.0" y="1018.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="3640.0" y="1018.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่แก้ไขล่าสุด</text>
+<rect x="3221.0" y="1026.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1042.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">published_at</text>
+<text x="3510.0" y="1042.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="3640.0" y="1042.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาเผยแพร่ (ว่าง = ฉบับร่าง)</text>
+<rect x="3221.0" y="1050.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1066.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">created_by_id</text>
+<rect x="3340.2" y="1053.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="3351.1" y="1065.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="3510.0" y="1066.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="3640.0" y="1066.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่สร้าง → admin_users.id</text>
+<rect x="3221.0" y="1074.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1090.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">updated_by_id</text>
+<rect x="3340.2" y="1077.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="3351.1" y="1089.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="3510.0" y="1090.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="3640.0" y="1090.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่แก้ล่าสุด → admin_users.id</text>
+<rect x="3221.0" y="1098.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1114.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">locale</text>
+<text x="3510.0" y="1114.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="1114.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสภาษา (ยังไม่ได้ใช้หลายภาษา)</text>
+</g>
+<g id="inquiries">
+<rect x="850.0" y="1270.0" width="720.0" height="470.0" rx="10" fill="#FFFFFF" stroke="#D5D8DC" stroke-width="1"/>
+<rect x="850.0" y="1270.0" width="720.0" height="66.0" rx="10" fill="#ECF8F6" stroke="none" stroke-width="1"/>
+<rect x="850.0" y="1326.0" width="720.0" height="10.0" rx="0" fill="#ECF8F6" stroke="none" stroke-width="1"/>
+<rect x="850.0" y="1270.0" width="6.0" height="66.0" rx="0" fill="#0F766E" stroke="none" stroke-width="1"/>
+<line x1="850.0" y1="1336.0" x2="1570.0" y2="1336.0" stroke="#D5D8DC" stroke-width="1"/>
+<text x="870.0" y="1298.0" font-family="Roboto Mono" font-size="18" font-weight="700" fill="#1F2328" text-anchor="start">inquiries</text>
+<text x="870.0" y="1322.0" font-family="Noto Sans Thai" font-size="14" font-weight="600" fill="#0F766E" text-anchor="start">ข้อความติดต่อจากลูกค้า</text>
+<text x="1552.0" y="1298.0" font-family="Noto Sans Thai" font-size="12" font-weight="600" fill="#5B636E" text-anchor="end">15 คอลัมน์</text>
+<text x="870.0" y="1356.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#1F2328" text-anchor="start">id</text>
+<rect x="890.5" y="1343.5" width="21.6" height="16.0" rx="4" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="901.3" y="1355.5" font-family="Inter" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="1140.0" y="1356.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="1270.0" y="1356.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขประจำแถว สร้างอัตโนมัติ</text>
+<rect x="851.0" y="1364.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="870.0" y="1380.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">document_id</text>
+<text x="1140.0" y="1380.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="1380.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสเอกสารของ Strapi</text>
+<text x="870.0" y="1404.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">name</text>
+<text x="907.0" y="1405.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="1140.0" y="1404.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="1404.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชื่อผู้ติดต่อ</text>
+<rect x="851.0" y="1412.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="870.0" y="1428.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">email</text>
+<text x="914.2" y="1429.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="1140.0" y="1428.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="1428.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">อีเมลผู้ติดต่อ</text>
+<text x="870.0" y="1452.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">phone</text>
+<text x="1140.0" y="1452.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="1452.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เบอร์โทร</text>
+<rect x="851.0" y="1460.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="870.0" y="1476.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">project_summary</text>
+<text x="1140.0" y="1476.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="1270.0" y="1476.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">สรุปโครงการ</text>
+<text x="870.0" y="1500.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">blueprint_spec</text>
+<text x="1140.0" y="1500.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="1270.0" y="1500.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รายละเอียดความต้องการ</text>
+<rect x="851.0" y="1508.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="870.0" y="1524.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">follow_up_status</text>
+<text x="1140.0" y="1524.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="1524.5" font-family="Noto Sans Thai" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">สถานะ: pending/in_progress/contacted/closed</text>
+<text x="870.0" y="1548.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">admin_note</text>
+<text x="1140.0" y="1548.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="1270.0" y="1548.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">บันทึกของแอดมิน</text>
+<line x1="864.0" y1="1566.0" x2="1556.0" y2="1566.0" stroke="#D5D8DC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="870.0" y="1581.0" font-family="Noto Sans Thai" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">คอลัมน์ระบบที่ Strapi เพิ่มให้</text>
+<rect x="851.0" y="1588.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="870.0" y="1604.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">created_at</text>
+<text x="1140.0" y="1604.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="1270.0" y="1604.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่สร้าง</text>
+<rect x="851.0" y="1612.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="870.0" y="1628.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">updated_at</text>
+<text x="1140.0" y="1628.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="1270.0" y="1628.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่แก้ไขล่าสุด</text>
+<rect x="851.0" y="1636.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="870.0" y="1652.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">published_at</text>
+<text x="1140.0" y="1652.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="1270.0" y="1652.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาเผยแพร่ (ว่าง = ฉบับร่าง)</text>
+<rect x="851.0" y="1660.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="870.0" y="1676.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">created_by_id</text>
+<rect x="970.2" y="1663.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="981.0" y="1675.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="1140.0" y="1676.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="1270.0" y="1676.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่สร้าง → admin_users.id</text>
+<rect x="851.0" y="1684.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="870.0" y="1700.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">updated_by_id</text>
+<rect x="970.2" y="1687.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="981.0" y="1699.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="1140.0" y="1700.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="1270.0" y="1700.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่แก้ล่าสุด → admin_users.id</text>
+<rect x="851.0" y="1708.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="870.0" y="1724.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">locale</text>
+<text x="1140.0" y="1724.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="1270.0" y="1724.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสภาษา (ยังไม่ได้ใช้หลายภาษา)</text>
+</g>
+<g id="capabilities">
+<rect x="1640.0" y="1270.0" width="720.0" height="470.0" rx="10" fill="#FFFFFF" stroke="#D5D8DC" stroke-width="1"/>
+<rect x="1640.0" y="1270.0" width="720.0" height="66.0" rx="10" fill="#ECF8F6" stroke="none" stroke-width="1"/>
+<rect x="1640.0" y="1326.0" width="720.0" height="10.0" rx="0" fill="#ECF8F6" stroke="none" stroke-width="1"/>
+<rect x="1640.0" y="1270.0" width="6.0" height="66.0" rx="0" fill="#0F766E" stroke="none" stroke-width="1"/>
+<line x1="1640.0" y1="1336.0" x2="2360.0" y2="1336.0" stroke="#D5D8DC" stroke-width="1"/>
+<text x="1660.0" y="1298.0" font-family="Roboto Mono" font-size="18" font-weight="700" fill="#1F2328" text-anchor="start">capabilities</text>
+<text x="1660.0" y="1322.0" font-family="Noto Sans Thai" font-size="14" font-weight="600" fill="#0F766E" text-anchor="start">โมดูลความสามารถของระบบ</text>
+<text x="2342.0" y="1298.0" font-family="Noto Sans Thai" font-size="12" font-weight="600" fill="#5B636E" text-anchor="end">15 คอลัมน์</text>
+<text x="1660.0" y="1356.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#1F2328" text-anchor="start">id</text>
+<rect x="1680.5" y="1343.5" width="21.6" height="16.0" rx="4" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="1691.3" y="1355.5" font-family="Inter" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="1930.0" y="1356.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2060.0" y="1356.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขประจำแถว สร้างอัตโนมัติ</text>
+<rect x="1641.0" y="1364.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="1380.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">document_id</text>
+<text x="1930.0" y="1380.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="1380.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสเอกสารของ Strapi</text>
+<text x="1660.0" y="1404.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">code</text>
+<text x="1697.0" y="1405.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="1930.0" y="1404.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="1404.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสโมดูล</text>
+<rect x="1641.0" y="1412.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="1428.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">title</text>
+<text x="1704.2" y="1429.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="1930.0" y="1428.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="1428.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อ</text>
+<text x="1660.0" y="1452.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">description</text>
+<text x="1930.0" y="1452.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="2060.0" y="1452.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">คำอธิบาย</text>
+<rect x="1641.0" y="1460.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="1476.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">tags</text>
+<text x="1930.0" y="1476.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="2060.0" y="1476.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">แท็ก (รายการ)</text>
+<text x="1660.0" y="1500.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">arch_layer</text>
+<text x="1930.0" y="1500.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="1500.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชั้นสถาปัตยกรรม</text>
+<rect x="1641.0" y="1508.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="1524.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">icon</text>
+<text x="1930.0" y="1524.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="1524.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชื่อไอคอน</text>
+<text x="1660.0" y="1548.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">is_highlighted</text>
+<text x="1930.0" y="1548.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">boolean</text>
+<text x="2060.0" y="1548.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">แสดงแบบเด่นหรือไม่</text>
+<line x1="1654.0" y1="1566.0" x2="2346.0" y2="1566.0" stroke="#D5D8DC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="1660.0" y="1581.0" font-family="Noto Sans Thai" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">คอลัมน์ระบบที่ Strapi เพิ่มให้</text>
+<rect x="1641.0" y="1588.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="1604.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">created_at</text>
+<text x="1930.0" y="1604.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="2060.0" y="1604.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่สร้าง</text>
+<rect x="1641.0" y="1612.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="1628.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">updated_at</text>
+<text x="1930.0" y="1628.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="2060.0" y="1628.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่แก้ไขล่าสุด</text>
+<rect x="1641.0" y="1636.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="1652.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">published_at</text>
+<text x="1930.0" y="1652.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="2060.0" y="1652.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาเผยแพร่ (ว่าง = ฉบับร่าง)</text>
+<rect x="1641.0" y="1660.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="1676.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">created_by_id</text>
+<rect x="1760.2" y="1663.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="1771.0" y="1675.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="1930.0" y="1676.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2060.0" y="1676.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่สร้าง → admin_users.id</text>
+<rect x="1641.0" y="1684.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="1700.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">updated_by_id</text>
+<rect x="1760.2" y="1687.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="1771.0" y="1699.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="1930.0" y="1700.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2060.0" y="1700.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่แก้ล่าสุด → admin_users.id</text>
+<rect x="1641.0" y="1708.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="1660.0" y="1724.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">locale</text>
+<text x="1930.0" y="1724.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2060.0" y="1724.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสภาษา (ยังไม่ได้ใช้หลายภาษา)</text>
+</g>
+<g id="cases">
+<rect x="2430.0" y="1270.0" width="720.0" height="494.0" rx="10" fill="#FFFFFF" stroke="#D5D8DC" stroke-width="1"/>
+<rect x="2430.0" y="1270.0" width="720.0" height="66.0" rx="10" fill="#ECF8F6" stroke="none" stroke-width="1"/>
+<rect x="2430.0" y="1326.0" width="720.0" height="10.0" rx="0" fill="#ECF8F6" stroke="none" stroke-width="1"/>
+<rect x="2430.0" y="1270.0" width="6.0" height="66.0" rx="0" fill="#0F766E" stroke="none" stroke-width="1"/>
+<line x1="2430.0" y1="1336.0" x2="3150.0" y2="1336.0" stroke="#D5D8DC" stroke-width="1"/>
+<text x="2450.0" y="1298.0" font-family="Roboto Mono" font-size="18" font-weight="700" fill="#1F2328" text-anchor="start">cases</text>
+<text x="2450.0" y="1322.0" font-family="Noto Sans Thai" font-size="14" font-weight="600" fill="#0F766E" text-anchor="start">กรณีศึกษา (Case Study)</text>
+<text x="3132.0" y="1298.0" font-family="Noto Sans Thai" font-size="12" font-weight="600" fill="#5B636E" text-anchor="end">16 คอลัมน์</text>
+<text x="2450.0" y="1356.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#1F2328" text-anchor="start">id</text>
+<rect x="2470.5" y="1343.5" width="21.6" height="16.0" rx="4" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="2481.3" y="1355.5" font-family="Inter" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="2720.0" y="1356.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2850.0" y="1356.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขประจำแถว สร้างอัตโนมัติ</text>
+<rect x="2431.0" y="1364.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="1380.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">document_id</text>
+<text x="2720.0" y="1380.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="1380.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสเอกสารของ Strapi</text>
+<text x="2450.0" y="1404.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">case_number</text>
+<text x="2537.8" y="1405.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="2720.0" y="1404.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="1404.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขเคส</text>
+<rect x="2431.0" y="1412.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="1428.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">sector</text>
+<text x="2720.0" y="1428.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="1428.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ภาคธุรกิจ</text>
+<text x="2450.0" y="1452.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">title</text>
+<text x="2494.2" y="1453.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="2720.0" y="1452.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="1452.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">หัวข้อ</text>
+<rect x="2431.0" y="1460.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="1476.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">description</text>
+<text x="2720.0" y="1476.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="2850.0" y="1476.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">คำอธิบาย</text>
+<text x="2450.0" y="1500.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">metric</text>
+<text x="2720.0" y="1500.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="1500.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ตัวเลขผลลัพธ์</text>
+<rect x="2431.0" y="1508.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="1524.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">metric_label</text>
+<text x="2720.0" y="1524.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="1524.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ป้ายตัวเลข</text>
+<text x="2450.0" y="1548.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">year</text>
+<text x="2720.0" y="1548.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="1548.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ปี</text>
+<rect x="2431.0" y="1556.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="1572.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">is_cta</text>
+<text x="2720.0" y="1572.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">boolean</text>
+<text x="2850.0" y="1572.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เป็นการ์ดชวนติดต่อหรือไม่</text>
+<line x1="2444.0" y1="1590.0" x2="3136.0" y2="1590.0" stroke="#D5D8DC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="2450.0" y="1605.0" font-family="Noto Sans Thai" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">คอลัมน์ระบบที่ Strapi เพิ่มให้</text>
+<rect x="2431.0" y="1612.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="1628.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">created_at</text>
+<text x="2720.0" y="1628.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="2850.0" y="1628.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่สร้าง</text>
+<rect x="2431.0" y="1636.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="1652.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">updated_at</text>
+<text x="2720.0" y="1652.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="2850.0" y="1652.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่แก้ไขล่าสุด</text>
+<rect x="2431.0" y="1660.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="1676.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">published_at</text>
+<text x="2720.0" y="1676.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="2850.0" y="1676.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาเผยแพร่ (ว่าง = ฉบับร่าง)</text>
+<rect x="2431.0" y="1684.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="1700.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">created_by_id</text>
+<rect x="2550.2" y="1687.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="2561.1" y="1699.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="2720.0" y="1700.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2850.0" y="1700.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่สร้าง → admin_users.id</text>
+<rect x="2431.0" y="1708.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="1724.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">updated_by_id</text>
+<rect x="2550.2" y="1711.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="2561.1" y="1723.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="2720.0" y="1724.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="2850.0" y="1724.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่แก้ล่าสุด → admin_users.id</text>
+<rect x="2431.0" y="1732.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="2450.0" y="1748.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">locale</text>
+<text x="2720.0" y="1748.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="2850.0" y="1748.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสภาษา (ยังไม่ได้ใช้หลายภาษา)</text>
+</g>
+<g id="activity_logs">
+<rect x="3220.0" y="1270.0" width="720.0" height="518.0" rx="10" fill="#FFFFFF" stroke="#D5D8DC" stroke-width="1"/>
+<rect x="3220.0" y="1270.0" width="720.0" height="66.0" rx="10" fill="#ECF8F6" stroke="none" stroke-width="1"/>
+<rect x="3220.0" y="1326.0" width="720.0" height="10.0" rx="0" fill="#ECF8F6" stroke="none" stroke-width="1"/>
+<rect x="3220.0" y="1270.0" width="6.0" height="66.0" rx="0" fill="#0F766E" stroke="none" stroke-width="1"/>
+<line x1="3220.0" y1="1336.0" x2="3940.0" y2="1336.0" stroke="#D5D8DC" stroke-width="1"/>
+<text x="3240.0" y="1298.0" font-family="Roboto Mono" font-size="18" font-weight="700" fill="#1F2328" text-anchor="start">activity_logs</text>
+<text x="3240.0" y="1322.0" font-family="Noto Sans Thai" font-size="14" font-weight="600" fill="#0F766E" text-anchor="start">ประวัติการใช้งานระบบ (บันทึกอย่างเดียว)</text>
+<text x="3922.0" y="1298.0" font-family="Noto Sans Thai" font-size="12" font-weight="600" fill="#5B636E" text-anchor="end">17 คอลัมน์</text>
+<text x="3922.0" y="1322.0" font-family="Noto Sans Thai" font-size="11" font-weight="600" fill="#DB2777" text-anchor="end">ยังไม่อยู่ในไฟล์ dump · ประกอบจาก schema.json</text>
+<text x="3240.0" y="1356.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#1F2328" text-anchor="start">id</text>
+<rect x="3260.5" y="1343.5" width="21.6" height="16.0" rx="4" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="3271.3" y="1355.5" font-family="Inter" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="3510.0" y="1356.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="3640.0" y="1356.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขประจำแถว สร้างอัตโนมัติ</text>
+<rect x="3221.0" y="1364.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1380.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">document_id</text>
+<text x="3510.0" y="1380.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="1380.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสเอกสารของ Strapi</text>
+<text x="3240.0" y="1404.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">action</text>
+<text x="3291.5" y="1405.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="3510.0" y="1404.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="1404.5" font-family="Noto Sans Thai" font-size="10.0" font-weight="400" fill="#5B636E" text-anchor="start">การกระทำ: create/update/delete/login/logout/publish</text>
+<rect x="3221.0" y="1412.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1428.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">entity_type</text>
+<text x="3510.0" y="1428.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="1428.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ประเภทข้อมูลที่ถูกกระทำ</text>
+<text x="3240.0" y="1452.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">entity_id</text>
+<text x="3510.0" y="1452.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="1452.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสข้อมูลนั้น (ค่าธรรมดา ไม่ใช่ FK)</text>
+<rect x="3221.0" y="1460.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1476.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">entity_title</text>
+<text x="3510.0" y="1476.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="1476.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชื่อข้อมูลนั้น</text>
+<text x="3240.0" y="1500.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">user_id</text>
+<text x="3510.0" y="1500.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="1500.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสผู้ใช้ (ค่าธรรมดา ไม่ใช่ FK)</text>
+<rect x="3221.0" y="1508.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1524.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">user_email</text>
+<text x="3510.0" y="1524.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="1524.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">อีเมลผู้ใช้</text>
+<text x="3240.0" y="1548.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">changes</text>
+<text x="3510.0" y="1548.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="3640.0" y="1548.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ค่าก่อน/หลังแก้ไข</text>
+<rect x="3221.0" y="1556.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1572.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">ip_address</text>
+<text x="3510.0" y="1572.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="1572.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">IP ของผู้ใช้</text>
+<text x="3240.0" y="1596.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">status</text>
+<text x="3291.5" y="1597.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="3510.0" y="1596.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="1596.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ผลลัพธ์: success/failed</text>
+<line x1="3234.0" y1="1614.0" x2="3926.0" y2="1614.0" stroke="#D5D8DC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="3240.0" y="1629.0" font-family="Noto Sans Thai" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">คอลัมน์ระบบที่ Strapi เพิ่มให้</text>
+<rect x="3221.0" y="1636.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1652.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">created_at</text>
+<text x="3510.0" y="1652.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="3640.0" y="1652.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่สร้าง</text>
+<rect x="3221.0" y="1660.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1676.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">updated_at</text>
+<text x="3510.0" y="1676.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="3640.0" y="1676.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่แก้ไขล่าสุด</text>
+<rect x="3221.0" y="1684.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1700.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">published_at</text>
+<text x="3510.0" y="1700.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="3640.0" y="1700.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาเผยแพร่ (ว่าง = ฉบับร่าง)</text>
+<rect x="3221.0" y="1708.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1724.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">created_by_id</text>
+<rect x="3340.2" y="1711.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="3351.1" y="1723.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="3510.0" y="1724.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="3640.0" y="1724.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่สร้าง → admin_users.id</text>
+<rect x="3221.0" y="1732.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1748.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">updated_by_id</text>
+<rect x="3340.2" y="1735.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="3351.1" y="1747.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="3510.0" y="1748.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="3640.0" y="1748.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่แก้ล่าสุด → admin_users.id</text>
+<rect x="3221.0" y="1756.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="3240.0" y="1772.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">locale</text>
+<text x="3510.0" y="1772.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="3640.0" y="1772.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสภาษา (ยังไม่ได้ใช้หลายภาษา)</text>
+</g>
+<g id="admin_users">
+<rect x="60.0" y="1080.0" width="720.0" height="590.0" rx="10" fill="#FFFFFF" stroke="#D5D8DC" stroke-width="1"/>
+<rect x="60.0" y="1080.0" width="720.0" height="66.0" rx="10" fill="#EEF0FF" stroke="none" stroke-width="1"/>
+<rect x="60.0" y="1136.0" width="720.0" height="10.0" rx="0" fill="#EEF0FF" stroke="none" stroke-width="1"/>
+<rect x="60.0" y="1080.0" width="6.0" height="66.0" rx="0" fill="#4338CA" stroke="none" stroke-width="1"/>
+<line x1="60.0" y1="1146.0" x2="780.0" y2="1146.0" stroke="#D5D8DC" stroke-width="1"/>
+<text x="80.0" y="1108.0" font-family="Roboto Mono" font-size="18" font-weight="700" fill="#1F2328" text-anchor="start">admin_users</text>
+<text x="80.0" y="1132.0" font-family="Noto Sans Thai" font-size="14" font-weight="600" fill="#4338CA" text-anchor="start">ผู้ดูแลระบบ (บัญชีแอดมิน Strapi)</text>
+<text x="762.0" y="1108.0" font-family="Noto Sans Thai" font-size="12" font-weight="600" fill="#5B636E" text-anchor="end">19 คอลัมน์</text>
+<text x="80.0" y="1166.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#1F2328" text-anchor="start">id</text>
+<rect x="100.5" y="1153.5" width="21.6" height="16.0" rx="4" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="111.3" y="1165.5" font-family="Inter" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="350.0" y="1166.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="480.0" y="1166.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขประจำแถว สร้างอัตโนมัติ</text>
+<rect x="61.0" y="1174.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="80.0" y="1190.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">document_id</text>
+<text x="350.0" y="1190.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="480.0" y="1190.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสเอกสารของ Strapi</text>
+<text x="80.0" y="1214.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">firstname</text>
+<text x="350.0" y="1214.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="480.0" y="1214.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชื่อ</text>
+<rect x="61.0" y="1222.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="80.0" y="1238.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">lastname</text>
+<text x="350.0" y="1238.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="480.0" y="1238.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">นามสกุล</text>
+<text x="80.0" y="1262.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">username</text>
+<text x="350.0" y="1262.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="480.0" y="1262.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชื่อผู้ใช้</text>
+<rect x="61.0" y="1270.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="80.0" y="1286.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">email</text>
+<rect x="122.2" y="1273.5" width="21.6" height="16.0" rx="4" fill="#EDE9FE" stroke="none" stroke-width="1"/>
+<text x="133.1" y="1285.5" font-family="Inter" font-size="10" font-weight="700" fill="#6D28D9" text-anchor="middle">UQ</text>
+<text x="149.8" y="1287.5" font-family="Inter" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="350.0" y="1286.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="480.0" y="1286.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">อีเมลเข้าระบบ (ห้ามซ้ำ)</text>
+<text x="80.0" y="1310.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">password</text>
+<text x="350.0" y="1310.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="480.0" y="1310.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสผ่านที่เข้ารหัสแล้ว</text>
+<rect x="61.0" y="1318.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="80.0" y="1334.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">reset_password_token</text>
+<text x="350.0" y="1334.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="480.0" y="1334.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">โทเคนรีเซ็ตรหัสผ่าน</text>
+<text x="80.0" y="1358.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">reset_password_token_expires_at</text>
+<text x="350.0" y="1358.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="480.0" y="1358.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เวลาหมดอายุโทเคนรีเซ็ต</text>
+<rect x="61.0" y="1366.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="80.0" y="1382.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">registration_token</text>
+<text x="350.0" y="1382.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="480.0" y="1382.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">โทเคนลงทะเบียน</text>
+<text x="80.0" y="1406.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">is_active</text>
+<text x="350.0" y="1406.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">boolean</text>
+<text x="480.0" y="1406.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">บัญชีเปิดใช้งานหรือไม่</text>
+<rect x="61.0" y="1414.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="80.0" y="1430.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">blocked</text>
+<text x="350.0" y="1430.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">boolean</text>
+<text x="480.0" y="1430.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ถูกระงับหรือไม่</text>
+<text x="80.0" y="1454.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">prefered_language</text>
+<text x="350.0" y="1454.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="480.0" y="1454.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ภาษาที่ใช้ในหน้าแอดมิน</text>
+<rect x="72.0" y="1463.0" width="696.0" height="22.0" rx="5" fill="#DCFCE7" stroke="#15803D" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="80.0" y="1478.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#15803D" text-anchor="start">status</text>
+<rect x="131.5" y="1465.5" width="116.8" height="16.0" rx="4" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="189.9" y="1477.5" font-family="Inter" font-size="10" font-weight="700" fill="#15803D" text-anchor="middle">ใหม่ · เสนอเพิ่ม</text>
+<text x="350.0" y="1478.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#15803D" text-anchor="start">varchar(255)</text>
+<text x="480.0" y="1478.5" font-family="Noto Sans Thai" font-size="10.5" font-weight="600" fill="#15803D" text-anchor="start">สถานะบัญชี: active ใช้งาน / inactive ปิดใช้งาน</text>
+<line x1="74.0" y1="1496.0" x2="766.0" y2="1496.0" stroke="#D5D8DC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="80.0" y="1511.0" font-family="Noto Sans Thai" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">คอลัมน์ระบบที่ Strapi เพิ่มให้</text>
+<rect x="61.0" y="1518.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="80.0" y="1534.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">created_at</text>
+<text x="350.0" y="1534.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="480.0" y="1534.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่สร้าง</text>
+<rect x="61.0" y="1542.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="80.0" y="1558.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">updated_at</text>
+<text x="350.0" y="1558.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="480.0" y="1558.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่แก้ไขล่าสุด</text>
+<rect x="61.0" y="1566.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="80.0" y="1582.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">published_at</text>
+<text x="350.0" y="1582.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="480.0" y="1582.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาเผยแพร่ (ว่าง = ฉบับร่าง)</text>
+<rect x="61.0" y="1590.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="80.0" y="1606.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">created_by_id</text>
+<rect x="180.2" y="1593.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="191.1" y="1605.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="350.0" y="1606.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="480.0" y="1606.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่สร้าง → admin_users.id (ตัวเอง)</text>
+<rect x="61.0" y="1614.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="80.0" y="1630.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">updated_by_id</text>
+<rect x="180.2" y="1617.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="191.1" y="1629.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="350.0" y="1630.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="480.0" y="1630.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่แก้ → admin_users.id (ตัวเอง)</text>
+<rect x="61.0" y="1638.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="80.0" y="1654.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">locale</text>
+<text x="350.0" y="1654.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="480.0" y="1654.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสภาษา (ยังไม่ได้ใช้หลายภาษา)</text>
+</g>
+<g id="files_related_mph">
+<rect x="4010.0" y="300.0" width="720.0" height="228.0" rx="10" fill="#FFFFFF" stroke="#D5D8DC" stroke-width="1"/>
+<rect x="4010.0" y="300.0" width="720.0" height="66.0" rx="10" fill="#F3F4F6" stroke="none" stroke-width="1"/>
+<rect x="4010.0" y="356.0" width="720.0" height="10.0" rx="0" fill="#F3F4F6" stroke="none" stroke-width="1"/>
+<rect x="4010.0" y="300.0" width="6.0" height="66.0" rx="0" fill="#6B7280" stroke="none" stroke-width="1"/>
+<line x1="4010.0" y1="366.0" x2="4730.0" y2="366.0" stroke="#D5D8DC" stroke-width="1"/>
+<text x="4030.0" y="328.0" font-family="Roboto Mono" font-size="18" font-weight="700" fill="#1F2328" text-anchor="start">files_related_mph</text>
+<text x="4030.0" y="352.0" font-family="Noto Sans Thai" font-size="14" font-weight="600" fill="#6B7280" text-anchor="start">ตารางกลาง: รูปไหนเป็นของแถวไหน</text>
+<text x="4712.0" y="328.0" font-family="Noto Sans Thai" font-size="12" font-weight="600" fill="#5B636E" text-anchor="end">6 คอลัมน์</text>
+<text x="4030.0" y="386.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#1F2328" text-anchor="start">id</text>
+<rect x="4050.5" y="373.5" width="21.6" height="16.0" rx="4" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="4061.3" y="385.5" font-family="Inter" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="4300.0" y="386.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="4430.0" y="386.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขประจำแถว</text>
+<rect x="4011.0" y="394.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="410.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">file_id</text>
+<rect x="4086.8" y="397.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="4097.6" y="409.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="4300.0" y="410.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="4430.0" y="410.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">ไฟล์ไหน → files.id</text>
+<text x="4030.0" y="434.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">related_id</text>
+<rect x="4108.5" y="421.5" width="69.2" height="16.0" rx="4" fill="#FCE7F3" stroke="none" stroke-width="1"/>
+<text x="4143.1" y="433.5" font-family="Inter" font-size="10" font-weight="700" fill="#DB2777" text-anchor="middle">ไม่ใช่ FK</text>
+<text x="4300.0" y="434.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="4430.0" y="434.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">id ของแถวเนื้อหาที่ใช้รูป</text>
+<rect x="4011.0" y="442.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="458.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">related_type</text>
+<rect x="4123.0" y="445.5" width="69.2" height="16.0" rx="4" fill="#FCE7F3" stroke="none" stroke-width="1"/>
+<text x="4157.6" y="457.5" font-family="Inter" font-size="10" font-weight="700" fill="#DB2777" text-anchor="middle">ไม่ใช่ FK</text>
+<text x="4300.0" y="458.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="4430.0" y="458.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ตารางเนื้อหานั้น เช่น api::product.product</text>
+<text x="4030.0" y="482.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">field</text>
+<text x="4300.0" y="482.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="4430.0" y="482.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ช่องไหน เช่น image, coverImage</text>
+<rect x="4011.0" y="490.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="506.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">order</text>
+<text x="4300.0" y="506.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">double</text>
+<text x="4430.0" y="506.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ลำดับรูป</text>
+</g>
+<g id="files">
+<rect x="4010.0" y="1270.0" width="720.0" height="686.0" rx="10" fill="#FFFFFF" stroke="#D5D8DC" stroke-width="1"/>
+<rect x="4010.0" y="1270.0" width="720.0" height="66.0" rx="10" fill="#F3F4F6" stroke="none" stroke-width="1"/>
+<rect x="4010.0" y="1326.0" width="720.0" height="10.0" rx="0" fill="#F3F4F6" stroke="none" stroke-width="1"/>
+<rect x="4010.0" y="1270.0" width="6.0" height="66.0" rx="0" fill="#6B7280" stroke="none" stroke-width="1"/>
+<line x1="4010.0" y1="1336.0" x2="4730.0" y2="1336.0" stroke="#D5D8DC" stroke-width="1"/>
+<text x="4030.0" y="1298.0" font-family="Roboto Mono" font-size="18" font-weight="700" fill="#1F2328" text-anchor="start">files</text>
+<text x="4030.0" y="1322.0" font-family="Noto Sans Thai" font-size="14" font-weight="600" fill="#6B7280" text-anchor="start">ไฟล์ที่อัปโหลด (ระบบ Strapi)</text>
+<text x="4712.0" y="1298.0" font-family="Noto Sans Thai" font-size="12" font-weight="600" fill="#5B636E" text-anchor="end">24 คอลัมน์</text>
+<text x="4030.0" y="1356.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#1F2328" text-anchor="start">id</text>
+<rect x="4050.5" y="1343.5" width="21.6" height="16.0" rx="4" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="4061.3" y="1355.5" font-family="Inter" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="4300.0" y="1356.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="4430.0" y="1356.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">เลขประจำแถว สร้างอัตโนมัติ</text>
+<rect x="4011.0" y="1364.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1380.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">document_id</text>
+<text x="4300.0" y="1380.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="4430.0" y="1380.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสเอกสารของ Strapi</text>
+<text x="4030.0" y="1404.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">name</text>
+<text x="4300.0" y="1404.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="4430.0" y="1404.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชื่อไฟล์</text>
+<rect x="4011.0" y="1412.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1428.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">alternative_text</text>
+<text x="4300.0" y="1428.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="4430.0" y="1428.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ข้อความแทนรูป (alt)</text>
+<text x="4030.0" y="1452.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">caption</text>
+<text x="4300.0" y="1452.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="4430.0" y="1452.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">คำบรรยายใต้รูป</text>
+<rect x="4011.0" y="1460.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1476.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">focal_point</text>
+<text x="4300.0" y="1476.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="4430.0" y="1476.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">จุดโฟกัสของรูป</text>
+<text x="4030.0" y="1500.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">width</text>
+<text x="4300.0" y="1500.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="4430.0" y="1500.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ความกว้าง (px)</text>
+<rect x="4011.0" y="1508.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1524.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">height</text>
+<text x="4300.0" y="1524.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="4430.0" y="1524.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ความสูง (px)</text>
+<text x="4030.0" y="1548.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">formats</text>
+<text x="4300.0" y="1548.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="4430.0" y="1548.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รูปขนาดย่อที่สร้างไว้</text>
+<rect x="4011.0" y="1556.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1572.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">hash</text>
+<text x="4300.0" y="1572.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="4430.0" y="1572.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชื่อไฟล์ที่ระบบสุ่ม</text>
+<text x="4030.0" y="1596.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">ext</text>
+<text x="4300.0" y="1596.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="4430.0" y="1596.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">นามสกุลไฟล์</text>
+<rect x="4011.0" y="1604.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1620.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">mime</text>
+<text x="4300.0" y="1620.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="4430.0" y="1620.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ชนิดไฟล์ เช่น image/png</text>
+<text x="4030.0" y="1644.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">size</text>
+<text x="4300.0" y="1644.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">numeric(10,2)</text>
+<text x="4430.0" y="1644.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ขนาดไฟล์ (KB)</text>
+<rect x="4011.0" y="1652.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1668.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">url</text>
+<text x="4300.0" y="1668.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="4430.0" y="1668.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ลิงก์ไฟล์</text>
+<text x="4030.0" y="1692.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">preview_url</text>
+<text x="4300.0" y="1692.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">text</text>
+<text x="4430.0" y="1692.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ลิงก์ภาพตัวอย่าง</text>
+<rect x="4011.0" y="1700.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1716.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">provider</text>
+<text x="4300.0" y="1716.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="4430.0" y="1716.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ที่เก็บไฟล์ เช่น local</text>
+<text x="4030.0" y="1740.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">provider_metadata</text>
+<text x="4300.0" y="1740.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">jsonb</text>
+<text x="4430.0" y="1740.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">ข้อมูลเพิ่มของที่เก็บไฟล์</text>
+<rect x="4011.0" y="1748.0" width="718.0" height="24.0" rx="0" fill="#FAFAFA" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1764.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">folder_path</text>
+<text x="4300.0" y="1764.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="4430.0" y="1764.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">โฟลเดอร์ในคลังสื่อ</text>
+<line x1="4024.0" y1="1782.0" x2="4716.0" y2="1782.0" stroke="#D5D8DC" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="4030.0" y="1797.0" font-family="Noto Sans Thai" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">คอลัมน์ระบบที่ Strapi เพิ่มให้</text>
+<rect x="4011.0" y="1804.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1820.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">created_at</text>
+<text x="4300.0" y="1820.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="4430.0" y="1820.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่สร้าง</text>
+<rect x="4011.0" y="1828.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1844.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">updated_at</text>
+<text x="4300.0" y="1844.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="4430.0" y="1844.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาที่แก้ไขล่าสุด</text>
+<rect x="4011.0" y="1852.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1868.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">published_at</text>
+<text x="4300.0" y="1868.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">timestamp</text>
+<text x="4430.0" y="1868.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">วันเวลาเผยแพร่ (ว่าง = ฉบับร่าง)</text>
+<rect x="4011.0" y="1876.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1892.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">created_by_id</text>
+<rect x="4130.2" y="1879.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="4141.1" y="1891.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="4300.0" y="1892.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="4430.0" y="1892.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่สร้าง → admin_users.id</text>
+<rect x="4011.0" y="1900.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1916.5" font-family="Roboto Mono" font-size="12" font-weight="700" fill="#4338CA" text-anchor="start">updated_by_id</text>
+<rect x="4130.2" y="1903.5" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="4141.1" y="1915.5" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="4300.0" y="1916.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">integer</text>
+<text x="4430.0" y="1916.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#4338CA" text-anchor="start">แอดมินที่แก้ล่าสุด → admin_users.id</text>
+<rect x="4011.0" y="1924.0" width="718.0" height="24.0" rx="0" fill="#F6F7F9" stroke="none" stroke-width="1"/>
+<text x="4030.0" y="1940.5" font-family="Roboto Mono" font-size="12" font-weight="400" fill="#1F2328" text-anchor="start">locale</text>
+<text x="4300.0" y="1940.5" font-family="Roboto Mono" font-size="11.5" font-weight="400" fill="#5B636E" text-anchor="start">varchar(255)</text>
+<text x="4430.0" y="1940.5" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#5B636E" text-anchor="start">รหัสภาษา (ยังไม่ได้ใช้หลายภาษา)</text>
+</g>
+<polygon points="781.0,1162.0 797.0,1153.2 797.0,1170.8" fill="#4338CA" stroke="#4338CA" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="1580.0" cy="912.0" r="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/>
+<circle cx="2370.0" cy="936.0" r="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/>
+<circle cx="3160.0" cy="840.0" r="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/>
+<circle cx="3950.0" cy="1074.0" r="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/>
+<circle cx="1580.0" cy="1684.0" r="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/>
+<circle cx="2370.0" cy="1684.0" r="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/>
+<circle cx="3160.0" cy="1708.0" r="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/>
+<circle cx="3950.0" cy="1732.0" r="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/>
+<circle cx="4740.0" cy="1900.0" r="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/>
+<circle cx="4010.0" cy="406.0" r="5" fill="#FFFFFF" stroke="#6B7280" stroke-width="2.5"/>
+<polygon points="4009.0,1352.0 3994.0,1343.8 3994.0,1360.2" fill="#6B7280" stroke="#6B7280" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="4730.0" cy="430.0" r="5" fill="#FFFFFF" stroke="#DB2777" stroke-width="2.5"/>
+<polygon points="1270.0,299.0 1262.3,285.0 1277.7,285.0" fill="#FFFFFF" stroke="#DB2777" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="2060.0,299.0 2052.3,285.0 2067.7,285.0" fill="#FFFFFF" stroke="#DB2777" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="2850.0,299.0 2842.3,285.0 2857.7,285.0" fill="#FFFFFF" stroke="#DB2777" stroke-width="2" stroke-linejoin="round"/>
+<rect x="60.0" y="290.0" width="720.0" height="470.0" rx="10" fill="#FFFFFF" stroke="#D5D8DC" stroke-width="1"/>
+<text x="80.0" y="322.0" font-family="Noto Sans Thai" font-size="16" font-weight="700" fill="#1F2328" text-anchor="start">วิธีอ่านแผนภาพ</text>
+<rect x="80.0" y="342.0" width="21.6" height="16.0" rx="4" fill="#FEF3C7" stroke="none" stroke-width="1"/>
+<text x="90.8" y="354.0" font-family="Inter" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="180.0" y="354.0" font-family="Noto Sans Thai" font-size="12.5" font-weight="400" fill="#5B636E" text-anchor="start">Primary Key เลขประจำแถว</text>
+<rect x="80.0" y="370.0" width="21.6" height="16.0" rx="4" fill="#E0E7FF" stroke="none" stroke-width="1"/>
+<text x="90.8" y="382.0" font-family="Inter" font-size="10" font-weight="700" fill="#4338CA" text-anchor="middle">FK</text>
+<text x="180.0" y="382.0" font-family="Noto Sans Thai" font-size="12.5" font-weight="400" fill="#5B636E" text-anchor="start">Foreign Key ชี้ไปตารางอื่น (มี constraint จริงใน DB)</text>
+<rect x="80.0" y="398.0" width="21.6" height="16.0" rx="4" fill="#EDE9FE" stroke="none" stroke-width="1"/>
+<text x="90.8" y="410.0" font-family="Inter" font-size="10" font-weight="700" fill="#6D28D9" text-anchor="middle">UQ</text>
+<text x="180.0" y="410.0" font-family="Noto Sans Thai" font-size="12.5" font-weight="400" fill="#5B636E" text-anchor="start">ห้ามซ้ำ (Strapi ตรวจ ไม่ได้ตั้งใน DB)</text>
+<text x="84.0" y="439.0" font-family="Inter" font-size="15" font-weight="700" fill="#B91C1C" text-anchor="start">*</text>
+<text x="180.0" y="438.0" font-family="Noto Sans Thai" font-size="12.5" font-weight="400" fill="#5B636E" text-anchor="start">ต้องกรอก (Strapi ตรวจ ไม่ได้ตั้งใน DB)</text>
+<line x1="86.0" y1="462.0" x2="148.0" y2="462.0" stroke="#4338CA" stroke-width="2.5"/>
+<circle cx="86" cy="462" r="4.5" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.2"/>
+<polygon points="160,462 147,455 147,469" fill="#4338CA" stroke="#4338CA" stroke-width="2" stroke-linejoin="round"/>
+<text x="180.0" y="466.0" font-family="Noto Sans Thai" font-size="12.5" font-weight="400" fill="#5B636E" text-anchor="start">ลูกศรชี้ไปตารางที่ถูกอ้างอิง (PK) · วงกลม = ช่อง FK ต้นทาง</text>
+<line x1="86.0" y1="490.0" x2="148.0" y2="490.0" stroke="#4338CA" stroke-width="2.5"/>
+<circle cx="86" cy="490" r="4.5" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.2"/>
+<polygon points="160,490 147,483 147,497" fill="#4338CA" stroke="#4338CA" stroke-width="2" stroke-linejoin="round"/>
+<text x="180.0" y="494.0" font-family="Noto Sans Thai" font-size="12.5" font-weight="400" fill="#5B636E" text-anchor="start">created_by_id / updated_by_id → admin_users.id</text>
+<line x1="86.0" y1="518.0" x2="148.0" y2="518.0" stroke="#6B7280" stroke-width="2.5"/>
+<circle cx="86" cy="518" r="4.5" fill="#FFFFFF" stroke="#6B7280" stroke-width="2.2"/>
+<polygon points="160,518 147,511 147,525" fill="#6B7280" stroke="#6B7280" stroke-width="2" stroke-linejoin="round"/>
+<text x="180.0" y="522.0" font-family="Noto Sans Thai" font-size="12.5" font-weight="400" fill="#5B636E" text-anchor="start">files_related_mph.file_id → files.id</text>
+<line x1="86.0" y1="546.0" x2="148.0" y2="546.0" stroke="#DB2777" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="86" cy="546" r="4.5" fill="#FFFFFF" stroke="#DB2777" stroke-width="2.2"/>
+<polygon points="160,546 147,539 147,553" fill="#FFFFFF" stroke="#DB2777" stroke-width="2" stroke-linejoin="round"/>
+<text x="180.0" y="550.0" font-family="Noto Sans Thai" font-size="12.5" font-weight="400" fill="#5B636E" text-anchor="start">เส้นประ = polymorphic (related_id/related_type) ไม่ใช่ FK</text>
+<rect x="80.0" y="565.0" width="80.0" height="18.0" rx="4" fill="#FCE7F3" stroke="none" stroke-width="1"/>
+<text x="180.0" y="578.0" font-family="Noto Sans Thai" font-size="12.5" font-weight="400" fill="#5B636E" text-anchor="start">ช่องรูปภาพ ไม่มีคอลัมน์ในตารางนั้น</text>
+<rect x="80.0" y="593.0" width="80.0" height="18.0" rx="4" fill="#F6F7F9" stroke="#D5D8DC" stroke-width="1"/>
+<text x="180.0" y="606.0" font-family="Noto Sans Thai" font-size="12.5" font-weight="400" fill="#5B636E" text-anchor="start">คอลัมน์ระบบ (มีทุกตาราง)</text>
+<rect x="80.0" y="621.0" width="80.0" height="18.0" rx="4" fill="#DCFCE7" stroke="#15803D" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="180.0" y="634.0" font-family="Noto Sans Thai" font-size="12.5" font-weight="400" fill="#5B636E" text-anchor="start">ใหม่ · เสนอเพิ่ม (ยังไม่มีใน DB จริง)</text>
+<text x="80.0" y="668.0" font-family="Noto Sans Thai" font-size="12.5" font-weight="700" fill="#15803D" text-anchor="start">หมายเหตุเรื่อง status ที่เสนอเพิ่ม</text>
+<text x="80.0" y="690.0" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#15803D" text-anchor="start">• products / news_articles: Strapi 5 ใช้ published_at บอกสถานะร่าง/เผยแพร่อยู่แล้ว</text>
+<text x="80.0" y="710.0" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#15803D" text-anchor="start">• ชื่อ status เป็นคำสงวนของ Strapi 5 ถ้าสร้างจริงให้ใช้ชื่อ contentStatus แทน</text>
+<text x="80.0" y="730.0" font-family="Noto Sans Thai" font-size="12" font-weight="400" fill="#15803D" text-anchor="start">• admin_users มี is_active (boolean) อยู่แล้ว status จะซ้ำหน้าที่กัน</text>
+<text x="80.0" y="754.0" font-family="Noto Sans Thai" font-size="11.5" font-weight="400" fill="#6B7280" text-anchor="start">ON DELETE SET NULL: ลบแอดมิน แถวเนื้อหายังอยู่ แค่ช่องผู้สร้างกลายเป็นว่าง</text>
+</svg>
+</div></div>
+<script>
+const view=document.getElementById('view'),stage=document.getElementById('stage'),pct=document.getElementById('pct');
+const W=+document.getElementById('sch').getAttribute('width'),H=+document.getElementById('sch').getAttribute('height');
+let s=1,x=0,y=0;
+function draw(){stage.style.transform=`translate(${x}px,${y}px) scale(${s})`;pct.textContent=Math.round(s*100)+'%'}
+function fit(){const r=view.getBoundingClientRect();s=Math.min(r.width/W,r.height/H);x=(r.width-W*s)/2;y=(r.height-H*s)/2;draw()}
+function zoomAt(f,cx,cy){const n=Math.min(4,Math.max(0.05,s*f));x=cx-(cx-x)*n/s;y=cy-(cy-y)*n/s;s=n;draw()}
+function center(f){const r=view.getBoundingClientRect();zoomAt(f,r.width/2,r.height/2)}
+document.getElementById('fit').onclick=fit;
+document.getElementById('in').onclick=()=>center(1.25);
+document.getElementById('out').onclick=()=>center(0.8);
+document.getElementById('one').onclick=()=>center(1/s);
+view.addEventListener('wheel',e=>{e.preventDefault();const r=view.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+let drag=null;
+view.addEventListener('pointerdown',e=>{drag={px:e.clientX,py:e.clientY,x,y};view.setPointerCapture(e.pointerId);view.classList.add('drag')});
+view.addEventListener('pointermove',e=>{if(!drag)return;x=drag.x+e.clientX-drag.px;y=drag.y+e.clientY-drag.py;draw()});
+const end=()=>{drag=null;view.classList.remove('drag')};
+view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);
+addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')center(1.25);else if(e.key==='-')center(0.8);else if(e.key==='0')fit()});
+addEventListener('resize',fit);fit();
+</script>
+</body></html>

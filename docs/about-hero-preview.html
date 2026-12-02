@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="th" data-style="b" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IGENCO About Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* ===== Tokens: Style A = ฟ้า-ขาว ตามภาพตัวอย่าง, Style B = เขียวแบรนด์เดิม ===== */
+:root{
+  --bg:#F5F9FF; --surface:#FFFFFF; --surface-2:#EEF4FF; --text:#0B1B3A; --muted:#55657F;
+  --line:rgba(11,27,58,.09); --accent:#1E5FD8; --accent-2:#3B8BFF; --accent-soft:rgba(30,95,216,.09);
+  --on-accent:#FFFFFF; --hero-grad:linear-gradient(115deg,#FFFFFF 0%,#F1F6FF 55%,#DCE9FF 100%);
+  --shadow:0 2px 10px rgba(11,27,58,.04),0 14px 40px rgba(30,95,216,.07); --radius:20px;
+  --band:#0B2A66; --band-text:#FFFFFF;
+}
+:root[data-theme="dark"]{
+  --bg:#070E1C; --surface:#0E1A30; --surface-2:#13223D; --text:#EAF1FF; --muted:#9AAAC6;
+  --line:rgba(234,241,255,.09); --accent:#5B9BFF; --accent-2:#8AB8FF; --accent-soft:rgba(91,155,255,.12);
+  --on-accent:#061229; --hero-grad:linear-gradient(115deg,#070E1C 0%,#0C1830 60%,#11264B 100%);
+  --shadow:0 2px 10px rgba(0,0,0,.3),0 14px 40px rgba(0,0,0,.25); --band:#0E1A30;
+}
+:root[data-style="b"]{
+  --bg:#F6F9F7; --surface:#FFFFFF; --surface-2:#ECF5EF; --text:#022C22; --muted:#4D6B60;
+  --line:rgba(2,44,34,.09); --accent:#00A852; --accent-2:#00C864; --accent-soft:rgba(0,200,100,.10);
+  --on-accent:#FFFFFF; --hero-grad:radial-gradient(1200px 500px at 85% 0%,rgba(0,200,100,.16),transparent 60%),#F6F9F7;
+  --shadow:0 2px 12px rgba(2,44,34,.04),0 10px 30px rgba(2,44,34,.04); --radius:24px;
+  --band:#022C22; --band-text:#F4FBF7;
+}
+:root[data-style="b"][data-theme="dark"]{
+  --bg:#020806; --surface:#06180F; --surface-2:#0A2017; --text:#F4FBF7; --muted:#8FB0A3;
+  --line:rgba(0,255,136,.12); --accent:#00FF88; --accent-2:#00C864; --accent-soft:rgba(0,255,136,.10);
+  --on-accent:#022C22; --hero-grad:radial-gradient(1200px 500px at 85% 0%,rgba(0,255,136,.12),transparent 60%),#020806;
+  --shadow:0 2px 10px rgba(0,0,0,.4); --band:#06180F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:"Inter","Anuphan",-apple-system,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+section{padding:96px 0}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.eyebrow::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--accent)}
+h1,h2,h3{font-family:"Anuphan","Inter",sans-serif;letter-spacing:-.01em;line-height:1.25}
+h2{font-size:clamp(28px,3.4vw,40px);margin:14px 0 12px}
+.lead{color:var(--muted);font-size:17px;max-width:680px}
+.hl{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:999px;font-weight:600;font-size:15px;border:1.5px solid transparent;cursor:pointer;transition:transform .2s,box-shadow .2s;font-family:inherit}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 24px var(--accent-soft)}
+.btn-ghost{border-color:var(--line);background:var(--surface);color:var(--text)}
+.ico{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Preview toolbar (ไม่ใช่ส่วนของดีไซน์จริง) ===== */
+.toolbar{position:sticky;top:0;z-index:50;background:#111827;color:#F9FAFB;font-size:13px}
+.toolbar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:10px}
+.seg{display:inline-flex;background:#1F2937;border-radius:999px;padding:3px}
+.seg button{background:none;border:0;color:#D1D5DB;padding:7px 14px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13px}
+.seg button[aria-pressed="true"]{background:#F9FAFB;color:#111827;font-weight:600}
+
+/* ===== Site header mock ===== */
+.site-head{position:relative;z-index:5;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface) 80%,transparent);backdrop-filter:blur(14px)}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{height:34px;width:auto;border-radius:6px}
+:root[data-theme="dark"] .logo{background:#fff;padding:3px 6px}
+.nav{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+.nav a.on{color:var(--accent);font-weight:600}
+@media(max-width:820px){.nav{display:none}}
+
+/* ===== HERO ===== */
+.hero{background:var(--hero-grad);padding:56px 0 0;position:relative;overflow:hidden}
+.crumb{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:22px}
+.crumb b{color:var(--text);letter-spacing:.16em;font-size:12px;border-left:4px solid var(--accent);padding-left:10px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(36px,5.4vw,62px);font-weight:700;margin-bottom:18px}
+.hero .sub{font-size:clamp(17px,1.6vw,21px);font-weight:500;margin-bottom:18px}
+.hero .sub strong{color:var(--accent)}
+.rule{width:64px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2));margin:0 0 18px}
+.hero p.body{color:var(--muted);max-width:560px;margin-bottom:30px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px}
+.play{width:28px;height:28px;border-radius:50%;background:var(--text);color:var(--surface);display:grid;place-items:center}
+.play svg{width:12px;height:12px;fill:currentColor;margin-left:2px}
+.building{position:relative;min-height:420px}
+.building svg{position:absolute;inset:0;width:100%;height:100%}
+.ph-note{position:absolute;right:12px;bottom:12px;font-size:11px;background:rgba(0,0,0,.55);color:#fff;padding:4px 10px;border-radius:999px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;position:relative;z-index:2;margin-top:-10px;padding-bottom:56px}
+.stat{padding:22px 22px;display:flex;gap:16px;align-items:flex-start}
+.stat .badge{flex:none;width:46px;height:46px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.stat .v{font-size:24px;font-weight:800;line-height:1.15;font-family:"Inter","Anuphan"}
+.stat .v small{font-size:15px;font-weight:600;margin-left:4px}
+.stat .l{font-size:13px;color:var(--muted)}
+@media(max-width:980px){.hero-grid{grid-template-columns:1fr}.building{min-height:300px}.stats{grid-template-columns:repeat(2,1fr);margin-top:24px}}
+@media(max-width:520px){.stats{grid-template-columns:1fr}}
+
+/* Style B hero tweaks: ข้อความใหญ่แบบ editorial + กรอบรูปเหลี่ยมมน + สถิติเป็นแถบเดียว */
+
+/* ===== About ===== */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.about-text p{color:var(--muted);margin-bottom:16px}
+.about-text p strong{color:var(--text)}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pillar{padding:24px}
+.pillar .n{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.12em}
+.pillar h3{font-size:18px;margin:8px 0 2px}
+.pillar .th{font-size:13px;color:var(--accent);margin-bottom:8px}
+.pillar p{font-size:14px;color:var(--muted)}
+@media(max-width:900px){.about-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.pillars{grid-template-columns:1fr}}
+
+/* ===== Vision & Mission ===== */
+.vm{background:var(--surface-2)}
+.vision{padding:44px;display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;margin-bottom:28px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);border:0}
+.vision .q{font-size:90px;line-height:.6;font-family:Georgia,serif;opacity:.5}
+.vision h3{font-size:13px;letter-spacing:.2em;text-transform:uppercase;opacity:.85;margin-bottom:10px;font-family:"Inter"}
+.vision p{font-size:clamp(17px,1.7vw,21px);font-weight:500;line-height:1.7}
+.missions{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.mission{padding:26px}
+.mission .num{font-size:40px;font-weight:800;color:var(--accent);opacity:.25;line-height:1;font-family:"Inter"}
+.mission h4{font-size:16px;font-family:"Anuphan";margin:12px 0 8px;line-height:1.5}
+.mission p{font-size:14px;color:var(--muted)}
+@media(max-width:1000px){.missions{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.missions{grid-template-columns:1fr}.vision{grid-template-columns:1fr;padding:28px}}
+
+/* ===== Values SMART ===== */
+.smart{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:40px}
+.val{padding:26px 22px;position:relative;overflow:hidden;transition:transform .25s}
+.val:hover{transform:translateY(-4px)}
+.val .L{font-size:64px;font-weight:800;line-height:1;font-family:"Inter";background:linear-gradient(160deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.val h4{font-family:"Anuphan";font-size:16px;margin:14px 0 8px;line-height:1.45}
+.val p{font-size:13.5px;color:var(--muted)}
+@media(max-width:1100px){.smart{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.smart{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.smart{grid-template-columns:1fr}}
+
+/* ===== Timeline ===== */
+.tl{position:relative;margin-top:44px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:22px;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--line))}
+.ms{position:relative;padding-top:56px}
+.ms .dot{position:absolute;top:12px;left:0;width:22px;height:22px;border-radius:50%;background:var(--surface);border:5px solid var(--accent)}
+.ms .yr{font-weight:800;font-size:22px;color:var(--accent);font-family:"Inter"}
+.ms .yr.tbd{font-size:13px;font-weight:600;border:1.5px dashed var(--accent);border-radius:999px;padding:2px 10px;display:inline-block}
+.ms h4{font-family:"Anuphan";font-size:16px;margin:8px 0 6px}
+.ms p{font-size:14px;color:var(--muted)}
+@media(max-width:900px){.tl{grid-template-columns:1fr;gap:0}.tl::before{left:10px;right:auto;top:0;bottom:0;width:2px;height:auto}.ms{padding:0 0 30px 44px}.ms .dot{top:4px}}
+
+/* ===== Numbers band ===== */
+.band{background:var(--band);color:var(--band-text);padding:72px 0}
+.band-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
+.band .big{font-size:clamp(38px,5vw,60px);font-weight:800;font-family:"Inter";line-height:1.1}
+.band .big span{color:var(--accent-2)}
+:root:not([data-theme="dark"]) .band .big span{color:#8AB8FF}
+.band .cap{opacity:.75;font-size:14px;margin-top:6px}
+@media(max-width:760px){.band-grid{grid-template-columns:1fr 1fr}}
+
+/* ===== Team ===== */
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
+.person{overflow:hidden}
+.person .photo{aspect-ratio:4/4.4;background:var(--surface-2);overflow:hidden}
+.person .photo img{width:100%;height:100%;object-fit:cover;object-position:top}
+.person .photo.empty{display:grid;place-items:center;color:var(--accent);font-size:13px}
+.person .meta{padding:18px 20px}
+.person h4{font-family:"Anuphan";font-size:16px}
+.person .role{font-size:13px;color:var(--accent);font-weight:600}
+.person .name{font-size:13px;color:var(--muted);margin-top:4px}
+
+@media(max-width:1000px){.team{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.team{grid-template-columns:1fr}}
+
+/* ===== Clients ===== */
+.logos{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:40px}
+.logo-tile{height:96px;display:grid;place-items:center;padding:14px;background:#FFFFFF;border:1px solid var(--line);border-radius:16px;transition:transform .2s}
+.logo-tile:hover{transform:scale(1.04)}
+.logo-tile img{max-height:62px;width:auto;object-fit:contain;filter:grayscale(1);opacity:.75;transition:.25s}
+.logo-tile:hover img{filter:none;opacity:1}
+@media(max-width:1000px){.logos{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:560px){.logos{grid-template-columns:repeat(2,1fr)}}
+.marquee{overflow:hidden;margin-top:40px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex;gap:14px;width:max-content;animation:scroll 60s linear infinite}
+.marquee .logo-tile{width:170px;flex:none}
+@keyframes scroll{to{transform:translateX(-50%)}}
+:root .marquee{display:none}
+
+/* ===== Certs ===== */
+.certs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.cert{padding:24px;display:flex;gap:16px}
+.cert .badge{flex:none;width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.cert h4{font-family:"Anuphan";font-size:15.5px}
+.cert .code{font-size:12.5px;color:var(--accent);font-weight:600}
+.cert p{font-size:13.5px;color:var(--muted);margin-top:6px}
+@media(max-width:900px){.certs{grid-template-columns:1fr}}
+
+/* ===== CTA ===== */
+.cta{padding:0 0 96px}
+.cta-box{padding:56px;display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center;background:linear-gradient(120deg,var(--accent),var(--accent-2));color:var(--on-accent);border:0;position:relative;overflow:hidden}
+.cta-box h2{margin:0 0 10px}
+.cta-box p{opacity:.9}
+.cta-box .btn-primary{background:var(--surface);color:var(--accent);box-shadow:none}
+.cta-box .btn-ghost{background:transparent;border-color:currentColor;color:inherit}
+.cta-list{display:grid;gap:12px;font-size:15px}
+.cta-list div{display:flex;gap:10px;align-items:center}
+@media(max-width:860px){.cta-box{grid-template-columns:1fr;padding:32px}}
+
+.foot{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(--muted)}
+.foot .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.note-pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#FEF3C7;color:#92400E;margin-left:6px;vertical-align:middle;font-weight:600}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.marquee-track{animation:none}}
+
+:root .hero{padding-bottom:0}
+:root .building{min-height:460px;margin-right:calc((100vw - min(1240px,100vw))/-2 - 24px);-webkit-mask-image:linear-gradient(100deg,transparent 0%,#000 22%);mask-image:linear-gradient(100deg,transparent 0%,#000 22%)}
+:root .hero-grid>div:first-child{padding-bottom:90px}:root .stats{margin-top:-48px}:root .ph-note{bottom:auto;top:14px}
+@media(max-width:980px){:root .hero-grid>div:first-child{padding-bottom:0}:root .building{margin-right:-24px;min-height:300px}:root .stats{margin-top:16px}}
+.foot{margin-top:40px}
+
+.philo{padding:24px 0 40px}
+.philo-box{padding:44px;display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;position:relative;overflow:hidden}
+.philo-box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(var(--accent),var(--accent-2))}
+.philo .quote{font-size:clamp(22px,2.4vw,30px);font-weight:700;line-height:1.45;margin:14px 0 0}
+.philo p{color:var(--muted);margin-bottom:16px}
+.tp-link{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--accent)}
+.explore{padding:56px 0 40px}
+.topics{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:28px}
+.topic{padding:26px;display:flex;flex-direction:column;gap:10px;transition:transform .25s,border-color .25s}
+.topic:hover{transform:translateY(-4px);border-color:var(--accent)}
+.tp-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.tp-n{display:inline-flex;gap:8px;align-items:center;font-weight:800;color:var(--accent)}
+.tp-en{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.topic h3{font-size:17px;line-height:1.45}
+.topic p{font-size:14px;color:var(--muted);flex:1}
+@media(max-width:1100px){.topics{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.philo-box{grid-template-columns:1fr;padding:28px 24px 28px 30px;gap:16px}}
+@media(max-width:560px){.topics{grid-template-columns:1fr}}
+.stat .v small{font-size:14px;font-weight:500;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div><b>ตัวอย่างหน้า "เกี่ยวกับเรา" (ข้อมูลจากเว็บจริง)</b> &nbsp;·&nbsp; ยังไม่ได้ใส่ในเว็บจริง</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="seg" role="group" aria-label="โหมดสี">
+        <button data-set-theme="light" aria-pressed="true">สว่าง</button>
+        <button data-set-theme="dark" aria-pressed="false">มืด</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <img class="logo" src="data:image/webp;base64,UklGRrgJAABXRUJQVlA4IKwJAACwMACdASrEAEEAPm0wk0YkIyGhKtaMQIANiWcAaCxSDCA2wHmApoD9h8JZ/tPoW77/w35N9gn5Y9nc5T9pPyHzAfIX+u8Hfi9/VeoF+Mfyb/Cfl3wQYAPyv+k/6z01PmfMv67f5j7TfsA/kf9Q/z3lSeEXQA/lv9c/339e/Kr43P+T/M/4z9pPbd+df5L/vf6L4C/5X/Xv99/fvyU8CP7c+xb+0R9R820f1D2a11oNDo1JzhepczGZQLgD1v6dWS9qY0jk4WSjpHTP7RrCjeSHndWixwA4UMTLZZVGjOGZu4zTtFEcfWFjR4733gMwaetsGdhqriM8jvX+IqX8bM7zqTY6i/2Qli8Sq9jzwLg3cojt2eCtp75g4qXfPfrzTTtQcGOBeuuY/TL+jWa6Z+q3h+7uIz14R9ZU0QclVrlVw86bC7XNsLlWshESTJzjx2WWMUqtNi4rtw7QU0BzweeQ+gsjK/b3sQJFuj/G1DMoL1fEWs93kVN5h1dH0Kzzhn/ZL9sUXJvCUnrdLM/UAAD+5uCzCDv+xNQH3FMtnAaXMYH3a5UN5r54ksccagVxpJxi6ZJUxE3wUHHXkkGssfkJI118JsTtbjyeq9K9pfgzgyot+47JJbV5ARRegPfJ2I1UivgdR/8guK8aH7+c+pVZ2aael/637KoI8JWGXPC+oLbQAW83Ff+bfykSgP8+o8lJhYchn6y56vD7lFVLKNpNdgQWDGxV7FRYsMKVZCZ3yY6Z8cX6Lb2Irx6q8tGqo5K1BzP/vZfVhgI9wX7X4GxKYpqKE1p4PHjZBtF/wPeNTcQxqs32NwGqumRkaQKK6n0V9Ao7kstxiurMnP9uU+/do+Q6tBwWPHD0ObAkB9nR3Ad5w4BIe11dooYH54Yt4gSmWZolJS+fOm+vW/oIfhuFSkSA3mPlSMyu882hKiXsKD2vsbpkWZ6tIzGt0ZPo90+hZuYpGkQiT5o/+A18zT69b9UxCvR4u0ZM9b2mkO9oFPs/MfoLCUnE5GnvoUXKJ/hF2fRu4vPw6/tOQ1ckXnq0lUo6pjQRYqIXWNfq/f8pjVwl6LG6tg3f+BW7WLCV51r/CwDZZBXH7aWGVnyabVpFBwwU2SE4Mt/xB8+MQKDuC+QtCpuE+AKP1itP0A7fRAFXUTuNI0jG+DafF+Ku2BHSsJT1ranF+Rl54z78/GvSbsC1EGglqVEzGqNeZh5OQ9nMKGWc7Via/dZl5Sf22AmTR9mleC+26sgLcckry2ayTxIJ7lm4M6US9b5YeypFrSMHiqD1VNyxyrycIXAXDIv/Thaqx+fkDu/G8nV8dO5gFdwqSDWWGIwmY8VUqXQl8nh/beP5eBGh+k/684hs+Ek+98v3dX+dMsO3WqXtSJbLGfiPURYDUaK2NkJGPk5L/Q8yx9+HcYMGSAivYiyMhwIb3bLzsTC/vOlfvLSI+RZMr8/y9LWvtXlz6eba6wsTOXgv0OTGJrPhdbm6XI3hivEJP+T8knm2MZCQsukKs8up4RQxKaq/04vGpCHyDw4Jqs6UZ48KyVoGM1FqkumtPGfHdGvvv6jCfqpYkIJYfsd48l6ASOERH28D7PmHcNF0KvAK9bo1bhkTwegOkh9IjRbpFtfEHkgz5j72PsrUZh2qfDi9FO5tGaFLdXEntVEk2pQ/FmOREuUaI4NM4v4LahlxXl/J/je2tAo41pE82G71EyWYYANW3q9h3cYUOrJ5qUYpF4cn+vXFX6ZhGBEr1VC6O/mAYKuQLMpv7WxxNzUM/sGzzWUdv9m4QAZG0QC2SGLbPiToCzZ4FrBZvcczFPkVA8ObXXeusF0KT+ryqsd9vljebHSq5VZyiRQ2jz6K4t3P68KsXQNkjsH6jsB2SmauIAnq9TTpUAwnXvzlvje/TEPtYyOS+b+Tfjk9IDmf4WTIhdN2BTLXruH5kF4rz1z2kEigdviYQJ6CahZ5R2IorRdgR6BEjr6dmEqquCdiC3onzCOe8sPfqArKoYH/56jBahO4z6u6p8lznS3igNMdfKCJgzm1GoB/tcGIYkRE2fAuNq9Ux3chN9/I/HMY5nuKMQVgM60N50uS4aUokldep1Rq/0a6NWpn72jEWADT8qOgNzKMMYKMGC53zKOVKPbhTXjqEUw9XzeYE/LmuoWoQhRJX6IgnLPbQ/iuCmgK+jTwU/siu8XdJ7CQ/lJpsRpgFeqMuI6KegCJqTGAzn9mp4vy9zxYGBCqxTN/dalLptiIUoh5v7n8DC2jdv7oAKFUXNjTZ2BYXLmyU119mqI+dyjam+WaCvcoET46rr6/UaRGox1T3v+sz01PwxYeSQQAIjFm0NToiqScJcAGG5il4qpDOWGMym3kMYQ9rinUtLAPYjhJbbmUvkUv4jl2gBCH7mo4O1DnvyG2OSF1/AIV2CKyVwhdRZGnX4mtbgJapwYAzzF7cn3dsasGk1cX7AC85SMRyGFEt7FQKN1daJJVh82eOEhlXB5jI76eEJYDq458JIrfT4eqxLEsPUa86G212Irk5a0KTcEQganLdaOIZI1seuyMZfO5u93qtU5PGaxPh8CL1GkeXJ81lWZTf2E2nDN1RncSJ8W9ipU9KqFobLopnLM00bqDSvy8SLMBQ/E8eojnu44WnNMhOXTqCixKAnO0V5GyHfxNHsluyZl6PDLEdn69r9ghTdoRpdJySw9QdPhNUfL9cmFh72TuUjT/I61LBj4uI2HJaXXjvaRFIY5VyruqrBFxGHBE+8EC4qkDv3myEL78gTEIG5P3SOzj/8FNhcwZu2g8nZsU2Xrvmm9Pr9asycdsrqS01GJd9qp7akfk7gc6Xwqv8gQ6PlxK02iibFyQbJOTb4HYdMdaowL3/5oaJjQh+31f5YMY4iXIlB5zr2RZEBtbq8FxV9YRzYbX/0TpdhuP0LJqjVA4WCya8P2vMQ+neeHX7DrNA1HlgYKHBU4AXTiHZL05U+rqNDmdBnmfiTJk5oFrXFQ6WVmtnTNxA8aQcvFCgM9EEMd9HZ/U71/6i6nALl6Jzk1+qS0bWw8iv7Mh7ZJxaLZodWlgxY1obZaK9aBDu/jiMko5scEwoDTC9gtaBZXmn/szrvZgB7wXoEE2ZoOvv0HJlOJKjjwtwI7Ztj6GkaDxra/pchiHqdKfN4MgL3rH91PVTK4riZv2XJMqnPCm/al1izUUxkb0IPuS/hxOrOzkUlE7ezBoQM5Q2D/ccLxAxb1SA9qX1uue+nKFHFqxD3ff21+116WN+uutq5kjGRNv8PkipTkPC2ktOTmazfpd3h1IGebuAr0AAAAAAAAA" alt="IGENCO">
+    <nav class="nav">
+      <a href="#">หน้าแรก</a><a href="#" class="on">เกี่ยวกับเรา</a><a href="#">ผลิตภัณฑ์</a><a href="#">ข่าวสาร</a><a href="#">ร่วมงานกับเรา</a><a href="#">ติดต่อเรา</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ 1. HERO ============ -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="crumb"><b>ABOUT IGENCO</b><span>/</span><span>ข้อมูลองค์กรและวิสัยทัศน์</span></div>
+        <h1>บริษัท <span class="hl">ไอเจนโก้</span> จำกัด</h1>
+        <div class="sub">ผู้ให้บริการด้านการพัฒนาระบบงานคอมพิวเตอร์และเทคโนโลยีสารสนเทศครบวงจร ด้วยประสบการณ์<strong>กว่า 8 ปี</strong> มุ่งสู่ปีที่ 9 อย่างมั่นคง</div>
+        <div class="rule"></div>
+        <p class="body">เราผสานความเชี่ยวชาญด้านวิศวกรรมซอฟต์แวร์ตามมาตรฐานสากล <b>ISO/IEC 29110</b> โดยสถาบัน TÜV NORD พร้อมได้รับการส่งเสริมการลงทุนจาก <b>BOI</b> เพื่อส่งมอบโซลูชันระบบงานที่เปี่ยมประสิทธิภาพให้กับหน่วยงานภาครัฐ สถาบันการศึกษา และองค์กรธุรกิจชั้นนำ</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#about">เกี่ยวกับเราเพิ่มเติม <svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-ghost" href="#"><span class="play"><svg viewBox="0 0 10 10"><path d="M0 0l10 5-10 5z"/></svg></span> ชมวิดีโอแนะนำบริษัท</a>
+        </div>
+      </div>
+      <div class="building">
+        <!-- ภาพตึกวาดด้วย SVG แทนรูปจริงชั่วคราว -->
+        <svg viewBox="0 0 600 440" preserveAspectRatio="xMidYMid slice" aria-label="ภาพตึกบริษัท (ภาพจำลอง)">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent-2)" stop-opacity=".55"/><stop offset="1" stop-color="var(--accent-soft)" stop-opacity="0"/></linearGradient>
+            <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4EBD0"/><stop offset="1" stop-color="#1E7A55"/></linearGradient>
+            <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9EEF6"/><stop offset="1" stop-color="#C9D3E3"/></linearGradient>
+          </defs>
+          <rect width="600" height="440" fill="url(#sky)"/>
+          <ellipse cx="470" cy="80" rx="70" ry="22" fill="#fff" opacity=".7"/><ellipse cx="420" cy="92" rx="50" ry="16" fill="#fff" opacity=".6"/>
+          <polygon points="140,140 560,60 600,70 600,440 140,440" fill="url(#wall)"/>
+          <polygon points="140,140 200,128 200,440 140,440" fill="#B8C4D8"/>
+          <g fill="url(#glass)" opacity=".95">
+            <polygon points="230,215 600,160 600,240 230,285"/>
+            <polygon points="230,300 600,255 600,335 230,370"/>
+            <polygon points="230,385 600,350 600,440 230,440"/>
+          </g>
+          <g stroke="#E9EEF6" stroke-width="3" opacity=".8">
+            <line x1="300" y1="200" x2="300" y2="440"/><line x1="370" y1="190" x2="370" y2="440"/><line x1="440" y1="180" x2="440" y2="440"/><line x1="510" y1="170" x2="510" y2="440"/><line x1="580" y1="160" x2="580" y2="440"/>
+          </g>
+          <text x="250" y="190" font-family="Inter,Arial" font-weight="900" font-size="54" fill="#0B2E22" transform="skewY(-8.5) translate(0,40)">IGENC<tspan fill="#00C864">O</tspan></text>
+          <g fill="#3E8E5A"><circle cx="70" cy="400" r="60"/><circle cx="130" cy="420" r="45"/><circle cx="20" cy="430" r="40"/></g>
+        </svg>
+        <span class="ph-note">ภาพจำลอง · รอรูปตึกจริง</span>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat card rv"><div class="badge"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div><div class="v">15<small>มี.ค. 2553</small></div><div class="l">ปีที่เริ่มก่อตั้ง (Established)</div></div></div>
+      <div class="stat card rv"><div class="badge"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5.5"/></svg></div><div><div class="v">100+</div><div class="l">องค์กรรัฐและเอกชนที่ไว้วางใจ</div></div></div>
+      <div class="stat card rv"><div class="badge"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M9 14.5 7.5 22l4.5-2.5 4.5 2.5-1.5-7.5M9.5 9l1.8 1.8L15 7.5"/></svg></div><div><div class="v">ISO/IEC 29110</div><div class="l">มาตรฐานสากลโดย TÜV NORD</div></div></div>
+      <div class="stat card rv"><div class="badge"><svg class="ico" viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M2 21h20"/></svg></div><div><div class="v">BOI THAI</div><div class="l">ส่งเสริมการลงทุนสัญชาติไทย</div></div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ ปรัชญาการดำเนินงาน ============ -->
+<section class="philo">
+  <div class="wrap">
+    <div class="philo-box card rv">
+      <div>
+        <span class="eyebrow">Core philosophy · ปรัชญาการดำเนินงาน</span>
+        <h2 class="quote">“การทำงานอย่างใกล้ชิดกับลูกค้า ใส่ใจในทุกขั้นตอน เพื่อส่งมอบงานที่<span class="hl">เหนือความประทับใจ</span>”</h2>
+      </div>
+      <div>
+        <p>ไอเจนโก้ มุ่งเน้นการวิจัยและพัฒนาซอฟต์แวร์วิศวกรรมที่ได้มาตรฐานสากล ISO/IEC 29110 ควบคู่กับสิทธิประโยชน์การส่งเสริมการลงทุนจาก BOI เพื่อเป็นพลังขับเคลื่อนระบบสารสนเทศของภาครัฐและเอกชนไทยให้ก้าวหน้าอย่างยั่งยืน</p>
+        <a href="#" class="tp-link">อ่านนโยบายและวิสัยทัศน์ฉบับเต็ม <svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ สำรวจข้อมูลองค์กร ============ -->
+<section class="explore">
+  <div class="wrap">
+    <span class="eyebrow">Explore IGENCO · สำรวจข้อมูลองค์กร</span>
+    <h2>เลือกดูข้อมูลบริษัทใน<span class="hl">ส่วนที่คุณสนใจ</span></h2>
+    <div class="topics"><a href="#" class="topic card rv"><div class="tp-top"><span class="tp-n">01 <svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="tp-en">Heritage &amp; Journey</span></div><h3>ประวัติความเป็นมาและก้าวสู่ปีที่ 9</h3><p>จุดเริ่มต้น 15 มี.ค. 2553 บุคลากร IT ประสบการณ์กว่า 20 ปี ที่ปรึกษาขึ้นทะเบียนกระทรวงการคลัง ดูแลกว่า 100 องค์กร</p><span class="tp-link">อ่านประวัติบริษัท <svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><a href="#" class="topic card rv"><div class="tp-top"><span class="tp-n">02 <svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span><span class="tp-en">Core Values &amp; Culture</span></div><h3>ค่านิยมและวัฒนธรรมองค์กร (SMART)</h3><p>แนวคิด Small &amp; Smart พร้อมรับการเปลี่ยนแปลง และค่านิยม 5 เสาหลัก S - M - A - R - T</p><span class="tp-link">ดูค่านิยมองค์กร <svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><a href="#" class="topic card rv"><div class="tp-top"><span class="tp-n">03 <svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6"/></svg></span><span class="tp-en">Organization Structure</span></div><h3>แผนผังและโครงสร้างการบริหารงาน</h3><p>5 สายงานหลักที่คล่องตัว มีประสิทธิภาพสูง และดำเนินงานภายใต้กรอบมาตรฐานสากล ISO/IEC 29110</p><span class="tp-link">ดูแผนผังการบริหาร <svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><a href="#" class="topic card rv"><div class="tp-top"><span class="tp-n">04 <svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><span class="tp-en">Careers &amp; Opportunities</span></div><h3>ร่วมงานกับเรา (เปิดรับสมัครงาน)</h3><p>เปิดรับคนรุ่นใหม่ Full-Stack Developer, SA, DevOps และ Business Development ร่วมสร้างสรรค์เทคโนโลยี</p><span class="tp-link">ดูตำแหน่งงานว่าง <svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a></div>
+  </div>
+</section>
+<footer class="foot"><div class="wrap"><span>ตัวอย่างดีไซน์ (Mockup) · ข้อความจากหน้า About บน newigenco1.vercel.app</span><span>ยังไม่ได้ใส่ในเว็บจริง</span></div></footer>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  function set(attr,val,sel){root.setAttribute(attr,val);document.querySelectorAll(sel).forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset[attr==='data-style'?'setStyle':'setTheme']===val))});try{localStorage.setItem(attr,val)}catch(e){}}
+  document.querySelectorAll('[data-set-style]').forEach(function(b){b.onclick=function(){set('data-style',b.dataset.setStyle,'[data-set-style]')}});
+  document.querySelectorAll('[data-set-theme]').forEach(function(b){b.onclick=function(){set('data-theme',b.dataset.setTheme,'[data-set-theme]')}});
+  try{var s=localStorage.getItem('data-style');var t=localStorage.getItem('data-theme');if(t)set('data-theme',t,'[data-set-theme]');else if(matchMedia('(prefers-color-scheme: dark)').matches)set('data-theme','dark','[data-set-theme]')}catch(e){}
+  var q=new URLSearchParams(location.search);if(q.get('theme'))set('data-theme',q.get('theme'),'[data-set-theme]');
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});document.querySelectorAll('.rv').forEach(function(el){io.observe(el)})}else{document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')})}
+})();
+</script>
+</body>
+</html>
