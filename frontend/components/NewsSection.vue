@@ -50,9 +50,7 @@ const parseNewsTimestamp = (item: { publishedDateRaw?: string; date?: string }):
 }
 
 const activeNewsList = computed(() => {
-  const merged = publishedNews.value === null
-    ? staticNewsList
-    : mergePublishedNews(publishedNews.value, staticNewsList, newsStrapiUrl, true)
+  const merged = mergePublishedNews(publishedNews.value || [], staticNewsList, newsStrapiUrl, true)
   return [...merged].sort((a, b) => parseNewsTimestamp(b) - parseNewsTimestamp(a))
 })
 

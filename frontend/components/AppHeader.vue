@@ -4,6 +4,9 @@ import { useRoute } from 'vue-router'
 import { Contrast, Menu, X, ArrowUpRight, ArrowRight, Home, Box, Newspaper, Mail, Building2, ChevronDown, ChevronRight } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import { useLocale, type SiteLocale } from '~/composables/useLocale'
+import { useStablePublishedData } from '~/composables/useStablePublishedData'
+import { useStrapiContent } from '~/composables/useStrapiContent'
+import { productPath } from '~/shared/productBlocks'
 
 const route = useRoute()
 const { toggleTheme } = useTheme()
@@ -30,7 +33,7 @@ const headerCopy = computed(() => {
       news: 'News',
       about: 'About Us',
       contact: 'Contact',
-      allProducts: 'View All Products (11 Systems)',
+      allProducts: 'View All Products',
       catEnterprise: 'Enterprise Software',
       catService: 'System Dev & Consulting',
       catEcommerce: 'B2B/B2C E-Commerce',
@@ -55,7 +58,7 @@ const headerCopy = computed(() => {
       news: '新闻动态',
       about: '关于我们',
       contact: '联系我们',
-      allProducts: '查看全部产品 (11 套系统)',
+      allProducts: '查看全部产品',
       catEnterprise: '企业管理软件',
       catService: '系统开发与咨询',
       catEcommerce: 'B2B/B2C 电商系统',
@@ -79,7 +82,7 @@ const headerCopy = computed(() => {
     news: 'ข่าวสาร',
     about: 'เกี่ยวกับเรา',
     contact: 'ติดต่อเรา',
-    allProducts: 'ดูผลิตภัณฑ์ทั้งหมด (11 ระบบ)',
+    allProducts: 'ดูผลิตภัณฑ์ทั้งหมด',
     catEnterprise: 'ซอฟต์แวร์บริหารองค์กร',
     catService: 'พัฒนาระบบและที่ปรึกษา',
     catEcommerce: 'ระบบค้าขายออนไลน์ B2B/B2C',
@@ -119,6 +122,31 @@ interface NavItem {
   children?: NavSubItem[]
 }
 
+const { getProducts } = useStrapiContent()
+const publishedProducts = await useStablePublishedData('header-published-products', getProducts)
+const productMenu = computed<NavSubItem[]>(() => {
+  const categories = new Map<string, NavSubItem & { children: NavSubChildItem[] }>()
+  const labels: Record<string, string> = {
+    'Enterprise Software': headerCopy.value.catEnterprise,
+    'Service Development': headerCopy.value.catService,
+    'E-Commerce': headerCopy.value.catEcommerce
+  }
+  for (const product of publishedProducts.value || []) {
+    const href = productPath(product)
+    if (!href) continue
+    const category = product.category
+    const group = categories.get(category) ?? {
+      name: labels[category] || category,
+      href: '/?cat=' + encodeURIComponent(category) + '#products',
+      hasSubmenu: true,
+      children: []
+    }
+    group.children.push({ name: product.name, href })
+    categories.set(category, group)
+  }
+  return [...categories.values()]
+})
+
 const navLinks = computed<NavItem[]>(() => [
   { name: headerCopy.value.home, href: '/#top', sectionId: 'top', icon: Home },
   {
@@ -127,40 +155,7 @@ const navLinks = computed<NavItem[]>(() => [
     sectionId: 'products',
     icon: Box,
     hasDropdown: true,
-    children: [
-      {
-        name: headerCopy.value.catEnterprise,
-        href: '/?cat=Enterprise%20Software#products',
-        hasSubmenu: true,
-        children: [
-          { name: 'i-SMARTSOFT', href: '/products/i-smartsoft' },
-          { name: 'i-SMARTFLOW', href: '/products/i-smartflow' },
-          { name: 'Regist.ai', href: '/products/regist-ai' },
-          { name: 'HR.ai', href: '/products/hr-ai' },
-          { name: 'i-FINSOFT – ERP', href: '/products/i-finsoft' },
-          { name: 'iGenQ', href: '/products/igenq' }
-        ]
-      },
-      {
-        name: headerCopy.value.catService,
-        href: '/?cat=Service%20Development#products',
-        hasSubmenu: true,
-        children: [
-          { name: 'Software OnDemand', href: '/products/software-ondemand' },
-          { name: 'OutSource Service', href: '/products/outsource-service' }
-        ]
-      },
-      {
-        name: headerCopy.value.catEcommerce,
-        href: '/?cat=E-Commerce#products',
-        hasSubmenu: true,
-        children: [
-          { name: 'iMme Application', href: '/products/imme-application' },
-          { name: 'i-RealEstate', href: '/products/i-realestate' },
-          { name: 'iPOS', href: '/products/ipos' }
-        ]
-      }
-    ]
+    children: productMenu.value
   },
   { name: headerCopy.value.news, href: '/#news', sectionId: 'news', icon: Newspaper },
   {
@@ -489,7 +484,7 @@ onBeforeUnmount(() => {
                       class="block rounded-xl border-t border-current/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
                       @click="closeAllDropdowns"
                     >
-                      {{ headerCopy.allProducts }}
+                      {{ headerCopy.allProducts }} ({{ sub.children?.length || 0 }})
                     </NuxtLink>
                     </div>
                   </div>
@@ -518,7 +513,7 @@ onBeforeUnmount(() => {
                 @mouseenter="activeSubmenu = null"
                 @click="closeAllDropdowns"
               >
-                <span>{{ headerCopy.allProducts }}</span>
+                <span>{{ headerCopy.allProducts }} ({{ publishedProducts?.length || 0 }})</span>
                 <ArrowRight class="w-3.5 h-3.5" />
               </NuxtLink>
             </div>

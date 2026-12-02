@@ -284,8 +284,7 @@ const publishedProducts = await useStablePublishedData('home-published-products'
 const catalogueThemes = new Map(products.map(product => [product.link, product]))
 
 const activeProductsList = computed(() => {
-  const strapiProducts = publishedProducts.value
-  if (strapiProducts === null) return products
+  const strapiProducts = publishedProducts.value || []
   return strapiProducts.map((sp, idx) => ({
     id: sp.id || (2000 + idx),
     title: sp.name,

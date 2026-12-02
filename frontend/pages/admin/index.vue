@@ -361,19 +361,29 @@ const confirmDeleteEntry = async () => {
   }
 }
 
-const togglePublish = async (uid: string, item: any, refreshFn: () => Promise<void>) => {
+const visibilityChange = ref<{ kind: 'news' | 'products'; id: string | number } | null>(null)
+const toggleVisibility = async (kind: 'news' | 'products', item: any) => {
+  if (visibilityChange.value || reorderingUid.value) return
+  const isNews = kind === 'news'
+  const uid = isNews ? 'api::news-article.news-article' : 'api::product.product'
+  const list = isNews ? newsList : productsList
+  const label = isNews ? 'ข่าว' : 'สินค้า'
+  const docId = item.documentId || item.id
+  const action = item.publishedAt ? 'unpublish' : 'publish'
+  visibilityChange.value = { kind, id: docId }
   try {
-    const docId = item.documentId || item.id
-    const action = item.publishedAt ? 'unpublish' : 'publish'
-    await $fetch(`/api/admin/collection/${encodeURIComponent(uid)}/${docId}/publish`, {
+    const { data } = await $fetch<{ data: { publishedAt: string | null } }>(`/api/admin/collection/${encodeURIComponent(uid)}/${docId}/publish`, {
       method: 'POST',
       body: { action }
     })
-    showToast(action === 'publish' ? 'เผยแพร่ขึ้นหน้าเว็บหลักเรียบร้อยแล้ว' : 'เปลี่ยนสถานะเป็นฉบับร่างแล้ว')
+    const row = list.value.find(entry => (entry.documentId || entry.id) === docId)
+    if (row) row.publishedAt = data.publishedAt
+    showToast(action === 'publish' ? `เผยแพร่${label}แล้ว` : `ซ่อน${label}จากเว็บแล้ว`)
     notifyContentChanged(uid)
-    await refreshFn()
   } catch {
     showToast('ไม่สามารถเปลี่ยนสถานะเผยแพร่ได้')
+  } finally {
+    visibilityChange.value = null
   }
 }
 
@@ -392,6 +402,7 @@ const getTopSortOrder = (list: any[]) =>
 
 // บันทึกลำดับใหม่ (ใช้ร่วมกันทั้งปุ่มลูกศรและการลากวาง): เรียง sortOrder = 0..n-1 แล้วบันทึกเฉพาะรายการที่เปลี่ยน
 const applyOrder = async (uid: string, listRef: Ref<any[]>, newFullList: any[]) => {
+  if (visibilityChange.value) return
   const changed: any[] = []
   const reindexed = newFullList.map((entry, index) => {
     if (entry.sortOrder === index) return entry
@@ -903,6 +914,7 @@ const previewProductPage = ref(false)
 const productEditorBody = ref<HTMLElement | null>(null)
 const blankProductForm = () => ({
   documentId: null as string | null,
+  visibleOnSite: false,
   name: '',
   slug: '',
   category: 'Enterprise Software',
@@ -951,6 +963,7 @@ const openProductModal = (item?: any) => {
   productForm.value = item
     ? {
         documentId: item.documentId || item.id,
+        visibleOnSite: Boolean(item.publishedAt),
         name: item.name || '',
         slug: item.slug || '',
         category: item.category || 'Enterprise Software',
@@ -1846,7 +1859,8 @@ onMounted(() => {
                     v-if="item.coverImage?.url || item.fallbackImageUrl"
                     :src="resolveImage(item.coverImage, item.fallbackImageUrl)"
                     :alt="item.title"
-                    class="w-full h-full object-cover"
+                    class="w-full h-full object-cover transition-[filter,opacity]"
+                    :class="{ 'blur-[2px] opacity-60': !item.publishedAt }"
                   >
                   <ImageIcon v-else class="w-6 h-6 opacity-40" aria-label="ไม่มีรูปปก" />
                 </div>
@@ -1857,6 +1871,7 @@ onMounted(() => {
                   </h3>
 
                   <div class="text-xs opacity-75 flex flex-wrap items-center gap-2.5">
+                    <span>{{ item.publishedAt ? 'เผยแพร่แล้ว' : 'ซ่อนอยู่ · ฉบับร่าง' }}</span>
                     <span class="font-semibold text-[#00A854] dark:text-[#00FF88]">{{ item.category }}</span>
                     <span>•</span>
                     <span>{{ item.dateText }}</span>
@@ -1874,7 +1889,7 @@ onMounted(() => {
                   type="button"
                   title="เลื่อนขึ้น"
                   class="p-2 rounded-xl bg-current/5 hover:bg-[#00C864]/15 text-current hover:text-[#00A854] dark:hover:text-[#00FF88] transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-current/5"
-                  :disabled="reorderingUid !== null || filteredNewsList[0]?.id === item.id"
+                  :disabled="reorderingUid !== null || visibilityChange !== null || filteredNewsList[0]?.id === item.id"
                   @click="moveItem('api::news-article.news-article', reorderLists.news, filteredNewsList, item, -1)"
                 >
                   <ArrowUp class="w-4 h-4" />
@@ -1883,10 +1898,23 @@ onMounted(() => {
                   type="button"
                   title="เลื่อนลง"
                   class="p-2 rounded-xl bg-current/5 hover:bg-[#00C864]/15 text-current hover:text-[#00A854] dark:hover:text-[#00FF88] transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-current/5"
-                  :disabled="reorderingUid !== null || filteredNewsList[filteredNewsList.length - 1]?.id === item.id"
+                  :disabled="reorderingUid !== null || visibilityChange !== null || filteredNewsList[filteredNewsList.length - 1]?.id === item.id"
                   @click="moveItem('api::news-article.news-article', reorderLists.news, filteredNewsList, item, 1)"
                 >
                   <ArrowDown class="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  :title="item.publishedAt ? 'ซ่อนข่าวจากเว็บ' : 'เผยแพร่ข่าว'"
+                  :aria-label="item.publishedAt ? 'ซ่อนข่าวจากเว็บ' : 'เผยแพร่ข่าว'"
+                  :disabled="reorderingUid !== null || visibilityChange !== null"
+                  :aria-busy="visibilityChange?.kind === 'news' && visibilityChange.id === (item.documentId || item.id)"
+                  class="p-2 rounded-xl hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-50"
+                  :class="item.publishedAt ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'"
+                  @click="toggleVisibility('news', item)"
+                >
+                  <Eye v-if="item.publishedAt" class="w-4 h-4" aria-hidden="true" />
+                  <EyeOff v-else class="w-4 h-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -2237,7 +2265,8 @@ onMounted(() => {
                   <img
                     :src="resolveImage(item.image, item.fallbackImageUrl)"
                     :alt="item.name"
-                    class="w-full h-full object-cover"
+                    class="w-full h-full object-cover transition-[filter,opacity]"
+                    :class="{ 'blur-[2px] opacity-60': !item.publishedAt }"
                   >
                 </div>
 
@@ -2247,6 +2276,7 @@ onMounted(() => {
                   </h3>
 
                   <div class="text-xs opacity-75 flex flex-wrap items-center gap-2.5">
+                    <span>{{ item.publishedAt ? 'แสดงบนเว็บ' : 'ซ่อนจากเว็บ' }}</span>
                     <span class="font-semibold text-[#00A854] dark:text-[#00FF88]">{{ item.category }}</span>
                     <span v-if="item.badge">•</span>
                     <span v-if="item.badge">{{ item.badge }}</span>
@@ -2264,7 +2294,7 @@ onMounted(() => {
                   type="button"
                   title="เลื่อนขึ้น"
                   class="p-2 rounded-xl bg-current/5 hover:bg-[#00C864]/15 text-current hover:text-[#00A854] dark:hover:text-[#00FF88] transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-current/5"
-                  :disabled="reorderingUid !== null || filteredProductsList[0]?.id === item.id"
+                  :disabled="reorderingUid !== null || visibilityChange !== null || filteredProductsList[0]?.id === item.id"
                   @click="moveItem('api::product.product', reorderLists.products, filteredProductsList, item, -1)"
                 >
                   <ArrowUp class="w-4 h-4" />
@@ -2273,10 +2303,23 @@ onMounted(() => {
                   type="button"
                   title="เลื่อนลง"
                   class="p-2 rounded-xl bg-current/5 hover:bg-[#00C864]/15 text-current hover:text-[#00A854] dark:hover:text-[#00FF88] transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-current/5"
-                  :disabled="reorderingUid !== null || filteredProductsList[filteredProductsList.length - 1]?.id === item.id"
+                  :disabled="reorderingUid !== null || visibilityChange !== null || filteredProductsList[filteredProductsList.length - 1]?.id === item.id"
                   @click="moveItem('api::product.product', reorderLists.products, filteredProductsList, item, 1)"
                 >
                   <ArrowDown class="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  :title="item.publishedAt ? 'ซ่อนสินค้าจากเว็บ' : 'แสดงสินค้าบนเว็บ'"
+                  :aria-label="item.publishedAt ? 'ซ่อนสินค้าจากเว็บ' : 'แสดงสินค้าบนเว็บ'"
+                  :disabled="reorderingUid !== null || visibilityChange !== null"
+                  :aria-busy="visibilityChange?.kind === 'products' && visibilityChange.id === (item.documentId || item.id)"
+                  class="p-2 rounded-xl hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-50"
+                  :class="item.publishedAt ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'"
+                  @click="toggleVisibility('products', item)"
+                >
+                  <Eye v-if="item.publishedAt" class="w-4 h-4" aria-hidden="true" />
+                  <EyeOff v-else class="w-4 h-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -2662,9 +2705,12 @@ onMounted(() => {
           <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-current/10">
             <button type="button" class="px-4 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold cursor-pointer" @click="closeProductModal">ยกเลิก</button>
             <button v-if="productStep === 'main'" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500/15 text-[#008A45] dark:text-[#00FF88] text-xs font-bold cursor-pointer hover:bg-emerald-500/25 transition-colors" @click="changeProductStep('detail')">ถัดไป · หน้ารายละเอียด →</button>
-            <button type="button" :disabled="savingProduct || productMediaBusy || uploadingImage" class="px-4 py-2.5 rounded-xl border border-current/15 text-xs font-bold cursor-pointer disabled:opacity-50" @click="saveProduct(false)">บันทึกฉบับร่าง</button>
-            <button type="button" :disabled="savingProduct || productMediaBusy || uploadingImage" class="px-5 py-2.5 rounded-xl bg-[#00C864] text-[#022C22] font-bold text-xs cursor-pointer shadow-md disabled:opacity-50" @click="saveProduct(true)">
-              {{ savingProduct ? 'กำลังบันทึก...' : 'บันทึกและเผยแพร่' }}
+            <label class="inline-flex items-center gap-2 px-2 text-xs font-bold cursor-pointer">
+              <input v-model="productForm.visibleOnSite" type="checkbox" role="switch" :disabled="savingProduct" class="size-4 accent-emerald-600">
+              แสดงบนเว็บ
+            </label>
+            <button type="button" :disabled="savingProduct || productMediaBusy || uploadingImage" class="px-5 py-2.5 rounded-xl bg-[#00C864] text-[#022C22] font-bold text-xs cursor-pointer shadow-md disabled:opacity-50" @click="saveProduct(productForm.visibleOnSite)">
+              {{ savingProduct ? 'กำลังบันทึก...' : 'บันทึกสินค้า' }}
             </button>
           </div>
         </div>

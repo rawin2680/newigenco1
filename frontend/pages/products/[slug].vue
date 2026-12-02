@@ -29,10 +29,13 @@ const product = computed(() => (products.value || []).find(item =>
   item.slug === slug.value || item.detailRoute === '/products/' + slug.value))
 const legacyLoader = computed(() => legacyPages[slug.value])
 const legacy = computed(() => legacyLoader.value ? defineAsyncComponent(legacyLoader.value) : null)
-const useLegacyDetail = computed(() => Boolean(legacyLoader.value) &&
-  (!product.value || (productDetailBlocks(product.value) == null && !product.value.fullDetails?.trim())))
+const useLegacyDetail = computed(() => Boolean(legacyLoader.value) && (
+  product.value
+    ? productDetailBlocks(product.value) == null && !product.value.fullDetails?.trim()
+    : slug.value === 'igenq-portfolio' && products.value?.some(item => item.slug === 'igenq')
+))
 
-if (import.meta.server && !legacyLoader.value && !product.value) {
+if (import.meta.server && !useLegacyDetail.value && !product.value) {
   const event = useRequestEvent()
   if (event) setResponseStatus(event, 404)
 }
