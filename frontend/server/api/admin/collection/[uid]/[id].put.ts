@@ -36,6 +36,10 @@ export default defineEventHandler(async (event) => {
         imageUrl: resolvedImg !== undefined ? resolvedImg : cur.imageUrl,
         features: (body.features !== undefined ? body.features : cur.features) ?? [],
         blocks: body.blocks !== undefined ? body.blocks : cur.blocks,
+        seoTitle: body.seoTitle ?? cur.seoTitle,
+        seoDescription: body.seoDescription ?? cur.seoDescription,
+        detailRoute: body.detailRoute ?? cur.detailRoute,
+        fallbackImageUrl: body.fallbackImageUrl ?? cur.fallbackImageUrl,
         publishedAt: nextPublishedAt,
         updatedAt: new Date()
       }
@@ -75,6 +79,10 @@ export default defineEventHandler(async (event) => {
         coverImageUrl: resolvedImg !== undefined ? resolvedImg : cur.coverImageUrl,
         fallbackImageUrl: body.fallbackImageUrl ?? cur.fallbackImageUrl,
         detail: body.detail !== undefined ? body.detail : cur.detail,
+        seoTitle: body.seoTitle ?? cur.seoTitle,
+        seoDescription: body.seoDescription ?? cur.seoDescription,
+        blocks: body.blocks !== undefined ? body.blocks : (cur.blocks ?? undefined),
+        legacyId: body.legacyId !== undefined ? (body.legacyId == null ? null : Number(body.legacyId)) : cur.legacyId,
         publishedAt: nextPublishedAt,
         updatedAt: new Date()
       }
@@ -103,8 +111,14 @@ export default defineEventHandler(async (event) => {
         title: body.title ?? cur.title,
         clientName: body.clientName ?? cur.clientName,
         category: body.category ?? cur.category,
-        metricHighlight: body.metricHighlight ?? cur.metricHighlight,
-        summary: body.summary ?? cur.summary,
+        metricHighlight: body.metricHighlight ?? body.highlight ?? cur.metricHighlight,
+        summary: body.summary ?? body.description ?? cur.summary,
+        location: body.location ?? cur.location,
+        servicePoints: body.servicePoints ?? cur.servicePoints,
+        queueMode: body.queueMode ?? cur.queueMode,
+        results: body.results !== undefined ? body.results : (cur.results ?? undefined),
+        tags: body.tags !== undefined ? body.tags : (cur.tags ?? undefined),
+        fallbackImageUrl: body.fallbackImageUrl ?? cur.fallbackImageUrl,
         coverImageUrl: resolvedImg !== undefined ? resolvedImg : cur.coverImageUrl,
         updatedAt: new Date()
       }
@@ -126,7 +140,8 @@ export default defineEventHandler(async (event) => {
     const updated = await prisma.cmsInquiry.update({
       where: { id: cur.id },
       data: {
-        status: body.status ?? cur.status,
+        status: body.followUpStatus ?? body.status ?? cur.status,
+        adminNote: body.adminNote ?? cur.adminNote,
         updatedAt: new Date()
       }
     })

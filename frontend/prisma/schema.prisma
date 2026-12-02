@@ -32,6 +32,11 @@ model CmsProduct {
   imageUrl    String?   @default("") @map("image_url")
   features    Json?     @default("[]")
   blocks      Json?
+  // Fields carried over from Strapi (nullable, 2026-12-02)
+  seoTitle         String? @map("seo_title")
+  seoDescription   String? @map("seo_description")
+  detailRoute      String? @map("detail_route")
+  fallbackImageUrl String? @map("fallback_image_url")
   publishedAt DateTime? @map("published_at") @db.Timestamptz(6)
   createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -53,6 +58,11 @@ model CmsNewsArticle {
   coverImageUrl    String?   @default("") @map("cover_image_url")
   fallbackImageUrl String?   @default("") @map("fallback_image_url")
   detail           Json?
+  // Fields carried over from Strapi (nullable, 2026-12-02)
+  seoTitle         String?   @map("seo_title")
+  seoDescription   String?   @map("seo_description")
+  blocks           Json?
+  legacyId         Int?      @map("legacy_id")
   publishedAt      DateTime? @map("published_at") @db.Timestamptz(6)
   createdAt        DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -69,6 +79,13 @@ model CmsPortfolioCase {
   metricHighlight String?   @default("") @map("metric_highlight")
   summary         String?   @default("")
   coverImageUrl   String?   @default("") @map("cover_image_url")
+  // Fields carried over from Strapi (nullable, 2026-12-02)
+  location         String?   @map("location")
+  servicePoints    String?   @map("service_points")
+  queueMode        String?   @map("queue_mode")
+  results          Json?
+  tags             Json?
+  fallbackImageUrl String?   @map("fallback_image_url")
   publishedAt     DateTime? @map("published_at") @db.Timestamptz(6)
   createdAt       DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -84,6 +101,9 @@ model CmsInquiry {
   phone          String?   @default("")
   projectSummary String?   @default("") @map("project_summary")
   status         String?   @default("new")
+  // Fields carried over from Strapi (nullable, 2026-12-02)
+  blueprintSpec  String?   @map("blueprint_spec")
+  adminNote      String?   @map("admin_note")
   createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
 

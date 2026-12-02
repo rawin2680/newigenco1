@@ -296,6 +296,28 @@ export const ensureDbReady = async (): Promise<Pool> => {
         );
 
         CREATE INDEX IF NOT EXISTS activity_logs_created_at_idx ON activity_logs (created_at DESC);
+
+        -- Fields carried over from Strapi (nullable, added 2026-12-02)
+        ALTER TABLE cms_products
+          ADD COLUMN IF NOT EXISTS seo_title TEXT,
+          ADD COLUMN IF NOT EXISTS seo_description TEXT,
+          ADD COLUMN IF NOT EXISTS detail_route TEXT,
+          ADD COLUMN IF NOT EXISTS fallback_image_url TEXT;
+        ALTER TABLE cms_news_articles
+          ADD COLUMN IF NOT EXISTS seo_title TEXT,
+          ADD COLUMN IF NOT EXISTS seo_description TEXT,
+          ADD COLUMN IF NOT EXISTS blocks JSONB,
+          ADD COLUMN IF NOT EXISTS legacy_id INTEGER;
+        ALTER TABLE cms_portfolio_cases
+          ADD COLUMN IF NOT EXISTS location TEXT,
+          ADD COLUMN IF NOT EXISTS service_points TEXT,
+          ADD COLUMN IF NOT EXISTS queue_mode TEXT,
+          ADD COLUMN IF NOT EXISTS results JSONB,
+          ADD COLUMN IF NOT EXISTS tags JSONB,
+          ADD COLUMN IF NOT EXISTS fallback_image_url TEXT;
+        ALTER TABLE cms_inquiries
+          ADD COLUMN IF NOT EXISTS blueprint_spec TEXT,
+          ADD COLUMN IF NOT EXISTS admin_note TEXT;
       `)
       await seedFromBackupsIfEmpty(db)
     })().catch((err) => {

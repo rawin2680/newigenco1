@@ -24,6 +24,7 @@ export default defineEventHandler(async (event) => {
       email,
       phone: String(payload.phone || ''),
       projectSummary: String(payload.projectSummary || ''),
+      blueprintSpec: payload.blueprintSpec ? String(payload.blueprintSpec) : null,
       status: 'new'
     }
   })

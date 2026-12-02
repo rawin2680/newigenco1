@@ -28,6 +28,10 @@ export default defineEventHandler(async (event) => {
         imageUrl,
         features: Array.isArray(body.features) ? body.features : [],
         blocks: body.blocks ?? undefined,
+        seoTitle: body.seoTitle || null,
+        seoDescription: body.seoDescription || null,
+        detailRoute: body.detailRoute || null,
+        fallbackImageUrl: body.fallbackImageUrl || null,
         publishedAt
       }
     })
@@ -57,6 +61,10 @@ export default defineEventHandler(async (event) => {
         coverImageUrl,
         fallbackImageUrl: body.fallbackImageUrl || '',
         detail: body.detail ?? undefined,
+        seoTitle: body.seoTitle || null,
+        seoDescription: body.seoDescription || null,
+        blocks: body.blocks ?? undefined,
+        legacyId: body.legacyId != null ? Number(body.legacyId) : null,
         publishedAt
       }
     })
@@ -78,8 +86,14 @@ export default defineEventHandler(async (event) => {
         title: body.title || 'Untitled Case',
         clientName: body.clientName || '',
         category: body.category || '',
-        metricHighlight: body.metricHighlight || '',
-        summary: body.summary || '',
+        metricHighlight: body.metricHighlight || body.highlight || '',
+        summary: body.summary || body.description || '',
+        location: body.location || null,
+        servicePoints: body.servicePoints || null,
+        queueMode: body.queueMode || null,
+        results: Array.isArray(body.results) ? body.results : undefined,
+        tags: Array.isArray(body.tags) ? body.tags : undefined,
+        fallbackImageUrl: body.fallbackImageUrl || null,
         coverImageUrl,
         publishedAt
       }
@@ -102,7 +116,9 @@ export default defineEventHandler(async (event) => {
         email: body.email || '',
         phone: body.phone || '',
         projectSummary: body.projectSummary || '',
-        status: body.status || 'new'
+        status: body.followUpStatus || body.status || 'new',
+        blueprintSpec: body.blueprintSpec || null,
+        adminNote: body.adminNote || null
       }
     })
     await logActivity(event, {

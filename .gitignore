@@ -39,3 +39,7 @@ backend/public/uploads/*
 *.dump
 *backup*.sql
 docker-compose.override*.yml
+
+# Strapi -> cms_* migration work files (DB copies, images, reports)
+frontend/.strapi-migration/
+backups/

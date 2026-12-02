@@ -13,6 +13,10 @@ export const mapProductRow = (row: any) => ({
   image: (row.imageUrl ?? row.image_url) ? { url: row.imageUrl ?? row.image_url } : null,
   features: Array.isArray(row.features) ? row.features : [],
   blocks: row.blocks ?? null,
+  seoTitle: row.seoTitle ?? row.seo_title ?? '',
+  seoDescription: row.seoDescription ?? row.seo_description ?? '',
+  detailRoute: row.detailRoute ?? row.detail_route ?? '',
+  fallbackImageUrl: row.fallbackImageUrl ?? row.fallback_image_url ?? '',
   publishedAt: row.publishedAt ?? row.published_at ?? null,
   createdAt: row.createdAt ?? row.created_at,
   updatedAt: row.updatedAt ?? row.updated_at
@@ -32,6 +36,10 @@ export const mapNewsRow = (row: any) => ({
   coverImage: (row.coverImageUrl ?? row.cover_image_url) ? { url: row.coverImageUrl ?? row.cover_image_url } : null,
   fallbackImageUrl: row.fallbackImageUrl ?? row.fallback_image_url ?? '',
   detail: row.detail ?? null,
+  seoTitle: row.seoTitle ?? row.seo_title ?? '',
+  seoDescription: row.seoDescription ?? row.seo_description ?? '',
+  blocks: row.blocks ?? null,
+  legacyId: row.legacyId ?? row.legacy_id ?? null,
   publishedAt: row.publishedAt ?? row.published_at ?? null,
   createdAt: row.createdAt ?? row.created_at,
   updatedAt: row.updatedAt ?? row.updated_at
@@ -45,7 +53,17 @@ export const mapPortfolioRow = (row: any) => ({
   category: row.category || '',
   metricHighlight: row.metricHighlight ?? row.metric_highlight ?? '',
   summary: row.summary || '',
+  // Old Strapi names, still read by the public site (useStrapiContent.getPortfolioCases)
+  highlight: row.metricHighlight ?? row.metric_highlight ?? '',
+  description: row.summary || '',
+  location: row.location || '',
+  servicePoints: row.servicePoints ?? row.service_points ?? '',
+  queueMode: row.queueMode ?? row.queue_mode ?? '',
+  results: Array.isArray(row.results) ? row.results : [],
+  tags: Array.isArray(row.tags) ? row.tags : [],
+  fallbackImageUrl: row.fallbackImageUrl ?? row.fallback_image_url ?? '',
   coverImage: (row.coverImageUrl ?? row.cover_image_url) ? { url: row.coverImageUrl ?? row.cover_image_url } : null,
+  image: (row.coverImageUrl ?? row.cover_image_url) ? { url: row.coverImageUrl ?? row.cover_image_url } : null,
   publishedAt: row.publishedAt ?? row.published_at ?? null,
   createdAt: row.createdAt ?? row.created_at,
   updatedAt: row.updatedAt ?? row.updated_at
@@ -59,6 +77,10 @@ export const mapInquiryRow = (row: any) => ({
   phone: row.phone || '',
   projectSummary: row.projectSummary ?? row.project_summary ?? '',
   status: row.status || 'new',
+  // The admin page reads/writes followUpStatus (old Strapi name) for the same value
+  followUpStatus: row.status || 'new',
+  blueprintSpec: row.blueprintSpec ?? row.blueprint_spec ?? '',
+  adminNote: row.adminNote ?? row.admin_note ?? '',
   createdAt: row.createdAt ?? row.created_at,
   updatedAt: row.updatedAt ?? row.updated_at
 })
