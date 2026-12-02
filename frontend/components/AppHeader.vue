@@ -123,7 +123,7 @@ const navLinks = computed<NavItem[]>(() => [
   { name: headerCopy.value.home, href: '/#top', sectionId: 'top', icon: Home },
   {
     name: headerCopy.value.products,
-    href: '/#products',
+    href: '/products',
     sectionId: 'products',
     icon: Box,
     hasDropdown: true,
@@ -283,11 +283,11 @@ const closeAllDropdowns = () => {
   }
 }
 
-const onTabClick = (idx: number, sectionId: string) => {
+const onTabClick = (idx: number, sectionId: string, href?: string) => {
   activeIndex.value = idx
   closeAllDropdowns()
 
-  if (import.meta.client && route.path === '/') {
+  if (import.meta.client && route.path === '/' && (!href || href === '/' || href.startsWith('/#'))) {
     isClickScrolling = true
     clearTimeout(clickScrollTimeout)
     clickScrollTimeout = setTimeout(() => {
@@ -424,7 +424,7 @@ onBeforeUnmount(() => {
                   ? 'font-bold text-[#008A45] dark:text-[#00FF88] border-b-2 border-[#00C864] dark:border-[#00FF88]'
                   : 'font-medium text-[#022C22]/80 dark:text-[#F4FBF7]/80 hover:text-[#00C864] dark:hover:text-[#00FF88] border-b-2 border-transparent'
             ]"
-            @click="onTabClick(idx, link.sectionId)"
+            @click="onTabClick(idx, link.sectionId, link.href)"
           >
             <span>{{ link.name }}</span>
             <ChevronDown

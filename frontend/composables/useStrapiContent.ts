@@ -11,8 +11,9 @@ import type {
 import { mergeContactPage, type ContactPageContent } from '~/shared/contactPage'
 
 export const useStrapiContent = () => {
-  const config = useRuntimeConfig()
-  const strapiUrl = config.public.strapiUrl
+  const apiBase = import.meta.server ? `http://127.0.0.1:${process.env.NUXT_PORT || 3000}` : ''
+  const publicStrapiUrl = ''
+  const strapiUrl = apiBase
 
   // -------------------------------------------------------------
   // MOCK DATA: พร้อมใช้งานทันทีในเฟสแรกโดยไม่ต้องรอเปิด Strapi Backend
@@ -176,7 +177,7 @@ export const useStrapiContent = () => {
   const resolveMediaUrl = (mediaObj: any, fallback?: string): string => {
     const url = mediaObj?.url || mediaObj?.data?.attributes?.url
     if (url) {
-      return url.startsWith('http') ? url : `${strapiUrl}${url}`
+      return url.startsWith('http') ? url : `${publicStrapiUrl}${url}`
     }
     return fallback || '/images/news/igenco-iso29110-ceremony.jpg'
   }
@@ -308,7 +309,10 @@ export const useStrapiContent = () => {
   // เนื้อหาหน้าติดต่อเรา (single type) คืนข้อมูลที่รวมกับค่าเริ่มต้นแล้วเสมอ (Strapi ออฟไลน์/ยังไม่มีข้อมูล = ใช้ข้อความเดิม)
   const getContactPage = async (): Promise<ContactPageContent> => {
     try {
-      const res = await $fetch<{ data: unknown }>(`${strapiUrl}/api/contact-page`, { timeout: 2500 })
+      const res = await $fetch<{ data: unknown }>(`${strapiUrl}/api/contact-page`, {
+        cache: 'no-store',
+        timeout: 2500
+      })
       return mergeContactPage(res?.data)
     } catch {
       return mergeContactPage(null)

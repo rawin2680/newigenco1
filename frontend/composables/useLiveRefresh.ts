@@ -21,7 +21,7 @@ export const notifyContentChanged = (kind?: string) => {
  * - ทันทีเมื่อหน้าแอดมินส่งข้อความผ่าน BroadcastChannel
  * ไม่ทำงานบนเซิร์ฟเวอร์ และล้าง timer/listener เมื่อ component ถูกถอด
  */
-export const useLiveRefresh = (refreshFn: () => Promise<unknown> | unknown, interval = 15000) => {
+export const useLiveRefresh = (refreshFn: () => Promise<unknown> | unknown, interval = 5000) => {
   let timer: ReturnType<typeof setInterval> | undefined
   let channel: BroadcastChannel | undefined
   let running = false

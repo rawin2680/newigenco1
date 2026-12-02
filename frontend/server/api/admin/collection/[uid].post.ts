@@ -1,48 +1,119 @@
+import { randomUUID } from 'node:crypto'
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
-import { assertAllowedUid, getStrapiBaseUrl, requireAdminToken } from '../../../utils/strapiAdmin'
-
-import { validateNewsPayload } from '../../../utils/validateNewsPayload'
-import { validateProductPayload } from '../../../utils/validateProductPayload'
+import { requireAdminUser } from '../../../utils/auth'
+import { getPrisma } from '../../../utils/prisma'
+import { logActivity } from '../../../utils/activityLog'
+import { mapInquiryRow, mapNewsRow, mapPortfolioRow, mapProductRow, resolveMediaFieldUrl } from '../../../utils/mappers'
 
 export default defineEventHandler(async (event) => {
-  const token = requireAdminToken(event)
+  const actor = requireAdminUser(event)
   const uid = decodeURIComponent(getRouterParam(event, 'uid') || '')
-  assertAllowedUid(uid)
-
   const body = await readBody<Record<string, any>>(event)
-  const shouldPublish = body?._publish === true
-  const payload = { ...body }
-  delete payload._publish
-  if (uid === 'api::news-article.news-article') validateNewsPayload(payload)
-  if (uid === 'api::product.product') validateProductPayload(payload)
+  const prisma = await getPrisma()
+  const docId = randomUUID()
+  const publishedAt = body._publish === false ? null : new Date()
 
-  const strapiUrl = getStrapiBaseUrl()
-
-  try {
-    const created: any = await $fetch(`${strapiUrl}/content-manager/collection-types/${uid}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`
-      },
-      body: payload
+  if (uid === 'api::product.product') {
+    const imageUrl = (await resolveMediaFieldUrl(prisma, body.image)) ?? ''
+    const created = await prisma.cmsProduct.create({
+      data: {
+        documentId: docId,
+        name: body.name || 'Untitled Product',
+        slug: body.slug || null,
+        category: body.category || 'Enterprise Software',
+        shortDesc: body.shortDesc || '',
+        fullDetails: body.fullDetails || '',
+        badge: body.badge || 'ENTERPRISE GRADE',
+        sortOrder: Number(body.sortOrder ?? 0),
+        imageUrl,
+        features: Array.isArray(body.features) ? body.features : [],
+        blocks: body.blocks ?? undefined,
+        publishedAt
+      }
     })
-
-    const docId = created?.data?.documentId || created?.documentId
-    if (shouldPublish && docId) {
-      return await $fetch(`${strapiUrl}/content-manager/collection-types/${uid}/${docId}/actions/publish`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`
-        },
-        body: {}
-      })
-    }
-
-    return created
-  } catch (err: any) {
-    throw createError({
-      statusCode: err?.statusCode || err?.response?.status || 400,
-      statusMessage: err?.data?.error?.message || 'ไม่สามารถสร้างข้อมูลใหม่ได้'
+    await logActivity(event, {
+      actor,
+      action: 'CREATE',
+      entity: 'product',
+      entityId: created.documentId,
+      summary: `เพิ่มสินค้า "${created.name}"`
     })
+    return { data: mapProductRow(created) }
   }
+
+  if (uid === 'api::news-article.news-article') {
+    const coverImageUrl = (await resolveMediaFieldUrl(prisma, body.coverImage)) ?? ''
+    const created = await prisma.cmsNewsArticle.create({
+      data: {
+        documentId: docId,
+        title: body.title || 'Untitled News',
+        slug: body.slug || null,
+        category: body.category || 'ข่าวประชาสัมพันธ์',
+        dateText: body.dateText || '',
+        readTime: body.readTime || '3 นาที',
+        excerpt: body.excerpt || '',
+        content: body.content || '',
+        sortOrder: Number(body.sortOrder ?? 0),
+        coverImageUrl,
+        fallbackImageUrl: body.fallbackImageUrl || '',
+        detail: body.detail ?? undefined,
+        publishedAt
+      }
+    })
+    await logActivity(event, {
+      actor,
+      action: 'CREATE',
+      entity: 'news',
+      entityId: created.documentId,
+      summary: `เพิ่มข่าวสาร "${created.title}"`
+    })
+    return { data: mapNewsRow(created) }
+  }
+
+  if (uid === 'api::portfolio-case.portfolio-case') {
+    const coverImageUrl = (await resolveMediaFieldUrl(prisma, body.coverImage)) ?? ''
+    const created = await prisma.cmsPortfolioCase.create({
+      data: {
+        documentId: docId,
+        title: body.title || 'Untitled Case',
+        clientName: body.clientName || '',
+        category: body.category || '',
+        metricHighlight: body.metricHighlight || '',
+        summary: body.summary || '',
+        coverImageUrl,
+        publishedAt
+      }
+    })
+    await logActivity(event, {
+      actor,
+      action: 'CREATE',
+      entity: 'portfolio',
+      entityId: created.documentId,
+      summary: `เพิ่มผลงาน "${created.title}"`
+    })
+    return { data: mapPortfolioRow(created) }
+  }
+
+  if (uid === 'api::inquiry.inquiry') {
+    const created = await prisma.cmsInquiry.create({
+      data: {
+        documentId: docId,
+        name: body.name || '',
+        email: body.email || '',
+        phone: body.phone || '',
+        projectSummary: body.projectSummary || '',
+        status: body.status || 'new'
+      }
+    })
+    await logActivity(event, {
+      actor,
+      action: 'CREATE',
+      entity: 'inquiry',
+      entityId: created.documentId,
+      summary: `เพิ่มข้อความติดต่อจาก "${created.name}"`
+    })
+    return { data: mapInquiryRow(created) }
+  }
+
+  throw createError({ statusCode: 400, statusMessage: `Unsupported collection: ${uid}` })
 })

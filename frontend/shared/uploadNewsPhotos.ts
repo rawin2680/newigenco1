@@ -1,6 +1,9 @@
+import { compressImageIfNeeded } from './compressImage'
+
 export async function uploadNewsPhotos(files: File[], add: (photo: { id: number; url: string }) => void) {
   let failed = 0
-  for (const file of files) {
+  for (const rawFile of files) {
+    const file = await compressImageIfNeeded(rawFile)
     const body = new FormData()
     body.append('files', file)
     try {

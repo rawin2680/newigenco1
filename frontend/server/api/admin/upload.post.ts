@@ -1,8 +1,14 @@
+import { basename } from 'node:path'
 import { defineEventHandler, readMultipartFormData, createError } from 'h3'
-import { getStrapiBaseUrl, requireAdminToken } from '../../utils/strapiAdmin'
+import { requireAdminUser } from '../../utils/auth'
+import { getPrisma } from '../../utils/prisma'
+import { logActivity } from '../../utils/activityLog'
+
+const MAX_IMAGE_BYTES = Math.round(1.5 * 1024 * 1024) // ~1.5 MB
+const MAX_GIF_BYTES = 4 * 1024 * 1024 // 4 MB for animated GIF
 
 export default defineEventHandler(async (event) => {
-  const token = requireAdminToken(event)
+  const actor = requireAdminUser(event)
   const parts = await readMultipartFormData(event)
 
   if (!parts || parts.length === 0) {
@@ -12,38 +18,54 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const formData = new FormData()
+  const prisma = await getPrisma()
+  const results: { id: number; url: string; name: string }[] = []
+
   for (const part of parts) {
     if (part.name === 'files' && part.data) {
-      const blob = new Blob([new Uint8Array(part.data)], { type: part.type || 'image/jpeg' })
-      formData.append('files', blob, part.filename || 'upload.jpg')
-    }
-  }
+      const mime = part.type || 'image/jpeg'
+      const limit = mime === 'image/gif' ? MAX_GIF_BYTES : MAX_IMAGE_BYTES
+      if (part.data.length > limit) {
+        const mb = (part.data.length / (1024 * 1024)).toFixed(1)
+        const maxLabel = mime === 'image/gif' ? '4 MB' : '1.5 MB'
+        throw createError({
+          statusCode: 413,
+          statusMessage: `ไฟล์มีขนาด ${mb} MB เกินกำหนด (สูงสุด ${maxLabel}) กรุณาย่อไฟล์ก่อนอัปโหลด`
+        })
+      }
 
-  const strapiUrl = getStrapiBaseUrl()
+      const origName = basename(part.filename || 'upload.jpg')
+      const created = await prisma.cmsMediaFile.create({
+        data: {
+          url: '',
+          name: origName,
+          mime,
+          data: Buffer.from(part.data),
+          sizeBytes: part.data.length
+        }
+      })
 
-  try {
-    const res = await fetch(`${strapiUrl}/upload`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`
-      },
-      body: formData
-    })
+      const url = `/api/media/${created.id}`
+      await prisma.cmsMediaFile.update({
+        where: { id: created.id },
+        data: { url }
+      })
 
-    if (!res.ok) {
-      const text = await res.text()
-      throw createError({
-        statusCode: res.status,
-        statusMessage: `Upload failed: ${text}`
+      await logActivity(event, {
+        actor,
+        action: 'UPLOAD',
+        entity: 'media',
+        entityId: created.id,
+        summary: `อัปโหลดรูปภาพ ${origName} (${Math.round(part.data.length / 1024)} KB) ลงฐานข้อมูล`
+      })
+
+      results.push({
+        id: created.id,
+        url,
+        name: origName
       })
     }
-
-    return await res.json()
-  } catch (err: any) {
-    throw createError({
-      statusCode: err?.statusCode || 500,
-      statusMessage: err?.statusMessage || 'ไม่สามารถอัปโหลดรูปภาพเข้าสู่ระบบได้'
-    })
   }
+
+  return results
 })

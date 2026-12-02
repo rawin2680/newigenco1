@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { ArrowLeft, ArrowRight, Box, Cpu, LayoutGrid, Code2, ShoppingBag, Layers } from 'lucide-vue-next'
+import { ref, computed, watch } from 'vue'
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Box, Cpu, LayoutGrid, Code2, ShoppingBag, Layers } from 'lucide-vue-next'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { productPath } from '~/shared/productBlocks'
@@ -16,17 +16,37 @@ const route = useRoute()
 const { getProducts } = useStrapiContent()
 const publishedProducts = await useStablePublishedData('all-products-page', getProducts)
 
+const productThemes: Record<string, { accent: string; glow: string }> = {
+  '/products/i-smartflow': { accent: '#B91C1C', glow: 'rgba(185, 28, 28, 0.16)' },
+  '/products/regist-ai': { accent: '#9333EA', glow: 'rgba(147, 51, 234, 0.16)' },
+  '/products/hr-ai': { accent: '#15803D', glow: 'rgba(21, 128, 61, 0.16)' },
+  '/products/igenq': { accent: '#2563EB', glow: 'rgba(37, 99, 235, 0.16)' },
+  '/products/i-finsoft': { accent: '#CA8A04', glow: 'rgba(202, 138, 4, 0.16)' },
+  '/products/i-smartsoft': { accent: '#4B5563', glow: 'rgba(75, 85, 99, 0.16)' },
+  '/products/software-ondemand': { accent: '#0E7490', glow: 'rgba(14, 116, 144, 0.16)' },
+  '/products/outsource-service': { accent: '#4338CA', glow: 'rgba(67, 56, 202, 0.16)' },
+  '/products/imme-application': { accent: '#C2410C', glow: 'rgba(194, 65, 12, 0.16)' },
+  '/products/i-realestate': { accent: '#0F766E', glow: 'rgba(15, 118, 110, 0.16)' },
+  '/products/ipos': { accent: '#BE185D', glow: 'rgba(190, 24, 93, 0.16)' }
+}
+
 const allProducts = computed(() => {
   const list = publishedProducts.value || []
-  return list.map((sp, idx) => ({
-    id: sp.id || (2000 + idx),
-    title: sp.name,
-    category: sp.category || 'Enterprise Software',
-    desc: sp.shortDesc || '',
-    badge: sp.badge || 'ENTERPRISE GRADE',
-    image: sp.image,
-    link: productPath(sp) || ''
-  }))
+  return list.map((sp, idx) => {
+    const link = productPath(sp) || ''
+    const theme = productThemes[link] || { accent: '#00C864', glow: 'rgba(0, 200, 100, 0.16)' }
+    return {
+      id: sp.id || (2000 + idx),
+      title: sp.name,
+      category: sp.category || 'Enterprise Software',
+      desc: sp.shortDesc || '',
+      badge: sp.badge || 'ENTERPRISE GRADE',
+      image: sp.image,
+      link,
+      accentColor: theme.accent,
+      glowColor: theme.glow
+    }
+  })
 })
 
 const defaultCats = ['ทั้งหมด', 'Enterprise Software', 'Service Development', 'E-Commerce']
@@ -54,6 +74,34 @@ const filteredProducts = computed(() =>
     : allProducts.value.filter(p => p.category === activeCategory.value)
 )
 
+const pageSize = 6
+const currentPage = ref(1)
+const isAllCategory = computed(() => activeCategory.value === 'ทั้งหมด')
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredProducts.value.length / pageSize)))
+
+watch(activeCategory, () => {
+  currentPage.value = 1
+})
+
+watch(totalPages, (tp) => {
+  if (currentPage.value > tp) currentPage.value = tp
+})
+
+const paginatedProducts = computed(() => {
+  if (!isAllCategory.value) return filteredProducts.value
+  const start = (currentPage.value - 1) * pageSize
+  return filteredProducts.value.slice(start, start + pageSize)
+})
+
+const goToPage = (page: number) => {
+  const next = Math.min(Math.max(1, page), totalPages.value)
+  if (next === currentPage.value) return
+  currentPage.value = next
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
 const categoryIcon = (cat: string) => {
   if (cat === 'ทั้งหมด') return LayoutGrid
   if (cat === 'Enterprise Software') return Box
@@ -64,7 +112,7 @@ const categoryIcon = (cat: string) => {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-[#F8FAFC] text-[#022C22] dark:bg-[#020c08] dark:text-white transition-colors duration-300">
+  <div class="min-h-screen flex flex-col bg-gradient-to-b from-[#F0FDF7] via-[#F8FAFC] to-white text-[#022C22] dark:from-[#02120c] dark:via-[#020c08] dark:to-[#020c08] dark:text-white transition-colors duration-300 relative">
     <AppHeader />
 
     <main class="flex-1 pt-28 pb-20 px-5 sm:px-10 lg:px-16 max-w-[1440px] w-full mx-auto">
@@ -123,15 +171,33 @@ const categoryIcon = (cat: string) => {
       </div>
 
       <!-- All Products Grid -->
-      <div v-if="filteredProducts.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div v-if="paginatedProducts.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <article
-          v-for="product in filteredProducts"
+          v-for="product in paginatedProducts"
           :key="product.link || product.title"
-          class="rounded-2xl bg-white dark:bg-[#0a1914] border border-slate-200 dark:border-white/15 p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group"
+          class="relative overflow-hidden rounded-2xl bg-white/95 dark:bg-[#0a1914] border p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group"
+          :style="{ borderColor: `${product.accentColor}40` }"
         >
-          <div class="space-y-3">
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-x-0 top-0 h-1"
+            :style="{ backgroundColor: product.accentColor }"
+          />
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full blur-2xl opacity-25 group-hover:opacity-45 transition-opacity duration-300"
+            :style="{ backgroundColor: product.accentColor }"
+          />
+          <div class="relative z-10 space-y-3">
             <div class="flex items-start justify-between gap-2">
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-[#00A854] border border-emerald-200 dark:bg-[#00FF88]/10 dark:text-[#00FF88] dark:border-[#00FF88]/25">
+              <span
+                class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border"
+                :style="{
+                  backgroundColor: `${product.accentColor}15`,
+                  color: product.accentColor,
+                  borderColor: `${product.accentColor}35`
+                }"
+              >
                 {{ product.category }}
               </span>
             </div>
@@ -191,6 +257,49 @@ const categoryIcon = (cat: string) => {
             </NuxtLink>
           </div>
         </article>
+      </div>
+
+      <!-- Pagination (< >) only when "ทั้งหมด" is selected -->
+      <div
+        v-if="isAllCategory && totalPages > 1"
+        class="mt-10 flex items-center justify-center gap-3"
+      >
+        <button
+          type="button"
+          :disabled="currentPage <= 1"
+          aria-label="หน้าก่อนหน้า"
+          class="w-10 h-10 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0a1914] flex items-center justify-center text-[#022C22] dark:text-white hover:border-[#00C864] hover:text-[#00A854] dark:hover:border-[#00FF88] dark:hover:text-[#00FF88] transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+          @click="goToPage(currentPage - 1)"
+        >
+          <ChevronLeft class="w-4 h-4" />
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <button
+            v-for="page in totalPages"
+            :key="page"
+            type="button"
+            :class="[
+              'w-9 h-9 rounded-full text-xs font-mono font-bold transition-all cursor-pointer border',
+              currentPage === page
+                ? 'bg-[#00C864] text-white dark:bg-[#00FF88] dark:text-[#022C22] border-transparent shadow-sm'
+                : 'bg-white dark:bg-[#0a1914] text-slate-600 dark:text-emerald-100/80 border-slate-200 dark:border-white/15 hover:border-[#00C864]'
+            ]"
+            @click="goToPage(page)"
+          >
+            {{ page }}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          :disabled="currentPage >= totalPages"
+          aria-label="หน้าถัดไป"
+          class="w-10 h-10 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0a1914] flex items-center justify-center text-[#022C22] dark:text-white hover:border-[#00C864] hover:text-[#00A854] dark:hover:border-[#00FF88] dark:hover:text-[#00FF88] transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+          @click="goToPage(currentPage + 1)"
+        >
+          <ChevronRight class="w-4 h-4" />
+        </button>
       </div>
     </main>
 

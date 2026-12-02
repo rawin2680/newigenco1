@@ -1,21 +1,48 @@
-import { defineEventHandler, createError } from 'h3'
-import { getStrapiBaseUrl, requireAdminToken } from '../../utils/strapiAdmin'
+import { defineEventHandler, createError, getRequestProtocol, setCookie } from 'h3'
+import { ADMIN_COOKIE_NAME, normalizeAdminRole, requireAdminSession, signAdminToken } from '../../utils/auth'
+import { getPrisma } from '../../utils/prisma'
 
 export default defineEventHandler(async (event) => {
-  const token = requireAdminToken(event)
-  const strapiUrl = getStrapiBaseUrl()
+  const sessionUser = requireAdminSession(event)
+  const prisma = await getPrisma()
+  const user = await prisma.cmsAdminUser.findUnique({
+    where: { id: sessionUser.id },
+    select: { id: true, email: true, firstname: true, lastname: true, role: true }
+  })
 
-  try {
-    const res = await $fetch<{ data: any }>(`${strapiUrl}/admin/users/me`, {
-      headers: {
-        Authorization: `Bearer ${token}`
+  if (!user) {
+    throw createError({ statusCode: 401, statusMessage: 'ไม่พบบัญชีผู้ดูแลระบบ กรุณาเข้าสู่ระบบใหม่' })
+  }
+
+  const role = normalizeAdminRole(user.role)
+  if (role !== sessionUser.role) {
+    setCookie(
+      event,
+      ADMIN_COOKIE_NAME,
+      signAdminToken({
+        id: user.id,
+        email: user.email,
+        firstname: user.firstname || 'Admin',
+        lastname: user.lastname || 'IGENCO',
+        role
+      }),
+      {
+        httpOnly: true,
+        secure: process.env.VERCEL === '1' || getRequestProtocol(event) === 'https',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7
       }
-    })
-    return { user: res?.data || res }
-  } catch {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Session หมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง'
-    })
+    )
+  }
+
+  return {
+    user: {
+      id: user.id,
+      email: user.email,
+      firstname: user.firstname,
+      lastname: user.lastname,
+      role
+    }
   }
 })
