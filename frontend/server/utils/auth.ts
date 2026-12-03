@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { getCookie, createError, type H3Event } from 'h3'
+import { getDatabaseUrl } from './databaseUrl'
 
 export const ADMIN_COOKIE_NAME = 'igenco_admin_token'
 
@@ -24,7 +25,11 @@ const getSessionSecret = () => {
   const configured = process.env.ADMIN_SESSION_SECRET || process.env.JWT_SECRET
   if (configured) return configured
   if (process.env.VERCEL_ENV === 'production' || process.env.VERCEL === '1') {
-    const databaseUrl = process.env.DATABASE_URL
+    const databaseUrl = getDatabaseUrl()
+    const bootstrapPassword = process.env.ADMIN_PASSWORD
+    if (databaseUrl && databaseUrl === process.env.NEON_DATABASE_URL && bootstrapPassword) {
+      return createHmac('sha256', databaseUrl).update('igenco/admin-session/v2\0').update(bootstrapPassword).digest()
+    }
     if (databaseUrl && (URL.parse(databaseUrl)?.password.length ?? 0) >= 24) {
       return createHmac('sha256', databaseUrl).update('igenco/admin-session/v1').digest()
     }
