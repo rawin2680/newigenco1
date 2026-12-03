@@ -187,7 +187,7 @@ export const useStrapiContent = () => {
     try {
       const all: any[] = []
       for (let page = 1; ; page++) {
-        const res = await $fetch<{ data: any[]; meta: { pagination: { pageCount: number } } }>(strapiUrl + '/api/news-articles', {
+        const res = await $fetch<{ data: any[]; meta: { pagination: { pageCount: number } } }>('/api/news-articles', {
           cache: 'no-store',
           timeout: 2500,
           query: { populate: 'coverImage', sort: 'sortOrder:asc,createdAt:desc,documentId:asc', status: 'published', 'pagination[page]': page, 'pagination[pageSize]': 100 }
@@ -267,7 +267,7 @@ export const useStrapiContent = () => {
       let pageCount = 1
       do {
         const res = await $fetch<{ data: unknown[]; meta: { pagination: { pageCount: number } } }>(
-          `${strapiUrl}/api/products`,
+          '/api/products',
           {
             query: { populate: 'image', sort: 'sortOrder:asc,documentId:asc', status: 'published', 'pagination[page]': page, 'pagination[pageSize]': 100 },
             cache: 'no-store',

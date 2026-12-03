@@ -260,7 +260,7 @@ export function mergePublishedNews(items: StrapiNewsLike[], legacy: NewsItem[], 
     if (original) matched.add(original.id)
     return mergeStrapiNews(item, original, 1000 + index, strapiUrl, fromCmsOnly)
   })
-  return [...mapped, ...legacy.filter(entry => !matched.has(entry.id))]
+  return fromCmsOnly ? mapped : [...mapped, ...legacy.filter(entry => !matched.has(entry.id))]
 }
 
 export function editableNewsDetail(item: StrapiNewsLike, original?: NewsItem): NewsDetail {

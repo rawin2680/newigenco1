@@ -28,6 +28,8 @@ import {
 import { useTheme } from '~/composables/useTheme'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { productPath } from '~/shared/productBlocks'
+import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
+import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 
 const { showToast } = useTheme()
@@ -281,11 +283,19 @@ const products: ProductItem[] = [
 ]
 
 const publishedProducts = await useStablePublishedData('home-published-products', getProducts)
+const requestFetch = useRequestFetch()
+const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('home-catalog-navbar', () =>
+  requestFetch<{ data: unknown }>('/api/navbar-config')
+)
+const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
+useLiveRefresh(async () => { await refreshNavbar() })
 const catalogueThemes = new Map(products.map(product => [product.link, product]))
 
 const activeProductsList = computed(() => {
-  const strapiProducts = publishedProducts.value
-  if (strapiProducts === null) return products
+  const strapiProducts = (publishedProducts.value || []).filter(sp => {
+    const p = productPath(sp)
+    return !p || isPathPublished(navbarConfig.value.items, p)
+  })
   return strapiProducts.map((sp, idx) => ({
     id: sp.id || (2000 + idx),
     title: sp.name,
@@ -314,6 +324,13 @@ const categoryCounts = computed(() => {
   }
   return counts
 })
+
+const categoryLabels: Record<string, string> = {
+  'Enterprise Software': 'Enterprise Software',
+  'Service Development': 'Service Development',
+  'E-Commerce': 'B2B/B2C E-Commerce'
+}
+const categoryLabel = (cat: string) => categoryLabels[cat] || cat
 
 const categoryIcon = (cat: string) => {
   if (cat === 'ทั้งหมด') return LayoutGrid
@@ -609,7 +626,7 @@ const inquireProduct = (title: string) => {
           @click="selectCategory(cat)"
         >
           <component :is="categoryIcon(cat)" class="w-4 h-4 shrink-0" />
-          <span>{{ cat }}</span>
+          <span>{{ categoryLabel(cat) }}</span>
           <span
             :class="[
               'px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums',
@@ -853,7 +870,7 @@ const inquireProduct = (title: string) => {
               <!-- Bottom Center Wide Bento Card (6th item in Bento Stage) -->
               <article
                 v-if="bentoCenterBottom"
-                class="bento-glass-card bg-white dark:bg-[#072017] border border-slate-200 dark:border-[#00FF88]/25 shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-[#00FF88]/55 rounded-2xl p-5 flex items-center justify-between gap-5 group cursor-pointer relative overflow-hidden"
+                class="bento-glass-card bg-white dark:bg-[#072017] border border-slate-200 dark:border-[#00FF88]/25 shadow-[0_4px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-[#00FF88]/55 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5 group cursor-pointer relative overflow-hidden"
                 @mousemove="onCardMouseMove($event, 'center-bottom')"
                 @mouseleave="onCardMouseLeave('center-bottom')"
               >
@@ -917,7 +934,7 @@ const inquireProduct = (title: string) => {
                 <component
                   :is="bentoCenterBottom.link ? NuxtLinkComp : 'div'"
                   :to="bentoCenterBottom.link"
-                  class="relative z-10 w-44 sm:w-52 shrink-0"
+                  class="relative z-10 w-full sm:w-52 shrink-0"
                 >
                   <div class="rounded-t-lg border border-emerald-500/35 bg-slate-800 dark:bg-[#061d14] p-1 shadow-lg">
                     <div class="aspect-[16/10] w-full rounded overflow-hidden bg-white flex items-center justify-center">

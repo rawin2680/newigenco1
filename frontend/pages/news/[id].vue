@@ -15,6 +15,10 @@ const article = computed(() => {
   if (byAddress || !/^\d+$/.test(key)) return byAddress
   return catalog.value.find(item => item.id === Number(key))
 })
+if (import.meta.server && !article.value) {
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, 404)
+}
 const index = computed(() => catalog.value.findIndex(item => item === article.value))
 const previous = computed(() => index.value > 0 ? catalog.value[index.value - 1] : undefined)
 const next = computed(() => index.value >= 0 ? catalog.value[index.value + 1] : undefined)

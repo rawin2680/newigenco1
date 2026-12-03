@@ -14,6 +14,7 @@ model CmsAdminUser {
   lastname     String?  @default("IGENCO")
   role         String   @default("admin")
   passwordHash String   @map("password_hash")
+  googleSubject String? @unique(map: "cms_admin_users_google_subject_key") @map("google_subject")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   // Audit columns (2026-12-02): who created / updated / soft-deleted the row -> cms_admin_users.id (FK ON DELETE SET NULL in db.ts)
   createdById Int?      @map("created_by_id")
@@ -142,6 +143,62 @@ model CmsContactPage {
   updatedById Int?      @map("updated_by_id")
 
   @@map("cms_contact_page")
+}
+
+model CmsHistoryPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_history_page")
+}
+
+model CmsPolicyPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_policy_page")
+}
+
+model CmsValuesPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_values_page")
+}
+
+model CmsCareersPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_careers_page")
+}
+
+model CmsPdpaPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_pdpa_page")
+}
+
+model CmsLocationPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_location_page")
+}
+
+model CmsNavbarConfig {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_navbar_config")
 }
 
 model CmsMediaFile {

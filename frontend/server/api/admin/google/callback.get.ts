@@ -51,6 +51,7 @@ export default defineEventHandler(async (event) => {
     )
   }
 
+  let stage = 'token'
   try {
     const tokenRes = await $fetch<{ access_token?: string }>('https://oauth2.googleapis.com/token', {
       method: 'POST',
@@ -68,7 +69,9 @@ export default defineEventHandler(async (event) => {
       return sendRedirect(event, redirectAdminWithError('ไม่สามารถรับโทเคนจาก Google ได้'), 302)
     }
 
+    stage = 'profile'
     const profile = await $fetch<{
+      sub?: string
       email?: string
       email_verified?: boolean
       given_name?: string
@@ -81,7 +84,8 @@ export default defineEventHandler(async (event) => {
     })
 
     const email = profile?.email?.trim().toLowerCase()
-    if (!email || profile.email_verified !== true) {
+    const googleSubject = profile?.sub
+    if (typeof googleSubject !== 'string' || !googleSubject || googleSubject.length > 255 || !email || profile.email_verified !== true) {
       return sendRedirect(
         event,
         redirectAdminWithError('บัญชี Google นี้ยังไม่ได้ยืนยันอีเมล'),
@@ -89,28 +93,39 @@ export default defineEventHandler(async (event) => {
       )
     }
 
+    stage = 'account'
     const prisma = await getPrisma()
-    let user = await prisma.cmsAdminUser.findFirst({
-      where: { email: { equals: email, mode: 'insensitive' } },
-      select: { id: true, email: true, firstname: true, lastname: true, role: true }
+    const select = { id: true, email: true, firstname: true, lastname: true, role: true } as const
+    let user = await prisma.cmsAdminUser.findUnique({
+      where: { googleSubject },
+      select
     })
 
     if (!user) {
+      const existing = await prisma.cmsAdminUser.findFirst({
+        where: { email: { equals: email, mode: 'insensitive' } },
+        select: { id: true }
+      })
+      if (existing) {
+        return sendRedirect(event, redirectAdminWithError('อีเมลนี้มีบัญชีอยู่แล้ว กรุณาใช้วิธีเข้าสู่ระบบเดิม'), 302)
+      }
       const nameParts = (profile.name || '').trim().split(/\s+/).filter(Boolean)
       const firstname = (profile.given_name || nameParts[0] || email.split('@')[0] || 'Google').trim()
       const lastname = (profile.family_name || nameParts.slice(1).join(' ') || 'User').trim()
       user = await prisma.cmsAdminUser.create({
         data: {
           email,
+          googleSubject,
           firstname,
           lastname,
           role: 'pending',
           passwordHash: hashPassword(crypto.randomBytes(32).toString('hex'))
         },
-        select: { id: true, email: true, firstname: true, lastname: true, role: true }
+        select
       })
     }
 
+    stage = 'session'
     const role = normalizeAdminRole(user.role)
     const token = signAdminToken({
       id: user.id,
@@ -136,10 +151,24 @@ export default defineEventHandler(async (event) => {
     })
 
     return sendRedirect(event, '/admin', 302)
-  } catch {
+  } catch (error: unknown) {
+    const failure = error as { data?: { error?: unknown }; code?: unknown; statusCode?: unknown }
+    const oauthError = failure?.data?.error
+    const invalidClient = stage === 'token' && oauthError === 'invalid_client'
+    const knownOAuthErrors = ['invalid_client', 'invalid_grant', 'unauthorized_client', 'invalid_request']
+    const code = typeof failure?.code === 'string' && /^P\d{4}$/.test(failure.code)
+      ? failure.code
+      : typeof oauthError === 'string' && knownOAuthErrors.includes(oauthError) ? oauthError : undefined
+    console.error('[google-sign-in] callback failed', {
+      stage,
+      code,
+      status: typeof failure?.statusCode === 'number' ? failure.statusCode : undefined
+    })
     return sendRedirect(
       event,
-      redirectAdminWithError('เกิดข้อผิดพลาดในการเชื่อมต่อ Google กรุณาลองใหม่อีกครั้ง'),
+      redirectAdminWithError(invalidClient
+        ? 'Google ไม่ยอมรับการตั้งค่าเข้าสู่ระบบ กรุณาแจ้งผู้ดูแลระบบ'
+        : 'เกิดข้อผิดพลาดในการเชื่อมต่อ Google กรุณาลองใหม่อีกครั้ง'),
       302
     )
   }

@@ -1,9 +1,9 @@
 import { defineEventHandler, getQuery } from 'h3'
-import { requireAdminUser } from '../../utils/auth'
+import { requireAdminSystemUser } from '../../utils/auth'
 import { getPrisma } from '../../utils/prisma'
 
 export default defineEventHandler(async (event) => {
-  requireAdminUser(event)
+  requireAdminSystemUser(event)
   const query = getQuery(event)
   const limit = Math.min(100, Math.max(1, Number(query.limit || 40)))
 

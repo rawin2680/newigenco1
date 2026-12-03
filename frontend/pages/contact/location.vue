@@ -29,6 +29,7 @@ import { useTheme } from '~/composables/useTheme'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { mergeContactPage, telDigits } from '~/shared/contactPage'
+import { mergeLocationPage } from '~/shared/locationPage'
 
 useHead({
   title: 'ตำแหน่งที่ตั้งและแผนที่สำนักงาน (Headquarters Location & Map) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
@@ -45,8 +46,14 @@ const { showToast } = useTheme()
 // ที่อยู่ ลิงก์แผนที่ เบอร์โทร และอีเมล ใช้ข้อมูลเดียวกับหน้าติดต่อเรา (แก้ได้จากแอดมิน แท็บ "หน้าติดต่อเรา")
 const { getContactPage } = useStrapiContent()
 const { data: fetchedContact, refresh: refreshContact } = await useAsyncData('contact-page-content', getContactPage)
+const { data: fetchedLocation, refresh: refreshLocation } = await useAsyncData('location-page-content', () =>
+  $fetch<{ data: unknown }>('/api/location-page')
+)
 const contact = computed(() => fetchedContact.value || mergeContactPage(null))
-useLiveRefresh(async () => { await refreshContact() })
+const locationContent = computed(() => mergeLocationPage(fetchedLocation.value?.data))
+useLiveRefresh(async () => {
+  await Promise.all([refreshContact(), refreshLocation()])
+})
 const companyAddress = computed(() => contact.value.address)
 // ลิงก์หมุดพิกัดบริษัท ไอเจนโก้ จำกัด บน Google Maps (จากที่ผู้ใช้ระบุ)
 const googleMapsPinUrl = computed(() => contact.value.mapUrl)
@@ -424,60 +431,9 @@ const landmarkSteps = [
 
       </div>
 
-      <!-- Step-by-Step Navigation Guide (ลำดับขั้นตอนการเดินทางตามแผนที่ภาพ) -->
-      <div class="mb-16">
-        <div class="mb-6">
-          <h2 class="text-xl sm:text-2xl font-bold uppercase tracking-tight flex items-center gap-2">
-            <Navigation class="w-5 h-5 text-[#00C864] dark:text-[#00FF88]" />
-            <span>แนวทางเส้นทางการเดินทางเข้าสู่อาคาร (Step-by-Step)</span>
-          </h2>
-          <p class="text-xs opacity-70 mt-1">
-            อ้างอิงจากแผนที่เส้นทางการเดินทางอย่างเป็นทางการของบริษัท ไอเจนโก้ จำกัด
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div
-            v-for="item in landmarkSteps"
-            :key="item.step"
-            class="p-5 rounded-2xl spatial-glass border border-current/10 hover-lift space-y-3 relative overflow-hidden"
-          >
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-mono font-extrabold text-[#00C864] dark:text-[#00FF88] px-2.5 py-1 rounded-lg bg-[#00C864]/10">
-                STEP {{ item.step }}
-              </span>
-            </div>
-            <h3 class="text-sm font-bold leading-snug">{{ item.title }}</h3>
-            <p class="text-xs opacity-75 leading-relaxed">{{ item.desc }}</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Travel & Transit Guides -->
-      <div class="mb-12">
-        <div class="mb-6">
-          <h2 class="text-xl sm:text-2xl font-bold uppercase tracking-tight flex items-center gap-2">
-            <Compass class="w-5 h-5 text-[#00C864] dark:text-[#00FF88]" />
-            <span>คำแนะนำการเดินทางด้วยยานพาหนะต่าง ๆ</span>
-          </h2>
-          <p class="text-xs opacity-70 mt-1">
-            ข้อมูลการเดินทางด้วยระบบขนส่งสาธารณะและรถยนต์ส่วนบุคคลเพื่อความสะดวกในการเดินทางมายังสำนักงาน
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div
-            v-for="guide in transitGuides"
-            :key="guide.title"
-            class="p-5 rounded-2xl spatial-glass border border-current/10 hover-lift space-y-3"
-          >
-            <div class="w-10 h-10 rounded-xl bg-[#00C864]/10 dark:bg-[#00FF88]/10 text-[#00C864] dark:text-[#00FF88] flex items-center justify-center">
-              <component :is="guide.icon" class="w-5 h-5" />
-            </div>
-            <h3 class="text-sm font-bold">{{ guide.title }}</h3>
-            <p class="text-xs opacity-75 leading-relaxed">{{ guide.desc }}</p>
-          </div>
-        </div>
+      <!-- Dynamic Location Content (Editable via /admin Block Editor) -->
+      <div class="mb-12 rounded-3xl bg-white dark:bg-[#071c14] border border-slate-200/90 dark:border-white/10 p-6 sm:p-10 shadow-sm">
+        <NewsBlockArticle :blocks="locationContent.blocks" />
       </div>
 
     </main>

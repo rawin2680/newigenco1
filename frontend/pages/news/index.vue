@@ -1,5 +1,14 @@
 <script setup lang="ts">
 import { ArrowLeft, Newspaper } from 'lucide-vue-next'
+import { mergePublishedNews, newsPath, useNews } from '~/composables/useNews'
+import { useStablePublishedData } from '~/composables/useStablePublishedData'
+import { useStrapiContent } from '~/composables/useStrapiContent'
+
+const { getNewsArticles } = useStrapiContent()
+const { newsList } = useNews()
+const published = await useStablePublishedData('published-news-index', getNewsArticles)
+const strapiUrl = useRuntimeConfig().public.strapiUrl as string
+const articles = computed(() => mergePublishedNews(published.value || [], newsList, strapiUrl, true))
 
 useHead({
   title: 'ข่าวสารและกิจกรรมทั้งหมด | IGENCO',
@@ -34,23 +43,21 @@ useHead({
         <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-[#022C22] dark:text-white">
           ข่าวสารและกิจกรรมทั้งหมด
         </h1>
-        <p class="text-sm sm:text-base text-slate-600 dark:text-emerald-100/75 max-w-2xl">
-          พื้นที่สำหรับแสดงรายการข่าวสาร ความเคลื่อนไหว และกิจกรรมทั้งหมดของ IGENCO
-        </p>
       </div>
 
-      <!-- Clean Placeholder Container (Ready for Future Content) -->
-      <div class="rounded-3xl border border-dashed border-slate-300 dark:border-white/20 bg-slate-50/70 dark:bg-white/[0.03] min-h-[360px] flex flex-col items-center justify-center text-center p-8 sm:p-12 space-y-3">
-        <div class="w-12 h-12 rounded-2xl bg-[#00C864]/10 border border-[#00C864]/25 flex items-center justify-center text-[#00C864] dark:text-[#00FF88]">
-          <Newspaper class="w-6 h-6" />
-        </div>
-        <h2 class="text-lg sm:text-xl font-bold text-[#022C22] dark:text-white">
-          โครงหน้าข่าวสารทั้งหมดพร้อมใช้งาน
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-500 dark:text-emerald-100/65 max-w-md">
-          หน้านี้จัดเตรียมโครงสร้างไว้สำหรับนำข้อมูลข่าวสารและกิจกรรมมาแสดงเพิ่มเติมในภายหลัง
-        </p>
-      </div>
+      <ul v-if="articles.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <li v-for="article in articles" :key="newsPath(article)" class="rounded-2xl border border-current/10 overflow-hidden">
+          <NuxtLink :to="newsPath(article)" class="block h-full hover:bg-emerald-500/5">
+            <img v-if="article.image" :src="article.image" alt="" loading="lazy" class="w-full aspect-video object-cover">
+            <div class="space-y-2 p-5">
+              <p class="text-xs opacity-70">{{ article.date }}</p>
+              <h2 class="font-bold">{{ article.title }}</h2>
+              <p v-if="article.summary" class="text-sm opacity-75 line-clamp-2">{{ article.summary }}</p>
+            </div>
+          </NuxtLink>
+        </li>
+      </ul>
+      <p v-else class="text-sm opacity-75">ยังไม่มีข่าวที่เผยแพร่</p>
     </main>
 
     <ContactFooter />

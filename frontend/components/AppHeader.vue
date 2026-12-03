@@ -4,6 +4,11 @@ import { useRoute } from 'vue-router'
 import { Contrast, Menu, X, ArrowUpRight, ArrowRight, Home, Box, Newspaper, Mail, Building2, ChevronDown, ChevronRight } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import { useLocale, type SiteLocale } from '~/composables/useLocale'
+import { useStablePublishedData } from '~/composables/useStablePublishedData'
+import { useStrapiContent } from '~/composables/useStrapiContent'
+import { useLiveRefresh } from '~/composables/useLiveRefresh'
+import { productPath } from '~/shared/productBlocks'
+import { mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
 
 const route = useRoute()
 const { toggleTheme } = useTheme()
@@ -30,7 +35,7 @@ const headerCopy = computed(() => {
       news: 'News',
       about: 'About Us',
       contact: 'Contact',
-      allProducts: 'View All Products (11 Systems)',
+      allProducts: 'View All Products',
       catEnterprise: 'Enterprise Software',
       catService: 'System Dev & Consulting',
       catEcommerce: 'B2B/B2C E-Commerce',
@@ -55,7 +60,7 @@ const headerCopy = computed(() => {
       news: '新闻动态',
       about: '关于我们',
       contact: '联系我们',
-      allProducts: '查看全部产品 (11 套系统)',
+      allProducts: '查看全部产品',
       catEnterprise: '企业管理软件',
       catService: '系统开发与咨询',
       catEcommerce: 'B2B/B2C 电商系统',
@@ -79,10 +84,10 @@ const headerCopy = computed(() => {
     news: 'ข่าวสาร',
     about: 'เกี่ยวกับเรา',
     contact: 'ติดต่อเรา',
-    allProducts: 'ดูผลิตภัณฑ์ทั้งหมด (11 ระบบ)',
-    catEnterprise: 'ซอฟต์แวร์บริหารองค์กร',
-    catService: 'พัฒนาระบบและที่ปรึกษา',
-    catEcommerce: 'ระบบค้าขายออนไลน์ B2B/B2C',
+    allProducts: 'ดูผลิตภัณฑ์ทั้งหมด',
+    catEnterprise: 'Enterprise Software',
+    catService: 'Service Development',
+    catEcommerce: 'B2B/B2C E-Commerce',
     aboutHistory: 'ประวัติความเป็นมา',
     aboutPolicy: 'นโยบายบริษัท',
     aboutValues: 'ค่านิยมและวัฒนธรรมองค์กร',
@@ -119,94 +124,89 @@ interface NavItem {
   children?: NavSubItem[]
 }
 
-const navLinks = computed<NavItem[]>(() => [
-  { name: headerCopy.value.home, href: '/#top', sectionId: 'top', icon: Home },
-  {
-    name: headerCopy.value.products,
-    href: '/products',
-    sectionId: 'products',
-    icon: Box,
-    hasDropdown: true,
-    children: [
-      {
-        name: headerCopy.value.catEnterprise,
-        href: '/?cat=Enterprise%20Software#products',
-        hasSubmenu: true,
-        children: [
-          { name: 'i-SMARTSOFT', href: '/products/i-smartsoft' },
-          { name: 'i-SMARTFLOW', href: '/products/i-smartflow' },
-          { name: 'Regist.ai', href: '/products/regist-ai' },
-          { name: 'HR.ai', href: '/products/hr-ai' },
-          { name: 'i-FINSOFT – ERP', href: '/products/i-finsoft' },
-          { name: 'iGenQ', href: '/products/igenq' }
-        ]
-      },
-      {
-        name: headerCopy.value.catService,
-        href: '/?cat=Service%20Development#products',
-        hasSubmenu: true,
-        children: [
-          { name: 'Software OnDemand', href: '/products/software-ondemand' },
-          { name: 'OutSource Service', href: '/products/outsource-service' }
-        ]
-      },
-      {
-        name: headerCopy.value.catEcommerce,
-        href: '/?cat=E-Commerce#products',
-        hasSubmenu: true,
-        children: [
-          { name: 'iMme Application', href: '/products/imme-application' },
-          { name: 'i-RealEstate', href: '/products/i-realestate' },
-          { name: 'iPOS', href: '/products/ipos' }
-        ]
-      }
-    ]
-  },
-  { name: headerCopy.value.news, href: '/#news', sectionId: 'news', icon: Newspaper },
-  {
-    name: headerCopy.value.about,
-    href: '/#about',
-    sectionId: 'about',
-    icon: Building2,
-    hasDropdown: true,
-    children: [
-      { name: headerCopy.value.aboutHistory, href: '/about/history' },
-      { name: headerCopy.value.aboutPolicy, href: '/about/policy' },
-      { name: headerCopy.value.aboutValues, href: '/about/values' },
-      { name: headerCopy.value.aboutOrg, href: '/about/organization' },
-      { name: headerCopy.value.aboutCareers, href: '/careers' },
-      {
-        name: headerCopy.value.aboutPrivacy,
-        href: '/privacy-policy',
-        hasSubmenu: true,
-        children: [
-          { name: headerCopy.value.privacyPolicy, href: '/privacy-policy' },
-          { name: headerCopy.value.cookiePolicy, href: '/cookie-policy' }
-        ]
-      }
-    ]
-  },
-  {
-    name: headerCopy.value.contact,
-    href: '/contact',
-    sectionId: 'contact',
-    icon: Mail,
-    hasDropdown: true,
-    children: [
-      { name: headerCopy.value.contactLocation, href: '/contact/location' },
-      { name: headerCopy.value.contactSales, href: '/contact' }
-    ]
-  }
-])
+const { getProducts } = useStrapiContent()
+const publishedProducts = await useStablePublishedData('header-published-products', getProducts)
+const requestFetch = useRequestFetch()
+const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('header-navbar-config', () =>
+  requestFetch<{ data: unknown }>('/api/navbar-config')
+)
+const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
+useLiveRefresh(async () => { await refreshNavbar() })
 
-// All sections on homepage in actual vertical order from top to bottom
-const homeSections = [
-  { id: 'top', tabIndex: 0 },
-  { id: 'products', tabIndex: 1 },
-  { id: 'news', tabIndex: 2 },
-  { id: 'about', tabIndex: 3 },
-  { id: 'contact', tabIndex: 4 }
-]
+const shortProductName = (name: string) =>
+  name.replace(/\s*\([^)]*[\u0E00-\u0E7F][^)]*\)\s*/g, ' ').trim() || name
+
+const productsByCategory = computed(() => {
+  const map = new Map<string, NavSubChildItem[]>()
+  for (const product of publishedProducts.value || []) {
+    const href = productPath(product)
+    if (!href) continue
+    const list = map.get(product.category) ?? []
+    list.push({ name: shortProductName(product.name), href })
+    map.set(product.category, list)
+  }
+  return map
+})
+
+const iconByKey: Record<string, any> = {
+  home: Home,
+  products: Box,
+  news: Newspaper,
+  about: Building2,
+  contact: Mail
+}
+
+function resolveNodeLabel(node: NavbarMenuNode): string {
+  const copy = headerCopy.value as Record<string, string>
+  if (node.labelKey && copy[node.labelKey]) return copy[node.labelKey]
+  return node.label
+}
+
+function mapSubNodes(nodes?: NavbarMenuNode[]): NavSubItem[] {
+  const out: NavSubItem[] = []
+  for (const node of nodes || []) {
+    if (!node.visible || node.pagePublished === false) continue
+    const savedChildren = mapSubNodes(node.children)
+    let combined: NavSubItem[] = savedChildren
+    if (node.categoryKey) {
+      const liveProducts = productsByCategory.value.get(node.categoryKey) || []
+      const configuredHrefs = new Set((node.children || []).map(c => c.href))
+      const newProducts = liveProducts.filter(lp => !configuredHrefs.has(lp.href))
+      combined = [...savedChildren, ...newProducts]
+    }
+    if (node.categoryKey && combined.length === 0) continue
+    out.push({
+      name: resolveNodeLabel(node),
+      href: node.href,
+      hasSubmenu: combined.length > 0,
+      children: combined.length > 0 ? combined : undefined
+    })
+  }
+  return out
+}
+
+const navLinks = computed<NavItem[]>(() => {
+  return navbarConfig.value.items
+    .filter(item => item.visible && item.pagePublished !== false)
+    .map(item => {
+      const children = mapSubNodes(item.children)
+      return {
+        name: resolveNodeLabel(item),
+        href: item.href,
+        sectionId: item.sectionId || item.id,
+        icon: (item.iconKey && iconByKey[item.iconKey]) || Box,
+        hasDropdown: children.length > 0,
+        children: children.length > 0 ? children : undefined
+      }
+    })
+})
+
+// All sections on homepage in dynamic order
+const homeSections = computed(() =>
+  navLinks.value
+    .map((item, idx) => ({ id: item.sectionId, tabIndex: idx }))
+    .filter(s => ['top', 'products', 'news', 'about', 'contact'].includes(s.id))
+)
 
 // Navigation tab and dropdown state
 const activeIndex = ref(0)
@@ -216,23 +216,28 @@ let dropdownTimeout: any = null
 let isClickScrolling = false
 let clickScrollTimeout: any = null
 
+const indexBySection = (sectionId: string) => {
+  const idx = navLinks.value.findIndex(item => item.sectionId === sectionId)
+  return idx >= 0 ? idx : 0
+}
+
 // Deterministically compute the active tab index based on route path & hash
 const resolveActiveIndex = (): number => {
   if (!route) return 0
   const path = route.path || '/'
   const hash = route.hash || ''
 
-  if (path.startsWith('/contact')) return 4
-  if (path.startsWith('/products')) return 1
-  if (path.startsWith('/about') || path === '/careers' || path === '/privacy-policy' || path === '/cookie-policy') return 3
-  if (path.startsWith('/news')) return 2
+  if (path.startsWith('/contact')) return indexBySection('contact')
+  if (path.startsWith('/products')) return indexBySection('products')
+  if (path.startsWith('/about') || path === '/careers' || path === '/privacy-policy' || path === '/cookie-policy') return indexBySection('about')
+  if (path.startsWith('/news')) return indexBySection('news')
 
   if (path === '/') {
-    if (hash === '#contact') return 4
-    if (hash === '#about') return 3
-    if (hash === '#news') return 2
-    if (hash === '#products') return 1
-    if (hash === '#top') return 0
+    if (hash === '#contact') return indexBySection('contact')
+    if (hash === '#about') return indexBySection('about')
+    if (hash === '#news') return indexBySection('news')
+    if (hash === '#products') return indexBySection('products')
+    if (hash === '#top') return indexBySection('top')
     return activeIndex.value ?? 0
   }
 
@@ -316,8 +321,8 @@ const updateActiveSectionOnScroll = () => {
   // Header offset: 240px below top of viewport
   const scrollPosition = scrollY + 240
 
-  for (let i = homeSections.length - 1; i >= 0; i--) {
-    const sec = homeSections[i]
+  for (let i = homeSections.value.length - 1; i >= 0; i--) {
+    const sec = homeSections.value[i]
     const el = document.getElementById(sec.id)
     if (el) {
       if (scrollPosition >= el.offsetTop) {
@@ -375,10 +380,12 @@ onBeforeUnmount(() => {
     >
       
       <!-- Logo (Direct link back to home) -->
-      <NuxtLink to="/" class="flex items-center gap-3 group">
-        <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-[#00FF88] to-[#00A854] text-[#022C22] font-display font-black text-base shadow-[0_0_16px_rgba(0,255,136,0.4)]">
-          iG
-        </span>
+      <NuxtLink to="/" class="flex items-center gap-2.5 group">
+        <img
+          src="/images/igenco-logo-3d.png"
+          alt="IGENCO"
+          class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,200,100,0.35)] group-hover:scale-105 transition-transform duration-200"
+        >
         <span class="leading-tight">
           <span
             :class="[
@@ -390,7 +397,7 @@ onBeforeUnmount(() => {
           </span>
           <span
             :class="[
-              'block text-[11px] font-medium tracking-wide',
+              'block text-[10px] sm:text-[11px] font-medium tracking-wide whitespace-nowrap',
               isHeroTop ? 'text-emerald-100/80' : 'text-[#022C22]/65 dark:text-[#F4FBF7]/65'
             ]"
           >
@@ -452,7 +459,22 @@ onBeforeUnmount(() => {
                   class="relative"
                   @mouseenter="activeSubmenu = sub.name"
                 >
+                  <div v-if="sub.href === '/about/pdpa'" class="flex items-stretch rounded-xl text-xs font-semibold text-[#0F172A] hover:bg-[#00C864]/10 dark:text-white dark:hover:bg-[#00FF88]/15">
+                    <NuxtLink :to="sub.href" class="flex-1 rounded-l-xl px-3.5 py-2.5 hover:text-[#008A45] dark:hover:text-[#00FF88]" @click="closeAllDropdowns">
+                      {{ sub.name }}
+                    </NuxtLink>
+                    <button
+                      type="button"
+                      :aria-label="sub.name"
+                      :aria-expanded="activeSubmenu === sub.name"
+                      class="rounded-r-xl px-3 hover:text-[#008A45] dark:hover:text-[#00FF88]"
+                      @click="activeSubmenu = activeSubmenu === sub.name ? null : sub.name"
+                    >
+                      <ChevronRight class="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+                    </button>
+                  </div>
                   <button
+                    v-else
                     type="button"
                     :aria-expanded="activeSubmenu === sub.name"
                     :class="[
@@ -489,7 +511,7 @@ onBeforeUnmount(() => {
                       class="block rounded-xl border-t border-current/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
                       @click="closeAllDropdowns"
                     >
-                      {{ headerCopy.allProducts }}
+                      {{ headerCopy.allProducts }} ({{ sub.children?.length || 0 }})
                     </NuxtLink>
                     </div>
                   </div>
@@ -518,7 +540,7 @@ onBeforeUnmount(() => {
                 @mouseenter="activeSubmenu = null"
                 @click="closeAllDropdowns"
               >
-                <span>{{ headerCopy.allProducts }}</span>
+                <span>{{ headerCopy.allProducts }} ({{ publishedProducts?.length || 0 }})</span>
                 <ArrowRight class="w-3.5 h-3.5" />
               </NuxtLink>
             </div>
@@ -691,7 +713,22 @@ onBeforeUnmount(() => {
 
             <!-- Nested Sublink (การคุ้มครองข้อมูลส่วนบุคคล) -->
             <div v-else class="pt-1">
+              <div v-if="sub.href === '/about/pdpa'" class="flex min-h-10 items-center justify-between text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+                <NuxtLink :to="sub.href" class="flex-1 py-2" @click="closeAllDropdowns">
+                  • {{ sub.name }}
+                </NuxtLink>
+                <button
+                  type="button"
+                  :aria-label="sub.name"
+                  :aria-expanded="mobileSubDropdown === sub.name"
+                  class="px-2 py-2"
+                  @click="mobileSubDropdown = mobileSubDropdown === sub.name ? null : sub.name"
+                >
+                  <ChevronDown :class="['w-3.5 h-3.5 transition-transform', mobileSubDropdown === sub.name ? 'rotate-180' : '']" aria-hidden="true" />
+                </button>
+              </div>
               <button
+                v-else
                 type="button"
                 :aria-expanded="mobileSubDropdown === sub.name"
                 class="flex min-h-10 w-full items-center justify-between text-left text-sm font-semibold text-emerald-800 dark:text-emerald-300"

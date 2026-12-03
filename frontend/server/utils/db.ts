@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { Pool } from 'pg'
 import { hashPassword } from './auth'
+import { getDatabaseUrl } from './databaseUrl'
 
 let pool: Pool | null = null
 let initPromise: Promise<void> | null = null
@@ -10,9 +11,26 @@ let initPromise: Promise<void> | null = null
 export const getDbPool = (): Pool => {
   if (!pool) {
     const connectionString =
-      process.env.DATABASE_URL ||
+      getDatabaseUrl() ||
       `postgres://${process.env.POSTGRES_USER || 'strapi_user'}:${process.env.POSTGRES_PASSWORD || 'strapi_secure_pass'}@${process.env.POSTGRES_HOST || 'postgres'}:${process.env.POSTGRES_PORT || '5432'}/${process.env.POSTGRES_DB || 'strapi_db'}`
-    pool = new Pool({ connectionString })
+    const isLocalDocker =
+      connectionString.includes('@postgres:') ||
+      connectionString.includes('@localhost:') ||
+      connectionString.includes('@127.0.0.1:')
+    const disableSsl = connectionString.includes('sslmode=disable')
+    const useSsl = !disableSsl && (!isLocalDocker || connectionString.includes('sslmode=require') || process.env.VERCEL === '1')
+    const isNeon = URL.parse(connectionString)?.hostname.endsWith('.neon.tech')
+
+    pool = new Pool({
+      connectionString,
+      ...(useSsl ? { ssl: { rejectUnauthorized: Boolean(isNeon) } } : {}),
+      max: 5,
+      idleTimeoutMillis: 10000,
+      connectionTimeoutMillis: 15000
+    })
+    pool.on('error', () => {
+      pool = null
+    })
   }
   return pool
 }
@@ -198,6 +216,10 @@ export const ensureDbReady = async (): Promise<Pool> => {
 
         ALTER TABLE cms_admin_users
           ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'admin';
+        ALTER TABLE cms_admin_users
+          ADD COLUMN IF NOT EXISTS google_subject TEXT;
+        CREATE UNIQUE INDEX IF NOT EXISTS cms_admin_users_google_subject_key
+          ON cms_admin_users (google_subject);
 
         CREATE TABLE IF NOT EXISTS cms_products (
           id SERIAL PRIMARY KEY,
@@ -263,6 +285,48 @@ export const ensureDbReady = async (): Promise<Pool> => {
         );
 
         CREATE TABLE IF NOT EXISTS cms_contact_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_history_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_policy_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_values_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_careers_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_pdpa_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_location_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_navbar_config (
           id INTEGER PRIMARY KEY DEFAULT 1,
           data JSONB NOT NULL,
           updated_at TIMESTAMPTZ DEFAULT NOW()

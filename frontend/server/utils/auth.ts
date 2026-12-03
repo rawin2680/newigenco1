@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { getCookie, createError, type H3Event } from 'h3'
+import { getDatabaseUrl } from './databaseUrl'
 
 export const ADMIN_COOKIE_NAME = 'igenco_admin_token'
 
@@ -20,8 +21,22 @@ export interface AdminUserPayload {
   exp: number
 }
 
-const getSessionSecret = () =>
-  process.env.ADMIN_SESSION_SECRET || process.env.JWT_SECRET || 'igenco-nuxt-pg-session-secret-2026'
+const getSessionSecret = () => {
+  const configured = process.env.ADMIN_SESSION_SECRET || process.env.JWT_SECRET
+  if (configured) return configured
+  if (process.env.VERCEL_ENV === 'production' || process.env.VERCEL === '1') {
+    const databaseUrl = getDatabaseUrl()
+    const bootstrapPassword = process.env.ADMIN_PASSWORD
+    if (databaseUrl && databaseUrl === process.env.NEON_DATABASE_URL && bootstrapPassword) {
+      return createHmac('sha256', databaseUrl).update('igenco/admin-session/v2\0').update(bootstrapPassword).digest()
+    }
+    if (databaseUrl && (URL.parse(databaseUrl)?.password.length ?? 0) >= 24) {
+      return createHmac('sha256', databaseUrl).update('igenco/admin-session/v1').digest()
+    }
+    return null
+  }
+  return 'igenco-nuxt-pg-session-secret-2026'
+}
 
 export const hashPassword = (password: string): string => {
   const salt = randomBytes(16).toString('hex')
@@ -48,7 +63,9 @@ export const signAdminToken = (user: { id: number; email: string; firstname?: st
     exp: Date.now() + 1000 * 60 * 60 * 24 * 7 // 7 days
   }
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url')
-  const sig = createHmac('sha256', getSessionSecret()).update(body).digest('base64url')
+  const secret = getSessionSecret()
+  if (!secret) throw createError({ statusCode: 503, statusMessage: 'Admin session signing is unavailable' })
+  const sig = createHmac('sha256', secret).update(body).digest('base64url')
   return `${body}.${sig}`
 }
 
@@ -56,7 +73,9 @@ export const verifyAdminToken = (token: string): AdminUserPayload | null => {
   const parts = token.split('.')
   if (parts.length !== 2) return null
   const [body, sig] = parts
-  const expectedSig = createHmac('sha256', getSessionSecret()).update(body).digest('base64url')
+  const secret = getSessionSecret()
+  if (!secret) return null
+  const expectedSig = createHmac('sha256', secret).update(body).digest('base64url')
   if (sig.length !== expectedSig.length) return null
   if (!timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) return null
   try {

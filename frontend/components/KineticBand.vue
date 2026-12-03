@@ -109,7 +109,7 @@ onUnmounted(() => {
     </div>
 
     <!-- Floating Frosted Showcase Tray Straddling the Wave -->
-    <div class="relative z-20 max-w-[1360px] mx-auto px-5 sm:px-10 -mt-20 sm:-mt-24 pb-16 sm:pb-20">
+    <div class="relative z-20 max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 -mt-20 sm:-mt-24 pb-16 sm:pb-20">
       <div class="rounded-3xl bg-white/85 dark:bg-[#0a1914]/90 backdrop-blur-xl border border-[#00C864]/30 dark:border-[#00FF88]/25 shadow-[0_20px_50px_rgba(0,168,84,0.14)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.55)] p-4 sm:p-6">
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 items-center justify-items-center gap-4 sm:gap-5">
           <div
