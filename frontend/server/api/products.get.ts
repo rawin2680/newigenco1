@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
   const pageSize = Math.min(200, Math.max(1, Number(query['pagination[pageSize]'] || 100)))
   const offset = (page - 1) * pageSize
 
-  const where = status === 'draft' ? { publishedAt: null } : { publishedAt: { not: null } }
+  const where = status === 'draft' ? { publishedAt: null, deletedAt: null } : { publishedAt: { not: null }, deletedAt: null }
   const [total, rows] = await Promise.all([
     prisma.cmsProduct.count({ where }),
     prisma.cmsProduct.findMany({

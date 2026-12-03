@@ -15,6 +15,10 @@ model CmsAdminUser {
   role         String   @default("admin")
   passwordHash String   @map("password_hash")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  // Audit columns (2026-12-02): who created / updated / soft-deleted the row -> cms_admin_users.id (FK ON DELETE SET NULL in db.ts)
+  createdById Int?      @map("created_by_id")
+  updatedAt   DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedById Int?      @map("updated_by_id")
 
   @@map("cms_admin_users")
 }
@@ -40,6 +44,11 @@ model CmsProduct {
   publishedAt DateTime? @map("published_at") @db.Timestamptz(6)
   createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  // Audit columns (2026-12-02): who created / updated / soft-deleted the row -> cms_admin_users.id (FK ON DELETE SET NULL in db.ts)
+  createdById Int?      @map("created_by_id")
+  updatedById Int?      @map("updated_by_id")
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedById Int?      @map("deleted_by_id")
 
   @@map("cms_products")
 }
@@ -66,6 +75,11 @@ model CmsNewsArticle {
   publishedAt      DateTime? @map("published_at") @db.Timestamptz(6)
   createdAt        DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  // Audit columns (2026-12-02): who created / updated / soft-deleted the row -> cms_admin_users.id (FK ON DELETE SET NULL in db.ts)
+  createdById Int?      @map("created_by_id")
+  updatedById Int?      @map("updated_by_id")
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedById Int?      @map("deleted_by_id")
 
   @@map("cms_news_articles")
 }
@@ -89,6 +103,11 @@ model CmsPortfolioCase {
   publishedAt     DateTime? @map("published_at") @db.Timestamptz(6)
   createdAt       DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  // Audit columns (2026-12-02): who created / updated / soft-deleted the row -> cms_admin_users.id (FK ON DELETE SET NULL in db.ts)
+  createdById Int?      @map("created_by_id")
+  updatedById Int?      @map("updated_by_id")
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedById Int?      @map("deleted_by_id")
 
   @@map("cms_portfolio_cases")
 }
@@ -106,6 +125,11 @@ model CmsInquiry {
   adminNote      String?   @map("admin_note")
   createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  // Audit columns (2026-12-02): who created / updated / soft-deleted the row -> cms_admin_users.id (FK ON DELETE SET NULL in db.ts)
+  createdById Int?      @map("created_by_id")
+  updatedById Int?      @map("updated_by_id")
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedById Int?      @map("deleted_by_id")
 
   @@map("cms_inquiries")
 }
@@ -114,6 +138,8 @@ model CmsContactPage {
   id        Int       @id @default(1)
   data      Json
   updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  // Audit columns (2026-12-02): who created / updated / soft-deleted the row -> cms_admin_users.id (FK ON DELETE SET NULL in db.ts)
+  updatedById Int?      @map("updated_by_id")
 
   @@map("cms_contact_page")
 }
@@ -126,6 +152,8 @@ model CmsMediaFile {
   data      Bytes?
   sizeBytes Int?      @map("size_bytes")
   createdAt DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+  // Audit columns (2026-12-02): who created / updated / soft-deleted the row -> cms_admin_users.id (FK ON DELETE SET NULL in db.ts)
+  createdById Int?      @map("created_by_id")
 
   @@map("cms_media_files")
 }

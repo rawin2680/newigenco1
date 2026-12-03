@@ -318,6 +318,37 @@ export const ensureDbReady = async (): Promise<Pool> => {
         ALTER TABLE cms_inquiries
           ADD COLUMN IF NOT EXISTS blueprint_spec TEXT,
           ADD COLUMN IF NOT EXISTS admin_note TEXT;
+
+        -- Audit columns (added 2026-12-02): who created / updated / soft-deleted a row.
+        -- Deleting an admin account keeps the rows and sets these ids to NULL.
+        ALTER TABLE cms_products
+          ADD COLUMN IF NOT EXISTS created_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL,
+          ADD COLUMN IF NOT EXISTS updated_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL,
+          ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ,
+          ADD COLUMN IF NOT EXISTS deleted_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL;
+        ALTER TABLE cms_news_articles
+          ADD COLUMN IF NOT EXISTS created_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL,
+          ADD COLUMN IF NOT EXISTS updated_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL,
+          ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ,
+          ADD COLUMN IF NOT EXISTS deleted_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL;
+        ALTER TABLE cms_portfolio_cases
+          ADD COLUMN IF NOT EXISTS created_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL,
+          ADD COLUMN IF NOT EXISTS updated_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL,
+          ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ,
+          ADD COLUMN IF NOT EXISTS deleted_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL;
+        ALTER TABLE cms_inquiries
+          ADD COLUMN IF NOT EXISTS created_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL,
+          ADD COLUMN IF NOT EXISTS updated_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL,
+          ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ,
+          ADD COLUMN IF NOT EXISTS deleted_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL;
+        ALTER TABLE cms_media_files
+          ADD COLUMN IF NOT EXISTS created_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL;
+        ALTER TABLE cms_contact_page
+          ADD COLUMN IF NOT EXISTS updated_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL;
+        ALTER TABLE cms_admin_users
+          ADD COLUMN IF NOT EXISTS created_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL,
+          ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW(),
+          ADD COLUMN IF NOT EXISTS updated_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL;
       `)
       await seedFromBackupsIfEmpty(db)
     })().catch((err) => {

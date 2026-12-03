@@ -2,6 +2,7 @@ import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
 import { hashPassword, requireAdminSystemUser } from '../../../utils/auth'
 import { getPrisma } from '../../../utils/prisma'
 import { logActivity } from '../../../utils/activityLog'
+import { actorId } from '../../../utils/audit'
 
 export default defineEventHandler(async (event) => {
   const actor = requireAdminSystemUser(event)
@@ -18,6 +19,7 @@ export default defineEventHandler(async (event) => {
   }>(event)
 
   const prisma = await getPrisma()
+  const by = await actorId(prisma, actor)
   const cur = await prisma.cmsAdminUser.findUnique({ where: { id } })
   if (!cur) {
     throw createError({ statusCode: 404, statusMessage: 'ไม่พบบัญชีผู้ดูแลระบบ' })
@@ -48,7 +50,9 @@ export default defineEventHandler(async (event) => {
       firstname: nextFirstname,
       lastname: nextLastname,
       role: nextRole,
-      passwordHash: nextPasswordHash
+      passwordHash: nextPasswordHash,
+      updatedById: by,
+      updatedAt: new Date()
     },
     select: { id: true, email: true, firstname: true, lastname: true, role: true, createdAt: true }
   })

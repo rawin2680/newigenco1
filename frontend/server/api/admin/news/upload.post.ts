@@ -3,6 +3,7 @@ import { requireAdminUser } from '../../../utils/auth'
 import { getPrisma } from '../../../utils/prisma'
 import { logActivity } from '../../../utils/activityLog'
 import { MAX_IMAGE_UPLOAD_MIB } from '../../../../shared/compressImage'
+import { actorId } from '../../../utils/audit'
 
 const limits = {
   image: { maxMb: MAX_IMAGE_UPLOAD_MIB, mime: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] },
@@ -65,6 +66,7 @@ export default defineEventHandler(async (event) => {
   const name = file.filename.replace(/\.[^.]*$/, '').replace(/[^\p{L}\p{N}_-]/gu, '-').slice(0, 80) || 'attachment'
 
   const prisma = await getPrisma()
+  const by = await actorId(prisma, actor)
 
   if (isImage) {
     const created = await prisma.cmsMediaFile.create({
@@ -73,7 +75,8 @@ export default defineEventHandler(async (event) => {
         name: `${name}.${extension}`,
         mime: file.type,
         data: Buffer.from(data),
-        sizeBytes: data.length
+        sizeBytes: data.length,
+        createdById: by
       }
     })
     const url = `/api/media/${created.id}`
@@ -100,7 +103,8 @@ export default defineEventHandler(async (event) => {
       name: storedName,
       mime: file.type,
       data: Buffer.from(data),
-      sizeBytes: data.length
+      sizeBytes: data.length,
+        createdById: by
     }
   })
 

@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
   setHeader(event, 'Cache-Control', 'no-store, no-cache, must-revalidate')
   const prisma = await getPrisma()
   const rows = await prisma.cmsPortfolioCase.findMany({
-    where: { publishedAt: { not: null } },
+    where: { publishedAt: { not: null }, deletedAt: null },
     orderBy: { id: 'asc' }
   })
   return {

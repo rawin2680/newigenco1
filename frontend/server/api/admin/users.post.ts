@@ -2,6 +2,7 @@ import { defineEventHandler, readBody, createError } from 'h3'
 import { hashPassword, requireAdminSystemUser } from '../../utils/auth'
 import { getPrisma } from '../../utils/prisma'
 import { logActivity } from '../../utils/activityLog'
+import { actorId } from '../../utils/audit'
 
 export default defineEventHandler(async (event) => {
   const actor = requireAdminSystemUser(event)
@@ -27,6 +28,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const prisma = await getPrisma()
+  const by = await actorId(prisma, actor)
   const dup = await prisma.cmsAdminUser.findFirst({
     where: { email: { equals: email, mode: 'insensitive' } },
     select: { id: true }
@@ -41,7 +43,9 @@ export default defineEventHandler(async (event) => {
       firstname,
       lastname,
       role,
-      passwordHash: hashPassword(password)
+      passwordHash: hashPassword(password),
+      createdById: by,
+      updatedById: by
     },
     select: { id: true, email: true, firstname: true, lastname: true, role: true, createdAt: true }
   })

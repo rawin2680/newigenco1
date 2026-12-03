@@ -4,6 +4,7 @@ import { requireAdminUser } from '../../utils/auth'
 import { getPrisma } from '../../utils/prisma'
 import { logActivity } from '../../utils/activityLog'
 import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from '../../../shared/compressImage'
+import { actorId } from '../../utils/audit'
 
 export default defineEventHandler(async (event) => {
   const actor = requireAdminUser(event)
@@ -17,6 +18,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const prisma = await getPrisma()
+  const by = await actorId(prisma, actor)
   const results: { id: number; url: string; name: string }[] = []
 
   for (const part of parts) {
@@ -37,7 +39,8 @@ export default defineEventHandler(async (event) => {
           name: origName,
           mime,
           data: Buffer.from(part.data),
-          sizeBytes: part.data.length
+          sizeBytes: part.data.length,
+          createdById: by
         }
       })
 
