@@ -10,12 +10,15 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
+  UserCog,
   X
 } from 'lucide-vue-next'
 import AdminSidebarSubmenu, { type AdminMenuItem } from '~/components/AdminSidebarSubmenu.vue'
 import AdminRolesGuide from '~/components/AdminRolesGuide.vue'
+import AdminProfileModal from '~/components/AdminProfileModal.vue'
 
 const showRolesGuide = ref(false)
+const showProfile = ref(false)
 
 const props = defineProps<{
   items: AdminMenuItem[]
@@ -30,6 +33,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'toggle-theme'): void
   (e: 'logout'): void
+  (e: 'profile-updated', user: any): void
 }>()
 
 const isCollapsed = ref(false)
@@ -262,13 +266,15 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <!-- User Profile Card -->
-      <div
+      <!-- User Profile Card (click: จัดการโปรไฟล์) -->
+      <button
+        type="button"
         :class="[
-          'rounded-2xl bg-[#00C864]/10 border border-[#00C864]/25 flex items-center transition-all duration-200',
+          'w-full text-left rounded-2xl bg-[#00C864]/10 border border-[#00C864]/25 hover:bg-[#00C864]/20 flex items-center transition-all duration-200 cursor-pointer',
           isCollapsed ? 'lg:justify-center lg:p-2 p-3 gap-3' : 'p-3 gap-3'
         ]"
-        :title="isCollapsed ? `${currentUser.firstname} ${currentUser.lastname} (${userRoleLabel})` : undefined"
+        :title="isCollapsed ? `${currentUser.firstname} ${currentUser.lastname} (${userRoleLabel}) · จัดการโปรไฟล์` : 'จัดการโปรไฟล์'"
+        @click="showProfile = true"
       >
         <div class="w-9 h-9 rounded-xl bg-[#00C864] text-[#022C22] font-extrabold flex items-center justify-center shrink-0">
           {{ (currentUser.firstname || 'A')[0].toUpperCase() }}
@@ -282,7 +288,7 @@ onBeforeUnmount(() => {
             <span class="truncate">{{ userRoleLabel }}</span>
           </div>
         </div>
-      </div>
+      </button>
 
       <!-- Main Navigation List -->
       <nav class="space-y-1 overflow-y-auto lg:overflow-visible pr-0.5 flex-1" role="menubar">
@@ -385,6 +391,19 @@ onBeforeUnmount(() => {
           'w-full rounded-xl bg-black/5 dark:bg-white/5 hover:bg-[#00C864]/15 font-semibold flex items-center transition-colors cursor-pointer',
           isCollapsed ? 'lg:justify-center lg:px-2 lg:py-2 px-3.5 py-2 justify-between' : 'px-3.5 py-2 justify-between'
         ]"
+        title="เปลี่ยนชื่อ หรือเปลี่ยนรหัสผ่านของคุณ"
+        @click="showProfile = true"
+      >
+        <span :class="[isCollapsed ? 'lg:hidden' : '']">จัดการโปรไฟล์</span>
+        <UserCog class="w-3.5 h-3.5 opacity-60 shrink-0" />
+      </button>
+
+      <button
+        type="button"
+        :class="[
+          'w-full rounded-xl bg-black/5 dark:bg-white/5 hover:bg-[#00C864]/15 font-semibold flex items-center transition-colors cursor-pointer',
+          isCollapsed ? 'lg:justify-center lg:px-2 lg:py-2 px-3.5 py-2 justify-between' : 'px-3.5 py-2 justify-between'
+        ]"
         title="อ่านว่าแต่ละตำแหน่งทำอะไรได้บ้าง"
         @click="showRolesGuide = true"
       >
@@ -421,6 +440,7 @@ onBeforeUnmount(() => {
   </aside>
 
   <AdminRolesGuide v-model="showRolesGuide" :current-role="currentUser?.role" />
+  <AdminProfileModal v-model="showProfile" :current-user="currentUser" @updated="emit('profile-updated', $event)" />
 
   <!-- Collapsed Mode: Persistent Floating Popover (Teleported to avoid clipping) -->
   <Teleport to="body">

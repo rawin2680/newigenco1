@@ -1571,6 +1571,7 @@ onMounted(() => {
         :user-role-label="userRoleLabel"
         @toggle-theme="toggleTheme"
         @logout="handleLogout"
+        @profile-updated="currentUser = { ...currentUser, ...$event }"
       />
 
       <!-- Main Workspace Area -->
