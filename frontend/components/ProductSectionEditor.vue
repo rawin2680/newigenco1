@@ -113,14 +113,20 @@ function dropSection(event: PointerEvent) {
 onBeforeUnmount(endDrag)
 
 // ---- อัปโหลดไฟล์ (ใช้ตัวอัปโหลดเดียวกับข่าว: ตรวจชนิดและขนาดไฟล์ที่เซิร์ฟเวอร์) ----
+const uploadReasons: string[] = []
+const noteReason = (reason: string) => uploadReasons.push(reason)
 async function withUpload(task: () => Promise<number>) {
   if (uploading.value) return
   uploading.value = true
   emit('busy', true)
   error.value = ''
+  uploadReasons.length = 0
   try {
     const failed = await task()
-    if (failed) error.value = 'อัปโหลดไม่สำเร็จ ' + failed + ' ไฟล์ กรุณาตรวจชนิดและขนาดไฟล์'
+    if (failed) {
+      error.value = 'อัปโหลดไม่สำเร็จ ' + failed + ' ไฟล์' +
+        (uploadReasons.length ? ' (' + uploadReasons.join(', ') + ')' : ' กรุณาตรวจชนิดและขนาดไฟล์')
+    }
   } finally {
     uploading.value = false
     emit('busy', false)
@@ -138,12 +144,12 @@ function addPhotos(event: Event, section: ProductSection, single = false) {
   withUpload(() => uploadNewsPhotos(single ? files.slice(0, 1) : files, photo => {
     if (single) section.data.media = [{ ...blankMedia(), ...photo }]
     else section.data.media.push({ ...blankMedia(), ...photo })
-  }))
+  }, noteReason))
 }
 function setEntryImage(event: Event, entry: ProductEntry) {
   const files = pickedFiles(event)
   if (!files.length) return
-  withUpload(() => uploadNewsPhotos(files.slice(0, 1), photo => { entry.image = photo.url }))
+  withUpload(() => uploadNewsPhotos(files.slice(0, 1), photo => { entry.image = photo.url }, noteReason))
 }
 function setEntryFile(event: Event, entry: ProductEntry) {
   const files = pickedFiles(event)
@@ -212,7 +218,7 @@ function setEntryFile(event: Event, entry: ProductEntry) {
           <span class="text-xs font-bold">{{ config(section).fields.media }}</span>
           <label class="inline-flex cursor-pointer rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-bold transition-colors">
             {{ uploading ? 'กำลังอัปโหลด…' : section.type === 'gallery' ? '+ เลือกรูปภาพ (หลายรูป)' : '+ เลือกรูปภาพ' }}
-            <input type="file" :multiple="section.type === 'gallery'" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading" @change="addPhotos($event, section, section.type !== 'gallery')">
+            <input type="file" :multiple="section.type === 'gallery'" accept="image/*,.heic,.heif" class="sr-only" :disabled="uploading" @change="addPhotos($event, section, section.type !== 'gallery')">
           </label>
           <button v-if="section.type !== 'gallery' && !section.data.media.length" type="button" :class="button" @click="section.data.media.push(blankMedia())">หรือใส่ที่อยู่รูป</button>
         </div>
@@ -262,7 +268,7 @@ function setEntryFile(event: Event, entry: ProductEntry) {
               <img v-if="entry.image" :src="imageSrc(entry.image)" alt="" class="size-10 rounded-lg object-contain">
               <input v-model="entry.image" :class="field" class="flex-1" :placeholder="config(section).entry!.image" maxlength="2000">
               <label class="inline-flex shrink-0 cursor-pointer rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-bold">อัปโหลด
-                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading" @change="setEntryImage($event, entry)">
+                <input type="file" accept="image/*,.heic,.heif" class="sr-only" :disabled="uploading" @change="setEntryImage($event, entry)">
               </label>
             </div>
             <div v-if="config(section).entry?.url" class="flex items-center gap-2 sm:col-span-2">

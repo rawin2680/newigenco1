@@ -43,7 +43,7 @@ import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { newsEditorFields } from '~/shared/newsEditorFields'
 import { articleBlocks } from '~/composables/articleBlocks'
-import { compressImageIfNeeded, MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from '~/shared/compressImage'
+import { prepareImageForUpload, ImageUploadError } from '~/shared/compressImage'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productDetailHeading, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
 import { originalProductDetailBlocks, productDetailBlocks } from '~/shared/productDetailDefaults'
@@ -521,11 +521,7 @@ const uploadImageFile = async (event: Event): Promise<{ id: number; url: string 
   uploadingImage.value = true
   imageUploadError.value = ''
   try {
-    const file = await compressImageIfNeeded(rawFile)
-    if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
-      imageUploadError.value = `รูปมีขนาดเกิน ${MAX_IMAGE_UPLOAD_MIB} MB กรุณาลดขนาดไฟล์แล้วลองใหม่`
-      return null
-    }
+    const file = await prepareImageForUpload(rawFile)
     const formData = new FormData()
     formData.append('files', file)
     const uploaded = await $fetch<{ id: number; url: string }[]>('/api/admin/upload', {
@@ -546,7 +542,9 @@ const uploadImageFile = async (event: Event): Promise<{ id: number; url: string 
     }
     imageUploadError.value = 'ระบบไม่ได้รับข้อมูลรูปภาพ กรุณาลองใหม่'
   } catch (err: any) {
-    imageUploadError.value = err?.data?.statusMessage || 'อัปโหลดรูปภาพไม่สำเร็จ กรุณาลองใหม่'
+    imageUploadError.value = err instanceof ImageUploadError
+      ? err.message
+      : err?.data?.statusMessage || 'อัปโหลดรูปภาพไม่สำเร็จ กรุณาลองใหม่'
   } finally {
     uploadingImage.value = false
     input.value = ''
@@ -1898,7 +1896,7 @@ onMounted(() => {
                       <label class="px-4 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] hover:text-white text-xs font-bold cursor-pointer flex items-center gap-2 transition-all">
                         <Upload class="w-4 h-4" />
                         <span>{{ uploadingImage ? 'กำลังอัปโหลด...' : 'เลือกรูปภาพจากเครื่อง' }}</span>
-                        <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage" @change="onNewsImageSelect">
+                        <input type="file" accept="image/*,.heic,.heif" class="hidden" :disabled="uploadingImage" @change="onNewsImageSelect">
                       </label>
                     </div>
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
@@ -2455,7 +2453,7 @@ onMounted(() => {
                       <label class="px-4 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] hover:text-white text-xs font-bold cursor-pointer flex items-center gap-2 transition-all">
                         <Upload class="w-4 h-4" />
                         <span>{{ uploadingImage ? 'กำลังอัปโหลด...' : 'เลือกรูปภาพจากเครื่อง' }}</span>
-                        <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage" @change="onProductImageSelect">
+                        <input type="file" accept="image/*,.heic,.heif" class="hidden" :disabled="uploadingImage" @change="onProductImageSelect">
                       </label>
                     </div>
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>

@@ -133,13 +133,14 @@ async function addPhotos(event: Event, block: T) {
   uploading.value = true
   emit('busy', true)
   error.value = ''
+  const reasons: string[] = []
   try {
     const failed = await uploadNewsPhotos(files, photo => {
       block.type = 'gallery'
       block.data.media = block.data.media.filter(media => media.url)
       block.data.media.push({ ...blankMedia(), ...photo })
-    })
-    if (failed) error.value = 'อัปโหลดไม่สำเร็จ ' + failed + ' รูป กรุณาตรวจชนิดและขนาดไฟล์'
+    }, reason => reasons.push(reason))
+    if (failed) error.value = 'อัปโหลดไม่สำเร็จ ' + failed + ' รูป (' + reasons.join(', ') + ')'
   } finally {
     uploading.value = false
     emit('busy', false)
@@ -174,7 +175,7 @@ async function addPhotos(event: Event, block: T) {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label class="inline-flex cursor-pointer rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-bold transition-colors">
             {{ uploading ? 'กำลังอัปโหลด…' : '+ เลือกรูปภาพ (เลือกได้หลายรูป)' }}
-            <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading" @change="addPhotos($event, block)">
+            <input type="file" multiple accept="image/*,.heic,.heif" class="sr-only" :disabled="uploading" @change="addPhotos($event, block)">
           </label>
           <span v-if="block.data.media.filter(m => m.url).length" class="text-xs opacity-60">
             {{ block.data.media.filter(m => m.url).length }} รูป (กด ← → เพื่อสลับลำดับรูป)
