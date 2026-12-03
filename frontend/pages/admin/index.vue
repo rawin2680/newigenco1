@@ -38,6 +38,7 @@ import {
 } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import AdminSidebar from '~/components/AdminSidebar.vue'
+import AdminTrash from '~/components/AdminTrash.vue'
 import type { AdminMenuItem } from '~/components/AdminSidebarSubmenu.vue'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
@@ -142,6 +143,7 @@ type AdminTab =
   | 'about-organization'
   | 'about-careers'
   | 'about-pdpa'
+  | 'trash'
   | 'users'
 
 const aboutPlaceholderMeta: Record<
@@ -382,11 +384,11 @@ const confirmDeleteEntry = async () => {
       method: 'DELETE'
     })
     deleteTarget.value = null
-    showToast('ลบข้อมูลเรียบร้อยแล้ว')
+    showToast('ย้ายไปถังขยะแล้ว (กู้คืนได้ที่เมนูถังขยะ)')
     notifyContentChanged(uid)
     await refreshFn()
-  } catch {
-    showToast('ไม่สามารถลบข้อมูลได้')
+  } catch (err: any) {
+    showToast(err?.data?.statusMessage || 'ไม่สามารถลบข้อมูลได้')
   } finally {
     deletingEntry.value = false
   }
@@ -1293,6 +1295,13 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
       icon: Menu,
       isActive: activeTab.value === 'navbar',
       onSelect: () => goTab('navbar')
+    },
+    {
+      id: 'trash',
+      label: 'ถังขยะ (กู้คืนข้อมูล)',
+      icon: Trash2,
+      isActive: activeTab.value === 'trash',
+      onSelect: () => goTab('trash')
     }
   ]
 
@@ -1571,6 +1580,7 @@ onMounted(() => {
               <span v-else-if="activeTab === 'about-careers'">แก้ไขหน้าสมัครงาน</span>
               <span v-else-if="activeTab === 'about-pdpa'">แก้ไขหน้าการคุ้มครองข้อมูลส่วนบุคคล</span>
               <span v-else-if="activeTab in aboutPlaceholderMeta">เกี่ยวกับเรา · {{ aboutPlaceholderMeta[activeTab as keyof typeof aboutPlaceholderMeta].title }}</span>
+              <span v-else-if="activeTab === 'trash'">ถังขยะ: กู้คืนสินค้า ข่าว และข้อความที่ถูกลบ</span>
               <span v-else-if="activeTab === 'users'">จัดการบัญชีผู้ดูแลระบบ</span>
             </h1>
           </div>
@@ -1832,7 +1842,6 @@ onMounted(() => {
                   เปิดอ่าน / อัปเดต
                 </button>
                 <button
-                  v-if="isAdminSystem"
                   type="button"
                   title="ลบข้อความ"
                   class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all cursor-pointer"
@@ -2162,7 +2171,6 @@ onMounted(() => {
                   <Edit3 class="w-4 h-4" />
                 </button>
                 <button
-                  v-if="isAdminSystem"
                   type="button"
                   title="ลบข่าว"
                   class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all cursor-pointer"
@@ -2265,6 +2273,8 @@ onMounted(() => {
         <!-- =====================================================
              TAB 5: ADMIN USERS MANAGEMENT (adminsystem ONLY)
         ====================================================== -->
+        <AdminTrash v-if="activeTab === 'trash'" @restored="fetchAllCollections" />
+
         <div v-if="activeTab === 'users' && isAdminSystem" class="space-y-6">
           <!-- Pending Access Requests (Google Auth waiting for role) -->
           <div
@@ -2724,7 +2734,6 @@ onMounted(() => {
                   <Edit3 class="w-4 h-4" />
                 </button>
                 <button
-                  v-if="isAdminSystem"
                   type="button"
                   title="ลบสินค้า"
                   class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all cursor-pointer"
@@ -2843,8 +2852,9 @@ onMounted(() => {
         <div class="max-w-md w-full rounded-3xl bg-white dark:bg-[#03150e] border border-red-500/30 shadow-2xl p-6 space-y-4" @click.stop>
           <h3 class="text-base font-extrabold text-red-600 dark:text-red-400">ยืนยันการลบข้อมูล</h3>
           <p class="text-sm opacity-80">
-            ต้องการลบรายการ <strong class="font-bold">"{{ deleteTarget.item.title || deleteTarget.item.clientName || deleteTarget.item.name }}"</strong> ออกจากระบบใช่หรือไม่?
+            ต้องการลบรายการ <strong class="font-bold">"{{ deleteTarget.item.title || deleteTarget.item.clientName || deleteTarget.item.name }}"</strong> ใช่หรือไม่?
           </p>
+          <p class="text-xs opacity-60">รายการจะย้ายไปที่ "ถังขยะ" และกู้คืนได้ภายหลัง</p>
           <div class="flex items-center justify-end gap-2 pt-2">
             <button type="button" :disabled="deletingEntry" class="px-4 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold cursor-pointer disabled:opacity-50" @click="deleteTarget = null">ยกเลิก</button>
             <button type="button" :disabled="deletingEntry" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50" @click="confirmDeleteEntry">
