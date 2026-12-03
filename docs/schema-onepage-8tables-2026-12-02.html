@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iGenCo Database Schema</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F6F4; --surface:#FFFFFF; --surface2:#FAFAF9; --line:#E4E6EA; --line2:#EEF0F2;
+  --ink:#1F2328; --ink2:#4B5563; --ink3:#6B7280;
+  --blue:#2563EB; --blue-bg:#EEF4FF; --teal:#0F766E; --teal-bg:#ECFDF8;
+  --indigo:#4338CA; --indigo-bg:#E0E7FF; --gray:#6B7280; --gray-bg:#F3F4F6;
+  --pk:#B45309; --pk-bg:#FEF3C7; --uq:#6D28D9; --uq-bg:#EDE9FE; --req:#B91C1C;
+  --pink:#DB2777; --pink-bg:#FCE7F3; --green:#15803D; --green-bg:#DCFCE7; --green-line:#86EFAC;
+  --sys-bg:#F6F7F9; --shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.04);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1216; --surface:#171B21; --surface2:#1B2027; --line:#2A313A; --line2:#232932;
+  --ink:#E6E8EB; --ink2:#B4BAC3; --ink3:#8A929D;
+  --blue:#7AA7FF; --blue-bg:#16233D; --teal:#4FD1BC; --teal-bg:#0F2A27;
+  --indigo:#A5B0FF; --indigo-bg:#232A4D; --gray:#A0A8B3; --gray-bg:#222830;
+  --pk:#F5B85A; --pk-bg:#3A2A10; --uq:#C4B0FF; --uq-bg:#2C2348; --req:#F87171;
+  --pink:#F472B6; --pink-bg:#3A1A2B; --green:#5EE08F; --green-bg:#11301E; --green-line:#1F6B3B;
+  --sys-bg:#1A1F26; --shadow:0 1px 2px rgba(0,0,0,.3);
+}}
+:root[data-theme="dark"]{
+  --bg:#0F1216; --surface:#171B21; --surface2:#1B2027; --line:#2A313A; --line2:#232932;
+  --ink:#E6E8EB; --ink2:#B4BAC3; --ink3:#8A929D;
+  --blue:#7AA7FF; --blue-bg:#16233D; --teal:#4FD1BC; --teal-bg:#0F2A27;
+  --indigo:#A5B0FF; --indigo-bg:#232A4D; --gray:#A0A8B3; --gray-bg:#222830;
+  --pk:#F5B85A; --pk-bg:#3A2A10; --uq:#C4B0FF; --uq-bg:#2C2348; --req:#F87171;
+  --pink:#F472B6; --pink-bg:#3A1A2B; --green:#5EE08F; --green-bg:#11301E; --green-line:#1F6B3B;
+  --sys-bg:#1A1F26; --shadow:0 1px 2px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Noto Sans Thai',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1360px;margin:0 auto;padding:0 24px}
+header.top{padding:28px 0 14px}
+header.top .row{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+.lead{color:var(--ink2);margin:0;font-size:15px}
+.src{color:var(--ink3);font-size:13px;margin:4px 0 0}
+.theme-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.theme-btn:hover{border-color:var(--ink3)}
+
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabrow{display:flex;gap:6px 6px;flex-wrap:wrap;padding:10px 0}
+.tabgrp{display:flex;gap:4px;align-items:center;padding:0 8px 0 0;border-right:1px solid var(--line);margin-right:4px;flex-wrap:wrap}
+.tabgrp:last-child{border-right:0}
+.tabgrp .gl{font-size:11px;color:var(--ink3);font-weight:700;margin-right:4px;white-space:nowrap}
+.tab{border:1px solid transparent;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tab .dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--ink3))}
+.tab:hover{background:var(--surface);border-color:var(--line)}
+.tab.on{background:var(--surface);border-color:var(--c,var(--ink));color:var(--ink);box-shadow:var(--shadow)}
+.tab.main.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.main.on .n{color:var(--bg);opacity:.8}
+.tab .n{font-size:12px;color:var(--ink3);font-weight:600}
+
+main{padding:22px 0 60px}
+section.pane{display:none}
+section.pane.on{display:block}
+h2{font-size:20px;margin:0 0 4px;font-weight:700}
+.sec-sub{color:var(--ink3);font-size:14px;margin:0 0 14px}
+
+/* chips */
+.b{display:inline-flex;align-items:center;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;line-height:16px;font-family:var(--mono);white-space:nowrap}
+.b.pk{background:var(--pk-bg);color:var(--pk)}
+.b.fk{background:var(--indigo-bg);color:var(--indigo)}
+.b.uq{background:var(--uq-bg);color:var(--uq)}
+.b.nf{background:var(--pink-bg);color:var(--pink);font-family:inherit}
+.b.new{background:var(--surface);color:var(--green);border:1px solid var(--green-line);font-family:inherit}
+.b.img{background:var(--pink-bg);color:var(--pink);font-family:inherit}
+.req{color:var(--req);font-weight:800;font-size:16px;line-height:1}
+
+/* overview diagram */
+.diagram{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:64px 26px 26px;box-shadow:var(--shadow);margin-bottom:26px}
+.dgrid{position:relative;z-index:1;display:grid;grid-template-columns:230px minmax(0,1fr) 250px;gap:64px;align-items:center}
+.dcol{display:flex;flex-direction:column;gap:18px}
+.dgroup{border:1.5px dashed var(--line);border-radius:14px;padding:14px 14px 16px;background:var(--surface2)}
+.dgroup h3{margin:0 0 2px;font-size:14px}
+.dgroup p{margin:0 0 12px;color:var(--ink3);font-size:12.5px}
+.dcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dcards.r1{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dcards.r2{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dcard{display:block;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:10px 12px;cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
+.dcard:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(16,24,40,.08);border-color:var(--c)}
+.dcard .nm{font-family:var(--mono);font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.dcard .th{color:var(--c);font-size:12.5px;font-weight:600;line-height:1.35}
+.dcard .meta{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;font-size:11.5px;color:var(--ink3)}
+.dcard.big{padding:16px}
+.dcard.big .nm{font-size:16px}
+svg.wires{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+svg.wires .lbl{font-size:12px;font-weight:700;font-family:'Noto Sans Thai',sans-serif}
+.dlegend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:44px;padding-top:16px;border-top:1px solid var(--line2);font-size:13px;color:var(--ink2)}
+.dlegend span{display:inline-flex;align-items:center;gap:8px}
+.ln{display:inline-block;width:34px;height:0;border-top:3px solid}
+.diagram.hl .dcard{opacity:.35}
+.diagram.hl .dcard.lit{opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}
+
+/* full cards like v1 */
+.groups{display:grid;gap:22px}
+.group{border:1.5px dashed var(--line);border-radius:16px;padding:18px;background:color-mix(in srgb,var(--gc) 4%,var(--bg))}
+.group>.gh{margin:0 0 14px}
+.group>.gh h3{margin:0;font-size:17px;color:var(--gc)}
+.group>.gh p{margin:2px 0 0;color:var(--ink3);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.ch{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:12px 14px 10px;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 7%,var(--surface));border-bottom:1px solid var(--line);cursor:pointer}
+.ch:hover .nm{text-decoration:underline}
+.ch .nm{font-family:var(--mono);font-weight:700;font-size:16px}
+.ch .th{color:var(--c);font-weight:600;font-size:13.5px}
+.ch .cnt{font-size:11.5px;color:var(--ink3);font-weight:600;text-align:right;white-space:nowrap}
+.mini{width:100%;border-collapse:collapse;font-size:13px}
+.mini td{padding:4px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.mini tr:nth-child(even) td{background:var(--surface2)}
+.mini td.t{text-align:right;color:var(--ink3);font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+.mini td.c{font-family:var(--mono);font-size:12.5px}
+.mini td.c .marks{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+.mini tr.sep td{background:var(--sys-bg)!important;color:var(--ink3);font-size:11.5px;font-weight:700;padding-top:7px;font-family:inherit}
+.mini tr.sys td{background:var(--sys-bg)}
+.mini tr.prop td{background:var(--green-bg)!important;color:var(--green)}
+.mini tr.prop td.t{color:var(--green)}
+.mini tr.media td{background:var(--pink-bg)!important;color:var(--pink)}
+.mini tr.media td.t{color:var(--pink)}
+.mini tr.fk td.c{color:var(--indigo);font-weight:700}
+.mini tr.prop.fk td.c{color:var(--green)}
+tr.click{cursor:pointer}
+tr.click:hover td{outline:1px solid transparent;filter:brightness(.97)}
+tr.click:hover td.c{text-decoration:underline}
+
+/* legend */
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:26px}
+.lbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.lbox h3{margin:0 0 10px;font-size:15px}
+.lbox ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:13.5px;color:var(--ink2)}
+.lbox li{display:flex;gap:10px;align-items:center}
+.lbox li>:first-child{flex:0 0 auto;min-width:40px;display:flex;justify-content:center}
+.lbox.note{border-color:var(--green-line);background:color-mix(in srgb,var(--green-bg) 45%,var(--surface))}
+.lbox.note h3{color:var(--green)}
+.lbox.note ul{list-style:disc;padding-left:18px;display:block}
+.lbox.note li{display:list-item;margin-bottom:5px}
+.swatch{width:30px;height:16px;border-radius:4px;border:1px solid var(--line)}
+
+/* table tab */
+.tlayout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.thead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.thead .nm{font-family:var(--mono);font-size:24px;font-weight:700;line-height:1.2}
+.thead .th{color:var(--c);font-size:16px;font-weight:600}
+.thead .gp{color:var(--ink3);font-size:13px;margin-top:4px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--surface2);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;text-align:center;min-width:76px}
+.stat b{display:block;font-size:20px;line-height:1.1}
+.stat span{font-size:11.5px;color:var(--ink3)}
+.stat.g b{color:var(--green)}.stat.f b{color:var(--indigo)}.stat.p b{color:var(--pink)}
+.big{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);font-size:14px}
+.big th{text-align:left;font-size:12px;color:var(--ink3);font-weight:700;padding:10px 14px;background:var(--surface2);border-bottom:1px solid var(--line)}
+.big td{padding:9px 14px;border-bottom:1px solid var(--line2);vertical-align:top}
+.big tr:last-child td{border-bottom:0}
+.big td.no{color:var(--ink3);font-size:12px;width:36px;text-align:right}
+.big td.c{font-family:var(--mono);font-weight:600}
+.big td.c .marks{display:inline-flex;gap:4px;margin-left:8px;vertical-align:1px;flex-wrap:wrap}
+.big td.t{font-family:var(--mono);font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.big td.d{color:var(--ink2)}
+.big tr.sep td{background:var(--sys-bg);font-size:12.5px;font-weight:700;color:var(--ink3);padding:8px 14px}
+.big tr.sys td{background:color-mix(in srgb,var(--sys-bg) 70%,var(--surface))}
+.big tr.prop td{background:var(--green-bg);color:var(--green)}
+.big tr.prop td.t,.big tr.prop td.d{color:var(--green)}
+.big tr.media td{background:var(--pink-bg);color:var(--pink)}
+.big tr.media td.t,.big tr.media td.d{color:var(--pink)}
+.big tr.fk td.c{color:var(--indigo)}
+.big tr.prop.fk td.c{color:var(--green)}
+.go{display:block;margin-top:3px;font-size:12px;font-weight:700;color:var(--indigo);font-family:'Noto Sans Thai',sans-serif}
+tr.media .go{color:var(--pink)} tr.prop .go{color:var(--green)}
+.side{position:sticky;top:72px;display:grid;gap:14px}
+.sbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.sbox h3{margin:0 0 4px;font-size:15px}
+.sbox p.h{margin:0 0 10px;color:var(--ink3);font-size:12.5px}
+.rlist{display:grid;gap:6px}
+.rbtn{display:block;width:100%;text-align:left;border:1px solid var(--line2);background:var(--surface2);border-radius:9px;padding:8px 10px;cursor:pointer;font-size:12.5px;line-height:1.45}
+.rbtn:hover{border-color:var(--indigo)}
+.rbtn .p{font-family:var(--mono);font-weight:600;word-break:break-all}
+.rbtn .s{color:var(--ink3);font-size:12px}
+.rbtn.img:hover{border-color:var(--pink)}
+.rbtn.prop{border-color:var(--green-line);background:color-mix(in srgb,var(--green-bg) 50%,var(--surface))}
+.rlabel{font-size:11.5px;font-weight:700;color:var(--ink3);margin:10px 0 4px}
+.rlabel:first-child{margin-top:0}
+details.more summary{cursor:pointer;font-size:12.5px;color:var(--indigo);font-weight:600;margin-top:6px}
+
+/* relations tab */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.fbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rtable{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);font-size:13.5px}
+.rtable th{text-align:left;font-size:12px;color:var(--ink3);font-weight:700;padding:10px 12px;background:var(--surface2);border-bottom:1px solid var(--line);white-space:nowrap}
+.rtable td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+.rtable tr.g td{background:var(--sys-bg);font-weight:700;font-size:13px;color:var(--ink2)}
+.rtable tr.r{cursor:pointer}
+.rtable tr.r:hover td{background:var(--surface2)}
+.rtable tr.r.prop td{background:color-mix(in srgb,var(--green-bg) 55%,var(--surface))}
+.rtable td.p{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.rtable td.ar{color:var(--ink3);text-align:center}
+.st{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.st.real{background:var(--indigo-bg);color:var(--indigo)}
+.st.prop{background:var(--green-bg);color:var(--green)}
+.st.poly{background:var(--pink-bg);color:var(--pink)}
+.tscroll{overflow-x:auto;border-radius:12px}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,14,20,.38);z-index:40;opacity:0;pointer-events:none;transition:opacity .15s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:var(--surface);z-index:41;border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.12);transform:translateX(102%);transition:transform .2s ease;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dh h3{margin:0;font-size:16px}
+.x{border:1px solid var(--line);background:var(--surface2);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:18px;line-height:1}
+.db{overflow:auto;padding:18px 20px 30px;display:grid;gap:18px}
+.rel{border:1px solid var(--line);border-radius:12px;padding:16px}
+.rel h4{margin:0 0 4px;font-family:var(--mono);font-size:14px;word-break:break-all}
+.rel .short{font-weight:700;font-size:15px;margin-bottom:12px}
+.flow{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:6px 0 14px}
+.fnode{flex:none;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:9px;padding:8px 10px;background:var(--surface2);min-width:0;cursor:pointer}
+.fnode:hover{border-color:var(--c)}
+.fnode .tn{font-family:var(--mono);font-weight:700;font-size:13px;word-break:break-all}
+.fnode .cn{font-family:var(--mono);font-size:12px;color:var(--ink2);word-break:break-all}
+.fnode .k{font-size:11px;color:var(--ink3)}
+.farrow{flex:0 0 30px;display:flex;align-items:center;justify-content:center;color:var(--ac);font-size:22px;font-weight:800}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:13.5px}
+.kv dt{color:var(--ink3);font-weight:600}
+.kv dd{margin:0;color:var(--ink2)}
+.foot{color:var(--ink3);font-size:12.5px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+
+@media (max-width:1100px){
+  .tlayout{grid-template-columns:1fr}
+  .side{position:static}
+  .dgrid{grid-template-columns:1fr;gap:18px}
+  .dcards,.dcards.r1,.dcards.r2{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  svg.wires{display:none}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  h1{font-size:22px}
+  .cards{grid-template-columns:1fr}
+  .big td.d{min-width:180px}
+  .tscroll.tt{overflow-x:auto}
+  .diagram{padding:16px}
+  .tabrow{flex-wrap:nowrap;overflow-x:auto}
+  .tabgrp{flex-wrap:nowrap;flex-shrink:0}
+  header.top{padding:18px 0 10px}
+}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1880px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tbtn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.tbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.canvas{position:relative;margin-top:8px}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:52px;align-items:start}
+.leftcol{display:grid;gap:22px;position:relative;z-index:2}
+.rightcol{display:grid;gap:40px}
+.grp{border:1.5px dashed color-mix(in srgb,var(--gc) 35%,var(--line));border-radius:18px;padding:18px 18px 44px;background:color-mix(in srgb,var(--gc) 4%,var(--bg))}
+.grp>.gh{position:relative;z-index:2;margin-bottom:18px}
+.grp>.gh h2{margin:0;font-size:18px;color:var(--gc)}
+.grp>.gh p{margin:2px 0 0;color:var(--ink3);font-size:13.5px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;align-items:start}
+.row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;align-items:start;margin-top:84px}
+.rowB{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px 40px;align-items:start}
+.tcard{position:relative;z-index:2;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.tcard .ch{cursor:default}
+.tcard .ch:hover .nm{text-decoration:none}
+.tcard .tag{font-size:11px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--surface));border-radius:6px;padding:2px 8px;white-space:nowrap}
+.mini td.c .ds{display:none;font-family:'Noto Sans Thai',sans-serif;font-size:12px;color:var(--ink3);margin-top:1px;line-height:1.4}
+body.showdesc .mini td.c .ds{display:block}
+.mini tr.prop td.c .ds{color:var(--green)}
+.mini tr.media td.c .ds{color:var(--pink)}
+.mini{table-layout:fixed}
+.mini td{padding:5px 12px}
+.mini td.t{width:112px;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.mini td.c{overflow-wrap:anywhere}
+.tcard .ch{flex-wrap:wrap}
+.tcard .ch .cnt{white-space:normal}
+.mini td.c{font-size:12.5px}
+.mini td.t{font-size:11.5px}
+.cardnote{padding:8px 14px;font-size:12px;color:var(--ink3);background:var(--surface2);border-top:1px solid var(--line2)}
+svg.lines{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+svg.lines text{font-family:'Noto Sans Thai',sans-serif;font-size:12.5px;font-weight:700}
+.lbox.leg ul li>:first-child{min-width:44px}
+.relsec{margin-top:44px}
+@media (max-width:1300px){
+  .layout{grid-template-columns:1fr}
+  .row3,.rowB,.row2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:20px}
+  .row3{margin-top:0}
+  svg.lines{display:none}
+  .grp{padding-bottom:22px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  h1{font-size:22px}
+  .row3,.rowB,.row2{grid-template-columns:1fr}
+}
+</style>
+
+<style>
+.leftcol{position:static;z-index:auto}
+svg.lines g.w{pointer-events:auto;cursor:pointer}
+svg.lines g.w path.hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke}
+svg.lines g.w path.vis{fill:none;stroke-width:2.5;stroke-dasharray:7 5;stroke-linejoin:round;transition:stroke-width .12s}
+svg.lines g.w.on path.vis{stroke-width:4.5;stroke-dasharray:none}
+svg.lines g.w path.vis.solid{stroke-dasharray:none;stroke-width:2}
+svg.lines g.w.on path.vis.solid{stroke-width:4}
+.canvas.hl .tcard{opacity:.3;transition:opacity .15s}
+.canvas.hl .tcard.lit{opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent)}
+.tcard .ch{cursor:pointer}
+.tcard .ch:hover .nm{text-decoration:underline}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.dtabs .tab{border-color:var(--line);background:var(--surface)}
+a.ref{display:block;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--indigo);cursor:pointer;white-space:nowrap}
+a.ref:hover{text-decoration:underline}
+.big td.d{min-width:220px}
+.big th{white-space:nowrap}
+.mini tr.json td{background:color-mix(in srgb,var(--uq-bg) 55%,var(--surface))!important}
+.mini tr.json td.t{color:var(--uq)}
+.b.js{background:var(--uq-bg);color:var(--uq);font-family:inherit}
+.rowM{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;align-items:start;margin-top:120px}
+#grpA{padding-bottom:70px}
+.big tr.fk td.c{color:var(--green)}
+.rowB{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.gap{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--pk);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.gap h3{margin:0 0 6px;font-family:var(--mono);font-size:15px}
+.gap .fl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.gap .fl span{font-family:var(--mono);font-size:12.5px;background:var(--pk-bg);color:var(--pk);border-radius:6px;padding:1px 8px}
+.gap p{margin:0;font-size:13.5px;color:var(--ink2)}
+.gap p.w{color:var(--ink3);font-size:12.5px;margin-top:4px}
+.rm{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);font-size:13.5px}
+.rm td{padding:8px 12px;border-bottom:1px solid var(--line2)}
+.rm tr:last-child td{border-bottom:0}
+.rm td:first-child{font-family:var(--mono);font-weight:600;color:var(--ink3);text-decoration:line-through;white-space:nowrap}
+@media (max-width:1300px){.rowM{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:20px}}
+@media (max-width:640px){#grpC>div[style]{padding-left:0!important}.rowM,.rowB{grid-template-columns:1fr}.rm td:first-child{white-space:normal}}
+</style>
+<header class="top"><div class="wrap"><div class="row">
+  <div>
+    <h1>iGenCo Website · Database Schema</h1>
+    <p class="lead">PostgreSQL ของระบบใหม่ (ไม่มี Strapi) · 8 ตาราง · ตรงกับฐานข้อมูลจริง igenco_cms · มีผู้สร้าง / ผู้แก้ไข / ลบแบบซ่อน (FK ไป cms_admin_users) · ทุกคอลัมน์และความหมายอยู่ในหน้าเดียว</p>
+    <p class="src">ที่มา: frontend/prisma/schema.prisma + frontend/server/utils/db.ts (โค้ดที่สร้างตาราง) · ฉบับสุดท้าย 2 ธ.ค. 2026 (รวมคอลัมน์ที่ย้ายมาจาก Strapi แล้ว) · ฉบับ Strapi เดิมเก็บไว้ที่ schema-onepage-strapi.html</p>
+  </div>
+  <div class="toolbar">
+    <button class="tbtn" id="descBtn" type="button">แสดงความหมายคอลัมน์</button>
+    <button class="tbtn" id="themeBtn" type="button">🌓 โหมดสว่าง/มืด</button>
+  </div>
+</div></div></header>
+
+<main><div class="wrap">
+  <div class="canvas" id="canvas">
+    <svg class="lines" id="lines"></svg>
+    <div class="layout">
+      <div class="leftcol" id="leftcol"></div>
+      <div class="rightcol">
+        <div class="grp" id="grpA" style="--gc:var(--blue)">
+          <div class="gh"><h2>กลุ่ม A · เนื้อหาบนเว็บที่มีรูปภาพ</h2><p>3 ตารางนี้ไม่เชื่อมกันเอง รูปเก็บเป็นลิงก์ /api/media/&lt;id&gt; ชี้ไปที่ cms_media_files (เส้นประชมพู)</p></div>
+          <div class="row3" id="rowA"></div>
+          <div class="rowM" id="rowM"></div>
+        </div>
+        <div class="grp" id="grpB" style="--gc:var(--teal)">
+          <div class="gh"><h2>กลุ่ม B · หน้าติดต่อและข้อความจากลูกค้า</h2><p>ไม่มีรูป และไม่เชื่อมกับตารางอื่น</p></div>
+          <div class="rowB" id="rowB"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="relsec" id="detail">
+    <h2>ตารางแยกทีละตาราง</h2>
+    <p class="sec-sub">เลือกชื่อตารางด้านล่าง หรือกดหัวการ์ดในแผนผังเพื่อเปิดตารางนั้น · กดลิงก์สีม่วงในช่อง "คีย์ / เชื่อมกับ" เพื่อดูว่าเชื่อมกับตารางไหน</p>
+    <div class="dtabs" id="dtabs"></div>
+    <div id="dpane"></div>
+  </section>
+
+  <section class="relsec">
+    <h2 id="relh">ความสัมพันธ์ทั้งหมด</h2>
+    <p class="sec-sub">ระบบใหม่ไม่ได้ตั้ง FK ในฐานข้อมูล โค้ดเป็นคนจับคู่เอง · กดแถว หรือกดเส้นในแผนผัง เพื่อดูรายละเอียดและไฮไลต์ตารางที่เกี่ยวข้อง</p>
+    <div class="tscroll"><table class="rtable" id="rtable"><thead><tr><th>#</th><th>ต้นทาง (ตาราง.ช่อง)</th><th></th><th>ปลายทาง (ตาราง.ช่อง)</th><th>ความหมาย</th><th>ชนิด</th><th>เมื่อลบข้อมูลปลายทาง</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="relsec">
+    <h2>สิ่งที่เอาออกจาก schema เดิม (Strapi)</h2>
+    <p class="sec-sub">ไม่ได้ใช้ในระบบใหม่แล้ว</p>
+    <div class="tscroll"><table class="rm" id="rm"><tbody></tbody></table></div>
+  </section>
+  <p class="foot">ไฟล์นี้เป็นเอกสารประกอบเท่านั้น ไม่ได้แก้โค้ดหรือฐานข้อมูล · ช่องที่มี * ต้องกรอก (NOT NULL)</p>
+</div></main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dh"><h3 id="dTitle">ความสัมพันธ์</h3><button class="x" id="dClose" type="button" aria-label="ปิด">×</button></div>
+  <div class="db" id="dBody"></div>
+</aside>
+
+<script>
+const TABLES=[{"name": "cms_products", "model": "CmsProduct", "sub": "สินค้าและโซลูชัน", "group": "A", "tag": "collection", "rows": [{"n": "id", "type": "serial", "desc": "เลขประจำแถว สร้างอัตโนมัติ", "b": ["PK"], "req": false, "kind": "", "default": ""}, {"n": "document_id", "type": "text", "desc": "รหัสอ้างอิงของรายการ (ใช้ในลิงก์และในแอดมิน)", "b": ["UQ"], "req": true, "kind": "", "default": ""}, {"n": "name", "type": "text", "desc": "ชื่อสินค้า", "b": [], "req": true, "kind": "", "default": ""}, {"n": "slug", "type": "text", "desc": "ชื่อในลิงก์ เช่น regist-ai", "b": ["UQ"], "req": false, "kind": "", "default": ""}, {"n": "category", "type": "text", "desc": "หมวดสินค้า", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "short_desc", "type": "text", "desc": "คำอธิบายสั้นบนการ์ด", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "full_details", "type": "text", "desc": "รายละเอียดเต็ม", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "badge", "type": "text", "desc": "ป้ายบนการ์ด", "b": [], "req": false, "kind": "", "default": "'ENTERPRISE GRADE'"}, {"n": "sort_order", "type": "integer", "desc": "ลำดับการแสดงผล (น้อยขึ้นก่อน)", "b": [], "req": false, "kind": "", "default": "0"}, {"n": "image_url", "type": "text", "desc": "ลิงก์รูปสินค้า เช่น /api/media/12 (รูปจริงอยู่ใน cms_media_files)", "b": [], "req": false, "kind": "media", "default": "''"}, {"n": "features", "type": "jsonb", "desc": "รายการจุดเด่น (array)", "b": [], "req": false, "kind": "json", "default": "'[]'"}, {"n": "blocks", "type": "jsonb", "desc": "บล็อกเนื้อหาหน้ารายละเอียด", "b": [], "req": false, "kind": "json", "default": ""}, {"n": "published_at", "type": "timestamptz", "desc": "วันที่เผยแพร่ ว่าง = ฉบับร่าง", "b": [], "req": false, "kind": "", "default": ""}, {"n": "created_at", "type": "timestamptz", "desc": "วันที่สร้าง", "b": [], "req": false, "kind": "", "default": "now()"}, {"n": "updated_at", "type": "timestamptz", "desc": "วันที่แก้ไขล่าสุด", "b": [], "req": false, "kind": "", "default": "now()"}, {"n": "seo_title", "type": "text", "desc": "หัวข้อสำหรับ Google/แท็บเบราว์เซอร์", "b": [], "req": false, "kind": "", "default": ""}, {"n": "seo_description", "type": "text", "desc": "คำอธิบายสำหรับ Google", "b": [], "req": false, "kind": "", "default": ""}, {"n": "detail_route", "type": "text", "desc": "ลิงก์หน้ารายละเอียดสินค้า เช่น /products/regist-ai", "b": [], "req": false, "kind": "", "default": ""}, {"n": "fallback_image_url", "type": "text", "desc": "รูปสำรองเมื่อไม่มี image_url (ไฟล์ใน /images)", "b": [], "req": false, "kind": "media", "default": ""}, {"n": "created_by_id", "type": "integer", "desc": "แอดมินที่สร้างรายการนี้ → cms_admin_users.id (ว่าง = สร้างก่อนมีช่องนี้ หรือลูกค้าส่งเอง)", "b": ["FK"], "req": false, "kind": "audit", "default": ""}, {"n": "updated_by_id", "type": "integer", "desc": "แอดมินที่แก้ไขล่าสุด → cms_admin_users.id", "b": ["FK"], "req": false, "kind": "audit", "default": ""}, {"n": "deleted_at", "type": "timestamptz", "desc": "วันที่ถูกลบจากหน้าแอดมิน (ลบแบบซ่อน แถวยังอยู่ แต่ไม่แสดงที่ไหนเลย) ว่าง = ยังใช้งาน", "b": [], "req": false, "kind": "audit", "default": ""}, {"n": "deleted_by_id", "type": "integer", "desc": "แอดมินที่ลบ → cms_admin_users.id", "b": ["FK"], "req": false, "kind": "audit", "default": ""}]}, {"name": "cms_news_articles", "model": "CmsNewsArticle", "sub": "ข่าวสารและกิจกรรม", "group": "A", "tag": "collection", "rows": [{"n": "id", "type": "serial", "desc": "เลขประจำแถว สร้างอัตโนมัติ", "b": ["PK"], "req": false, "kind": "", "default": ""}, {"n": "document_id", "type": "text", "desc": "รหัสอ้างอิงของข่าว (ลิงก์ /news/doc-<id>)", "b": ["UQ"], "req": true, "kind": "", "default": ""}, {"n": "title", "type": "text", "desc": "หัวข้อข่าว", "b": [], "req": true, "kind": "", "default": ""}, {"n": "slug", "type": "text", "desc": "ชื่อในลิงก์", "b": ["UQ"], "req": false, "kind": "", "default": ""}, {"n": "category", "type": "text", "desc": "หมวดข่าว", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "date_text", "type": "text", "desc": "วันที่ที่แสดงบนเว็บ (ข้อความ)", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "read_time", "type": "text", "desc": "เวลาอ่านโดยประมาณ", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "excerpt", "type": "text", "desc": "ข้อความย่อบนการ์ด", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "content", "type": "text", "desc": "เนื้อหาข่าว", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "sort_order", "type": "integer", "desc": "ลำดับการแสดงผล", "b": [], "req": false, "kind": "", "default": "0"}, {"n": "cover_image_url", "type": "text", "desc": "ลิงก์รูปปก เช่น /api/media/12", "b": [], "req": false, "kind": "media", "default": "''"}, {"n": "fallback_image_url", "type": "text", "desc": "รูปสำรองเมื่อไม่มีรูปปก (มักเป็นไฟล์ใน /images)", "b": [], "req": false, "kind": "media", "default": "''"}, {"n": "detail", "type": "jsonb", "desc": "รายละเอียดหน้าข่าว (ผู้เขียน ผังงาน สรุป AI ฯลฯ)", "b": [], "req": false, "kind": "json", "default": ""}, {"n": "published_at", "type": "timestamptz", "desc": "วันที่เผยแพร่ ว่าง = ฉบับร่าง", "b": [], "req": false, "kind": "", "default": ""}, {"n": "created_at", "type": "timestamptz", "desc": "วันที่สร้าง", "b": [], "req": false, "kind": "", "default": "now()"}, {"n": "updated_at", "type": "timestamptz", "desc": "วันที่แก้ไขล่าสุด", "b": [], "req": false, "kind": "", "default": "now()"}, {"n": "seo_title", "type": "text", "desc": "หัวข้อสำหรับ Google/แท็บเบราว์เซอร์", "b": [], "req": false, "kind": "", "default": ""}, {"n": "seo_description", "type": "text", "desc": "คำอธิบายสำหรับ Google", "b": [], "req": false, "kind": "", "default": ""}, {"n": "blocks", "type": "jsonb", "desc": "บล็อกเนื้อหาเพิ่มเติม", "b": [], "req": false, "kind": "json", "default": ""}, {"n": "legacy_id", "type": "integer", "desc": "เลขข่าวเดิมที่เขียนไว้ในโค้ด (ใช้จับคู่ข่าวใน DB กับข้อมูลข่าว static)", "b": [], "req": false, "kind": "", "default": ""}, {"n": "created_by_id", "type": "integer", "desc": "แอดมินที่สร้างรายการนี้ → cms_admin_users.id (ว่าง = สร้างก่อนมีช่องนี้ หรือลูกค้าส่งเอง)", "b": ["FK"], "req": false, "kind": "audit", "default": ""}, {"n": "updated_by_id", "type": "integer", "desc": "แอดมินที่แก้ไขล่าสุด → cms_admin_users.id", "b": ["FK"], "req": false, "kind": "audit", "default": ""}, {"n": "deleted_at", "type": "timestamptz", "desc": "วันที่ถูกลบจากหน้าแอดมิน (ลบแบบซ่อน แถวยังอยู่ แต่ไม่แสดงที่ไหนเลย) ว่าง = ยังใช้งาน", "b": [], "req": false, "kind": "audit", "default": ""}, {"n": "deleted_by_id", "type": "integer", "desc": "แอดมินที่ลบ → cms_admin_users.id", "b": ["FK"], "req": false, "kind": "audit", "default": ""}]}, {"name": "cms_portfolio_cases", "model": "CmsPortfolioCase", "sub": "ผลงาน iGenQ", "group": "A", "tag": "collection", "rows": [{"n": "id", "type": "serial", "desc": "เลขประจำแถว สร้างอัตโนมัติ", "b": ["PK"], "req": false, "kind": "", "default": ""}, {"n": "document_id", "type": "text", "desc": "รหัสอ้างอิงของผลงาน", "b": ["UQ"], "req": true, "kind": "", "default": ""}, {"n": "title", "type": "text", "desc": "ชื่อผลงาน", "b": [], "req": true, "kind": "", "default": ""}, {"n": "client_name", "type": "text", "desc": "ชื่อหน่วยงานลูกค้า", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "category", "type": "text", "desc": "ประเภทหน่วยงาน", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "metric_highlight", "type": "text", "desc": "ตัวเลขเด่นของผลงาน (หน้าเว็บเรียกว่า highlight)", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "summary", "type": "text", "desc": "รายละเอียดผลงาน (หน้าเว็บเรียกว่า description)", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "cover_image_url", "type": "text", "desc": "ลิงก์รูปผลงาน เช่น /api/media/12", "b": [], "req": false, "kind": "media", "default": "''"}, {"n": "published_at", "type": "timestamptz", "desc": "วันที่เผยแพร่ ว่าง = ฉบับร่าง", "b": [], "req": false, "kind": "", "default": ""}, {"n": "created_at", "type": "timestamptz", "desc": "วันที่สร้าง", "b": [], "req": false, "kind": "", "default": "now()"}, {"n": "updated_at", "type": "timestamptz", "desc": "วันที่แก้ไขล่าสุด", "b": [], "req": false, "kind": "", "default": "now()"}, {"n": "location", "type": "text", "desc": "สถานที่ติดตั้ง", "b": [], "req": false, "kind": "", "default": ""}, {"n": "service_points", "type": "text", "desc": "จำนวนจุดบริการ", "b": [], "req": false, "kind": "", "default": ""}, {"n": "queue_mode", "type": "text", "desc": "รูปแบบการออกคิว", "b": [], "req": false, "kind": "", "default": ""}, {"n": "results", "type": "jsonb", "desc": "ผลลัพธ์ (array)", "b": [], "req": false, "kind": "json", "default": ""}, {"n": "tags", "type": "jsonb", "desc": "แท็ก (array)", "b": [], "req": false, "kind": "json", "default": ""}, {"n": "fallback_image_url", "type": "text", "desc": "รูปสำรองเมื่อไม่มีรูปผลงาน", "b": [], "req": false, "kind": "media", "default": ""}, {"n": "created_by_id", "type": "integer", "desc": "แอดมินที่สร้างรายการนี้ → cms_admin_users.id (ว่าง = สร้างก่อนมีช่องนี้ หรือลูกค้าส่งเอง)", "b": ["FK"], "req": false, "kind": "audit", "default": ""}, {"n": "updated_by_id", "type": "integer", "desc": "แอดมินที่แก้ไขล่าสุด → cms_admin_users.id", "b": ["FK"], "req": false, "kind": "audit", "default": ""}, {"n": "deleted_at", "type": "timestamptz", "desc": "วันที่ถูกลบจากหน้าแอดมิน (ลบแบบซ่อน แถวยังอยู่ แต่ไม่แสดงที่ไหนเลย) ว่าง = ยังใช้งาน", "b": [], "req": false, "kind": "audit", "default": ""}, {"n": "deleted_by_id", "type": "integer", "desc": "แอดมินที่ลบ → cms_admin_users.id", "b": ["FK"], "req": false, "kind": "audit", "default": ""}]}, {"name": "cms_media_files", "model": "CmsMediaFile", "sub": "รูปและไฟล์ที่อัปโหลด", "group": "A", "tag": "ไฟล์", "rows": [{"n": "id", "type": "serial", "desc": "เลขไฟล์ ใช้ในลิงก์ /api/media/<id>", "b": ["PK"], "req": false, "kind": "", "default": ""}, {"n": "url", "type": "text", "desc": "ลิงก์ของไฟล์ = /api/media/<id> (ตารางอื่นเก็บค่านี้)", "b": [], "req": true, "kind": "", "default": ""}, {"n": "name", "type": "text", "desc": "ชื่อไฟล์เดิม", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "mime", "type": "text", "desc": "ชนิดไฟล์ เช่น image/jpeg", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "data", "type": "bytea", "desc": "ตัวไฟล์จริง เก็บในฐานข้อมูล", "b": [], "req": false, "kind": "", "default": ""}, {"n": "size_bytes", "type": "integer", "desc": "ขนาดไฟล์ (ไบต์)", "b": [], "req": false, "kind": "", "default": ""}, {"n": "created_at", "type": "timestamptz", "desc": "วันที่อัปโหลด", "b": [], "req": false, "kind": "", "default": "now()"}, {"n": "created_by_id", "type": "integer", "desc": "แอดมินที่อัปโหลดไฟล์ → cms_admin_users.id", "b": ["FK"], "req": false, "kind": "audit", "default": ""}]}, {"name": "cms_inquiries", "model": "CmsInquiry", "sub": "ข้อความจากลูกค้า", "group": "B", "tag": "collection", "rows": [{"n": "id", "type": "serial", "desc": "เลขประจำแถว สร้างอัตโนมัติ", "b": ["PK"], "req": false, "kind": "", "default": ""}, {"n": "document_id", "type": "text", "desc": "รหัสอ้างอิงของข้อความ", "b": ["UQ"], "req": true, "kind": "", "default": ""}, {"n": "name", "type": "text", "desc": "ชื่อผู้ติดต่อ", "b": [], "req": true, "kind": "", "default": ""}, {"n": "email", "type": "text", "desc": "อีเมลผู้ติดต่อ", "b": [], "req": true, "kind": "", "default": ""}, {"n": "phone", "type": "text", "desc": "เบอร์โทร", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "project_summary", "type": "text", "desc": "รายละเอียดงานที่ลูกค้าส่งมา", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "status", "type": "text", "desc": "สถานะติดตาม: new (ตอนลูกค้าส่ง) แล้วแอดมินเปลี่ยนเป็น pending / in_progress / contacted / closed (หน้าแอดมินเรียกช่องนี้ว่า followUpStatus)", "b": [], "req": false, "kind": "", "default": "'new'"}, {"n": "created_at", "type": "timestamptz", "desc": "วันที่ส่ง", "b": [], "req": false, "kind": "", "default": "now()"}, {"n": "updated_at", "type": "timestamptz", "desc": "วันที่แก้ไขล่าสุด", "b": [], "req": false, "kind": "", "default": "now()"}, {"n": "blueprint_spec", "type": "text", "desc": "สเปกระบบที่ลูกค้าเลือกจากเครื่องมือบนเว็บ (ส่งมาพร้อมฟอร์ม)", "b": [], "req": false, "kind": "", "default": ""}, {"n": "admin_note", "type": "text", "desc": "บันทึกของแอดมิน", "b": [], "req": false, "kind": "", "default": ""}, {"n": "created_by_id", "type": "integer", "desc": "แอดมินที่สร้างรายการนี้ → cms_admin_users.id (ว่าง = สร้างก่อนมีช่องนี้ หรือลูกค้าส่งเอง)", "b": ["FK"], "req": false, "kind": "audit", "default": ""}, {"n": "updated_by_id", "type": "integer", "desc": "แอดมินที่แก้ไขล่าสุด → cms_admin_users.id", "b": ["FK"], "req": false, "kind": "audit", "default": ""}, {"n": "deleted_at", "type": "timestamptz", "desc": "วันที่ถูกลบจากหน้าแอดมิน (ลบแบบซ่อน แถวยังอยู่ แต่ไม่แสดงที่ไหนเลย) ว่าง = ยังใช้งาน", "b": [], "req": false, "kind": "audit", "default": ""}, {"n": "deleted_by_id", "type": "integer", "desc": "แอดมินที่ลบ → cms_admin_users.id", "b": ["FK"], "req": false, "kind": "audit", "default": ""}]}, {"name": "cms_contact_page", "model": "CmsContactPage", "sub": "หน้าติดต่อเรา (มีแถวเดียว)", "group": "B", "tag": "แถวเดียว", "rows": [{"n": "id", "type": "integer", "desc": "มีแถวเดียวเสมอ id = 1", "b": ["PK"], "req": false, "kind": "", "default": "1"}, {"n": "data", "type": "jsonb", "desc": "ข้อมูลหน้าติดต่อทั้งหมด: ที่อยู่ เบอร์โทร อีเมล เวลาทำการ ลิงก์แผนที่ หัวข้อฟอร์ม SEO", "b": [], "req": true, "kind": "json", "default": ""}, {"n": "updated_at", "type": "timestamptz", "desc": "วันที่แก้ไขล่าสุด", "b": [], "req": false, "kind": "", "default": "now()"}, {"n": "updated_by_id", "type": "integer", "desc": "แอดมินที่แก้ไขล่าสุด → cms_admin_users.id", "b": ["FK"], "req": false, "kind": "audit", "default": ""}]}, {"name": "cms_admin_users", "model": "CmsAdminUser", "sub": "บัญชีผู้ดูแลระบบ", "group": "C", "tag": "ระบบ", "rows": [{"n": "id", "type": "serial", "desc": "เลขบัญชี", "b": ["PK"], "req": false, "kind": "", "default": ""}, {"n": "email", "type": "text", "desc": "อีเมลที่ใช้เข้าสู่ระบบ (รวมถึง Google)", "b": ["UQ"], "req": true, "kind": "", "default": ""}, {"n": "firstname", "type": "text", "desc": "ชื่อ", "b": [], "req": false, "kind": "", "default": "'Admin'"}, {"n": "lastname", "type": "text", "desc": "นามสกุล", "b": [], "req": false, "kind": "", "default": "'IGENCO'"}, {"n": "role", "type": "text", "desc": "สิทธิ์: adminsystem / admin / pending (รออนุมัติ)", "b": [], "req": true, "kind": "", "default": "'admin'"}, {"n": "password_hash", "type": "text", "desc": "รหัสผ่านที่เข้ารหัสแล้ว (bcrypt)", "b": [], "req": true, "kind": "", "default": ""}, {"n": "created_at", "type": "timestamptz", "desc": "วันที่สร้างบัญชี", "b": [], "req": false, "kind": "", "default": "now()"}, {"n": "created_by_id", "type": "integer", "desc": "แอดมินที่เพิ่มบัญชีนี้ → cms_admin_users.id (ชี้กลับตารางเดียวกัน)", "b": ["FK"], "req": false, "kind": "audit", "default": ""}, {"n": "updated_at", "type": "timestamptz", "desc": "วันที่แก้ไขบัญชีล่าสุด", "b": [], "req": false, "kind": "audit", "default": "now()"}, {"n": "updated_by_id", "type": "integer", "desc": "แอดมินที่แก้ไขล่าสุด → cms_admin_users.id", "b": ["FK"], "req": false, "kind": "audit", "default": ""}]}, {"name": "activity_logs", "model": "ActivityLog", "sub": "บันทึกการใช้งานของแอดมิน", "group": "C", "tag": "ระบบ", "rows": [{"n": "id", "type": "serial", "desc": "เลขบันทึก", "b": ["PK"], "req": false, "kind": "", "default": ""}, {"n": "actor_id", "type": "integer", "desc": "id ของแอดมินที่ทำรายการ (ชี้ไป cms_admin_users.id แต่ไม่ได้ตั้ง FK)", "b": ["ไม่ใช่ FK"], "req": false, "kind": "", "default": ""}, {"n": "actor_email", "type": "text", "desc": "อีเมลผู้ทำรายการ (เก็บไว้แม้บัญชีถูกลบ)", "b": [], "req": true, "kind": "", "default": "'system'"}, {"n": "actor_role", "type": "text", "desc": "สิทธิ์ของผู้ทำรายการตอนนั้น", "b": [], "req": true, "kind": "", "default": "'system'"}, {"n": "action", "type": "text", "desc": "การกระทำ: CREATE / UPDATE / DELETE / UPLOAD / LOGIN / USER_CREATE ฯลฯ", "b": [], "req": true, "kind": "", "default": ""}, {"n": "entity", "type": "text", "desc": "ประเภทข้อมูล: product / news / portfolio / inquiry / contact-page / media / admin-user / auth", "b": [], "req": true, "kind": "", "default": ""}, {"n": "entity_id", "type": "text", "desc": "รหัสของรายการที่ถูกกระทำ (document_id หรือ id)", "b": [], "req": false, "kind": "", "default": "''"}, {"n": "summary", "type": "text", "desc": "ข้อความสรุปเป็นภาษาไทย", "b": [], "req": true, "kind": "", "default": "''"}, {"n": "meta", "type": "jsonb", "desc": "ข้อมูลเพิ่มเติม", "b": [], "req": false, "kind": "json", "default": ""}, {"n": "created_at", "type": "timestamptz", "desc": "เวลาที่เกิดรายการ (มี index เรียงใหม่ไปเก่า)", "b": [], "req": true, "kind": "", "default": "now()"}]}];
+const RELS=[{"id": "img.products", "from": "cms_products", "col": "image_url", "to": "cms_media_files", "tcol": "url", "short": "รูปสินค้า", "desc": "เก็บลิงก์ /api/media/<id> เป็นข้อความ ไม่ใช่ FK ถ้าลบไฟล์ รูปบนเว็บจะเสีย แต่แถวสินค้ายังอยู่"}, {"id": "img.news", "from": "cms_news_articles", "col": "cover_image_url", "to": "cms_media_files", "tcol": "url", "short": "รูปปกข่าว", "desc": "เก็บลิงก์ /api/media/<id> เป็นข้อความ ถ้าไม่มีรูปปก เว็บใช้ fallback_image_url แทน"}, {"id": "img.portfolio", "from": "cms_portfolio_cases", "col": "cover_image_url", "to": "cms_media_files", "tcol": "url", "short": "รูปผลงาน", "desc": "เก็บลิงก์ /api/media/<id> เป็นข้อความ ไม่ใช่ FK"}, {"id": "log.actor", "from": "activity_logs", "col": "actor_id", "to": "cms_admin_users", "tcol": "id", "short": "ใครทำรายการ", "desc": "ไม่ได้ตั้ง FK ถ้าลบบัญชีแอดมิน บันทึกยังอยู่ และยังมี actor_email ให้รู้ว่าใครทำ"}, {"id": "log.entity", "from": "activity_logs", "col": "entity_id", "to": "ตารางเนื้อหาทุกตาราง", "tcol": "document_id / id", "short": "ทำกับรายการไหน", "desc": "ดูคู่กับคอลัมน์ entity ว่าเป็นตารางไหน เช่น entity = product แปลว่าเป็น cms_products ไม่ใช่ FK"}, {"id": "cms_products.created_by_id", "from": "cms_products", "col": "created_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครสร้าง", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_products.updated_by_id", "from": "cms_products", "col": "updated_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครแก้ล่าสุด", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_products.deleted_by_id", "from": "cms_products", "col": "deleted_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครลบ", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_news_articles.created_by_id", "from": "cms_news_articles", "col": "created_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครสร้าง", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_news_articles.updated_by_id", "from": "cms_news_articles", "col": "updated_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครแก้ล่าสุด", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_news_articles.deleted_by_id", "from": "cms_news_articles", "col": "deleted_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครลบ", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_portfolio_cases.created_by_id", "from": "cms_portfolio_cases", "col": "created_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครสร้าง", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_portfolio_cases.updated_by_id", "from": "cms_portfolio_cases", "col": "updated_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครแก้ล่าสุด", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_portfolio_cases.deleted_by_id", "from": "cms_portfolio_cases", "col": "deleted_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครลบ", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_media_files.created_by_id", "from": "cms_media_files", "col": "created_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครสร้าง", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_inquiries.created_by_id", "from": "cms_inquiries", "col": "created_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครสร้าง", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_inquiries.updated_by_id", "from": "cms_inquiries", "col": "updated_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครแก้ล่าสุด", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_inquiries.deleted_by_id", "from": "cms_inquiries", "col": "deleted_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครลบ", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_contact_page.updated_by_id", "from": "cms_contact_page", "col": "updated_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครแก้ล่าสุด", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_admin_users.created_by_id", "from": "cms_admin_users", "col": "created_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครสร้าง", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}, {"id": "cms_admin_users.updated_by_id", "from": "cms_admin_users", "col": "updated_by_id", "to": "cms_admin_users", "tcol": "id", "fk": true, "short": "ใครแก้ล่าสุด", "desc": "FK จริง ON DELETE SET NULL · ถ้าลบบัญชีแอดมิน รายการยังอยู่ ช่องนี้กลายเป็นว่าง"}];
+const GAPS=[];
+const REMOVED=[["capabilities, cases", "ไม่มีหน้าไหนในระบบใหม่ใช้"], ["highlight, description (portfolio_cases)", "รวมเข้า metric_highlight และ summary"], ["follow_up_status (inquiries)", "เปลี่ยนชื่อเป็น status"], ["files_related_mph", "ตารางกลางของ Strapi ระบบใหม่เก็บลิงก์รูปในคอลัมน์ *_url ตรง ๆ"], ["files", "แทนที่ด้วย cms_media_files (เก็บตัวไฟล์ใน DB)"], ["admin_users", "แทนที่ด้วย cms_admin_users"], ["contact_pages (30 คอลัมน์)", "รวมเป็น JSON ก้อนเดียวใน cms_contact_page.data"], ["locale", "คอลัมน์ภาษาของ Strapi ไม่ใช้ในระบบใหม่"], ["status (เสนอเพิ่มสมัย Strapi)", "ใช้ published_at แทน"]];
+const TCOLOR={cms_products:'var(--blue)',cms_news_articles:'var(--blue)',cms_portfolio_cases:'var(--blue)',cms_media_files:'var(--pink)',cms_inquiries:'var(--teal)',cms_contact_page:'var(--teal)',cms_admin_users:'var(--indigo)',activity_logs:'var(--indigo)'};
+const byName=Object.fromEntries(TABLES.map(t=>[t.name,t]));
+const byId=Object.fromEntries(RELS.map(r=>[r.id,r]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function relsOfRow(t,r){
+  const ids=RELS.filter(x=>(x.from===t&&x.col===r.n)).map(x=>x.id);
+  if(t==='cms_media_files'&&r.n==='url')ids.push('img.products','img.news','img.portfolio');
+  if(t==='cms_admin_users'&&r.n==='id')ids.push('log.actor',...RELS.filter(x=>x.fk).map(x=>x.id));
+  return ids;
+}
+function marks(r){
+  let h='';
+  for(const b of r.b){
+    if(b==='PK')h+='<span class="b pk">PK</span>';
+    else if(b==='UQ')h+='<span class="b uq">UQ</span>';
+    else if(b==='ไม่ใช่ FK')h+='<span class="b nf">ไม่ใช่ FK</span>';
+    else if(b==='FK')h+='<span class="b fk">FK</span>';
+    else h+='<span class="b">'+esc(b)+'</span>';
+  }
+  if(r.kind==='media')h+='<span class="b img">รูปภาพ</span>';
+  if(r.kind==='json')h+='<span class="b js">JSON</span>';
+  if(r.req)h+='<span class="req" title="ต้องกรอก">*</span>';
+  return h;
+}
+function card(name){
+  const t=byName[name],c=TCOLOR[name];
+  let h='',ps=false;
+  for(const r of t.rows){
+    if(r.kind==='audit'&&!ps){ps=true;h+='<tr class="sep"><td colspan="2">ผู้สร้าง / ผู้แก้ไข / ลบแบบซ่อน (เพิ่ม 2 ธ.ค. 2026)</td></tr>'}
+    const ids=relsOfRow(name,r),cls=[];if(r.kind==='audit')cls.push('audit');if(r.b.includes('FK'))cls.push('fk');
+    if(r.kind==='media')cls.push('media');if(r.kind==='json')cls.push('json');if(ids.length)cls.push('click');
+    const tip=r.desc+(r.default?' · ค่าเริ่มต้น '+r.default:'');
+    h+='<tr class="'+cls.join(' ')+'" data-col="'+esc(r.n)+'"'+(ids.length?' data-rels="'+ids.join(',')+'"':'')+' title="'+esc(tip)+'"><td class="c">'+esc(r.n)+'<span class="marks">'+marks(r)+'</span><div class="ds">'+esc(r.desc)+'</div></td><td class="t" title="'+esc(r.type)+'">'+esc(r.type)+'</td></tr>';
+  }
+  let note='';
+  if(name==='cms_contact_page')note='<div class="cardnote">ข้อมูลทั้งหน้าอยู่ใน <b class="mono">data</b> เช่น address, phones, emails, officeHours, mapUrl, directionsUrl, topicOptions, seoTitle</div>';
+  if(name==='cms_media_files')note='<div class="cardnote">เปิดดูรูปได้ที่ <b class="mono">/api/media/&lt;id&gt;</b> · ตารางอื่นเก็บลิงก์นี้เป็นข้อความ</div>';
+  if(name==='activity_logs')note='<div class="cardnote">ไม่ได้ผูก FK เพื่อให้บันทึกยังอยู่แม้ลบบัญชีหรือรายการไปแล้ว</div>';
+  return '<div class="tcard" id="card-'+name+'" style="--c:'+c+'"><div class="ch" style="--c:'+c+'"><div><div class="nm">'+name+'</div><div class="th">'+esc(t.sub)+'</div></div><div class="cnt"><span class="tag">'+esc(t.tag)+'</span><div style="margin-top:4px">'+t.rows.length+' คอลัมน์</div></div></div><table class="mini"><tbody>'+h+'</tbody></table>'+note+'</div>';
+}
+function build(){
+  document.getElementById('leftcol').innerHTML='<div class="grp" id="grpC" style="--gc:var(--indigo);padding-bottom:22px"><div class="gh"><h2>กลุ่ม C · ผู้ดูแลระบบ</h2><p>บัญชีแอดมินและบันทึกการใช้งาน</p></div><div style="display:grid;gap:40px;padding-left:22px">'+card('cms_admin_users')+card('activity_logs')+'</div></div><div id="legendBox"></div>';
+  document.getElementById('rowA').innerHTML=['cms_products','cms_news_articles','cms_portfolio_cases'].map(card).join('');
+  document.getElementById('rowM').innerHTML='<div></div>'+card('cms_media_files')+'<div></div>';
+  document.getElementById('rowB').innerHTML=['cms_inquiries','cms_contact_page'].map(card).join('');
+  document.getElementById('legendBox').innerHTML='<div class="lbox leg"><h3>วิธีอ่าน</h3><ul>'+
+   '<li><span class="b pk">PK</span>รหัสหลักของตาราง</li>'+
+   '<li><span class="b uq">UQ</span>ห้ามซ้ำกัน</li>'+
+   '<li><span class="req">*</span>ต้องกรอก (NOT NULL)</li>'+
+   '<li><span class="swatch" style="background:var(--pink-bg)"></span>ช่องเก็บลิงก์รูป</li>'+
+   '<li><span class="swatch" style="background:var(--uq-bg)"></span>ช่อง JSON (ข้อมูลหลายค่าในช่องเดียว)</li>'+
+   '<li><svg width="44" height="10"><line x1="0" y1="5" x2="44" y2="5" stroke="var(--pink)" stroke-width="3" stroke-dasharray="7 5"/></svg>ลิงก์รูป → cms_media_files.url (ไม่ใช่ FK)</li>'+
+   '<li><svg width="44" height="10"><line x1="0" y1="5" x2="44" y2="5" stroke="var(--indigo)" stroke-width="3" stroke-dasharray="7 5"/></svg>activity_logs.actor_id → cms_admin_users.id (ไม่ใช่ FK)</li>'+
+   '<li><svg width="44" height="10"><line x1="0" y1="5" x2="44" y2="5" stroke="var(--teal)" stroke-width="3" stroke-dasharray="7 5"/></svg>activity_logs.entity_id → รายการในกลุ่ม A/B (ตามค่า entity)</li>'+
+   '<li><svg width="44" height="10"><line x1="0" y1="5" x2="44" y2="5" stroke="var(--indigo)" stroke-width="3"/></svg>created_by_id / updated_by_id / deleted_by_id → cms_admin_users.id (FK จริง)</li>'+
+   '<li><span class="swatch" style="background:color-mix(in srgb,var(--indigo-bg) 40%,var(--surface))"></span>ช่องผู้สร้าง / ผู้แก้ไข / ลบแบบซ่อน</li>'+
+   '<li><span style="font-size:15px">👆</span>กดเส้น หรือแถวที่มีเส้น เพื่อไฮไลต์ตารางที่เชื่อมกัน · กดหัวการ์ดเพื่อเปิดตารางแยก</li>'+
+   '</ul></div>';
+  document.getElementById('canvas').addEventListener('click',e=>{const tr=e.target.closest('tr[data-rels]');if(tr){const ids=tr.dataset.rels.split(',');selectRel(ids[0]);openRels(ids);return}const ch=e.target.closest('.tcard .ch');if(ch){const n=ch.closest('.tcard').id.slice(5);showDetail(n);document.getElementById('detail').scrollIntoView({behavior:'smooth'})}});
+}
+function buildRels(){
+  document.getElementById('relh').textContent='ความสัมพันธ์ทั้งหมด ('+RELS.length+') · มีจริง '+RELS.filter(r=>!r.fk).length+' · FK จริง '+RELS.filter(r=>r.fk).length;
+  document.querySelector('#rtable tbody').innerHTML=RELS.map((r,i)=>'<tr class="r" data-rel="'+r.id+'"><td>'+(i+1)+'</td><td class="p">'+r.from+'.'+r.col+'</td><td class="ar">→</td><td class="p">'+esc(r.to)+'.'+esc(r.tcol)+'</td><td>'+esc(r.short)+'</td><td><span class="st '+(r.fk?'real':'poly')+'">'+(r.fk?'FK จริง':r.id.startsWith('img')?'ลิงก์รูป':'อ้างอิงในโค้ด')+'</span></td><td>'+esc(r.desc)+'</td></tr>').join('');
+  document.querySelector('#rtable tbody').onclick=e=>{const tr=e.target.closest('tr[data-rel]');if(tr){openRels([tr.dataset.rel]);selectRel(tr.dataset.rel)}};
+  if(document.getElementById('gaps'))document.getElementById('gaps').innerHTML=GAPS.map(g=>'<div class="gap"><h3>'+g.table+'</h3><div class="fl">'+g.fields.map(f=>'<span>'+esc(f)+'</span>').join('')+'</div><p>'+esc(g.effect)+'</p><p class="w">อ่านใน '+esc(g.where)+'</p></div>').join('');
+  document.querySelector('#rm tbody').innerHTML=REMOVED.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>').join('');
+}
+const drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
+function node(t,col,k){const c=TCOLOR[t]||'var(--ink3)';return '<div class="fnode" style="--c:'+c+'"'+(byName[t]?' data-goto="'+t+'"':'')+'><div class="k">'+k+'</div><div class="tn">'+esc(t)+'</div><div class="cn">'+esc(col)+'</div></div>'}
+function openRels(ids){
+  const rs=ids.map(i=>byId[i]).filter(Boolean);if(!rs.length)return;
+  document.getElementById('dTitle').textContent=rs.length>1?'ความสัมพันธ์ '+rs.length+' เส้น':'ความสัมพันธ์';
+  document.getElementById('dBody').innerHTML=rs.map(r=>'<div class="rel"><h4>'+r.from+'.'+r.col+' → '+esc(r.to)+'.'+esc(r.tcol)+'</h4><div class="short">'+esc(r.short)+'</div><div class="flow" style="--ac:'+(r.id.startsWith('img')?'var(--pink)':r.fk?'var(--indigo)':'var(--indigo)')+'">'+node(r.from,r.col,'ต้นทาง')+'<div class="farrow">⇣</div>'+node(r.to,r.tcol,'ปลายทาง')+'</div><dl class="kv"><dt>ชนิด</dt><dd>'+(r.fk?'FK จริงในฐานข้อมูล (ON DELETE SET NULL)':'ไม่ใช่ FK ในฐานข้อมูล โค้ดจับคู่เอง')+'</dd><dt>เมื่อลบ</dt><dd>'+esc(r.desc)+'</dd></dl></div>').join('');
+  drawer.classList.add('on');scrim.classList.add('on');drawer.setAttribute('aria-hidden','false');
+}
+function closeDrawer(){drawer.classList.remove('on');scrim.classList.remove('on');drawer.setAttribute('aria-hidden','true')}
+scrim.onclick=closeDrawer;document.getElementById('dClose').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+document.getElementById('dBody').addEventListener('click',e=>{const n=e.target.closest('[data-goto]');if(n){closeDrawer();go(n.dataset.goto);lite([n.dataset.goto]);clearTimeout(selectRel.t);selectRel.t=setTimeout(()=>lite(null),2500)}});
+function go(t){const el=document.getElementById('card-'+t);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.animate([{boxShadow:'0 0 0 4px var(--c)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1400})}}
+function lite(tables){
+  const cv=document.getElementById('canvas');
+  document.querySelectorAll('.tcard.lit').forEach(e=>e.classList.remove('lit'));
+  document.querySelectorAll('#lines g.w.on').forEach(e=>e.classList.remove('on'));
+  if(!tables){cv.classList.remove('hl');return}
+  cv.classList.add('hl');
+  tables.forEach(t=>{const e=document.getElementById('card-'+t);if(e)e.classList.add('lit')});
+}
+function relTables(r){if(r.fk)return[r.from,'cms_admin_users'];return r.id==='log.entity'?['activity_logs','cms_products','cms_news_articles','cms_portfolio_cases','cms_inquiries','cms_contact_page','cms_media_files','cms_admin_users']:[r.from,r.to]}
+function selectRel(id){
+  const r=byId[id];if(!r)return;
+  lite(relTables(r));
+  const g=document.querySelector('#lines g.w[data-rel="'+id+'"]')||[...document.querySelectorAll('#lines g.w[data-rels]')].find(x=>x.dataset.rels.split(',').includes(id));if(g)g.classList.add('on');
+  clearTimeout(selectRel.t);selectRel.t=setTimeout(()=>lite(null),4000);
+}
+function drawWires(){
+  const svg=document.getElementById('lines'),cv=document.getElementById('canvas');
+  if(getComputedStyle(svg).display==='none'){svg.innerHTML='';return}
+  const R=cv.getBoundingClientRect();
+  const bx=el=>{const r=el.getBoundingClientRect();return{l:r.left-R.left,r:r.right-R.left,t:r.top-R.top,b:r.bottom-R.top,cy:(r.top+r.bottom)/2-R.top}};
+  const card=n=>bx(document.getElementById('card-'+n));
+  const row=(t,col)=>{const e=document.querySelector('#card-'+t+' tr[data-col="'+col+'"]');return e?bx(e):null};
+  const cs=getComputedStyle(document.documentElement),C=v=>cs.getPropertyValue(v).trim();
+  const pink=C('--pink'),ind=C('--indigo'),teal=C('--teal');
+  const dot=(x,y,c)=>'<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="'+c+'"/>';
+  const arrow=(x,y,c,dir)=>{const d=dir||1;return '<path d="M'+x+' '+y+' l'+(-9*d)+' -5 v10 z" fill="'+c+'"/>'};
+  const lbl=(x,y,t,c,anchor)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+(anchor||'start')+'" paint-order="stroke" stroke="'+C('--bg')+'" stroke-width="4">'+t+'</text>';
+  const W=(id,d,c,extra)=>'<g class="w" data-rel="'+id+'" style="--wc:'+c+'"><title>'+esc(byId[id].from+'.'+byId[id].col+' → '+byId[id].to+'.'+byId[id].tcol+' · '+byId[id].short)+'</title><path class="hit" d="'+d+'"/><path class="vis" d="'+d+'" stroke="'+c+'"/>'+(extra||'')+'</g>';
+  let h='';
+  // 1-3: image links, each with its own lane so every line can be clicked
+  const media=card('cms_media_files'),url=row('cms_media_files','url');
+  const A=[['img.products','cms_products','image_url'],['img.news','cms_news_articles','cover_image_url'],['img.portfolio','cms_portfolio_cases','cover_image_url']];
+  const cards=A.map(a=>card(a[1]));
+  const base=Math.max(...cards.map(c=>c.b))+26;
+  A.forEach(([id,n,col],i)=>{
+    const r=row(n,col),c=cards[i];if(!r)return;
+    const x=c.r+14+i*0, y=base+i*14, vx=media.l-16-i*12, ty=url.cy-12+i*12;
+    const d='M'+c.r+' '+r.cy+' H'+x+' V'+y+' H'+vx+' V'+ty+' H'+media.l;
+    h+=W(id,d,pink,dot(c.r,r.cy,pink)+arrow(media.l,ty,pink)+(i===2?lbl(x-6,y-5,'รูปผลงาน',pink,'end'):lbl(x+6,y-5,['รูปสินค้า','รูปปกข่าว'][i],pink)));
+  });
+  // 4: actor_id -> admin id (left lane of group C)
+  const a=row('activity_logs','actor_id'),ad=row('cms_admin_users','id');
+  if(a&&ad){const lx=Math.min(a.l,ad.l)-14;const d='M'+a.l+' '+a.cy+' H'+lx+' V'+ad.cy+' H'+ad.l;
+    h+=W('log.actor',d,ind,dot(a.l,a.cy,ind)+arrow(ad.l,ad.cy,ind)+lbl(lx+8,(card('cms_admin_users').b+card('activity_logs').t)/2+5,'actor_id → id (ใครทำ)',ind));}
+  // 5: entity_id -> content groups (by value of entity)
+  const e=row('activity_logs','entity_id');
+  if(e){
+    const ga=bx(document.getElementById('grpA')),gb=bx(document.getElementById('grpB'));
+    const x0=card('activity_logs').r,xm=(x0+ga.l)/2;
+    const ya=ga.t+70,yb=gb.t+70;
+    const d='M'+x0+' '+e.cy+' H'+xm+' V'+ya+' H'+ga.l+' M'+xm+' '+e.cy+' V'+yb+' H'+gb.l;
+    h+=W('log.entity',d,teal,dot(x0,e.cy,teal)+arrow(ga.l,ya,teal)+arrow(gb.l,yb,teal)+'<text transform="translate('+(xm-7)+' '+((ya+e.cy)/2)+') rotate(-90)" fill="'+teal+'" text-anchor="middle" paint-order="stroke" stroke="'+C('--bg')+'" stroke-width="4">entity_id → กลุ่ม A/B</text>');
+  }
+
+  // 6+: created_by_id / updated_by_id / deleted_by_id -> cms_admin_users.id (solid indigo bus)
+  const adm=card('cms_admin_users'),admId=row('cms_admin_users','id');
+  const gA=bx(document.getElementById('grpA'));
+  const busX=gA.l-12;
+  const sets=[[['cms_products','cms_news_articles','cms_portfolio_cases'],base+3*14+20],[['cms_media_files'],card('cms_media_files').b+26],[['cms_inquiries','cms_contact_page'],Math.max(card('cms_inquiries').b,card('cms_contact_page').b)+22]];
+  let maxY=0;const allIds=RELS.filter(x=>x.fk).map(x=>x.id);
+  for(const [names,gy] of sets){
+    maxY=Math.max(maxY,gy);
+    for(const n of names){
+      const ids=RELS.filter(x=>x.fk&&x.from===n).map(x=>x.id);if(!ids.length)continue;
+      const c=card(n),lx=c.l-12;const rs=ids.map(id=>row(n,byId[id].col)).filter(Boolean);
+      let d='',ex='';
+      rs.forEach(r=>{d+='M'+c.l+' '+r.cy+' H'+lx+' ';ex+=dot(c.l,r.cy,ind)});
+      d+='M'+lx+' '+Math.min(...rs.map(r=>r.cy))+' V'+gy+' H'+busX;
+      h+='<g class="w fkb" data-rels="'+ids.join(',')+'" style="--wc:'+ind+'"><title>'+n+' → cms_admin_users.id (FK '+ids.length+' เส้น)</title><path class="hit" d="'+d+'"/><path class="vis solid" d="'+d+'" stroke="'+ind+'"/>'+ex+'</g>';
+    }
+  }
+  {
+    const d='M'+busX+' '+maxY+' V'+admId.cy+' H'+adm.r;
+    h+='<g class="w fkb" data-rels="'+allIds.join(',')+'"><title>created_by_id / updated_by_id / deleted_by_id → cms_admin_users.id</title><path class="hit" d="'+d+'"/><path class="vis solid" d="'+d+'" stroke="'+ind+'"/>'+arrow(adm.r,admId.cy,ind,-1)+'</g>';
+    // admin_users self reference (created_by_id / updated_by_id)
+    const sr=['created_by_id','updated_by_id'].map(c=>row('cms_admin_users',c)).filter(Boolean);
+    if(sr.length){let d2='';sr.forEach(r=>{d2+='M'+adm.r+' '+r.cy+' H'+(adm.r+18)+' '});d2+='M'+(adm.r+18)+' '+sr[sr.length-1].cy+' V'+admId.cy;
+      h+='<g class="w fkb" data-rels="cms_admin_users.created_by_id,cms_admin_users.updated_by_id"><title>cms_admin_users ชี้กลับตัวเอง (FK)</title><path class="hit" d="'+d2+'"/><path class="vis solid" d="'+d2+'" stroke="'+ind+'"/>'+sr.map(r=>dot(adm.r,r.cy,ind)).join('')+'</g>';}
+  }
+  svg.innerHTML=h;
+  svg.querySelectorAll('g.w').forEach(g=>{
+    const ids=g.dataset.rels?g.dataset.rels.split(','):[g.dataset.rel];
+    const tabs=[...new Set(ids.flatMap(i=>relTables(byId[i])))];
+    g.addEventListener('click',()=>{lite(tabs);g.classList.add('on');clearTimeout(selectRel.t);selectRel.t=setTimeout(()=>lite(null),4000);openRels(ids)});
+    g.addEventListener('mouseenter',()=>{lite(tabs);g.classList.add('on')});
+    g.addEventListener('mouseleave',()=>lite(null));
+  });
+}
+function buildDetail(){
+  const tabs=document.getElementById('dtabs'),pane=document.getElementById('dpane');
+  tabs.innerHTML=TABLES.map(t=>'<button class="tab" type="button" data-t="'+t.name+'" style="--c:'+TCOLOR[t.name]+'"><span class="dot"></span>'+t.name+' <span class="n">'+t.rows.length+'</span></button>').join('');
+  tabs.onclick=e=>{const b=e.target.closest('[data-t]');if(b)showDetail(b.dataset.t)};
+  pane.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){go(g.dataset.goto)}const r=e.target.closest('[data-rel],[data-rels]');if(r){openRels(r.dataset.rels?r.dataset.rels.split(','):[r.dataset.rel])}});
+  showDetail(TABLES[0].name);
+}
+function refOf(t,r){
+  const out=[];
+  RELS.forEach(x=>{if(x.from===t&&x.col===r.n)out.push('<a class="ref" data-rel="'+x.id+'">→ '+esc(x.to)+'.'+esc(x.tcol)+'</a>')});
+  if(t==='cms_media_files'&&r.n==='url')out.push('<a class="ref" data-rel="img.products">← image_url / cover_image_url</a>');
+  if(t==='cms_admin_users'&&r.n==='id'){out.push('<a class="ref" data-rel="log.actor">← activity_logs.actor_id</a>');out.push('<a class="ref" data-rels="'+RELS.filter(x=>x.fk).map(x=>x.id).join(',')+'">← created_by_id / updated_by_id / deleted_by_id ('+RELS.filter(x=>x.fk).length+' เส้น)</a>')}
+  return out.join('');
+}
+function showDetail(name){
+  const t=byName[name],c=TCOLOR[name];
+  document.querySelectorAll('#dtabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.t===name));
+  let h='<div class="thead" style="--c:'+c+'"><div><div class="nm">'+name+'</div><div class="th">'+esc(t.sub)+'</div><div class="gp">Prisma model '+t.model+' · '+esc(t.tag)+'</div></div><button class="tbtn" type="button" data-goto="'+name+'">ดูในแผนผัง ↑</button></div>';
+  h+='<div class="tscroll"><table class="big"><thead><tr><th>#</th><th>คอลัมน์</th><th>ชนิด</th><th>ต้องกรอก</th><th>ห้ามซ้ำ</th><th>ค่าเริ่มต้น</th><th>คีย์ / เชื่อมกับ</th><th>ความหมาย</th></tr></thead><tbody>';
+  t.rows.forEach((r,i)=>{
+    const cls=r.kind==='media'?'media':r.kind==='audit'?'audit':'';
+    const key=(r.b.includes('PK')?'<span class="b pk">PK</span> ':'')+(r.b.includes('UQ')?'<span class="b uq">UQ</span> ':'')+refOf(name,r);
+    h+='<tr class="'+cls+'"><td class="no">'+(i+1)+'</td><td class="c">'+esc(r.n)+(r.kind==='json'?' <span class="b js">JSON</span>':'')+'</td><td class="t">'+esc(r.type)+'</td><td>'+(r.req||r.b.includes('PK')?'<b class="req">ใช่</b>':'-')+'</td><td>'+(r.b.includes('UQ')||r.b.includes('PK')?'ใช่':'-')+'</td><td class="t">'+esc(r.type==='serial'?'เลขรันอัตโนมัติ':(r.default||'-'))+'</td><td>'+(key||'-')+'</td><td class="d">'+esc(r.desc)+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  document.getElementById('dpane').innerHTML=h;
+}
+const root=document.documentElement;
+try{const s=localStorage.getItem('schema-theme');if(s)root.dataset.theme=s}catch(e){}
+document.getElementById('themeBtn').onclick=()=>{
+  const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('schema-theme',root.dataset.theme)}catch(e){}
+  drawWires();
+};
+const descBtn=document.getElementById('descBtn');
+function setDesc(on){document.body.classList.toggle('showdesc',on);descBtn.classList.toggle('on',on);descBtn.textContent=on?'ซ่อนความหมายคอลัมน์':'แสดงความหมายคอลัมน์';try{localStorage.setItem('schema-desc2',on?'1':'0')}catch(e){}requestAnimationFrame(drawWires)}
+descBtn.onclick=()=>setDesc(!document.body.classList.contains('showdesc'));
+
+/* ---------- init ---------- */
+build();buildRels();buildDetail();
+let d0=true;try{d0=localStorage.getItem('schema-desc2')!=='0'}catch(e){}
+setDesc(d0);
+window.addEventListener('resize',()=>requestAnimationFrame(drawWires));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawWires);
+setTimeout(drawWires,400);
+
+</script>
+</body>
+</html>
