@@ -459,7 +459,22 @@ onBeforeUnmount(() => {
                   class="relative"
                   @mouseenter="activeSubmenu = sub.name"
                 >
+                  <div v-if="sub.href === '/about/pdpa'" class="flex items-stretch rounded-xl text-xs font-semibold text-[#0F172A] hover:bg-[#00C864]/10 dark:text-white dark:hover:bg-[#00FF88]/15">
+                    <NuxtLink :to="sub.href" class="flex-1 rounded-l-xl px-3.5 py-2.5 hover:text-[#008A45] dark:hover:text-[#00FF88]" @click="closeAllDropdowns">
+                      {{ sub.name }}
+                    </NuxtLink>
+                    <button
+                      type="button"
+                      :aria-label="sub.name"
+                      :aria-expanded="activeSubmenu === sub.name"
+                      class="rounded-r-xl px-3 hover:text-[#008A45] dark:hover:text-[#00FF88]"
+                      @click="activeSubmenu = activeSubmenu === sub.name ? null : sub.name"
+                    >
+                      <ChevronRight class="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+                    </button>
+                  </div>
                   <button
+                    v-else
                     type="button"
                     :aria-expanded="activeSubmenu === sub.name"
                     :class="[
@@ -698,7 +713,22 @@ onBeforeUnmount(() => {
 
             <!-- Nested Sublink (การคุ้มครองข้อมูลส่วนบุคคล) -->
             <div v-else class="pt-1">
+              <div v-if="sub.href === '/about/pdpa'" class="flex min-h-10 items-center justify-between text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+                <NuxtLink :to="sub.href" class="flex-1 py-2" @click="closeAllDropdowns">
+                  • {{ sub.name }}
+                </NuxtLink>
+                <button
+                  type="button"
+                  :aria-label="sub.name"
+                  :aria-expanded="mobileSubDropdown === sub.name"
+                  class="px-2 py-2"
+                  @click="mobileSubDropdown = mobileSubDropdown === sub.name ? null : sub.name"
+                >
+                  <ChevronDown :class="['w-3.5 h-3.5 transition-transform', mobileSubDropdown === sub.name ? 'rotate-180' : '']" aria-hidden="true" />
+                </button>
+              </div>
               <button
+                v-else
                 type="button"
                 :aria-expanded="mobileSubDropdown === sub.name"
                 class="flex min-h-10 w-full items-center justify-between text-left text-sm font-semibold text-emerald-800 dark:text-emerald-300"
