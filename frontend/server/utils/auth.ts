@@ -4,6 +4,8 @@ import { getDatabaseUrl } from './databaseUrl'
 
 export const ADMIN_COOKIE_NAME = 'igenco_admin_token'
 
+const devSessionSecret = randomBytes(32).toString('hex')
+
 export type AdminRole = 'adminsystem' | 'admin' | 'pending'
 
 export const normalizeAdminRole = (role?: string | null): AdminRole => {
@@ -35,7 +37,8 @@ const getSessionSecret = () => {
     }
     return null
   }
-  return 'igenco-nuxt-pg-session-secret-2026'
+  // Local dev without ADMIN_SESSION_SECRET: random per process (logins reset on restart)
+  return devSessionSecret
 }
 
 export const hashPassword = (password: string): string => {

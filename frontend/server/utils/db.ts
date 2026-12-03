@@ -39,8 +39,10 @@ const seedFromBackupsIfEmpty = async (db: Pool) => {
   // 1. Ensure default adminsystem user exists & has adminsystem role
   const email = (process.env.ADMIN_EMAIL || 'thanaponlnw007@gmail.com').trim().toLowerCase()
   const adminCount = await db.query<{ count: string }>('SELECT COUNT(*) AS count FROM cms_admin_users')
-  if (Number(adminCount.rows[0]?.count || 0) === 0) {
-    const password = process.env.ADMIN_PASSWORD || '123456789asdF'
+  const password = process.env.ADMIN_PASSWORD
+  if (Number(adminCount.rows[0]?.count || 0) === 0 && !password) {
+    console.warn('[db] No admin user yet and ADMIN_PASSWORD is not set: first admin not created')
+  } else if (Number(adminCount.rows[0]?.count || 0) === 0 && password) {
     await db.query(
       `INSERT INTO cms_admin_users (email, firstname, lastname, role, password_hash)
        VALUES ($1, $2, $3, 'adminsystem', $4)
