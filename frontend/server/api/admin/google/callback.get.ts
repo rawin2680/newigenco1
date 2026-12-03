@@ -51,6 +51,7 @@ export default defineEventHandler(async (event) => {
     )
   }
 
+  let stage = 'token'
   try {
     const tokenRes = await $fetch<{ access_token?: string }>('https://oauth2.googleapis.com/token', {
       method: 'POST',
@@ -68,6 +69,7 @@ export default defineEventHandler(async (event) => {
       return sendRedirect(event, redirectAdminWithError('ไม่สามารถรับโทเคนจาก Google ได้'), 302)
     }
 
+    stage = 'profile'
     const profile = await $fetch<{
       sub?: string
       email?: string
@@ -91,6 +93,7 @@ export default defineEventHandler(async (event) => {
       )
     }
 
+    stage = 'account'
     const prisma = await getPrisma()
     const select = { id: true, email: true, firstname: true, lastname: true, role: true } as const
     let user = await prisma.cmsAdminUser.findUnique({
@@ -122,6 +125,7 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    stage = 'session'
     const role = normalizeAdminRole(user.role)
     const token = signAdminToken({
       id: user.id,
@@ -147,10 +151,24 @@ export default defineEventHandler(async (event) => {
     })
 
     return sendRedirect(event, '/admin', 302)
-  } catch {
+  } catch (error: unknown) {
+    const failure = error as { data?: { error?: unknown }; code?: unknown; statusCode?: unknown }
+    const oauthError = failure?.data?.error
+    const invalidClient = stage === 'token' && oauthError === 'invalid_client'
+    const knownOAuthErrors = ['invalid_client', 'invalid_grant', 'unauthorized_client', 'invalid_request']
+    const code = typeof failure?.code === 'string' && /^P\d{4}$/.test(failure.code)
+      ? failure.code
+      : typeof oauthError === 'string' && knownOAuthErrors.includes(oauthError) ? oauthError : undefined
+    console.error('[google-sign-in] callback failed', {
+      stage,
+      code,
+      status: typeof failure?.statusCode === 'number' ? failure.statusCode : undefined
+    })
     return sendRedirect(
       event,
-      redirectAdminWithError('เกิดข้อผิดพลาดในการเชื่อมต่อ Google กรุณาลองใหม่อีกครั้ง'),
+      redirectAdminWithError(invalidClient
+        ? 'Google ไม่ยอมรับการตั้งค่าเข้าสู่ระบบ กรุณาแจ้งผู้ดูแลระบบ'
+        : 'เกิดข้อผิดพลาดในการเชื่อมต่อ Google กรุณาลองใหม่อีกครั้ง'),
       302
     )
   }
