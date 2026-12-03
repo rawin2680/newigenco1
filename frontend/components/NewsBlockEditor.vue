@@ -2,6 +2,7 @@
 import { blankBlock, blankMedia, type NewsBlock } from '~/shared/newsBlocks'
 import type { ProductSection } from '~/shared/productBlocks'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
+import { IMAGE_UPLOAD_HINT } from '~/shared/compressImage'
 import { resolveNewsImage } from '~/composables/useNews'
 
 const props = defineProps<{ createBlock?: (type: EditableType) => T }>()
@@ -181,6 +182,7 @@ async function addPhotos(event: Event, block: T) {
             {{ block.data.media.filter(m => m.url).length }} รูป (กด ← → เพื่อสลับลำดับรูป)
           </span>
         </div>
+        <p class="text-[11px] opacity-60">{{ IMAGE_UPLOAD_HINT }}</p>
         <div class="flex flex-wrap gap-3">
           <template v-for="(photo, i) in block.data.media" :key="i">
             <div v-if="photo.url" class="relative rounded-xl border border-current/10 p-1.5 bg-black/[0.02] dark:bg-white/[0.03] space-y-1">

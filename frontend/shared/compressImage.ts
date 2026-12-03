@@ -16,6 +16,9 @@ export const MAX_IMAGE_DIMENSION = 2560
 // Size each stored photo aims for; quality steps down until it fits.
 export const TARGET_IMAGE_BYTES = Math.round(1.5 * 1024 * 1024)
 
+// Short help line shown under every image picker in the admin.
+export const IMAGE_UPLOAD_HINT = `รองรับ JPG, PNG, WebP, GIF และ HEIC ไฟล์ละไม่เกิน ${MAX_IMAGE_SOURCE_MIB} MB ระบบย่อรูปให้อัตโนมัติ ไม่ต้องแต่งรูปก่อน`
+
 export class ImageUploadError extends Error {}
 
 const mb = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1)

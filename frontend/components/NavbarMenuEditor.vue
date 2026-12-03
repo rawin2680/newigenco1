@@ -96,6 +96,7 @@ function addTopMenu() {
 }
 
 function resetToDefault() {
+  if (!confirm('แทนที่เมนูทั้งหมดด้วยเมนูเริ่มต้นของเว็บใช่หรือไม่?\n\nเมนูที่แก้ไว้จะหายจากหน้านี้ แต่เว็บจริงยังไม่เปลี่ยนจนกว่าจะกด "บันทึกและเผยแพร่" (กดย้อนกลับ Ctrl/⌘ + Z ได้)')) return
   form.value = { items: defaultNavbarItems() }
 }
 
@@ -167,7 +168,7 @@ defineExpose({ isDirty })
       <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undo"><Undo2 class="w-4 h-4" /></button>
       <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redo"><Redo2 class="w-4 h-4" /></button>
       <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด" :disabled="loading || saving" @click="load"><RefreshCw class="w-4 h-4" :class="loading && 'animate-spin'" /></button>
-      <button type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:bg-current/5 cursor-pointer" @click="resetToDefault"><RotateCcw class="w-3.5 h-3.5" />ค่าเริ่มต้น</button>
+      <button type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:bg-current/5 cursor-pointer" title="แทนที่เมนูทั้งหมดด้วยเมนูเริ่มต้นของเว็บ (ระบบจะถามยืนยันก่อน)" @click="resetToDefault"><RotateCcw class="w-3.5 h-3.5" />ค่าเริ่มต้น</button>
       <a href="/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:bg-current/5"><ExternalLink class="w-3.5 h-3.5" />ดูหน้าเว็บ</a>
       <span class="text-xs opacity-60">{{ loading ? 'กำลังโหลด…' : savedFromDb ? 'แสดงข้อมูลที่บันทึกไว้ในระบบ' : 'ยังไม่เคยบันทึก: แสดงเมนูเริ่มต้นของเว็บ' }}</span>
       <button type="button" :disabled="saving || loading" class="ml-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00C864] text-[#022C22] font-bold text-xs cursor-pointer shadow-md disabled:opacity-50" title="บันทึก (Ctrl/⌘ + S)" @click="save">

@@ -75,6 +75,11 @@ function addChild(item: NavbarMenuNode) {
 }
 
 function removeItem(index: number) {
+  const target = items.value[index]
+  const subCount = target?.children?.length || 0
+  const label = target?.label?.trim() || 'เมนูนี้'
+  const extra = subCount ? `\nเมนูย่อยข้างใน ${subCount} รายการจะถูกลบไปด้วย` : ''
+  if (!confirm(`ลบเมนู "${label}" ใช่หรือไม่?${extra}\n\nยังไม่มีผลกับเว็บจนกว่าจะกด "บันทึกและเผยแพร่" (กดย้อนกลับ Ctrl/⌘ + Z ได้)`)) return
   const next = [...items.value]
   next.splice(index, 1)
   items.value = next

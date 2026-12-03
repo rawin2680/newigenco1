@@ -44,7 +44,7 @@ import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { newsEditorFields } from '~/shared/newsEditorFields'
 import { articleBlocks } from '~/composables/articleBlocks'
-import { prepareImageForUpload, ImageUploadError } from '~/shared/compressImage'
+import { prepareImageForUpload, ImageUploadError, IMAGE_UPLOAD_HINT } from '~/shared/compressImage'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productDetailHeading, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
 import { originalProductDetailBlocks, productDetailBlocks } from '~/shared/productDetailDefaults'
@@ -208,7 +208,15 @@ const createAdminUser = async () => {
   }
 }
 
-const updateAdminUserRole = async (u: any, role: 'admin' | 'adminsystem' | 'pending') => {
+const roleChangeNotes: Record<string, string> = {
+  admin: 'admin แก้เนื้อหาเว็บได้ทั้งหมด แต่จัดการบัญชีผู้ดูแลไม่ได้',
+  adminsystem: 'adminsystem ทำได้ทุกอย่าง รวมถึงเพิ่ม ลบ และเปลี่ยนตำแหน่งของผู้ดูแลคนอื่น ให้เฉพาะคนที่ไว้ใจได้',
+  pending: 'pending คือระงับสิทธิ์ชั่วคราว เจ้าของบัญชีจะเข้าหน้าจัดการไม่ได้จนกว่าจะเปลี่ยนกลับ (บัญชีไม่ถูกลบ)'
+}
+
+// Returns false when the admin cancels, so the role dropdown can snap back to the old value.
+const updateAdminUserRole = async (u: any, role: 'admin' | 'adminsystem' | 'pending'): Promise<boolean> => {
+  if (u.role !== 'pending' && !confirm(`เปลี่ยนตำแหน่งของ ${u.email} จาก ${u.role} เป็น ${role} ใช่หรือไม่?\n\n${roleChangeNotes[role]}\n\nมีผลทันทีที่กดตกลง`)) return false
   try {
     await $fetch(`/api/admin/users/${u.id}`, {
       method: 'PUT',
@@ -216,9 +224,17 @@ const updateAdminUserRole = async (u: any, role: 'admin' | 'adminsystem' | 'pend
     })
     showToast(`อัปเดตตำแหน่งของ ${u.email} เป็น ${role} แล้ว`)
     await fetchAdminUsers()
+    return true
   } catch (err: any) {
     showToast(err?.data?.statusMessage || 'ไม่สามารถเปลี่ยนตำแหน่งได้')
+    return false
   }
+}
+
+const onRoleSelect = async (u: any, event: Event) => {
+  const select = event.target as HTMLSelectElement
+  const ok = await updateAdminUserRole(u, select.value as 'admin' | 'adminsystem' | 'pending')
+  if (!ok) select.value = u.role
 }
 
 const updateAdminUserPassword = async (u: any) => {
@@ -240,7 +256,10 @@ const updateAdminUserPassword = async (u: any) => {
 }
 
 const deleteAdminUser = async (u: any) => {
-  if (!confirm(`ต้องการลบบัญชี ${u.email} ใช่หรือไม่?`)) return
+  const warning = u.role === 'pending'
+    ? `ปฏิเสธและลบคำขอของ ${u.email} ใช่หรือไม่?\n\nเจ้าของอีเมลยังกดเข้าสู่ระบบด้วย Google เพื่อส่งคำขอใหม่ได้`
+    : `ลบบัญชี ${u.email} ถาวรใช่หรือไม่?\n\nการลบบัญชีผู้ดูแลกู้คืนไม่ได้ (ไม่ไปถังขยะเหมือนข่าวหรือสินค้า)\nถ้าแค่ต้องการพักงาน ให้เปลี่ยนตำแหน่งเป็น pending แทน`
+  if (!confirm(warning)) return
   try {
     await $fetch(`/api/admin/users/${u.id}`, { method: 'DELETE' })
     showToast('ลบบัญชีผู้ดูแลระบบเรียบร้อยแล้ว')
@@ -1908,6 +1927,7 @@ onMounted(() => {
                         <input type="file" accept="image/*,.heic,.heif" class="hidden" :disabled="uploadingImage" @change="onNewsImageSelect">
                       </label>
                     </div>
+                    <p class="mt-1.5 text-[11px] opacity-60">{{ IMAGE_UPLOAD_HINT }} · แนะนำรูปแนวนอน (16:9) เพราะการ์ดข่าวแสดงแบบแนวนอน</p>
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </div>
 
@@ -2017,7 +2037,7 @@ onMounted(() => {
 
           <template v-else>
           <!-- Category Filter Pills & Instant Search Bar -->
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-1.5">
               <button
                 v-for="cat in newsCategories"
@@ -2031,7 +2051,26 @@ onMounted(() => {
               >
                 {{ cat }}
               </button>
+              <span class="mx-1 h-5 w-px bg-current/15" aria-hidden="true" />
+              <button
+                v-for="opt in [
+                  { key: 'all', text: 'ทุกสถานะ' },
+                  { key: 'published', text: 'เผยแพร่แล้ว' },
+                  { key: 'draft', text: 'ฉบับร่าง (ซ่อน)' }
+                ]"
+                :key="opt.key"
+                type="button"
+                :aria-pressed="newsStatusFilter === opt.key"
+                :class="[
+                  'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer',
+                  newsStatusFilter === opt.key ? 'bg-[#022C22] text-white dark:bg-white dark:text-[#022C22]' : 'spatial-glass border border-current/10 opacity-75 hover:opacity-100'
+                ]"
+                @click="newsStatusFilter = opt.key as any"
+              >
+                {{ opt.text }}
+              </button>
             </div>
+            <p class="basis-full text-[11px] opacity-60 order-last">ไอคอนรูปตา: ตาเปิด = แสดงบนเว็บ · ตาปิด = ซ่อนจากเว็บ (ฉบับร่าง) กดเพื่อสลับได้ทันที · ลำดับเลขด้านซ้ายคือลำดับที่แสดงบนเว็บ ลากหรือกดลูกศรเพื่อจัดลำดับ</p>
 
             <!-- Search Input -->
             <div class="relative w-full lg:w-72">
@@ -2285,6 +2324,9 @@ onMounted(() => {
               <Clock class="w-4 h-4" />
               <span>คำขอรอการอนุมัติสิทธิ์ ({{ pendingUsersList.length }})</span>
             </h2>
+            <p class="text-xs opacity-75 leading-relaxed">
+              บัญชี Google ใดก็ได้ส่งคำขอเข้ามาได้ อนุมัติเฉพาะอีเมลที่รู้จักและเป็นพนักงานจริง ถ้าไม่รู้จักให้กด "ปฏิเสธ/ลบ" และให้ adminsystem เฉพาะคนที่ไว้ใจได้
+            </p>
             <div class="space-y-3">
               <div
                 v-for="u in pendingUsersList"
@@ -2339,6 +2381,11 @@ onMounted(() => {
               <Users class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
               <span>รายชื่อผู้ดูแลทั้งหมด ({{ approvedUsersList.length }})</span>
             </h2>
+            <ul class="text-xs opacity-75 leading-relaxed list-disc pl-5 space-y-0.5">
+              <li><b>เปลี่ยนตำแหน่ง</b>: เลือกในช่องตำแหน่ง ระบบจะถามยืนยันก่อน และมีผลทันที เลือก <b>pending</b> เพื่อระงับสิทธิ์ชั่วคราวโดยไม่ลบบัญชี</li>
+              <li><b>ตั้งรหัสผ่านใหม่</b>: พิมพ์รหัสอย่างน้อย 6 ตัว (แนะนำ 12 ตัวขึ้นไป) แล้วกด "บันทึกรหัส" จากนั้นแจ้งรหัสให้เจ้าของบัญชีทางช่องทางส่วนตัว</li>
+              <li><b>ลบบัญชี</b> (ไอคอนถังขยะสีแดง): ลบถาวร กู้คืนไม่ได้ เปลี่ยนตำแหน่งหรือลบบัญชีของตัวเองไม่ได้</li>
+            </ul>
             <div class="space-y-3">
               <div
                 v-for="u in approvedUsersList"
@@ -2371,10 +2418,12 @@ onMounted(() => {
                     :value="u.role"
                     :disabled="u.id === currentUser?.id"
                     class="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs font-semibold disabled:opacity-50"
-                    @change="updateAdminUserRole(u, ($event.target as HTMLSelectElement).value as 'admin' | 'adminsystem')"
+                    aria-label="ตำแหน่ง"
+                    @change="onRoleSelect(u, $event)"
                   >
                     <option value="admin">admin</option>
                     <option value="adminsystem">adminsystem</option>
+                    <option value="pending">pending (ระงับสิทธิ์)</option>
                   </select>
 
                   <!-- Change Password -->
@@ -2382,8 +2431,10 @@ onMounted(() => {
                     <input
                       v-model="userPasswordDraft[u.id]"
                       type="password"
-                      placeholder="รหัสผ่านใหม่..."
-                      class="w-32 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
+                      placeholder="รหัสใหม่ 6 ตัวขึ้นไป"
+                      minlength="6"
+                      aria-label="รหัสผ่านใหม่"
+                      class="w-40 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
                     >
                     <button
                       type="button"
@@ -2400,7 +2451,8 @@ onMounted(() => {
                   <button
                     type="button"
                     :disabled="u.id === currentUser?.id"
-                    title="ลบบัญชี"
+                    title="ลบบัญชีถาวร (กู้คืนไม่ได้)"
+                    aria-label="ลบบัญชีถาวร"
                     class="p-2 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-500/15 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed transition-colors"
                     @click="deleteAdminUser(u)"
                   >
@@ -2466,6 +2518,7 @@ onMounted(() => {
                         <input type="file" accept="image/*,.heic,.heif" class="hidden" :disabled="uploadingImage" @change="onProductImageSelect">
                       </label>
                     </div>
+                    <p class="mt-1.5 text-[11px] opacity-60">{{ IMAGE_UPLOAD_HINT }} · แนะนำรูปแนวนอน (16:9) เพราะการ์ดสินค้าแสดงแบบแนวนอน</p>
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </div>
 
@@ -2582,7 +2635,7 @@ onMounted(() => {
 
           <template v-else>
           <!-- Category Filter Pills & Instant Search Bar -->
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-1.5">
               <button
                 v-for="cat in productCategories"
@@ -2596,7 +2649,26 @@ onMounted(() => {
               >
                 {{ cat }}
               </button>
+              <span class="mx-1 h-5 w-px bg-current/15" aria-hidden="true" />
+              <button
+                v-for="opt in [
+                  { key: 'all', text: 'ทุกสถานะ' },
+                  { key: 'published', text: 'แสดงบนเว็บ' },
+                  { key: 'draft', text: 'ซ่อนจากเว็บ' }
+                ]"
+                :key="opt.key"
+                type="button"
+                :aria-pressed="productStatusFilter === opt.key"
+                :class="[
+                  'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer',
+                  productStatusFilter === opt.key ? 'bg-[#022C22] text-white dark:bg-white dark:text-[#022C22]' : 'spatial-glass border border-current/10 opacity-75 hover:opacity-100'
+                ]"
+                @click="productStatusFilter = opt.key as any"
+              >
+                {{ opt.text }}
+              </button>
             </div>
+            <p class="basis-full text-[11px] opacity-60 order-last">ไอคอนรูปตา: ตาเปิด = แสดงบนเว็บ · ตาปิด = ซ่อนจากเว็บ กดเพื่อสลับได้ทันที · ลำดับเลขด้านซ้ายคือลำดับที่แสดงบนเว็บ ลากหรือกดลูกศรเพื่อจัดลำดับ</p>
 
             <!-- Search Input -->
             <div class="relative w-full lg:w-72">
@@ -2896,6 +2968,9 @@ onMounted(() => {
           </div>
 
           <form class="space-y-4" @submit.prevent="createAdminUser">
+            <p class="text-xs opacity-75 leading-relaxed">
+              สร้างบัญชีแล้ว ให้แจ้งอีเมลและรหัสผ่านเริ่มต้นกับเจ้าของบัญชีทางช่องทางส่วนตัว (เช่น โทรบอก) ไม่ควรส่งรวมกันในกลุ่มแชต
+            </p>
             <div>
               <label class="block text-xs font-bold mb-1">อีเมล *</label>
               <input
@@ -2942,6 +3017,7 @@ onMounted(() => {
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1">สิทธิ์การใช้งาน</label>
+                <p class="text-[11px] opacity-60 mb-1">admin = แก้เนื้อหา · adminsystem = แก้เนื้อหาและจัดการบัญชี</p>
                 <select
                   v-model="newUserForm.role"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/40 border border-current/20 text-sm font-semibold focus:outline-none focus:border-[#00C864]"
