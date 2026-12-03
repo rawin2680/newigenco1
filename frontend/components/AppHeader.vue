@@ -6,7 +6,9 @@ import { useTheme } from '~/composables/useTheme'
 import { useLocale, type SiteLocale } from '~/composables/useLocale'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
+import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { productPath } from '~/shared/productBlocks'
+import { mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
 
 const route = useRoute()
 const { toggleTheme } = useTheme()
@@ -124,87 +126,87 @@ interface NavItem {
 
 const { getProducts } = useStrapiContent()
 const publishedProducts = await useStablePublishedData('header-published-products', getProducts)
+const requestFetch = useRequestFetch()
+const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('header-navbar-config', () =>
+  requestFetch<{ data: unknown }>('/api/navbar-config')
+)
+const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
+useLiveRefresh(async () => { await refreshNavbar() })
+
 const shortProductName = (name: string) =>
   name.replace(/\s*\([^)]*[\u0E00-\u0E7F][^)]*\)\s*/g, ' ').trim() || name
 
-const productMenu = computed<NavSubItem[]>(() => {
-  const categories = new Map<string, NavSubItem & { children: NavSubChildItem[] }>()
-  const labels: Record<string, string> = {
-    'Enterprise Software': headerCopy.value.catEnterprise,
-    'Service Development': headerCopy.value.catService,
-    'E-Commerce': headerCopy.value.catEcommerce
-  }
+const productsByCategory = computed(() => {
+  const map = new Map<string, NavSubChildItem[]>()
   for (const product of publishedProducts.value || []) {
     const href = productPath(product)
     if (!href) continue
-    const category = product.category
-    const group = categories.get(category) ?? {
-      name: labels[category] || category,
-      href: '/?cat=' + encodeURIComponent(category) + '#products',
-      hasSubmenu: true,
-      children: []
-    }
-    group.children.push({ name: shortProductName(product.name), href })
-    categories.set(category, group)
+    const list = map.get(product.category) ?? []
+    list.push({ name: shortProductName(product.name), href })
+    map.set(product.category, list)
   }
-  return [...categories.values()]
+  return map
 })
 
-const navLinks = computed<NavItem[]>(() => [
-  { name: headerCopy.value.home, href: '/#top', sectionId: 'top', icon: Home },
-  {
-    name: headerCopy.value.products,
-    href: '/products',
-    sectionId: 'products',
-    icon: Box,
-    hasDropdown: true,
-    children: productMenu.value
-  },
-  { name: headerCopy.value.news, href: '/#news', sectionId: 'news', icon: Newspaper },
-  {
-    name: headerCopy.value.about,
-    href: '/#about',
-    sectionId: 'about',
-    icon: Building2,
-    hasDropdown: true,
-    children: [
-      { name: headerCopy.value.aboutHistory, href: '/about/history' },
-      { name: headerCopy.value.aboutPolicy, href: '/about/policy' },
-      { name: headerCopy.value.aboutValues, href: '/about/values' },
-      { name: headerCopy.value.aboutOrg, href: '/about/organization' },
-      { name: headerCopy.value.aboutCareers, href: '/about/careers' },
-      {
-        name: headerCopy.value.aboutPrivacy,
-        href: '/about/pdpa',
-        hasSubmenu: true,
-        children: [
-          { name: headerCopy.value.privacyPolicy, href: '/about/pdpa' },
-          { name: headerCopy.value.cookiePolicy, href: '/cookie-policy' }
-        ]
-      }
-    ]
-  },
-  {
-    name: headerCopy.value.contact,
-    href: '/contact',
-    sectionId: 'contact',
-    icon: Mail,
-    hasDropdown: true,
-    children: [
-      { name: headerCopy.value.contactLocation, href: '/contact/location' },
-      { name: headerCopy.value.contactSales, href: '/contact' }
-    ]
-  }
-])
+const iconByKey: Record<string, any> = {
+  home: Home,
+  products: Box,
+  news: Newspaper,
+  about: Building2,
+  contact: Mail
+}
 
-// All sections on homepage in actual vertical order from top to bottom
-const homeSections = [
-  { id: 'top', tabIndex: 0 },
-  { id: 'products', tabIndex: 1 },
-  { id: 'news', tabIndex: 2 },
-  { id: 'about', tabIndex: 3 },
-  { id: 'contact', tabIndex: 4 }
-]
+function resolveNodeLabel(node: NavbarMenuNode): string {
+  const copy = headerCopy.value as Record<string, string>
+  if (node.labelKey && copy[node.labelKey]) return copy[node.labelKey]
+  return node.label
+}
+
+function mapSubNodes(nodes?: NavbarMenuNode[]): NavSubItem[] {
+  const out: NavSubItem[] = []
+  for (const node of nodes || []) {
+    if (!node.visible || node.pagePublished === false) continue
+    const savedChildren = mapSubNodes(node.children)
+    let combined: NavSubItem[] = savedChildren
+    if (node.categoryKey) {
+      const liveProducts = productsByCategory.value.get(node.categoryKey) || []
+      const configuredHrefs = new Set((node.children || []).map(c => c.href))
+      const newProducts = liveProducts.filter(lp => !configuredHrefs.has(lp.href))
+      combined = [...savedChildren, ...newProducts]
+    }
+    if (node.categoryKey && combined.length === 0) continue
+    out.push({
+      name: resolveNodeLabel(node),
+      href: node.href,
+      hasSubmenu: combined.length > 0,
+      children: combined.length > 0 ? combined : undefined
+    })
+  }
+  return out
+}
+
+const navLinks = computed<NavItem[]>(() => {
+  return navbarConfig.value.items
+    .filter(item => item.visible && item.pagePublished !== false)
+    .map(item => {
+      const children = mapSubNodes(item.children)
+      return {
+        name: resolveNodeLabel(item),
+        href: item.href,
+        sectionId: item.sectionId || item.id,
+        icon: (item.iconKey && iconByKey[item.iconKey]) || Box,
+        hasDropdown: children.length > 0,
+        children: children.length > 0 ? children : undefined
+      }
+    })
+})
+
+// All sections on homepage in dynamic order
+const homeSections = computed(() =>
+  navLinks.value
+    .map((item, idx) => ({ id: item.sectionId, tabIndex: idx }))
+    .filter(s => ['top', 'products', 'news', 'about', 'contact'].includes(s.id))
+)
 
 // Navigation tab and dropdown state
 const activeIndex = ref(0)
@@ -214,23 +216,28 @@ let dropdownTimeout: any = null
 let isClickScrolling = false
 let clickScrollTimeout: any = null
 
+const indexBySection = (sectionId: string) => {
+  const idx = navLinks.value.findIndex(item => item.sectionId === sectionId)
+  return idx >= 0 ? idx : 0
+}
+
 // Deterministically compute the active tab index based on route path & hash
 const resolveActiveIndex = (): number => {
   if (!route) return 0
   const path = route.path || '/'
   const hash = route.hash || ''
 
-  if (path.startsWith('/contact')) return 4
-  if (path.startsWith('/products')) return 1
-  if (path.startsWith('/about') || path === '/careers' || path === '/privacy-policy' || path === '/cookie-policy') return 3
-  if (path.startsWith('/news')) return 2
+  if (path.startsWith('/contact')) return indexBySection('contact')
+  if (path.startsWith('/products')) return indexBySection('products')
+  if (path.startsWith('/about') || path === '/careers' || path === '/privacy-policy' || path === '/cookie-policy') return indexBySection('about')
+  if (path.startsWith('/news')) return indexBySection('news')
 
   if (path === '/') {
-    if (hash === '#contact') return 4
-    if (hash === '#about') return 3
-    if (hash === '#news') return 2
-    if (hash === '#products') return 1
-    if (hash === '#top') return 0
+    if (hash === '#contact') return indexBySection('contact')
+    if (hash === '#about') return indexBySection('about')
+    if (hash === '#news') return indexBySection('news')
+    if (hash === '#products') return indexBySection('products')
+    if (hash === '#top') return indexBySection('top')
     return activeIndex.value ?? 0
   }
 
@@ -314,8 +321,8 @@ const updateActiveSectionOnScroll = () => {
   // Header offset: 240px below top of viewport
   const scrollPosition = scrollY + 240
 
-  for (let i = homeSections.length - 1; i >= 0; i--) {
-    const sec = homeSections[i]
+  for (let i = homeSections.value.length - 1; i >= 0; i--) {
+    const sec = homeSections.value[i]
     const el = document.getElementById(sec.id)
     if (el) {
       if (scrollPosition >= el.offsetTop) {

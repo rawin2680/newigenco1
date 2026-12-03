@@ -164,7 +164,7 @@ const servicePillars = [
               <span>หน้าแรก</span>
             </NuxtLink>
             <span>/</span>
-            <NuxtLink to="/about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
+            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
             <span>/</span>
             <span class="text-[#00FF88] font-bold">ประวัติความเป็นมา</span>
           </div>
@@ -338,7 +338,7 @@ const servicePillars = [
           <ArrowUpRight class="w-4 h-4" />
         </NuxtLink>
         <NuxtLink
-          to="/about"
+          to="/#about"
           class="px-4 py-2.5 rounded-full border border-slate-300 dark:border-white/15 text-xs font-mono font-semibold hover:border-[#00C864] transition-colors"
         >
           กลับสู่ภาพรวมเกี่ยวกับเรา

@@ -28,6 +28,8 @@ import {
 import { useTheme } from '~/composables/useTheme'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { productPath } from '~/shared/productBlocks'
+import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
+import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 
 const { showToast } = useTheme()
@@ -281,10 +283,19 @@ const products: ProductItem[] = [
 ]
 
 const publishedProducts = await useStablePublishedData('home-published-products', getProducts)
+const requestFetch = useRequestFetch()
+const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('home-catalog-navbar', () =>
+  requestFetch<{ data: unknown }>('/api/navbar-config')
+)
+const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
+useLiveRefresh(async () => { await refreshNavbar() })
 const catalogueThemes = new Map(products.map(product => [product.link, product]))
 
 const activeProductsList = computed(() => {
-  const strapiProducts = publishedProducts.value || []
+  const strapiProducts = (publishedProducts.value || []).filter(sp => {
+    const p = productPath(sp)
+    return !p || isPathPublished(navbarConfig.value.items, p)
+  })
   return strapiProducts.map((sp, idx) => ({
     id: sp.id || (2000 + idx),
     title: sp.name,

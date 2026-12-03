@@ -22,6 +22,7 @@ import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { productPath } from '~/shared/productBlocks'
 import { mergeContactPage, telDigits } from '~/shared/contactPage'
+import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
 
 // hideInquiry: ซ่อนส่วนแบบฟอร์มขอคำปรึกษาด้านบนของส่วนท้าย (ใช้ในหน้า /contact ซึ่งมีแบบฟอร์มของตัวเองแล้ว)
 defineProps<{ hideInquiry?: boolean }>()
@@ -31,10 +32,18 @@ const { submitInquiry, getContactPage, getProducts } = useStrapiContent()
 const { data: fetchedContact, refresh: refreshContact } = await useAsyncData('contact-page-content', getContactPage)
 const contact = computed(() => fetchedContact.value || mergeContactPage(null))
 const products = await useStablePublishedData('footer-published-products', getProducts)
+const requestFetch = useRequestFetch()
+const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('footer-navbar-config', () =>
+  requestFetch<{ data: unknown }>('/api/navbar-config')
+)
+const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
+useLiveRefresh(async () => { await refreshNavbar() })
+
 const solutionLinks = computed(() => {
   const links = new Map<string, { path: string; name: string; category: string }>()
   for (const product of products.value || []) {
     const path = productPath(product)
+    if (path && !isPathPublished(navbarConfig.value.items, path)) continue
     const name = product.name?.trim()
     const category = product.category?.trim() || 'Enterprise Software'
     if (/^\/products\/[^/?#]+$/.test(path) && name && !links.has(path)) {
@@ -390,7 +399,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               class="space-y-2 text-xs sm:text-sm text-slate-300 pl-1"
             >
               <li>
-                <NuxtLink to="/about" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
+                <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
                   <span>เกี่ยวกับเรา</span>
                 </NuxtLink>

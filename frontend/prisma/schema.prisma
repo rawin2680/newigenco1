@@ -138,6 +138,22 @@ model CmsPdpaPage {
   @@map("cms_pdpa_page")
 }
 
+model CmsLocationPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_location_page")
+}
+
+model CmsNavbarConfig {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_navbar_config")
+}
+
 model CmsMediaFile {
   id        Int       @id @default(autoincrement())
   url       String

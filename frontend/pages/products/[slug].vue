@@ -35,9 +35,12 @@ const useLegacyDetail = computed(() => Boolean(legacyLoader.value) && (
     : slug.value === 'igenq-portfolio' && products.value?.some(item => item.slug === 'igenq')
 ))
 
-if (import.meta.server && !useLegacyDetail.value && !product.value) {
-  const event = useRequestEvent()
-  if (event) setResponseStatus(event, 404)
+if (!useLegacyDetail.value && !product.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'ไม่พบสินค้านี้หรือยังไม่เปิดเผยแพร่',
+    fatal: true
+  })
 }
 
 

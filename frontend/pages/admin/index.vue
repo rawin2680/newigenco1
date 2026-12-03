@@ -33,7 +33,8 @@ import {
   Redo2,
   Users,
   KeyRound,
-  Building2
+  Building2,
+  Menu
 } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import AdminSidebar from '~/components/AdminSidebar.vue'
@@ -133,6 +134,8 @@ type AdminTab =
   | 'news'
   | 'products'
   | 'contact'
+  | 'contact-location'
+  | 'navbar'
   | 'history'
   | 'about-policy'
   | 'about-values'
@@ -168,6 +171,7 @@ const newUserForm = ref({
   role: 'admin' as 'admin' | 'adminsystem'
 })
 const isSavingUser = ref(false)
+const createUserModalOpen = ref(false)
 const userPasswordDraft = ref<Record<number, string>>({})
 
 const fetchAdminUsers = async () => {
@@ -193,6 +197,7 @@ const createAdminUser = async () => {
     })
     showToast('สร้างบัญชีผู้ดูแลระบบเรียบร้อยแล้ว')
     newUserForm.value = { email: '', firstname: '', lastname: '', password: '', role: 'admin' }
+    createUserModalOpen.value = false
     await fetchAdminUsers()
   } catch (err: any) {
     showToast(err?.data?.statusMessage || 'ไม่สามารถสร้างบัญชีได้')
@@ -1115,8 +1120,10 @@ const {
 watch(newsModalOpen, open => { if (!open) stopNewsHistory() })
 watch(productModalOpen, open => { if (!open) stopProductHistory() })
 
-const discardTarget = ref<'news' | 'product' | 'contact' | 'history' | 'about-policy' | 'about-values' | 'about-careers' | 'about-pdpa' | null>(null)
+const discardTarget = ref<'news' | 'product' | 'contact' | 'contact-location' | 'navbar' | 'history' | 'about-policy' | 'about-values' | 'about-careers' | 'about-pdpa' | null>(null)
 const contactEditor = ref<{ isDirty: () => boolean } | null>(null)
+const locationEditor = ref<{ isDirty: () => boolean } | null>(null)
+const navbarEditor = ref<{ isDirty: () => boolean } | null>(null)
 const historyEditor = ref<{ isDirty: () => boolean } | null>(null)
 const policyEditor = ref<{ isDirty: () => boolean } | null>(null)
 const valuesEditor = ref<{ isDirty: () => boolean } | null>(null)
@@ -1127,6 +1134,16 @@ function goTab(tab: AdminTab) {
   if (activeTab.value === 'contact' && tab !== 'contact' && contactEditor.value?.isDirty()) {
     pendingTab.value = tab
     discardTarget.value = 'contact'
+    return
+  }
+  if (activeTab.value === 'contact-location' && tab !== 'contact-location' && locationEditor.value?.isDirty()) {
+    pendingTab.value = tab
+    discardTarget.value = 'contact-location'
+    return
+  }
+  if (activeTab.value === 'navbar' && tab !== 'navbar' && navbarEditor.value?.isDirty()) {
+    pendingTab.value = tab
+    discardTarget.value = 'navbar'
     return
   }
   if (activeTab.value === 'history' && tab !== 'history' && historyEditor.value?.isDirty()) {
@@ -1212,8 +1229,21 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
       id: 'contact',
       label: 'หน้าติดต่อเรา',
       icon: Phone,
-      isActive: activeTab.value === 'contact',
-      onSelect: () => goTab('contact')
+      isActive: activeTab.value === 'contact' || activeTab.value === 'contact-location',
+      children: [
+        {
+          id: 'contact-location',
+          label: 'ตำแหน่งที่ตั้ง สำนักงานใหญ่',
+          isActive: activeTab.value === 'contact-location',
+          onSelect: () => goTab('contact-location')
+        },
+        {
+          id: 'contact-inquiry',
+          label: 'ติดต่อสอบถามหรือ ขอคำปรึกษา',
+          isActive: activeTab.value === 'contact',
+          onSelect: () => goTab('contact')
+        }
+      ]
     },
     {
       id: 'about',
@@ -1258,6 +1288,13 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
           onSelect: () => goTab('about-pdpa')
         }
       ]
+    },
+    {
+      id: 'navbar',
+      label: 'จัดการเมนู Navbar',
+      icon: Menu,
+      isActive: activeTab.value === 'navbar',
+      onSelect: () => goTab('navbar')
     }
   ]
 
@@ -1278,7 +1315,7 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
 const editorBusy = (editor: 'news' | 'product') => editor === 'news'
   ? newsMediaBusy.value || uploadingImage.value || savingNews.value
   : productMediaBusy.value || uploadingImage.value || savingProduct.value
-function closeEditor(editor: 'news' | 'product' | 'contact' | 'history' | 'about-policy' | 'about-values' | 'about-careers' | 'about-pdpa') {
+function closeEditor(editor: 'news' | 'product' | 'contact' | 'contact-location' | 'navbar' | 'history' | 'about-policy' | 'about-values' | 'about-careers' | 'about-pdpa') {
   if (editor === 'news') newsModalOpen.value = false
   else if (editor === 'product') productModalOpen.value = false
   if (pendingTab.value) activeTab.value = pendingTab.value
@@ -1527,7 +1564,9 @@ onMounted(() => {
                 จัดการข่าวสารและกิจกรรม
               </span>
               <span v-else-if="activeTab === 'products'">จัดการสินค้าและบริการ</span>
-              <span v-else-if="activeTab === 'contact'">แก้ไขหน้าติดต่อเรา</span>
+              <span v-else-if="activeTab === 'contact'">ติดต่อสอบถามหรือ ขอคำปรึกษา</span>
+              <span v-else-if="activeTab === 'contact-location'">ตำแหน่งที่ตั้ง สำนักงานใหญ่</span>
+              <span v-else-if="activeTab === 'navbar'">จัดการเมนู Navbar</span>
               <span v-else-if="activeTab === 'history'">แก้ไขหน้าประวัติความเป็นมา</span>
               <span v-else-if="activeTab === 'about-policy'">แก้ไขหน้านโยบายบริษัท</span>
               <span v-else-if="activeTab === 'about-values'">แก้ไขหน้าค่านิยมและวัฒนธรรมองค์กร</span>
@@ -1565,6 +1604,15 @@ onMounted(() => {
             >
               <Plus class="w-4 h-4" />
               <span>เพิ่มสินค้าใหม่</span>
+            </button>
+            <button
+              v-if="activeTab === 'users' && isAdminSystem"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer"
+              @click="createUserModalOpen = true"
+            >
+              <Plus class="w-4 h-4" />
+              <span>สร้างบัญชีผู้ดูแลระบบใหม่</span>
             </button>
           </div>
         </div>
@@ -2176,6 +2224,10 @@ onMounted(() => {
         ====================================================== -->
         <ContactPageEditor v-if="activeTab === 'contact'" ref="contactEditor" />
 
+        <LocationPageEditor v-if="activeTab === 'contact-location'" ref="locationEditor" />
+
+        <NavbarMenuEditor v-if="activeTab === 'navbar'" ref="navbarEditor" />
+
         <HistoryPageEditor v-if="activeTab === 'history'" ref="historyEditor" />
 
         <PolicyPageEditor v-if="activeTab === 'about-policy'" ref="policyEditor" />
@@ -2216,59 +2268,6 @@ onMounted(() => {
              TAB 5: ADMIN USERS MANAGEMENT (adminsystem ONLY)
         ====================================================== -->
         <div v-if="activeTab === 'users' && isAdminSystem" class="space-y-6">
-          <!-- Create New Admin User Form -->
-          <div class="spatial-glass rounded-3xl p-6 border border-current/10 space-y-4">
-            <h2 class="text-base font-extrabold flex items-center gap-2">
-              <Plus class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
-              <span>สร้างบัญชีผู้ดูแลระบบใหม่</span>
-            </h2>
-            <form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" @submit.prevent="createAdminUser">
-              <input
-                v-model="newUserForm.email"
-                type="email"
-                required
-                placeholder="อีเมล (เช่น staff@igenco.co.th)"
-                class="px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
-              >
-              <input
-                v-model="newUserForm.firstname"
-                type="text"
-                placeholder="ชื่อจริง"
-                class="px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
-              >
-              <input
-                v-model="newUserForm.lastname"
-                type="text"
-                placeholder="นามสกุล"
-                class="px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
-              >
-              <input
-                v-model="newUserForm.password"
-                type="password"
-                required
-                minlength="6"
-                placeholder="รหัสผ่าน (6+ ตัว)"
-                class="px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
-              >
-              <div class="flex items-center gap-2">
-                <select
-                  v-model="newUserForm.role"
-                  class="flex-1 px-3 py-2.5 rounded-xl bg-white/80 dark:bg-black/40 border border-current/15 text-xs font-semibold focus:outline-none focus:border-[#00C864]"
-                >
-                  <option value="admin">admin</option>
-                  <option value="adminsystem">adminsystem</option>
-                </select>
-                <button
-                  type="submit"
-                  :disabled="isSavingUser"
-                  class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 cursor-pointer shrink-0 disabled:opacity-50"
-                >
-                  {{ isSavingUser ? 'กำลังสร้าง...' : 'เพิ่มบัญชี' }}
-                </button>
-              </div>
-            </form>
-          </div>
-
           <!-- Pending Access Requests (Google Auth waiting for role) -->
           <div
             v-if="pendingUsersList.length > 0"
@@ -2859,6 +2858,114 @@ onMounted(() => {
     </Teleport>
 
     <!-- =========================================================
+         MODAL: สร้างบัญชีผู้ดูแลระบบใหม่
+    ========================================================== -->
+    <Teleport to="body">
+      <div
+        v-if="createUserModalOpen"
+        class="fixed inset-0 z-[110] bg-black/70 backdrop-blur-md flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        @click="createUserModalOpen = false"
+      >
+        <div
+          class="max-w-lg w-full rounded-3xl bg-white dark:bg-[#03150e] border border-[#00C864]/30 shadow-2xl p-6 sm:p-7 space-y-5"
+          @click.stop
+        >
+          <div class="flex items-center justify-between border-b border-current/10 pb-3">
+            <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+              <Plus class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
+              <span>สร้างบัญชีผู้ดูแลระบบใหม่</span>
+            </h3>
+            <button
+              type="button"
+              class="p-2 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 cursor-pointer"
+              aria-label="ปิด"
+              @click="createUserModalOpen = false"
+            >
+              <X class="w-4 h-4" />
+            </button>
+          </div>
+
+          <form class="space-y-4" @submit.prevent="createAdminUser">
+            <div>
+              <label class="block text-xs font-bold mb-1">อีเมล *</label>
+              <input
+                v-model="newUserForm.email"
+                type="email"
+                required
+                placeholder="เช่น staff@igenco.co.th"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/40 border border-current/20 text-sm focus:outline-none focus:border-[#00C864]"
+              >
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">ชื่อจริง</label>
+                <input
+                  v-model="newUserForm.firstname"
+                  type="text"
+                  placeholder="ชื่อจริง"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/40 border border-current/20 text-sm focus:outline-none focus:border-[#00C864]"
+                >
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">นามสกุล</label>
+                <input
+                  v-model="newUserForm.lastname"
+                  type="text"
+                  placeholder="นามสกุล"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/40 border border-current/20 text-sm focus:outline-none focus:border-[#00C864]"
+                >
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">รหัสผ่าน (6+ ตัว) *</label>
+                <input
+                  v-model="newUserForm.password"
+                  type="password"
+                  required
+                  minlength="6"
+                  placeholder="••••••"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/40 border border-current/20 text-sm focus:outline-none focus:border-[#00C864]"
+                >
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">สิทธิ์การใช้งาน</label>
+                <select
+                  v-model="newUserForm.role"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/40 border border-current/20 text-sm font-semibold focus:outline-none focus:border-[#00C864]"
+                >
+                  <option value="admin">admin</option>
+                  <option value="adminsystem">adminsystem</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-current/10">
+              <button
+                type="button"
+                class="px-4 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold cursor-pointer"
+                @click="createUserModalOpen = false"
+              >
+                ยกเลิก
+              </button>
+              <button
+                type="submit"
+                :disabled="isSavingUser"
+                class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 cursor-pointer shadow-md disabled:opacity-50"
+              >
+                {{ isSavingUser ? 'กำลังสร้าง...' : 'เพิ่มบัญชี' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- =========================================================
          MODAL: ยืนยันปิดหน้าต่างแก้ไขที่ยังไม่ได้บันทึก
     ========================================================== -->
     <Teleport to="body">
@@ -2866,11 +2973,11 @@ onMounted(() => {
         <div class="max-w-md w-full rounded-3xl bg-white dark:bg-[#03150e] border border-amber-500/30 shadow-2xl p-6 space-y-4" role="alertdialog" aria-modal="true" @click.stop>
           <h3 class="text-base font-extrabold text-amber-600 dark:text-amber-400">ยังไม่ได้บันทึกการแก้ไข</h3>
           <p class="text-sm opacity-80">
-            มีการแก้ไข{{ discardTarget === 'news' ? 'ข่าว' : discardTarget === 'product' ? 'สินค้า' : discardTarget === 'history' ? 'หน้าประวัติความเป็นมา' : discardTarget === 'about-policy' ? 'หน้านโยบายบริษัท' : discardTarget === 'about-values' ? 'หน้าค่านิยมและวัฒนธรรมองค์กร' : discardTarget === 'about-careers' ? 'หน้าสมัครงาน' : discardTarget === 'about-pdpa' ? 'หน้าการคุ้มครองข้อมูลส่วนบุคคล' : 'หน้าติดต่อเรา' }}ที่ยังไม่ได้บันทึก ต้องการ{{ discardTarget === 'contact' || discardTarget === 'history' || discardTarget === 'about-policy' || discardTarget === 'about-values' || discardTarget === 'about-careers' || discardTarget === 'about-pdpa' ? 'ออกจากหน้านี้' : 'ปิดหน้าต่าง' }}และทิ้งการแก้ไขทั้งหมดใช่หรือไม่?
+            มีการแก้ไข{{ discardTarget === 'news' ? 'ข่าว' : discardTarget === 'product' ? 'สินค้า' : discardTarget === 'history' ? 'หน้าประวัติความเป็นมา' : discardTarget === 'about-policy' ? 'หน้านโยบายบริษัท' : discardTarget === 'about-values' ? 'หน้าค่านิยมและวัฒนธรรมองค์กร' : discardTarget === 'about-careers' ? 'หน้าสมัครงาน' : discardTarget === 'about-pdpa' ? 'หน้าการคุ้มครองข้อมูลส่วนบุคคล' : discardTarget === 'contact-location' ? 'หน้าตำแหน่งที่ตั้ง สำนักงานใหญ่' : discardTarget === 'navbar' ? 'เมนู Navbar' : 'หน้าติดต่อเรา' }}ที่ยังไม่ได้บันทึก ต้องการ{{ discardTarget === 'contact' || discardTarget === 'contact-location' || discardTarget === 'navbar' || discardTarget === 'history' || discardTarget === 'about-policy' || discardTarget === 'about-values' || discardTarget === 'about-careers' || discardTarget === 'about-pdpa' ? 'ออกจากหน้านี้' : 'ปิดหน้าต่าง' }}และทิ้งการแก้ไขทั้งหมดใช่หรือไม่?
           </p>
           <div class="flex items-center justify-end gap-2 pt-2">
             <button type="button" class="px-4 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold cursor-pointer" @click="discardTarget = null; pendingTab = null">กลับไปแก้ไขต่อ</button>
-            <button type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer" @click="closeEditor(discardTarget)">{{ discardTarget === 'contact' || discardTarget === 'history' || discardTarget === 'about-policy' || discardTarget === 'about-values' || discardTarget === 'about-careers' || discardTarget === 'about-pdpa' ? 'ออกโดยไม่บันทึก' : 'ปิดโดยไม่บันทึก' }}</button>
+            <button type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer" @click="closeEditor(discardTarget)">{{ discardTarget === 'contact' || discardTarget === 'contact-location' || discardTarget === 'navbar' || discardTarget === 'history' || discardTarget === 'about-policy' || discardTarget === 'about-values' || discardTarget === 'about-careers' || discardTarget === 'about-pdpa' ? 'ออกโดยไม่บันทึก' : 'ปิดโดยไม่บันทึก' }}</button>
           </div>
         </div>
       </div>

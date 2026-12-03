@@ -268,6 +268,48 @@ export const ensureDbReady = async (): Promise<Pool> => {
           updated_at TIMESTAMPTZ DEFAULT NOW()
         );
 
+        CREATE TABLE IF NOT EXISTS cms_history_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_policy_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_values_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_careers_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_pdpa_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_location_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_navbar_config (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
         CREATE TABLE IF NOT EXISTS cms_media_files (
           id SERIAL PRIMARY KEY,
           url TEXT NOT NULL,

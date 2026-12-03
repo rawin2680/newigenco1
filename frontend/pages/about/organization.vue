@@ -389,7 +389,7 @@ function setAllExpanded(open: boolean) {
               <span>หน้าแรก</span>
             </NuxtLink>
             <span>/</span>
-            <NuxtLink to="/about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
+            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
             <span>/</span>
             <span class="text-[#00FF88] font-bold">แผนผังการบริหาร</span>
           </div>

@@ -8,8 +8,15 @@ import {
   ShieldCheck,
   ArrowUpRight
 } from 'lucide-vue-next'
+import { isPathPublished, isPathVisibleInMenu, mergeNavbarConfig } from '~/shared/navbarConfig'
+import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const route = useRoute()
+const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('about-sidenav-navbar', () =>
+  $fetch<{ data: unknown }>('/api/navbar-config')
+)
+const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
+useLiveRefresh(async () => { await refreshNavbar() })
 
 const allAboutLinks = [
   {
@@ -50,7 +57,14 @@ const allAboutLinks = [
   }
 ]
 
-const otherLinks = computed(() => allAboutLinks.filter(item => item.to !== route.path))
+const otherLinks = computed(() =>
+  allAboutLinks.filter(
+    item =>
+      item.to !== route.path &&
+      isPathVisibleInMenu(navbarConfig.value.items, item.to) &&
+      isPathPublished(navbarConfig.value.items, item.to)
+  )
+)
 </script>
 
 <template>

@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Box, Cpu, LayoutGrid,
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { productPath } from '~/shared/productBlocks'
+import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
+import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 useHead({
   title: 'ผลิตภัณฑ์และโซลูชันทั้งหมด | IGENCO',
@@ -15,6 +17,12 @@ useHead({
 const route = useRoute()
 const { getProducts } = useStrapiContent()
 const publishedProducts = await useStablePublishedData('all-products-page', getProducts)
+const requestFetch = useRequestFetch()
+const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('all-products-navbar', () =>
+  requestFetch<{ data: unknown }>('/api/navbar-config')
+)
+const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
+useLiveRefresh(async () => { await refreshNavbar() })
 
 const productThemes: Record<string, { accent: string; glow: string }> = {
   '/products/i-smartflow': { accent: '#B91C1C', glow: 'rgba(185, 28, 28, 0.16)' },
@@ -31,7 +39,10 @@ const productThemes: Record<string, { accent: string; glow: string }> = {
 }
 
 const allProducts = computed(() => {
-  const list = publishedProducts.value || []
+  const list = (publishedProducts.value || []).filter(sp => {
+    const p = productPath(sp)
+    return !p || isPathPublished(navbarConfig.value.items, p)
+  })
   return list.map((sp, idx) => {
     const link = productPath(sp) || ''
     const theme = productThemes[link] || { accent: '#00C864', glow: 'rgba(0, 200, 100, 0.16)' }
