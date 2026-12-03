@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Contrast,
   ExternalLink,
+  HelpCircle,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -12,6 +13,9 @@ import {
   X
 } from 'lucide-vue-next'
 import AdminSidebarSubmenu, { type AdminMenuItem } from '~/components/AdminSidebarSubmenu.vue'
+import AdminRolesGuide from '~/components/AdminRolesGuide.vue'
+
+const showRolesGuide = ref(false)
 
 const props = defineProps<{
   items: AdminMenuItem[]
@@ -375,6 +379,19 @@ onBeforeUnmount(() => {
         </span>
       </div>
 
+      <button
+        type="button"
+        :class="[
+          'w-full rounded-xl bg-black/5 dark:bg-white/5 hover:bg-[#00C864]/15 font-semibold flex items-center transition-colors cursor-pointer',
+          isCollapsed ? 'lg:justify-center lg:px-2 lg:py-2 px-3.5 py-2 justify-between' : 'px-3.5 py-2 justify-between'
+        ]"
+        title="อ่านว่าแต่ละตำแหน่งทำอะไรได้บ้าง"
+        @click="showRolesGuide = true"
+      >
+        <span :class="[isCollapsed ? 'lg:hidden' : '']">แต่ละตำแหน่งทำอะไรได้</span>
+        <HelpCircle class="w-3.5 h-3.5 opacity-60 shrink-0" />
+      </button>
+
       <NuxtLink
         to="/"
         target="_blank"
@@ -402,6 +419,8 @@ onBeforeUnmount(() => {
       </button>
     </div>
   </aside>
+
+  <AdminRolesGuide v-model="showRolesGuide" :current-role="currentUser?.role" />
 
   <!-- Collapsed Mode: Persistent Floating Popover (Teleported to avoid clipping) -->
   <Teleport to="body">
