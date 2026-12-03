@@ -66,6 +66,7 @@ const isCheckingAuth = ref(true)
 const currentUser = ref<any>(null)
 const loginForm = ref({ email: '', password: '' })
 const showPassword = ref(false)
+const showForgotHelp = ref(false)
 const loginLoading = ref(false)
 const loginError = ref('')
 
@@ -1460,6 +1461,26 @@ onMounted(() => {
                 <EyeOff v-if="showPassword" class="w-4 h-4" />
                 <Eye v-else class="w-4 h-4" />
               </button>
+            </div>
+            <div class="mt-2 text-right">
+              <button
+                type="button"
+                class="text-xs font-semibold text-[#00A854] dark:text-[#00FF88] hover:underline cursor-pointer"
+                :aria-expanded="showForgotHelp"
+                aria-controls="forgot-password-help"
+                @click="showForgotHelp = !showForgotHelp"
+              >
+                ลืมรหัสผ่าน?
+              </button>
+            </div>
+            <div
+              v-if="showForgotHelp"
+              id="forgot-password-help"
+              class="mt-2 rounded-xl border border-[#00C864]/25 bg-[#00C864]/10 p-3.5 text-xs leading-relaxed space-y-1.5"
+            >
+              <p class="font-bold">ลืมรหัสผ่าน ทำได้ 2 ทาง</p>
+              <p>1. ติดต่อผู้ดูแลตำแหน่ง <b>adminsystem</b> ให้ตั้งรหัสผ่านใหม่ให้ (เมนู "จัดการผู้ดูแลระบบ") แล้วเข้าสู่ระบบด้วยรหัสใหม่ จากนั้นเปลี่ยนเป็นรหัสของคุณเองได้ที่ "จัดการโปรไฟล์"</p>
+              <p>2. ถ้าบัญชีของคุณเชื่อมกับ Google ไว้แล้ว กด <b>"เข้าสู่ระบบด้วย Google"</b> ด้านล่างได้เลย ไม่ต้องใช้รหัสผ่าน</p>
             </div>
           </div>
 
