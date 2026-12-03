@@ -12,7 +12,23 @@ export const getDbPool = (): Pool => {
     const connectionString =
       process.env.DATABASE_URL ||
       `postgres://${process.env.POSTGRES_USER || 'strapi_user'}:${process.env.POSTGRES_PASSWORD || 'strapi_secure_pass'}@${process.env.POSTGRES_HOST || 'postgres'}:${process.env.POSTGRES_PORT || '5432'}/${process.env.POSTGRES_DB || 'strapi_db'}`
-    pool = new Pool({ connectionString })
+    const isLocalDocker =
+      connectionString.includes('@postgres:') ||
+      connectionString.includes('@localhost:') ||
+      connectionString.includes('@127.0.0.1:')
+    const disableSsl = connectionString.includes('sslmode=disable')
+    const useSsl = !disableSsl && (!isLocalDocker || connectionString.includes('sslmode=require') || process.env.VERCEL === '1')
+
+    pool = new Pool({
+      connectionString,
+      ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+      max: 5,
+      idleTimeoutMillis: 10000,
+      connectionTimeoutMillis: 15000
+    })
+    pool.on('error', () => {
+      pool = null
+    })
   }
   return pool
 }
