@@ -216,6 +216,10 @@ export const ensureDbReady = async (): Promise<Pool> => {
 
         ALTER TABLE cms_admin_users
           ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'admin';
+        ALTER TABLE cms_admin_users
+          ADD COLUMN IF NOT EXISTS google_subject TEXT;
+        CREATE UNIQUE INDEX IF NOT EXISTS cms_admin_users_google_subject_key
+          ON cms_admin_users (google_subject);
 
         CREATE TABLE IF NOT EXISTS cms_products (
           id SERIAL PRIMARY KEY,

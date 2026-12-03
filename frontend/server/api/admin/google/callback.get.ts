@@ -69,6 +69,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const profile = await $fetch<{
+      sub?: string
       email?: string
       email_verified?: boolean
       given_name?: string
@@ -81,7 +82,8 @@ export default defineEventHandler(async (event) => {
     })
 
     const email = profile?.email?.trim().toLowerCase()
-    if (!email || profile.email_verified !== true) {
+    const googleSubject = profile?.sub
+    if (typeof googleSubject !== 'string' || !googleSubject || googleSubject.length > 255 || !email || profile.email_verified !== true) {
       return sendRedirect(
         event,
         redirectAdminWithError('บัญชี Google นี้ยังไม่ได้ยืนยันอีเมล'),
@@ -90,24 +92,33 @@ export default defineEventHandler(async (event) => {
     }
 
     const prisma = await getPrisma()
-    let user = await prisma.cmsAdminUser.findFirst({
-      where: { email: { equals: email, mode: 'insensitive' } },
-      select: { id: true, email: true, firstname: true, lastname: true, role: true }
+    const select = { id: true, email: true, firstname: true, lastname: true, role: true } as const
+    let user = await prisma.cmsAdminUser.findUnique({
+      where: { googleSubject },
+      select
     })
 
     if (!user) {
+      const existing = await prisma.cmsAdminUser.findFirst({
+        where: { email: { equals: email, mode: 'insensitive' } },
+        select: { id: true }
+      })
+      if (existing) {
+        return sendRedirect(event, redirectAdminWithError('อีเมลนี้มีบัญชีอยู่แล้ว กรุณาใช้วิธีเข้าสู่ระบบเดิม'), 302)
+      }
       const nameParts = (profile.name || '').trim().split(/\s+/).filter(Boolean)
       const firstname = (profile.given_name || nameParts[0] || email.split('@')[0] || 'Google').trim()
       const lastname = (profile.family_name || nameParts.slice(1).join(' ') || 'User').trim()
       user = await prisma.cmsAdminUser.create({
         data: {
           email,
+          googleSubject,
           firstname,
           lastname,
           role: 'pending',
           passwordHash: hashPassword(crypto.randomBytes(32).toString('hex'))
         },
-        select: { id: true, email: true, firstname: true, lastname: true, role: true }
+        select
       })
     }
 
