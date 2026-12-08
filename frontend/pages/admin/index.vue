@@ -8,14 +8,11 @@ import {
   LogOut,
   Plus,
   Search,
-  Edit3,
-  Trash2,
   CheckCircle2,
   Clock,
   Eye,
   EyeOff,
   Upload,
-  ExternalLink,
   RefreshCw,
   Phone,
   X,
@@ -139,17 +136,10 @@ type AdminTab =
   | 'history'
   | 'about-policy'
   | 'about-values'
-  | 'about-organization'
   | 'about-careers'
   | 'about-pdpa'
   | 'users'
 
-const aboutPlaceholderMeta: Record<
-  'about-organization',
-  { title: string; route: string }
-> = {
-  'about-organization': { title: 'แผนผังการบริหาร', route: '/about/organization' }
-}
 const activeTab = ref<AdminTab>('dashboard')
 const isLoadingData = ref(false)
 const isAdminSystem = computed(() => currentUser.value?.role === 'adminsystem')
@@ -312,10 +302,8 @@ const statusLabels: Record<string, { label: string; color: string }> = {
   closed: { label: 'ปิดการขาย', color: 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/30' }
 }
 
-// สถานะการติดตามงานของข้อความติดต่อ (ฟิลด์ followUpStatus ใน Strapi; ชื่อ "status" ใช้ไม่ได้เพราะ Strapi v5 สงวนไว้
-// สำหรับสถานะฉบับร่าง/เผยแพร่) ค่าว่างหรือค่าที่ไม่รู้จักถือเป็น "รอติดต่อกลับ"
 const inquiryStatusOf = (item: any): string =>
-  item?.followUpStatus && statusLabels[item.followUpStatus] ? item.followUpStatus : 'pending'
+  Object.hasOwn(statusLabels, item?.status) ? item.status : 'pending'
 
 const filteredInquiries = computed(() => {
   return inquiries.value.filter((item) => {
@@ -334,23 +322,33 @@ const filteredInquiries = computed(() => {
 
 const pendingCount = computed(() => inquiries.value.filter(i => inquiryStatusOf(i) === 'pending').length)
 
+const inquiryGmailUrl = (email: string) => {
+  const params = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to: email,
+    su: 'ตอบกลับเรื่องที่คุณสอบถามกับ IGENCO'
+  })
+  return `https://mail.google.com/mail/?${params}`
+}
+
 const openInquiryModal = (item: any) => {
   selectedInquiry.value = {
     ...item,
-    followUpStatus: inquiryStatusOf(item),
+    status: inquiryStatusOf(item),
     adminNote: item.adminNote || ''
   }
 }
 
 const saveInquiryUpdate = async () => {
-  if (!selectedInquiry.value) return
+  if (!selectedInquiry.value || savingInquiry.value) return
   savingInquiry.value = true
   try {
     const docId = selectedInquiry.value.documentId || selectedInquiry.value.id
     await $fetch(`/api/admin/collection/${encodeURIComponent('api::inquiry.inquiry')}/${docId}`, {
       method: 'PUT',
       body: {
-        followUpStatus: selectedInquiry.value.followUpStatus,
+        status: selectedInquiry.value.status,
         adminNote: selectedInquiry.value.adminNote
       }
     })
@@ -1249,7 +1247,7 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
       id: 'about',
       label: 'เกี่ยวกับเรา',
       icon: Building2,
-      isActive: activeTab.value === 'history' || activeTab.value === 'about-policy' || activeTab.value === 'about-values' || activeTab.value === 'about-careers' || activeTab.value === 'about-pdpa' || activeTab.value in aboutPlaceholderMeta,
+      isActive: activeTab.value === 'history' || activeTab.value === 'about-policy' || activeTab.value === 'about-values' || activeTab.value === 'about-careers' || activeTab.value === 'about-pdpa',
       children: [
         {
           id: 'about-history',
@@ -1268,12 +1266,6 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
           label: 'ค่านิยมและวัฒนธรรมองค์กร',
           isActive: activeTab.value === 'about-values',
           onSelect: () => goTab('about-values')
-        },
-        {
-          id: 'about-organization',
-          label: 'แผนผังการบริหาร',
-          isActive: activeTab.value === 'about-organization',
-          onSelect: () => goTab('about-organization')
         },
         {
           id: 'about-careers',
@@ -1560,7 +1552,7 @@ onMounted(() => {
               <span v-if="activeTab === 'dashboard'">ภาพรวมระบบจัดการเว็บไซต์</span>
               <span v-else-if="activeTab === 'inquiries'">กล่องข้อความติดต่อสอบถามจากลูกค้า</span>
               <span v-else-if="activeTab === 'news'" class="inline-flex items-center gap-2">
-                <Newspaper class="size-5 shrink-0 text-emerald-700 dark:text-emerald-300 sm:size-6" aria-hidden="true" />
+                <BrandIcon name="news" class="size-5 shrink-0 text-emerald-700 dark:text-emerald-300 sm:size-6" aria-hidden="true" />
                 จัดการข่าวสารและกิจกรรม
               </span>
               <span v-else-if="activeTab === 'products'">จัดการสินค้าและบริการ</span>
@@ -1572,7 +1564,6 @@ onMounted(() => {
               <span v-else-if="activeTab === 'about-values'">แก้ไขหน้าค่านิยมและวัฒนธรรมองค์กร</span>
               <span v-else-if="activeTab === 'about-careers'">แก้ไขหน้าสมัครงาน</span>
               <span v-else-if="activeTab === 'about-pdpa'">แก้ไขหน้าการคุ้มครองข้อมูลส่วนบุคคล</span>
-              <span v-else-if="activeTab in aboutPlaceholderMeta">เกี่ยวกับเรา · {{ aboutPlaceholderMeta[activeTab as keyof typeof aboutPlaceholderMeta].title }}</span>
               <span v-else-if="activeTab === 'users'">จัดการบัญชีผู้ดูแลระบบ</span>
             </h1>
           </div>
@@ -1643,7 +1634,7 @@ onMounted(() => {
             >
               <div class="flex items-center justify-between text-xs font-mono opacity-70">
                 <span>ข่าวสารและกิจกรรม</span>
-                <Newspaper class="w-4 h-4 text-[#00C864]" />
+                <BrandIcon name="news" class="w-4 h-4 text-[#00C864]" />
               </div>
               <div class="text-3xl font-black font-display">{{ newsList.length }}</div>
               <div class="text-xs opacity-70">เผยแพร่บนหน้าแรก &amp; หน้าข่าว</div>
@@ -1840,7 +1831,7 @@ onMounted(() => {
                   class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all cursor-pointer"
                   @click="deleteEntry('api::inquiry.inquiry', inq, async () => { inquiries = await fetchCollection('api::inquiry.inquiry') })"
                 >
-                  <Trash2 class="w-4 h-4" />
+                  <BrandIcon name="trash" class="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -2152,8 +2143,8 @@ onMounted(() => {
                   :class="item.publishedAt ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'"
                   @click="toggleVisibility('news', item)"
                 >
-                  <Eye v-if="item.publishedAt" class="w-4 h-4" aria-hidden="true" />
-                  <EyeOff v-else class="w-4 h-4" aria-hidden="true" />
+                  <BrandIcon name="eye" v-if="item.publishedAt" class="w-4 h-4" aria-hidden="true" />
+                  <BrandIcon name="eye-off" v-else class="w-4 h-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -2161,7 +2152,7 @@ onMounted(() => {
                   class="p-2 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] dark:text-[#00FF88] hover:text-white transition-all cursor-pointer"
                   @click="openNewsModal(item)"
                 >
-                  <Edit3 class="w-4 h-4" />
+                  <BrandIcon name="edit" class="w-4 h-4" />
                 </button>
                 <button
                   v-if="isAdminSystem"
@@ -2170,7 +2161,7 @@ onMounted(() => {
                   class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all cursor-pointer"
                   @click="deleteEntry('api::news-article.news-article', item, async () => { newsList = await fetchCollection('api::news-article.news-article', ORDERED_SORT) })"
                 >
-                  <Trash2 class="w-4 h-4" />
+                  <BrandIcon name="trash" class="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -2238,32 +2229,6 @@ onMounted(() => {
 
         <PdpaPageEditor v-if="activeTab === 'about-pdpa'" ref="pdpaEditor" />
 
-        <div
-          v-else-if="activeTab in aboutPlaceholderMeta"
-          class="spatial-glass rounded-3xl p-8 border border-current/10 space-y-4"
-        >
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00C864]/15 text-[#00A854] dark:text-[#00FF88] text-xs font-mono font-bold">
-            ABOUT SUBMENU // READY FOR CONTENT
-          </div>
-          <h2 class="text-xl font-extrabold">
-            {{ aboutPlaceholderMeta[activeTab as keyof typeof aboutPlaceholderMeta].title }}
-          </h2>
-          <p class="text-sm opacity-75 leading-relaxed">
-            เมนูย่อยนี้ถูกสร้างโครงไว้เรียบร้อยแล้ว สามารถเชื่อมต่อ Block Editor เพื่อแก้ไขข้อความและรูปภาพเพิ่มเติมได้ในภายหลัง
-          </p>
-          <div class="pt-2">
-            <a
-              :href="aboutPlaceholderMeta[activeTab as keyof typeof aboutPlaceholderMeta].route"
-              target="_blank"
-              rel="noopener"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-current/15 text-xs font-bold hover:bg-current/5 transition-colors"
-            >
-              <ExternalLink class="w-3.5 h-3.5" />
-              <span>เปิดดูหน้าเว็บ ({{ aboutPlaceholderMeta[activeTab as keyof typeof aboutPlaceholderMeta].route }})</span>
-            </a>
-          </div>
-        </div>
-
         <!-- =====================================================
              TAB 5: ADMIN USERS MANAGEMENT (adminsystem ONLY)
         ====================================================== -->
@@ -2317,7 +2282,7 @@ onMounted(() => {
                     class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                     @click="deleteAdminUser(u)"
                   >
-                    <Trash2 class="w-3.5 h-3.5" />
+                    <BrandIcon name="trash" class="w-3.5 h-3.5" />
                     <span>ปฏิเสธ/ลบ</span>
                   </button>
                 </div>
@@ -2396,7 +2361,7 @@ onMounted(() => {
                     class="p-2 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-500/15 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed transition-colors"
                     @click="deleteAdminUser(u)"
                   >
-                    <Trash2 class="w-4 h-4" />
+                    <BrandIcon name="trash" class="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -2714,8 +2679,8 @@ onMounted(() => {
                   :class="item.publishedAt ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'"
                   @click="toggleVisibility('products', item)"
                 >
-                  <Eye v-if="item.publishedAt" class="w-4 h-4" aria-hidden="true" />
-                  <EyeOff v-else class="w-4 h-4" aria-hidden="true" />
+                  <BrandIcon name="eye" v-if="item.publishedAt" class="w-4 h-4" aria-hidden="true" />
+                  <BrandIcon name="eye-off" v-else class="w-4 h-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -2723,7 +2688,7 @@ onMounted(() => {
                   class="p-2 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] dark:text-[#00FF88] hover:text-white transition-all cursor-pointer"
                   @click="openProductModal(item)"
                 >
-                  <Edit3 class="w-4 h-4" />
+                  <BrandIcon name="edit" class="w-4 h-4" />
                 </button>
                 <button
                   v-if="isAdminSystem"
@@ -2732,7 +2697,7 @@ onMounted(() => {
                   class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all cursor-pointer"
                   @click="deleteEntry('api::product.product', item, async () => { productsList = await fetchCollection('api::product.product', ORDERED_SORT) })"
                 >
-                  <Trash2 class="w-4 h-4" />
+                  <BrandIcon name="trash" class="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -2796,7 +2761,13 @@ onMounted(() => {
               <span class="text-xs font-mono text-[#00A854] dark:text-[#00FF88] font-bold">CONTACT INQUIRY</span>
               <h3 class="text-xl font-extrabold mt-0.5">{{ selectedInquiry.name }}</h3>
               <div class="text-xs opacity-75 font-mono mt-1 space-x-3">
-                <a :href="`mailto:${selectedInquiry.email}`" class="hover:text-[#00C864] underline">{{ selectedInquiry.email }}</a>
+                <a
+                  v-if="selectedInquiry.email"
+                  :href="inquiryGmailUrl(selectedInquiry.email)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-[#00C864] underline"
+                >{{ selectedInquiry.email }}</a>
                 <a v-if="selectedInquiry.phone" :href="`tel:${selectedInquiry.phone}`" class="hover:text-[#00C864] underline">{{ selectedInquiry.phone }}</a>
               </div>
             </div>
@@ -2813,7 +2784,7 @@ onMounted(() => {
           <div class="space-y-3">
             <div>
               <label class="block text-xs font-bold mb-1">สถานะการติดตามงาน</label>
-              <select v-model="selectedInquiry.followUpStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm">
+              <select v-model="selectedInquiry.status" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm">
                 <option value="pending">รอติดต่อกลับ</option>
                 <option value="in_progress">กำลังประสานงาน</option>
                 <option value="contacted">ติดต่อแล้ว</option>

@@ -85,6 +85,7 @@ model CmsInquiry {
   phone          String?   @default("")
   projectSummary String?   @default("") @map("project_summary")
   status         String?   @default("new")
+  adminNote      String?   @default("") @map("admin_note")
   createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
 

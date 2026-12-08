@@ -154,8 +154,9 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
               <div class="text-xs sm:text-sm font-bold tracking-wide text-[#00C864] dark:text-[#00FF88]">
                 อัปเดตล่าสุด
               </div>
-              <h2 class="font-display font-black tracking-tight text-3xl sm:text-4xl lg:text-[2.75rem] text-[#022C22] dark:text-white leading-tight">
-                ข่าวสารและกิจกรรม
+              <h2 class="flex items-center gap-3 font-display font-black tracking-tight text-3xl sm:text-4xl lg:text-[2.75rem] text-[#022C22] dark:text-white leading-tight">
+                <BrandIcon name="news" class="size-7 shrink-0 text-emerald-700 dark:text-emerald-300" />
+                <span>ข่าวสารและกิจกรรม</span>
               </h2>
               <p class="text-sm sm:text-base text-slate-600 dark:text-emerald-100/80 leading-relaxed max-w-lg">
                 ติดตามข่าวสาร ความเคลื่อนไหว และกิจกรรมสำคัญของ IGENCO

@@ -4,8 +4,6 @@ import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
   Send,
-  Phone,
-  Mail,
   MapPin,
   Clock,
   ShieldCheck,
@@ -136,7 +134,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
           <!-- Direct Contact Card -->
           <div class="p-6 sm:p-8 rounded-3xl spatial-glass border border-current/10 shadow-xl space-y-6">
             <h2 class="text-base font-bold uppercase tracking-wider flex items-center gap-2 text-[#00C864] dark:text-[#00FF88]">
-              <Phone class="w-4 h-4" />
+              <BrandIcon name="phone" class="w-4 h-4" />
               <span>{{ content.channelsTitle }}</span>
             </h2>
 
@@ -147,7 +145,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
               <div class="space-y-2">
                 <div v-for="phone in content.phones" :key="phone.number + phone.label" class="flex items-center justify-between p-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10">
                   <div class="flex items-center gap-2.5">
-                    <Phone class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
+                    <BrandIcon name="phone" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
                     <span class="text-sm font-mono font-bold">{{ phone.number }}</span>
                     <span v-if="phone.label" class="text-xs opacity-60">({{ phone.label }})</span>
                   </div>
@@ -172,7 +170,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
               <span class="text-xs font-semibold uppercase opacity-70 block">{{ content.emailsLabel }}</span>
               <div v-for="email in content.emails" :key="email.address" class="flex items-center justify-between p-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10">
                 <div class="flex items-center gap-2.5">
-                  <Mail class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
+                  <BrandIcon name="mail" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
                   <span class="text-sm font-mono font-medium">{{ email.address }}</span>
                   <span v-if="email.label" class="text-xs opacity-60">({{ email.label }})</span>
                 </div>

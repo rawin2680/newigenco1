@@ -280,9 +280,12 @@ export const ensureDbReady = async (): Promise<Pool> => {
           phone TEXT DEFAULT '',
           project_summary TEXT DEFAULT '',
           status TEXT DEFAULT 'new',
+          admin_note TEXT DEFAULT '',
           created_at TIMESTAMPTZ DEFAULT NOW(),
           updated_at TIMESTAMPTZ DEFAULT NOW()
         );
+
+        ALTER TABLE cms_inquiries ADD COLUMN IF NOT EXISTS admin_note TEXT DEFAULT '';
 
         CREATE TABLE IF NOT EXISTS cms_contact_page (
           id INTEGER PRIMARY KEY DEFAULT 1,

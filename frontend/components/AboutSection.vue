@@ -5,10 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
   ArrowRight,
   Play,
-  Calendar,
-  Users,
-  Award,
-  Building2,
   ShieldCheck,
   X,
   CheckCircle2
@@ -169,9 +165,9 @@ onBeforeUnmount(() => {
       <!-- 4 Overlapping Glassmorphism Stat Cards -->
       <div class="about-stats-grid relative z-20 mt-8 lg:-mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <!-- Stat 1: Experience -->
-        <div class="about-stat-card rounded-2xl bg-white/85 dark:bg-[#072017]/90 backdrop-blur-md border border-emerald-200/70 dark:border-[#00FF88]/25 p-5 shadow-[0_12px_32px_rgba(2,44,34,0.08)] flex items-center gap-4 hover:-translate-y-1 transition-transform">
-          <div class="w-12 h-12 rounded-2xl bg-[#00C864]/12 dark:bg-[#00FF88]/15 border border-[#00C864]/25 flex items-center justify-center shrink-0 text-[#00A854] dark:text-[#00FF88]">
-            <Calendar class="w-6 h-6" />
+        <div class="about-stat-card rounded-2xl bg-white/85 dark:bg-[#072017]/90 backdrop-blur-md border border-emerald-200/70 dark:border-[#00FF88]/25 p-5 shadow-[0_12px_32px_rgba(2,44,34,0.08)] flex items-center gap-4">
+          <div class="grid size-12 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300">
+            <BrandIcon name="calendar" class="size-6" />
           </div>
           <div>
             <div class="text-xl sm:text-2xl font-display font-black text-[#022C22] dark:text-white tabular-nums">
@@ -184,9 +180,9 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Stat 2: Projects -->
-        <div class="about-stat-card rounded-2xl bg-white/85 dark:bg-[#072017]/90 backdrop-blur-md border border-emerald-200/70 dark:border-[#00FF88]/25 p-5 shadow-[0_12px_32px_rgba(2,44,34,0.08)] flex items-center gap-4 hover:-translate-y-1 transition-transform">
-          <div class="w-12 h-12 rounded-2xl bg-[#00C864]/12 dark:bg-[#00FF88]/15 border border-[#00C864]/25 flex items-center justify-center shrink-0 text-[#00A854] dark:text-[#00FF88]">
-            <Users class="w-6 h-6" />
+        <div class="about-stat-card rounded-2xl bg-white/85 dark:bg-[#072017]/90 backdrop-blur-md border border-emerald-200/70 dark:border-[#00FF88]/25 p-5 shadow-[0_12px_32px_rgba(2,44,34,0.08)] flex items-center gap-4">
+          <div class="grid size-12 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300">
+            <BrandIcon name="projects" class="size-6" />
           </div>
           <div>
             <div class="text-xl sm:text-2xl font-display font-black text-[#022C22] dark:text-white tabular-nums">
@@ -199,9 +195,9 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Stat 3: ISO/IEC 29110 -->
-        <div class="about-stat-card rounded-2xl bg-white/85 dark:bg-[#072017]/90 backdrop-blur-md border border-emerald-200/70 dark:border-[#00FF88]/25 p-5 shadow-[0_12px_32px_rgba(2,44,34,0.08)] flex items-center gap-4 hover:-translate-y-1 transition-transform">
-          <div class="w-12 h-12 rounded-2xl bg-[#00C864]/12 dark:bg-[#00FF88]/15 border border-[#00C864]/25 flex items-center justify-center shrink-0 text-[#00A854] dark:text-[#00FF88]">
-            <Award class="w-6 h-6" />
+        <div class="about-stat-card rounded-2xl bg-white/85 dark:bg-[#072017]/90 backdrop-blur-md border border-emerald-200/70 dark:border-[#00FF88]/25 p-5 shadow-[0_12px_32px_rgba(2,44,34,0.08)] flex items-center gap-4">
+          <div class="grid size-12 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300">
+            <BrandIcon name="certificate" class="size-6" />
           </div>
           <div>
             <div class="text-lg sm:text-xl font-display font-black text-[#022C22] dark:text-white">
@@ -214,9 +210,9 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Stat 4: BOI THAI -->
-        <div class="about-stat-card rounded-2xl bg-white/85 dark:bg-[#072017]/90 backdrop-blur-md border border-emerald-200/70 dark:border-[#00FF88]/25 p-5 shadow-[0_12px_32px_rgba(2,44,34,0.08)] flex items-center gap-4 hover:-translate-y-1 transition-transform">
-          <div class="w-12 h-12 rounded-2xl bg-[#00C864]/12 dark:bg-[#00FF88]/15 border border-[#00C864]/25 flex items-center justify-center shrink-0 text-[#00A854] dark:text-[#00FF88]">
-            <Building2 class="w-6 h-6" />
+        <div class="about-stat-card rounded-2xl bg-white/85 dark:bg-[#072017]/90 backdrop-blur-md border border-emerald-200/70 dark:border-[#00FF88]/25 p-5 shadow-[0_12px_32px_rgba(2,44,34,0.08)] flex items-center gap-4">
+          <div class="grid size-12 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300">
+            <BrandIcon name="office" class="size-6" />
           </div>
           <div>
             <div class="text-lg sm:text-xl font-display font-black text-[#022C22] dark:text-white">

@@ -4,8 +4,6 @@ import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
   MapPin,
-  Phone,
-  Mail,
   Clock,
   Navigation,
   ArrowLeft,
@@ -205,7 +203,7 @@ const landmarkSteps = [
               <div class="space-y-2 text-xs">
                 <div v-for="phone in contact.phones" :key="phone.number + phone.label" class="flex items-center justify-between p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.03] border border-current/10">
                   <div class="flex items-center gap-2">
-                    <Phone class="w-3.5 h-3.5 text-[#00C864] dark:text-[#00FF88]" />
+                    <BrandIcon name="phone" class="w-3.5 h-3.5 text-[#00C864] dark:text-[#00FF88]" />
                     <span class="font-mono font-bold">{{ phone.number }}</span>
                     <span v-if="phone.label" class="opacity-60">({{ phone.label }})</span>
                   </div>
@@ -217,7 +215,7 @@ const landmarkSteps = [
             <!-- Email & Tax ID -->
             <div class="space-y-2 pt-2 border-t border-current/10 text-xs">
               <div class="flex items-center gap-2 opacity-80">
-                <Mail class="w-3.5 h-3.5 text-[#00C864] dark:text-[#00FF88]" />
+                <BrandIcon name="mail" class="w-3.5 h-3.5 text-[#00C864] dark:text-[#00FF88]" />
                 <span>อีเมล : {{ contact.emails[0]?.address }}</span>
               </div>
               <div class="flex items-center gap-2 opacity-80 font-mono">

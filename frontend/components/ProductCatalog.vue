@@ -667,9 +667,7 @@ const inquireProduct = (title: string) => {
                 <div class="relative z-10 space-y-2">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex items-start gap-2 min-w-0">
-                      <span class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-[#00C864] dark:bg-[#00FF88]/15 dark:border-[#00FF88]/35 dark:text-[#00FF88] flex items-center justify-center shrink-0 mt-0.5">
-                        <component :is="categoryIcon(product.category)" class="w-4 h-4" />
-                      </span>
+                      <BrandIcon name="product" class="mt-0.5 size-5 shrink-0 text-emerald-700 dark:text-emerald-300" />
                       <component
                         :is="product.link ? NuxtLinkComp : 'button'"
                         :to="product.link"

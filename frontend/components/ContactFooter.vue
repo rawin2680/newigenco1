@@ -2,8 +2,6 @@
 import { ref, computed } from 'vue'
 import {
   Send,
-  Phone,
-  Mail,
   MapPin,
   Check,
   Copy,
@@ -500,7 +498,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                 href="mailto:sales@igenco.co.th"
                 class="px-3 py-1.5 rounded-xl bg-[#06261c] hover:bg-[#00FF88] text-slate-200 hover:text-[#020806] border border-white/15 text-xs font-mono font-semibold transition-all flex items-center gap-1.5"
               >
-                <Mail class="w-3.5 h-3.5 text-[#00FF88]" />
+                <BrandIcon name="mail" class="w-3.5 h-3.5 text-[#00FF88]" />
                 <span>sales@igenco.co.th</span>
               </a>
               <button
@@ -540,7 +538,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   class="px-3 py-1.5 rounded-xl bg-[#06261c] hover:bg-[#00FF88] text-slate-200 hover:text-[#020806] border border-white/15 text-xs font-mono font-semibold transition-all"
                   :class="i === 0 && 'flex items-center gap-1.5'"
                 >
-                  <Phone v-if="i === 0" class="w-3 h-3 text-[#00FF88]" />
+                  <BrandIcon name="phone" v-if="i === 0" class="w-3 h-3 text-[#00FF88]" />
                   <span>{{ phone.number }}{{ phone.label ? ' (' + phone.label + ')' : '' }}</span>
                 </a>
 

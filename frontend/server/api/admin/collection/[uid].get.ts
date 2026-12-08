@@ -42,7 +42,7 @@ export default defineEventHandler(async (event) => {
       prisma.cmsInquiry.findMany({ orderBy: { id: 'desc' }, take: pageSize, skip: offset })
     ])
     total = count
-    results = rows.map(mapInquiryRow)
+    results = rows.map(row => ({ ...mapInquiryRow(row), adminNote: row.adminNote ?? '' }))
   } else {
     throw createError({ statusCode: 400, statusMessage: `Unsupported collection: ${uid}` })
   }

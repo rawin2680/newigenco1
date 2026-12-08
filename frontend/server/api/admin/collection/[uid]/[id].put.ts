@@ -126,7 +126,8 @@ export default defineEventHandler(async (event) => {
     const updated = await prisma.cmsInquiry.update({
       where: { id: cur.id },
       data: {
-        status: body.status ?? cur.status,
+        status: body.status ?? body.followUpStatus ?? undefined,
+        adminNote: body.adminNote ?? undefined,
         updatedAt: new Date()
       }
     })
@@ -137,7 +138,7 @@ export default defineEventHandler(async (event) => {
       entityId: updated.documentId,
       summary: `อัปเดตสถานะข้อความของ "${updated.name}" เป็น ${updated.status}`
     })
-    return { data: mapInquiryRow(updated) }
+    return { data: { ...mapInquiryRow(updated), adminNote: updated.adminNote ?? '' } }
   }
 
   throw createError({ statusCode: 400, statusMessage: `Unsupported collection: ${uid}` })
