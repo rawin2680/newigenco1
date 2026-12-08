@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useI18n()
+const { $i18n } = useNuxtApp()
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
@@ -24,27 +26,27 @@ import { mergeCareersPage } from '~/shared/careersPage'
 import type { NewsBlock } from '~/shared/newsBlocks'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
-const { data: fetchedCareers, refresh: refreshCareers } = await useAsyncData('careers-page-content', () =>
-  $fetch<{ data: unknown }>('/api/careers-page')
+const { data: fetchedCareers, refresh: refreshCareers } = await useAsyncData(`careers-page-content-${$i18n.locale.value}`, () =>
+  $fetch<{ data: unknown }>('/api/careers-page', { query: { locale: $i18n.locale.value } })
 )
 const careersContent = computed(() => mergeCareersPage(fetchedCareers.value?.data))
 useLiveRefresh(async () => { await refreshCareers() })
 
 useHead({
-  title: 'สมัครงาน (Interactive Careers) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: t('careersPage.metaTitle'),
   meta: [
     {
       name: 'description',
-      content: 'ร่วมงานกับบริษัท ไอเจนโก้ จำกัด (IGENCO) ตำแหน่ง Project Manager, System Analyst, Programmer, Implementer พร้อมสวัสดิการครบครัน ส่ง Resume ทาง siraprapa@igenco.co.th'
+      content: t('careersPage.metaDesc')
     }
   ]
 })
 
 const quickHighlights = [
-  { icon: Briefcase, value: '4 ตำแหน่ง', label: 'PM · SA/SE · Programmer · Implementer', accent: false },
-  { icon: Award, value: '8 สวัสดิการ', label: 'ประกัน กองทุนสำรองฯ ทุนศึกษา โบนัส', accent: true },
-  { icon: Mail, value: 'ออนไลน์ 100%', label: 'ส่ง Resume ทาง E-mail ไม่ต้องเดินทาง', accent: false },
-  { icon: Phone, value: '0-2523-3559', label: 'ฝ่ายบุคคล: คุณศิรประภา เพชรทิม', accent: true }
+  { icon: Briefcase, value: t('careersPage.s1v'), label: 'PM · SA/SE · Programmer · Implementer', accent: false },
+  { icon: Award, value: t('careersPage.s2v'), label: t('careersPage.s2'), accent: true },
+  { icon: Mail, value: t('careersPage.s3v'), label: t('careersPage.s3'), accent: false },
+  { icon: Phone, value: '0-2523-3559', label: t('careersPage.hr'), accent: true }
 ]
 
 interface CareerSection {
@@ -60,10 +62,10 @@ interface CareerSection {
 
 function inferSectionMeta(title: string): Pick<CareerSection, 'category' | 'badge' | 'icon' | 'color'> {
   const t = title.toLowerCase()
-  if (t.includes('สวัสดิการ')) {
+  if (['สวัสดิการ', 'benefit', '福利'].some(k => t.includes(k))) {
     return { category: 'benefit', badge: 'BENEFITS', icon: Award, color: '#0EA5E9' }
   }
-  if (t.includes('ติดต่อ') || t.includes('ร่วมงาน')) {
+  if (['ติดต่อ', 'ร่วมงาน', 'contact', 'join', '联系', '加入'].some(k => t.includes(k))) {
     return { category: 'info', badge: 'HR CONTACT', icon: Mail, color: '#8B5CF6' }
   }
   if (t.includes('manager')) {
@@ -101,7 +103,7 @@ const careerSections = computed<CareerSection[]>(() => {
       if (!current) {
         current = {
           id: 'careers-general',
-          title: 'ข้อมูลการสมัครงาน',
+          title: t('careersPage.general'),
           category: 'info',
           badge: 'CAREERS INFO',
           summary: '',
@@ -170,34 +172,34 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <div class="flex items-center gap-2">
             <NuxtLink to="/" class="hover:text-[#00FF88] flex items-center gap-1 transition-colors">
               <ArrowLeft class="w-3.5 h-3.5" />
-              <span>หน้าแรก</span>
+              <span>{{ $t('nav.home') }}</span>
             </NuxtLink>
             <span>/</span>
-            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
+            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.about') }}</NuxtLink>
             <span>/</span>
-            <span class="text-[#00FF88] font-bold">สมัครงาน</span>
+            <span class="text-[#00FF88] font-bold">{{ $t('nav.careers') }}</span>
           </div>
 
           <div class="hidden sm:flex items-center gap-3 text-[11px]">
-            <NuxtLink to="/about/history" class="hover:text-[#00FF88] transition-colors">ประวัติความเป็นมา</NuxtLink>
+            <NuxtLink to="/about/history" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.history') }}</NuxtLink>
             <span>•</span>
-            <NuxtLink to="/about/policy" class="hover:text-[#00FF88] transition-colors">นโยบายบริษัท</NuxtLink>
+            <NuxtLink to="/about/policy" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.policy') }}</NuxtLink>
             <span>•</span>
-            <NuxtLink to="/about/organization" class="hover:text-[#00FF88] transition-colors">แผนผังการบริหาร</NuxtLink>
+            <NuxtLink to="/about/organization" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.org') }}</NuxtLink>
           </div>
         </div>
 
         <div class="max-w-4xl space-y-4 pt-2">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00FF88]/15 border border-[#00FF88]/30 text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#00FF88]">
             <Briefcase class="w-3.5 h-3.5" />
-            <span>CAREERS AT IGENCO // สมัครงานและร่วมงานกับเรา</span>
+            <span>{{ $t('careersPage.badge') }}</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
-            ตำแหน่งงานและสวัสดิการ<br class="hidden sm:block">
-            บริษัท ไอเจนโก้ จำกัด <span class="text-[#00FF88]">(IGENCO)</span>
+            {{ $t('careersPage.title1') }}<br class="hidden sm:block">
+            {{ $t('careersPage.title2') }} <span class="text-[#00FF88]">(IGENCO)</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
-            คลิกเลือกตำแหน่งงานที่สนใจเพื่อดูหน้าที่ความรับผิดชอบและคุณสมบัติ หรือส่ง Resume ทาง E-mail: siraprapa@igenco.co.th
+            {{ $t('careersPage.intro') }}
           </p>
         </div>
       </div>
@@ -235,10 +237,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <div class="flex flex-wrap items-center gap-1.5">
           <button
             v-for="tab in [
-              { key: 'all', label: 'ทั้งหมด' },
-              { key: 'position', label: 'ตำแหน่งงานที่เปิดรับ' },
-              { key: 'benefit', label: 'สวัสดิการ' },
-              { key: 'info', label: 'ข้อมูลติดต่อสมัครงาน' }
+              { key: 'all', label: $t('category.all') },
+              { key: 'position', label: $t('careersPage.tabPosition') },
+              { key: 'benefit', label: $t('careersPage.tabBenefit') },
+              { key: 'info', label: $t('careersPage.tabInfo') }
             ]"
             :key="tab.key"
             type="button"
@@ -260,14 +262,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="ค้นหาตำแหน่ง, ทักษะ, สวัสดิการ..."
+              :placeholder="$t('careersPage.search')"
               class="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/15 text-xs focus:outline-none focus:border-[#00C864]"
             >
             <button
               v-if="searchQuery"
               type="button"
               class="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100 cursor-pointer"
-              aria-label="ล้างคำค้นหา"
+              :aria-label="$t('careersPage.clear')"
               @click="searchQuery = ''"
             >
               <X class="w-3.5 h-3.5" />
@@ -284,7 +286,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               @click="viewMode = 'grid'"
             >
               <LayoutGrid class="w-3.5 h-3.5" />
-              <span>มุมมองการ์ด</span>
+              <span>{{ $t('careersPage.cardView') }}</span>
             </button>
             <button
               type="button"
@@ -295,7 +297,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               @click="viewMode = 'list'"
             >
               <ListTree class="w-3.5 h-3.5" />
-              <span>มุมมองรายการ</span>
+              <span>{{ $t('careersPage.listView') }}</span>
             </button>
           </div>
         </div>
@@ -306,9 +308,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <!-- Left Column: Position Selector + Spacious Full Details -->
         <div class="lg:col-span-8 space-y-8">
           <div v-if="filteredSections.length === 0" class="p-10 rounded-3xl bg-white dark:bg-[#071c14] border border-slate-200 dark:border-white/10 text-center space-y-2">
-            <p class="text-sm font-bold">ไม่พบตำแหน่งหรือข้อมูลที่ตรงกับ "{{ searchQuery }}"</p>
+            <p class="text-sm font-bold">{{ $t('careersPage.noResult', { q: searchQuery }) }}</p>
             <button type="button" class="text-xs font-bold text-[#00A854] hover:underline cursor-pointer" @click="searchQuery = ''; activeFilter = 'all'">
-              แสดงข้อมูลทั้งหมด
+              {{ $t('careersPage.showAll') }}
             </button>
           </div>
 
@@ -356,16 +358,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <div class="p-6 rounded-3xl bg-gradient-to-br from-emerald-50/90 to-white dark:from-[#062419] dark:to-[#071c14] border border-[#00C864]/30 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-emerald-900/10 dark:border-white/10 pb-3">
               <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
-                APPLY NOW // สมัครงานออนไลน์
+                {{ $t('careersPage.applyNow') }}
               </span>
             </div>
             <div class="space-y-1.5">
               <h3 class="text-base font-extrabold text-[#022C22] dark:text-white">
-                ส่ง Resume ทาง E-mail
+                {{ $t('careersPage.sendResume') }}
               </h3>
               <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                ฝ่ายบุคคล: คุณศิรประภา เพชรทิม<br>
-                โทร: 0-2523-3559 / 063-5254850
+                {{ $t('careersPage.hr') }}<br>
+                {{ $t('careersPage.phone') }}
               </p>
             </div>
             <a
@@ -387,14 +389,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           to="/about/pdpa"
           class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] font-bold text-sm hover:opacity-90 transition-all shadow-md"
         >
-          <span>อ่านการคุ้มครองข้อมูลส่วนบุคคล (PDPA) ต่อไป</span>
+          <span>{{ $t('careersPage.next') }}</span>
           <ArrowUpRight class="w-4 h-4" />
         </NuxtLink>
         <NuxtLink
           to="/about/organization"
           class="px-4 py-2.5 rounded-full border border-slate-300 dark:border-white/15 text-xs font-mono font-semibold hover:border-[#00C864] transition-colors"
         >
-          ย้อนกลับไปแผนผังการบริหาร
+          {{ $t('careersPage.back') }}
         </NuxtLink>
       </div>
     </main>
@@ -436,7 +438,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             <button
               type="button"
               class="p-2 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 cursor-pointer transition-colors shrink-0"
-              aria-label="ปิดหน้าต่าง"
+              :aria-label="$t('careersPage.close')"
               @click="activeModalSection = null"
             >
               <X class="w-4 h-4" />
@@ -451,7 +453,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <!-- Modal Footer -->
           <div class="px-6 py-4 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-slate-50/70 dark:bg-black/20">
             <span class="text-xs text-slate-500 dark:text-slate-400">
-              ติดต่อฝ่ายบุคคล: 0-2523-3559 · siraprapa@igenco.co.th
+              {{ $t('careersPage.hrContact') }}
             </span>
             <div class="flex items-center gap-2">
               <button
@@ -459,14 +461,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 class="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-xs font-bold cursor-pointer hover:bg-black/5 dark:hover:bg-white/10"
                 @click="activeModalSection = null"
               >
-                ปิดหน้าต่าง
+                {{ $t('careersPage.close') }}
               </button>
               <a
                 :href="`mailto:siraprapa@igenco.co.th?subject=${encodeURIComponent('สมัครงาน: ' + activeModalSection.title)}`"
                 class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] font-bold text-xs hover:opacity-90 transition-all shadow-sm"
               >
                 <Mail class="w-3.5 h-3.5" />
-                <span>ส่ง E-mail สมัครตำแหน่งนี้</span>
+                <span>{{ $t('careersPage.applyThis') }}</span>
               </a>
             </div>
           </div>

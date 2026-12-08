@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { $i18n } = useNuxtApp()
 const { t } = useI18n()
 import { ref, computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
@@ -46,9 +47,9 @@ const { showToast } = useTheme()
 
 // ที่อยู่ ลิงก์แผนที่ เบอร์โทร และอีเมล ใช้ข้อมูลเดียวกับหน้าติดต่อเรา (แก้ได้จากแอดมิน แท็บ "หน้าติดต่อเรา")
 const { getContactPage } = useStrapiContent()
-const { data: fetchedContact, refresh: refreshContact } = await useAsyncData('contact-page-content', getContactPage)
-const { data: fetchedLocation, refresh: refreshLocation } = await useAsyncData('location-page-content', () =>
-  $fetch<{ data: unknown }>('/api/location-page')
+const { data: fetchedContact, refresh: refreshContact } = await useAsyncData(`contact-page-content-${$i18n.locale.value}`, getContactPage)
+const { data: fetchedLocation, refresh: refreshLocation } = await useAsyncData(`location-page-content-${$i18n.locale.value}`, () =>
+  $fetch<{ data: unknown }>('/api/location-page', { query: { locale: $i18n.locale.value } })
 )
 const contact = computed(() => fetchedContact.value || mergeContactPage(null))
 const locationContent = computed(() => mergeLocationPage(fetchedLocation.value?.data))

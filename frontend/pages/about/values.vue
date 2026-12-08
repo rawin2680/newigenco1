@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useI18n()
+const { $i18n } = useNuxtApp()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
@@ -13,18 +15,18 @@ import {
 import { mergeValuesPage } from '~/shared/valuesPage'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
-const { data: fetchedValues, refresh: refreshValues } = await useAsyncData('values-page-content', () =>
-  $fetch<{ data: unknown }>('/api/values-page')
+const { data: fetchedValues, refresh: refreshValues } = await useAsyncData(`values-page-content-${$i18n.locale.value}`, () =>
+  $fetch<{ data: unknown }>('/api/values-page', { query: { locale: $i18n.locale.value } })
 )
 const valuesContent = computed(() => mergeValuesPage(fetchedValues.value?.data))
 useLiveRefresh(async () => { await refreshValues() })
 
 useHead({
-  title: 'ค่านิยมและวัฒนธรรมองค์กร (Small & Smart) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: t('valuesPage.metaTitle'),
   meta: [
     {
       name: 'description',
-      content: 'ค่านิยมและวัฒนธรรมองค์กร บริษัท ไอเจนโก้ จำกัด ยึดถือแนวคิด Small & Smart บนหลักการรองรับการเปลี่ยนแปลง และค่านิยมหลัก SMART: Synergy, Morality, Accountability, Responsibility, Transparency'
+      content: t('valuesPage.metaDesc')
     }
   ]
 })
@@ -33,25 +35,25 @@ const quickHighlights = [
   {
     icon: RefreshCw,
     value: 'AGILE',
-    label: 'รองรับการเปลี่ยนแปลงทางเทคโนโลยี',
+    label: t('valuesPage.h1'),
     accent: false
   },
   {
     icon: Home,
     value: 'SMALL',
-    label: 'บ้านหลังที่สอง & ความคล่องตัว',
+    label: t('valuesPage.h2'),
     accent: true
   },
   {
     icon: Zap,
     value: 'SMART',
-    label: 'ค่านิยมหลัก 5 เสาหลักขององค์กร',
+    label: t('valuesPage.h3'),
     accent: false
   },
   {
     icon: Users2,
     value: '100% TEAM',
-    label: 'พลังร่วม คุณธรรม และความโปร่งใส',
+    label: t('valuesPage.h4'),
     accent: true
   }
 ]
@@ -74,34 +76,34 @@ const quickHighlights = [
           <div class="flex items-center gap-2">
             <NuxtLink to="/" class="hover:text-[#00FF88] flex items-center gap-1 transition-colors">
               <ArrowLeft class="w-3.5 h-3.5" />
-              <span>หน้าแรก</span>
+              <span>{{ $t('nav.home') }}</span>
             </NuxtLink>
             <span>/</span>
-            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
+            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.about') }}</NuxtLink>
             <span>/</span>
-            <span class="text-[#00FF88] font-bold">ค่านิยมและวัฒนธรรมองค์กร</span>
+            <span class="text-[#00FF88] font-bold">{{ $t('nav.values') }}</span>
           </div>
 
           <div class="hidden sm:flex items-center gap-3 text-[11px]">
-            <NuxtLink to="/about/history" class="hover:text-[#00FF88] transition-colors">ประวัติความเป็นมา</NuxtLink>
+            <NuxtLink to="/about/history" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.history') }}</NuxtLink>
             <span>•</span>
-            <NuxtLink to="/about/policy" class="hover:text-[#00FF88] transition-colors">นโยบายบริษัท</NuxtLink>
+            <NuxtLink to="/about/policy" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.policy') }}</NuxtLink>
             <span>•</span>
-            <NuxtLink to="/about/organization" class="hover:text-[#00FF88] transition-colors">โครงสร้างองค์กร</NuxtLink>
+            <NuxtLink to="/about/organization" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.orgStructure') }}</NuxtLink>
           </div>
         </div>
 
         <div class="max-w-4xl space-y-4 pt-2">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00FF88]/15 border border-[#00FF88]/30 text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#00FF88]">
             <Sparkles class="w-3.5 h-3.5" />
-            <span>CULTURE &amp; CORE VALUES // ค่านิยมและวัฒนธรรมองค์กร</span>
+            <span>{{ $t('valuesPage.badge') }}</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
-            ค่านิยมและวัฒนธรรมองค์กร<br class="hidden sm:block">
-            แนวคิด Small &amp; <span class="text-[#00FF88]">SMART</span>
+            {{ $t('valuesPage.title1') }}<br class="hidden sm:block">
+            {{ $t('valuesPage.title2') }} <span class="text-[#00FF88]">SMART</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
-            หล่อหลอมด้วยวิถีคิดแบบ "Technical Guys" บนหลักการรองรับการเปลี่ยนแปลง และค่านิยมหลัก SMART เพื่อการเติบโตอย่างมั่นคง
+            {{ $t('valuesPage.intro') }}
           </p>
         </div>
       </div>
@@ -153,14 +155,14 @@ const quickHighlights = [
           to="/about/organization"
           class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] font-bold text-sm hover:opacity-90 transition-all shadow-md"
         >
-          <span>ดูแผนผังและโครงสร้างการบริหารงานต่อไป</span>
+          <span>{{ $t('valuesPage.next') }}</span>
           <ArrowUpRight class="w-4 h-4" />
         </NuxtLink>
         <NuxtLink
           to="/about/policy"
           class="px-4 py-2.5 rounded-full border border-slate-300 dark:border-white/15 text-xs font-mono font-semibold hover:border-[#00C864] transition-colors"
         >
-          ย้อนกลับไปนโยบายบริษัท
+          {{ $t('valuesPage.back') }}
         </NuxtLink>
       </div>
     </main>

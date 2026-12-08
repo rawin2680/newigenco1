@@ -1,14 +1,19 @@
-import { defineEventHandler, readBody } from 'h3'
+import { defineEventHandler, getQuery, readBody } from 'h3'
 import { requireAdminUser } from '../../utils/auth'
 import { getPrisma } from '../../utils/prisma'
 import { logActivity } from '../../utils/activityLog'
+import { mergePageSave, parseLocale } from '../../utils/translations'
 
 export default defineEventHandler(async (event) => {
   const actor = requireAdminUser(event)
   const body = await readBody<{ data?: any }>(event)
-  const payload = body?.data ?? body ?? {}
+  const incoming = body?.data ?? body ?? {}
+  // ?locale=en|zh saves the translated copy; Thai saves keep the translations
+  const locale = parseLocale(getQuery(event).locale)
 
   const prisma = await getPrisma()
+  const current = await prisma.cmsHistoryPage.findUnique({ where: { id: 1 } })
+  const payload = mergePageSave(current?.data, incoming, locale)
   await prisma.cmsHistoryPage.upsert({
     where: { id: 1 },
     create: { id: 1, data: payload },
@@ -20,10 +25,10 @@ export default defineEventHandler(async (event) => {
     action: 'UPDATE',
     entity: 'history-page',
     entityId: '1',
-    summary: 'อัปเดตข้อมูลหน้าประวัติความเป็นมา'
+    summary: 'อัปเดตข้อมูลหน้าประวัติความเป็นมา' + (locale !== 'th' ? ` (ภาษา ${locale.toUpperCase()})` : '')
   })
 
   return {
-    data: payload
+    data: incoming
   }
 })

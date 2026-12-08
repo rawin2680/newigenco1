@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { $i18n } = useNuxtApp()
 const { t } = useI18n()
 import { ref, computed } from 'vue'
 import {
@@ -30,7 +31,7 @@ defineProps<{ hideInquiry?: boolean }>()
 
 const { submitInquiry, getContactPage, getProducts } = useStrapiContent()
 // ที่อยู่และเบอร์โทร ใช้ข้อมูลเดียวกับหน้าติดต่อเรา (แก้ได้จากแอดมิน แท็บ "หน้าติดต่อเรา")
-const { data: fetchedContact, refresh: refreshContact } = await useAsyncData('contact-page-content', getContactPage)
+const { data: fetchedContact, refresh: refreshContact } = await useAsyncData(`contact-page-content-${$i18n.locale.value}`, getContactPage)
 const contact = computed(() => fetchedContact.value || mergeContactPage(null))
 const products = await useStablePublishedData('footer-published-products', getProducts)
 const requestFetch = useRequestFetch()

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { $i18n } = useNuxtApp()
 const { t } = useI18n()
 import { ref, computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
@@ -30,7 +31,7 @@ const { submitInquiry, getContactPage } = useStrapiContent()
 const { showToast } = useTheme()
 
 // เนื้อหาหน้า (แก้ได้จากแอดมิน แท็บ "หน้าติดต่อเรา") ถ้า Strapi ยังไม่มีข้อมูลจะใช้ข้อความเดิม
-const { data: fetchedContent, refresh: refreshContent } = await useAsyncData('contact-page-content', getContactPage)
+const { data: fetchedContent, refresh: refreshContent } = await useAsyncData(`contact-page-content-${$i18n.locale.value}`, getContactPage)
 const content = computed(() => fetchedContent.value || mergeContactPage(null))
 useLiveRefresh(async () => { await refreshContent() })
 const badgeIcons = [ShieldCheck, Award, Sparkles]

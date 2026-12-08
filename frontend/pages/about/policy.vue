@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useI18n()
+const { $i18n } = useNuxtApp()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
@@ -15,18 +17,18 @@ import {
 import { mergePolicyPage } from '~/shared/policyPage'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
-const { data: fetchedPolicy, refresh: refreshPolicy } = await useAsyncData('policy-page-content', () =>
-  $fetch<{ data: unknown }>('/api/policy-page')
+const { data: fetchedPolicy, refresh: refreshPolicy } = await useAsyncData(`policy-page-content-${$i18n.locale.value}`, () =>
+  $fetch<{ data: unknown }>('/api/policy-page', { query: { locale: $i18n.locale.value } })
 )
 const policyContent = computed(() => mergePolicyPage(fetchedPolicy.value?.data))
 useLiveRefresh(async () => { await refreshPolicy() })
 
 useHead({
-  title: 'นโยบายบริษัท วิสัยทัศน์และพันธกิจ - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: t('policyPage.metaTitle'),
   meta: [
     {
       name: 'description',
-      content: 'นโยบายบริษัท วิสัยทัศน์ และพันธกิจ บริษัท ไอเจนโก้ จำกัด มุ่งสู่การเป็นผู้นำด้านการพัฒนาและให้บริการระบบเทคโนโลยีสารสนเทศตามมาตรฐานสากล ภายใต้บรรษัทภิบาล'
+      content: t('policyPage.metaDesc')
     }
   ]
 })
@@ -35,25 +37,25 @@ const quickHighlights = [
   {
     icon: Eye,
     value: 'VISION',
-    label: 'ผู้นำด้านระบบเทคโนโลยีสารสนเทศ',
+    label: t('policyPage.h1'),
     accent: false
   },
   {
     icon: Target,
-    value: '4 พันธกิจ',
-    label: 'ส่งมอบคุณค่าและโซลูชันทันสมัย',
+    value: t('policyPage.h2v'),
+    label: t('policyPage.h2'),
     accent: true
   },
   {
     icon: Award,
     value: 'ISO 29110',
-    label: 'ควบคุมคุณภาพตามมาตรฐานสากล',
+    label: t('policyPage.h3'),
     accent: false
   },
   {
     icon: ShieldCheck,
-    value: 'ธรรมาภิบาล',
-    label: 'ซื่อสัตย์ โปร่งใส ตรวจสอบได้',
+    value: t('policyPage.h4v'),
+    label: t('policyPage.h4'),
     accent: true
   }
 ]
@@ -62,20 +64,20 @@ const policyPillars = [
   {
     icon: HeartHandshake,
     title: 'Close Client Collaboration',
-    th: 'การทำงานอย่างใกล้ชิดกับลูกค้า',
-    desc: 'ใส่ใจในทุกขั้นตอนและแนวทางการพัฒนาระบบ เพื่อให้ตอบสนองเป้าหมายของลูกค้าอย่างแท้จริง'
+    th: t('policyPage.p1'),
+    desc: t('policyPage.p1d')
   },
   {
     icon: Target,
     title: 'Proprietary Innovation',
-    th: 'ผลิตภัณฑ์คุณภาพแบรนด์ IGENCO',
-    desc: 'วิจัยและพัฒนาผลิตภัณฑ์ Web Application ที่ได้มาตรฐานและมีประสิทธิภาพสูง'
+    th: t('policyPage.p2'),
+    desc: t('policyPage.p2d')
   },
   {
     icon: ShieldCheck,
     title: 'Sustainability & Governance',
-    th: 'ความต่อเนื่องและยั่งยืนตามมาตรฐานสากล',
-    desc: 'ควบคุมคุณภาพตามมาตรฐาน ISO/IEC 29110 พร้อมดำเนินงานด้วยความซื่อสัตย์และโปร่งใส'
+    th: t('policyPage.p3'),
+    desc: t('policyPage.p3d')
   }
 ]
 </script>
@@ -97,34 +99,34 @@ const policyPillars = [
           <div class="flex items-center gap-2">
             <NuxtLink to="/" class="hover:text-[#00FF88] flex items-center gap-1 transition-colors">
               <ArrowLeft class="w-3.5 h-3.5" />
-              <span>หน้าแรก</span>
+              <span>{{ $t('nav.home') }}</span>
             </NuxtLink>
             <span>/</span>
-            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
+            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.about') }}</NuxtLink>
             <span>/</span>
-            <span class="text-[#00FF88] font-bold">นโยบายบริษัท</span>
+            <span class="text-[#00FF88] font-bold">{{ $t('nav.policy') }}</span>
           </div>
 
           <div class="hidden sm:flex items-center gap-3 text-[11px]">
-            <NuxtLink to="/about/history" class="hover:text-[#00FF88] transition-colors">ประวัติความเป็นมา</NuxtLink>
+            <NuxtLink to="/about/history" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.history') }}</NuxtLink>
             <span>•</span>
-            <NuxtLink to="/about/values" class="hover:text-[#00FF88] transition-colors">ค่านิยม SMART</NuxtLink>
+            <NuxtLink to="/about/values" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.valuesShort') }}</NuxtLink>
             <span>•</span>
-            <NuxtLink to="/about/organization" class="hover:text-[#00FF88] transition-colors">โครงสร้างองค์กร</NuxtLink>
+            <NuxtLink to="/about/organization" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.orgStructure') }}</NuxtLink>
           </div>
         </div>
 
         <div class="max-w-4xl space-y-4 pt-2">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00FF88]/15 border border-[#00FF88]/30 text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#00FF88]">
             <FileText class="w-3.5 h-3.5" />
-            <span>CORPORATE POLICY // นโยบายและเจตนารมณ์องค์กร</span>
+            <span>{{ $t('policyPage.badge') }}</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
-            นโยบายบริษัท<br class="hidden sm:block">
-            วิสัยทัศน์และพันธกิจ <span class="text-[#00FF88]">(IGENCO)</span>
+            {{ $t('policyPage.title1') }}<br class="hidden sm:block">
+            {{ $t('policyPage.title2') }} <span class="text-[#00FF88]">(IGENCO)</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
-            เจตนารมณ์ วิสัยทัศน์ และพันธกิจในการขับเคลื่อนวิศวกรรมซอฟต์แวร์ไทยสู่ความเป็นเลิศตามมาตรฐานสากล ภายใต้หลักบรรษัทภิบาล
+            {{ $t('policyPage.intro') }}
           </p>
         </div>
       </div>
@@ -176,14 +178,14 @@ const policyPillars = [
           to="/about/values"
           class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] font-bold text-sm hover:opacity-90 transition-all shadow-md"
         >
-          <span>อ่านค่านิยมและวัฒนธรรมองค์กร (SMART) ต่อไป</span>
+          <span>{{ $t('policyPage.next') }}</span>
           <ArrowUpRight class="w-4 h-4" />
         </NuxtLink>
         <NuxtLink
           to="/about/history"
           class="px-4 py-2.5 rounded-full border border-slate-300 dark:border-white/15 text-xs font-mono font-semibold hover:border-[#00C864] transition-colors"
         >
-          ย้อนกลับไปประวัติความเป็นมา
+          {{ $t('policyPage.back') }}
         </NuxtLink>
       </div>
     </main>

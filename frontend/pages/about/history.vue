@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useI18n()
+const { $i18n } = useNuxtApp()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
@@ -19,18 +21,18 @@ import {
 import { mergeHistoryPage } from '~/shared/historyPage'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
-const { data: fetchedHistory, refresh: refreshHistory } = await useAsyncData('history-page-content', () =>
-  $fetch<{ data: unknown }>('/api/history-page')
+const { data: fetchedHistory, refresh: refreshHistory } = await useAsyncData(`history-page-content-${$i18n.locale.value}`, () =>
+  $fetch<{ data: unknown }>('/api/history-page', { query: { locale: $i18n.locale.value } })
 )
 const historyContent = computed(() => mergeHistoryPage(fetchedHistory.value?.data))
 useLiveRefresh(async () => { await refreshHistory() })
 
 useHead({
-  title: 'ประวัติความเป็นมา (Heritage & Journey) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: t('history.metaTitle'),
   meta: [
     {
       name: 'description',
-      content: 'ประวัติการก่อตั้งบริษัท ไอเจนโก้ จำกัด (IGENCO) 15 มีนาคม 2553 บุคลากรผู้เชี่ยวชาญ IT ประสบการณ์กว่า 20 ปี ที่ปรึกษาขึ้นทะเบียนกระทรวงการคลัง มาตรฐาน ISO/IEC 29110 และการส่งเสริมการลงทุนจาก BOI'
+      content: t('history.metaDesc')
     }
   ]
 })
@@ -38,26 +40,26 @@ useHead({
 const quickStats = [
   {
     icon: Calendar,
-    value: '15 มี.ค. 2553',
-    label: 'วันจัดตั้งบริษัท IGENCO',
+    value: t('history.foundedValue'),
+    label: t('history.founded'),
     accent: false
   },
   {
     icon: Users,
-    value: '20+ ปี',
-    label: 'ประสบการณ์ทีมงานในสายงาน IT',
+    value: t('history.expValue'),
+    label: t('history.exp'),
     accent: true
   },
   {
     icon: Briefcase,
-    value: '100+ องค์กร',
-    label: 'ภาครัฐ รัฐวิสาหกิจ และเอกชน',
+    value: t('history.orgsValue'),
+    label: t('history.orgs'),
     accent: false
   },
   {
     icon: Landmark,
     value: 'MOF 4232',
-    label: 'ที่ปรึกษาระดับ 2 กระทรวงการคลัง',
+    label: t('history.mof'),
     accent: true
   }
 ]
@@ -65,26 +67,26 @@ const quickStats = [
 const accreditations = [
   {
     icon: Landmark,
-    title: 'ที่ปรึกษาขึ้นทะเบียนกระทรวงการคลัง',
-    code: 'ประเภทนิติบุคคล 4232 ระดับ 2',
-    sub: 'สาขาเทคโนโลยีสารสนเทศและการสื่อสาร',
-    desc: 'ได้รับการขึ้นทะเบียนที่ปรึกษาจากสำนักบริหารหนี้สาธารณะ กระทรวงการคลัง การันตีคุณสมบัติและมาตรฐานการให้บริการระดับชาติ',
+    title: t('history.acc1'),
+    code: t('history.acc1Code'),
+    sub: t('history.acc1Sub'),
+    desc: t('history.acc1Desc'),
     color: '#00C864'
   },
   {
     icon: Award,
-    title: 'มาตรฐานสากล ISO/IEC 29110:2011',
+    title: t('history.acc2'),
     code: 'Management Systems Certification',
     sub: 'Software Project Management & Software Implementation Process',
-    desc: 'ผ่านการตรวจรับรองมาตรฐานวิศวกรรมซอฟต์แวร์ระดับสากล เพื่อสร้างความมั่นใจสูงสุดในกระบวนการพัฒนาและส่งมอบงาน',
+    desc: t('history.acc2Desc'),
     color: '#0EA5E9'
   },
   {
     icon: ShieldCheck,
-    title: 'การส่งเสริมการลงทุนจาก BOI',
-    code: 'สำนักงานคณะกรรมการส่งเสริมการลงทุน',
-    sub: 'ธุรกิจพัฒนาระบบเทคโนโลยีสารสนเทศด้านซอฟต์แวร์',
-    desc: 'ได้รับการส่งเสริมการลงทุนจาก BOI ยืนยันสถานะความเป็นบริษัทเทคโนโลยีสัญชาติไทยอย่างแท้จริง',
+    title: t('history.acc3'),
+    code: t('history.acc3Code'),
+    sub: t('history.acc3Sub'),
+    desc: t('history.acc3Desc'),
     color: '#8B5CF6'
   }
 ]
@@ -93,26 +95,26 @@ const alliances = [
   {
     badge: 'DEPA',
     name: 'depa',
-    fullName: 'สำนักงานส่งเสริมเศรษฐกิจดิจิทัล',
-    desc: 'ร่วมส่งเสริมศักยภาพและขับเคลื่อนอุตสาหกรรมดิจิทัลของประเทศ'
+    fullName: t('history.depa'),
+    desc: t('history.depaDesc')
   },
   {
     badge: 'SWP',
     name: 'Software Park Thailand',
-    fullName: 'เขตอุตสาหกรรมซอฟต์แวร์แห่งประเทศไทย',
-    desc: 'ร่วมกิจกรรมส่งเสริมศักยภาพและมาตรฐานผู้ประกอบการซอฟต์แวร์ไทย'
+    fullName: t('history.swp'),
+    desc: t('history.swpDesc')
   },
   {
     badge: 'ATSI',
     name: 'ATSI',
-    fullName: 'สมาคมอุตสาหกรรมซอฟแวร์ไทย',
-    desc: 'พันธมิตรความร่วมมือด้านมาตรฐานและเครือข่ายธุรกิจซอฟต์แวร์ไทย'
+    fullName: t('history.atsi'),
+    desc: t('history.atsiDesc')
   },
   {
     badge: 'MOF',
     name: 'MOF Registry',
-    fullName: 'สำนักบริหารหนี้สาธารณะ กระทรวงการคลัง',
-    desc: 'ขึ้นทะเบียนที่ปรึกษาประเภทนิติบุคคล 4232 ระดับ 2'
+    fullName: t('history.mofName'),
+    desc: t('history.mofDesc')
   }
 ]
 
@@ -120,26 +122,26 @@ const servicePillars = [
   {
     icon: Briefcase,
     title: 'IT Consultant',
-    th: 'การให้คำปรึกษาด้านไอที',
-    desc: 'ให้คำปรึกษา วางแผน และวิเคราะห์ระบบสารสนเทศระดับองค์กร'
+    th: t('history.s1'),
+    desc: t('history.s1d')
   },
   {
     icon: Code2,
     title: 'Software Development',
-    th: 'การพัฒนาระบบโปรแกรม',
-    desc: 'วิเคราะห์ ออกแบบ และพัฒนา Web Application คุณภาพสูง'
+    th: t('history.s2'),
+    desc: t('history.s2d')
   },
   {
     icon: Server,
     title: 'IT Infrastructure',
-    th: 'การวางระบบคอมพิวเตอร์และเครือข่าย',
-    desc: 'วางระบบแม่ข่าย เครือข่ายความปลอดภัย และศูนย์ข้อมูลสารสนเทศ'
+    th: t('history.s3'),
+    desc: t('history.s3d')
   },
   {
     icon: Layers,
     title: 'Business Application',
-    th: 'แอพพลิเคชั่นทางธุรกิจ (IGENCO)',
-    desc: 'โซลูชันระบบงานคอมพิวเตอร์สำเร็จรูปที่ปรับแต่งเฉพาะหน่วยงาน'
+    th: t('history.s4'),
+    desc: t('history.s4d')
   }
 ]
 </script>
@@ -161,34 +163,34 @@ const servicePillars = [
           <div class="flex items-center gap-2">
             <NuxtLink to="/" class="hover:text-[#00FF88] flex items-center gap-1 transition-colors">
               <ArrowLeft class="w-3.5 h-3.5" />
-              <span>หน้าแรก</span>
+              <span>{{ $t('nav.home') }}</span>
             </NuxtLink>
             <span>/</span>
-            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
+            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.about') }}</NuxtLink>
             <span>/</span>
-            <span class="text-[#00FF88] font-bold">ประวัติความเป็นมา</span>
+            <span class="text-[#00FF88] font-bold">{{ $t('history.title') }}</span>
           </div>
 
           <div class="hidden sm:flex items-center gap-3 text-[11px]">
-            <NuxtLink to="/about/policy" class="hover:text-[#00FF88] transition-colors">นโยบายบริษัท</NuxtLink>
+            <NuxtLink to="/about/policy" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.policy') }}</NuxtLink>
             <span>•</span>
-            <NuxtLink to="/about/values" class="hover:text-[#00FF88] transition-colors">ค่านิยม SMART</NuxtLink>
+            <NuxtLink to="/about/values" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.valuesShort') }}</NuxtLink>
             <span>•</span>
-            <NuxtLink to="/about/organization" class="hover:text-[#00FF88] transition-colors">โครงสร้างองค์กร</NuxtLink>
+            <NuxtLink to="/about/organization" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.orgStructure') }}</NuxtLink>
           </div>
         </div>
 
         <div class="max-w-4xl space-y-4 pt-2">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00FF88]/15 border border-[#00FF88]/30 text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#00FF88]">
             <Calendar class="w-3.5 h-3.5" />
-            <span>HERITAGE &amp; JOURNEY // ประวัติความเป็นมา</span>
+            <span>{{ $t('history.badge') }}</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
-            ประวัติความเป็นมา<br class="hidden sm:block">
-            บริษัท ไอเจนโก้ จำกัด <span class="text-[#00FF88]">(IGENCO)</span>
+            {{ $t('history.title') }}<br class="hidden sm:block">
+            {{ $t('history.titleCompany') }} <span class="text-[#00FF88]">(IGENCO)</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
-            ผู้ให้บริการที่ปรึกษา ออกแบบและพัฒนาระบบคอมพิวเตอร์ เครือข่ายสารสนเทศ และ Web Application คุณภาพสูง มุ่งมั่นส่งมอบผลงานที่เหนือความประทับใจ
+            {{ $t('history.intro') }}
           </p>
         </div>
       </div>
@@ -242,7 +244,7 @@ const servicePillars = [
           <div class="relative z-10 flex items-center justify-between">
             <div class="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-[0.2em] uppercase text-[#00A854] dark:text-[#00FF88]">
               <Quote class="w-4 h-4" />
-              <span>CORPORATE TRUST &amp; IMPACT // ความไว้วางใจจากลูกค้า</span>
+              <span>{{ $t('history.trustBadge') }}</span>
             </div>
             <div class="text-xs font-mono opacity-50 hidden sm:block">
               IGENCO COMMITMENT
@@ -250,15 +252,15 @@ const servicePillars = [
           </div>
 
           <blockquote class="relative z-10 text-base sm:text-xl lg:text-2xl font-display font-medium text-[#022C22] dark:text-[#F8FAFC] leading-[1.85]">
-            "จากการเอาใจใส่ต่อการพัฒนาระบบและบริการของเรา ปัจจุบันบริษัทฯ ได้รับความไว้วางใจจากลูกค้าทั้งองค์กรขนาดใหญ่ในภาครัฐและเอกชน ให้เป็นผู้พัฒนาและติดตั้งระบบงานสารสนเทศภายในองค์กร โดยระบบสามารถตอบสนองความต้องการและลดระยะเวลาในการปฏิบัติงานของผู้ใช้งาน ตลอดจนบูรณาการข้อมูลขององค์กร สามารถนำไปวางแผนทางการบริหารเพื่อพัฒนาองค์กรและศักยภาพของพนักงานให้มีประสิทธิภาพยิ่งขึ้นไป"
+            {{ $t('history.quote') }}
           </blockquote>
 
           <div class="relative z-10 pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-emerald-900/10 dark:border-white/10 text-xs font-mono opacity-75">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-[#00C864] dark:bg-[#00FF88]" />
-              <span class="font-bold">บริษัท ไอเจนโก้ จำกัด (IGENCO)</span>
+              <span class="font-bold">{{ $t('history.company') }}</span>
             </div>
-            <span>ส่งมอบความสำเร็จและบูรณาการข้อมูลเพื่อการบริหาร</span>
+            <span>{{ $t('history.trustLine') }}</span>
           </div>
         </div>
       </div>
@@ -267,10 +269,10 @@ const servicePillars = [
       <div class="py-14 sm:py-16 space-y-8 border-b border-slate-200/80 dark:border-white/10">
         <div class="space-y-2">
           <div class="text-xs font-mono font-bold tracking-[0.2em] uppercase text-[#00A854] dark:text-[#00FF88]">
-            ACCREDITATIONS &amp; RECOGNITIONS // การรับรองและการขึ้นทะเบียนภาครัฐ
+            {{ $t('history.accTitle') }}
           </div>
           <h2 class="text-2xl sm:text-3xl lg:text-4xl font-display font-extrabold text-[#022C22] dark:text-white">
-            มาตรฐานวิศวกรรมและการรับรองระดับชาติ
+            {{ $t('history.accHeading') }}
           </h2>
         </div>
 
@@ -303,10 +305,10 @@ const servicePillars = [
       <div class="py-14 sm:py-16 space-y-8 border-b border-slate-200/80 dark:border-white/10">
         <div class="space-y-2">
           <div class="text-xs font-mono font-bold tracking-[0.2em] uppercase text-[#00A854] dark:text-[#00FF88]">
-            NATIONAL ALLIANCES // พันธมิตรและองค์กรสนับสนุน
+            {{ $t('history.allyTitle') }}
           </div>
           <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-[#022C22] dark:text-white">
-            ร่วมมือกับหน่วยงานหลักที่สนับสนุนการพัฒนาซอฟต์แวร์ไทย
+            {{ $t('history.allyHeading') }}
           </h2>
         </div>
 
@@ -334,14 +336,14 @@ const servicePillars = [
           to="/about/policy"
           class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] font-bold text-sm hover:opacity-90 transition-all shadow-md"
         >
-          <span>อ่านนโยบายและวิสัยทัศน์องค์กรต่อไป</span>
+          <span>{{ $t('history.nextPolicy') }}</span>
           <ArrowUpRight class="w-4 h-4" />
         </NuxtLink>
         <NuxtLink
           to="/#about"
           class="px-4 py-2.5 rounded-full border border-slate-300 dark:border-white/15 text-xs font-mono font-semibold hover:border-[#00C864] transition-colors"
         >
-          กลับสู่ภาพรวมเกี่ยวกับเรา
+          {{ $t('history.backAbout') }}
         </NuxtLink>
       </div>
     </main>

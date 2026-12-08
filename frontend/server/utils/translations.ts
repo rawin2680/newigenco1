@@ -59,3 +59,41 @@ export const localizeMapped = <T extends Record<string, any>>(entity: Translatab
   }
   return out as T
 }
+
+// ---------------------------------------------------------------------------
+// Single pages (history, policy, values, careers, PDPA, location, contact)
+// Their JSON `data` keeps Thai at the top level and the other languages in
+// `data.locales.en` / `data.locales.zh` (same shape as the Thai data).
+// ---------------------------------------------------------------------------
+
+const asObject = (value: unknown): Record<string, any> | null =>
+  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, any>) : null
+
+/** Thai data without the `locales` key. */
+export const pageBaseData = (data: unknown): Record<string, any> | null => {
+  const obj = asObject(data)
+  if (!obj) return null
+  const { locales: _locales, ...base } = obj
+  return base
+}
+
+/** Data for the public site: the translated copy when there is one, otherwise Thai. */
+export const pageDataForLocale = (data: unknown, locale: ContentLocale): Record<string, any> | null => {
+  if (locale !== 'th') {
+    const translated = asObject(asObject(data)?.locales?.[locale])
+    if (translated) return translated
+  }
+  return pageBaseData(data)
+}
+
+/** Save `payload` for one language and keep the other languages as they are. */
+export const mergePageSave = (current: unknown, payload: unknown, locale: ContentLocale): Record<string, any> => {
+  const cur = asObject(current) || {}
+  const locales = { ...(asObject(cur.locales) || {}) }
+  const incoming = pageBaseData(payload) || {}
+  if (locale === 'th') {
+    return Object.keys(locales).length ? { ...incoming, locales } : incoming
+  }
+  locales[locale] = incoming
+  return { ...(pageBaseData(cur) || {}), locales }
+}

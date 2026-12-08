@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useI18n()
+const { $i18n } = useNuxtApp()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
@@ -15,18 +17,18 @@ import {
 import { mergePdpaPage } from '~/shared/pdpaPage'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
-const { data: fetchedPdpa, refresh: refreshPdpa } = await useAsyncData('pdpa-page-content', () =>
-  $fetch<{ data: unknown }>('/api/pdpa-page')
+const { data: fetchedPdpa, refresh: refreshPdpa } = await useAsyncData(`pdpa-page-content-${$i18n.locale.value}`, () =>
+  $fetch<{ data: unknown }>('/api/pdpa-page', { query: { locale: $i18n.locale.value } })
 )
 const pdpaContent = computed(() => mergePdpaPage(fetchedPdpa.value?.data))
 useLiveRefresh(async () => { await refreshPdpa() })
 
 useHead({
-  title: 'การคุ้มครองข้อมูลส่วนบุคคล (PDPA) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: t('pdpaPage.metaTitle'),
   meta: [
     {
       name: 'description',
-      content: 'นโยบายการคุ้มครองข้อมูลส่วนบุคคล (PDPA) พ.ศ. 2562 บริษัท ไอเจนโก้ จำกัด (IGENCO) เอกสารประกาศความเป็นส่วนตัว และสิทธิของเจ้าของข้อมูล'
+      content: t('pdpaPage.metaDesc')
     }
   ]
 })
@@ -35,34 +37,34 @@ const quickHighlights = [
   {
     icon: ShieldCheck,
     value: 'PDPA 2562',
-    label: 'คุ้มครองข้อมูลตามกฎหมายไทย',
+    label: t('pdpaPage.h1'),
     accent: false
   },
   {
     icon: Lock,
     value: 'SECURE',
-    label: 'มาตรฐานความปลอดภัยข้อมูลองค์กร',
+    label: t('pdpaPage.h2'),
     accent: true
   },
   {
     icon: FileText,
-    value: '4 เอกสาร',
-    label: 'ประกาศและแบบคำร้องขอใช้สิทธิ',
+    value: t('pdpaPage.h3v'),
+    label: t('pdpaPage.h3'),
     accent: false
   },
   {
     icon: Scale,
-    value: 'โปร่งใส',
-    label: 'เคารพสิทธิเจ้าของข้อมูลทุกขั้นตอน',
+    value: t('pdpaPage.h4v'),
+    label: t('pdpaPage.h4'),
     accent: true
   }
 ]
 
 const pdpaDocuments = [
-  { title: 'นโยบายการคุ้มครองข้อมูลส่วนบุคคล', en: 'Privacy Policy', icon: ShieldCheck, href: 'https://igenco.co.th/attactment/pdpa/02-privacyPolicy.pdf' },
-  { title: 'แบบคำร้องขอใช้สิทธิของเจ้าของข้อมูล', en: 'Data Subject Request', icon: ClipboardList, href: 'https://igenco.co.th/attactment/pdpa/09-privacyPolicy.pdf' },
-  { title: 'คำประกาศความเป็นส่วนตัวกล้องวงจรปิด', en: 'CCTV Privacy Notice', icon: Camera, href: 'https://igenco.co.th/attactment/pdpa/12-privacyPolicy.pdf' },
-  { title: 'ประกาศความเป็นส่วนตัวผู้สมัครงาน', en: 'Applicant Privacy Notice', icon: Users, href: 'https://igenco.co.th/attactment/pdpa/15-privacyPolicy.pdf' }
+  { title: t('pdpaPage.d1'), en: 'Privacy Policy', icon: ShieldCheck, href: 'https://igenco.co.th/attactment/pdpa/02-privacyPolicy.pdf' },
+  { title: t('pdpaPage.d2'), en: 'Data Subject Request', icon: ClipboardList, href: 'https://igenco.co.th/attactment/pdpa/09-privacyPolicy.pdf' },
+  { title: t('pdpaPage.d3'), en: 'CCTV Privacy Notice', icon: Camera, href: 'https://igenco.co.th/attactment/pdpa/12-privacyPolicy.pdf' },
+  { title: t('pdpaPage.d4'), en: 'Applicant Privacy Notice', icon: Users, href: 'https://igenco.co.th/attactment/pdpa/15-privacyPolicy.pdf' }
 ]
 </script>
 
@@ -83,34 +85,34 @@ const pdpaDocuments = [
           <div class="flex items-center gap-2">
             <NuxtLink to="/" class="hover:text-[#00FF88] flex items-center gap-1 transition-colors">
               <ArrowLeft class="w-3.5 h-3.5" />
-              <span>หน้าแรก</span>
+              <span>{{ $t('nav.home') }}</span>
             </NuxtLink>
             <span>/</span>
-            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
+            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.about') }}</NuxtLink>
             <span>/</span>
-            <span class="text-[#00FF88] font-bold">การคุ้มครองข้อมูลส่วนบุคคล</span>
+            <span class="text-[#00FF88] font-bold">{{ $t('nav.pdpa') }}</span>
           </div>
 
           <div class="hidden sm:flex items-center gap-3 text-[11px]">
-            <NuxtLink to="/about/history" class="hover:text-[#00FF88] transition-colors">ประวัติความเป็นมา</NuxtLink>
+            <NuxtLink to="/about/history" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.history') }}</NuxtLink>
             <span>•</span>
-            <NuxtLink to="/about/policy" class="hover:text-[#00FF88] transition-colors">นโยบายบริษัท</NuxtLink>
+            <NuxtLink to="/about/policy" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.policy') }}</NuxtLink>
             <span>•</span>
-            <NuxtLink to="/cookie-policy" class="hover:text-[#00FF88] transition-colors">นโยบายคุกกี้</NuxtLink>
+            <NuxtLink to="/cookie-policy" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.cookie') }}</NuxtLink>
           </div>
         </div>
 
         <div class="max-w-4xl space-y-4 pt-2">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00FF88]/15 border border-[#00FF88]/30 text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#00FF88]">
             <ShieldCheck class="w-3.5 h-3.5" />
-            <span>PDPA &amp; PRIVACY // การคุ้มครองข้อมูลส่วนบุคคล</span>
+            <span>{{ $t('pdpaPage.badge') }}</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
-            การคุ้มครองข้อมูลส่วนบุคคล<br class="hidden sm:block">
-            และนโยบายความเป็นส่วนตัว <span class="text-[#00FF88]">(PDPA)</span>
+            {{ $t('pdpaPage.title1') }}<br class="hidden sm:block">
+            {{ $t('pdpaPage.title2') }} <span class="text-[#00FF88]">(PDPA)</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
-            บริษัท ไอเจนโก้ จำกัด ให้ความสำคัญอย่างยิ่งต่อการคุ้มครองข้อมูลส่วนบุคคลของท่านตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562
+            {{ $t('pdpaPage.intro') }}
           </p>
         </div>
       </div>
@@ -167,7 +169,7 @@ const pdpaDocuments = [
                   </h2>
                   <ArrowUpRight class="w-3.5 h-3.5 shrink-0 opacity-45 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <div class="text-[11px] font-mono opacity-55">{{ doc.en }} · PDF</div>
+                <div class="text-[11px] font-mono opacity-55">{{ $i18n.locale === 'th' ? `${doc.en} · ` : '' }}PDF</div>
               </div>
             </a>
           </div>
@@ -190,14 +192,14 @@ const pdpaDocuments = [
           to="/cookie-policy"
           class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] font-bold text-sm hover:opacity-90 transition-all shadow-md"
         >
-          <span>อ่านนโยบายการใช้คุกกี้ (Cookie Policy)</span>
+          <span>{{ $t('pdpaPage.next') }}</span>
           <ArrowUpRight class="w-4 h-4" />
         </NuxtLink>
         <NuxtLink
           to="/about/careers"
           class="px-4 py-2.5 rounded-full border border-slate-300 dark:border-white/15 text-xs font-mono font-semibold hover:border-[#00C864] transition-colors"
         >
-          ย้อนกลับไปสมัครงาน
+          {{ $t('pdpaPage.back') }}
         </NuxtLink>
       </div>
     </main>

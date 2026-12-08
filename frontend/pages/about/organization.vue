@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 import { ref, computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
@@ -29,11 +30,11 @@ import {
 } from 'lucide-vue-next'
 
 useHead({
-  title: 'แผนผังการบริหาร (Interactive Org Chart) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: t('orgPage.metaTitle'),
   meta: [
     {
       name: 'description',
-      content: 'แผนผังและโครงสร้างการบริหารงานแบบอินเทอร์แอคทีฟ บริษัท ไอเจนโก้ จำกัด (IGENCO) โครงสร้างคล่องตัวและได้มาตรฐานสากล ISO/IEC 29110'
+      content: t('orgPage.metaDesc')
     }
   ]
 })
@@ -75,210 +76,210 @@ interface DivisionNode {
 
 const ceoNode: OrgNodeDetail = {
   id: 'ceo',
-  title: 'กรรมการผู้จัดการบริษัท',
+  title: t('orgPage.ceo'),
   en: 'Managing Director (CEO)',
   badge: 'EXECUTIVE LEADERSHIP',
   icon: Building2,
   image: '/images/about/ceo-avatar.jpg',
-  desc: 'กำหนดทิศทางยุทธศาสตร์ นโยบายคุณภาพ การลงทุน และการกำกับดูแลการดำเนินงานให้เป็นไปตามหลักธรรมาภิบาลและมาตรฐานสากล',
+  desc: t('orgPage.ceoDesc'),
   responsibilities: [
-    'กำหนดยุทธศาสตร์และเป้าหมายการดำเนินธุรกิจระยะยาว',
-    'ควบคุมนโยบายคุณภาพตามมาตรฐานสากล ISO/IEC 29110',
-    'ประสานงานพันธมิตรภาครัฐและเอกชนระดับประเทศ (BOI, depa, Software Park)',
-    'กำกับดูแลการบริหารจัดการองค์กรภายใต้หลักธรรมาภิบาล'
+    t('orgPage.ceoR1'),
+    t('orgPage.ceoR2'),
+    t('orgPage.ceoR3'),
+    t('orgPage.ceoR4')
   ]
 }
 
 const divisions: DivisionNode[] = [
   {
     id: 'admin',
-    title: 'รองกรรมการสายบริหาร',
-    shortTitle: 'สายบริหาร',
+    title: t('orgPage.adm'),
+    shortTitle: t('orgPage.admShort'),
     en: 'Deputy Managing Director - Administration',
     color: '#00C864',
     icon: Briefcase,
     image: '/images/about/deputy-md-admin-avatar.jpg',
-    desc: 'กำกับดูแลงานสนับสนุนองค์กร ทรัพยากรบุคคล การเงิน บัญชี และการจัดซื้อพัสดุ',
+    desc: t('orgPage.admDesc'),
     responsibilities: [
-      'บริหารจัดการทรัพยากรบุคคลและวัฒนธรรมองค์กร Small & Smart',
-      'กำกับดูแลการเงิน บัญชี และงบประมาณโครงการให้โปร่งใส',
-      'บริหารการจัดซื้อจัดจ้าง พัสดุ และระบบสนับสนุนสำนักงาน'
+      t('orgPage.admR1'),
+      t('orgPage.admR2'),
+      t('orgPage.admR3')
     ],
     departments: [
       {
         id: 'hr',
-        name: 'ฝ่ายบุคคล',
+        name: t('orgPage.hr'),
         en: 'Human Resources (HR)',
         icon: Users,
         image: '/images/about/hr-avatar.jpg',
-        desc: 'สรรหา พัฒนา และดูแลสวัสดิการของบุคลากรในองค์กร',
+        desc: t('orgPage.hrDesc'),
         responsibilities: [
-          'วางแผนอัตรากำลังและสรรหาบุคลากรด้านเทคโนโลยี',
-          'จัดโปรแกรมฝึกอบรมและพัฒนาทักษะวิชาชีพ',
-          'ดูแลสิทธิประโยชน์ สวัสดิการ และสิ่งแวดล้อมการทำงานแบบ Small & Smart'
+          t('orgPage.hrR1'),
+          t('orgPage.hrR2'),
+          t('orgPage.hrR3')
         ]
       },
       {
         id: 'gm',
-        name: 'ฝ่ายผู้จัดการทั่วไป',
+        name: t('orgPage.gm'),
         en: 'General Management',
         icon: UserCheck,
         image: '/images/about/general-management-avatar.jpg',
-        desc: 'กำกับดูแลการปฏิบัติการทั่วไปและสนับสนุนงานบริหาร',
+        desc: t('orgPage.gmDesc'),
         responsibilities: [
-          'ประสานงานระหว่างสายงานและติดตามผลการดำเนินงาน',
-          'ดูแลงานธุรการ งานสารบรรณ และระเบียบปฏิบัติองค์กร',
-          'สนับสนุนทรัพยากรสำหรับการดำเนินโครงการต่าง ๆ'
+          t('orgPage.gmR1'),
+          t('orgPage.gmR2'),
+          t('orgPage.gmR3')
         ]
       },
       {
         id: 'procurement',
-        name: 'ฝ่ายจัดซื้อ - คลัง',
+        name: t('orgPage.pur'),
         en: 'Procurement & Inventory',
         icon: ShoppingCart,
         image: '/images/about/procurement-inventory-avatar.jpg',
-        desc: 'บริหารจัดการการจัดซื้อ อุปกรณ์ และคลังพัสดุระบบ',
+        desc: t('orgPage.purDesc'),
         responsibilities: [
-          'จัดหาอุปกรณ์ฮาร์ดแวร์และลิขสิทธิ์ซอฟต์แวร์มาตรฐาน',
-          'ควบคุมระบบสต็อกและคลังพัสดุโครงการ',
-          'ประเมินและคัดเลือกคู่ค้าพันธมิตรที่มีคุณภาพ'
+          t('orgPage.purR1'),
+          t('orgPage.purR2'),
+          t('orgPage.purR3')
         ]
       },
       {
         id: 'accounting',
-        name: 'ฝ่ายบัญชี - การเงิน',
+        name: t('orgPage.acc'),
         en: 'Accounting & Finance',
         icon: Calculator,
         image: '/images/about/accounting-finance-avatar.jpg',
-        desc: 'บริหารบัญชี การเงิน งบประมาณ และการตรวจสอบตามมาตรฐาน',
+        desc: t('orgPage.accDesc'),
         responsibilities: [
-          'จัดทำบัญชีการเงินและรายงานภาษีตามมาตรฐาน',
-          'บริหารจัดการกระแสเงินสดและงบประมาณโครงการ',
-          'ประสานงานการตรวจสอบบัญชีกับหน่วยงานกำกับดูแล'
+          t('orgPage.accR1'),
+          t('orgPage.accR2'),
+          t('orgPage.accR3')
         ]
       }
     ]
   },
   {
     id: 'sales',
-    title: 'รองกรรมการสายการขายและการตลาด',
-    shortTitle: 'สายการขายและการตลาด',
+    title: t('orgPage.sm'),
+    shortTitle: t('orgPage.smShort'),
     en: 'Deputy Managing Director - Sales & Marketing',
     color: '#0EA5E9',
     icon: TrendingUp,
     image: '/images/about/deputy-md-sales-marketing-avatar.jpg',
-    desc: 'ขับเคลื่อนกลยุทธ์การตลาด การขยายฐานลูกค้าภาครัฐและเอกชน และสร้างความสัมพันธ์ระยะยาว',
+    desc: t('orgPage.smDesc'),
     responsibilities: [
-      'กำหนดกลยุทธ์การตลาดและการขยายฐานลูกค้าภาครัฐ-เอกชน',
-      'กำกับดูแลการนำเสนอโซลูชันและประสานงานโครงการ',
-      'ดูแลบริการหลังการขายและสร้างความพึงพอใจระยะยาว'
+      t('orgPage.smR1'),
+      t('orgPage.smR2'),
+      t('orgPage.smR3')
     ],
     departments: [
       {
         id: 'marketing',
-        name: 'ฝ่ายการตลาด',
+        name: t('orgPage.mkt'),
         en: 'Marketing Division',
         icon: Megaphone,
         image: '/images/about/marketing-avatar.jpg',
-        desc: 'วางแผนกลยุทธ์การตลาด สื่อสารแบรนด์ และวิเคราะห์ตลาด',
+        desc: t('orgPage.mktDesc'),
         responsibilities: [
-          'สื่อสารภาพลักษณ์แบรนด์โซลูชัน IGENCO',
-          'วิเคราะห์แนวโน้มตลาดเทคโนโลยีและความต้องการของลูกค้า',
-          'จัดทำสื่อประชาสัมพันธ์และจัดแสดงนิทรรศการเทคโนโลยี'
+          t('orgPage.mktR1'),
+          t('orgPage.mktR2'),
+          t('orgPage.mktR3')
         ]
       },
       {
         id: 'sales-dept',
-        name: 'ฝ่ายการขาย',
+        name: t('orgPage.sales'),
         en: 'Sales Division',
         icon: TrendingUp,
         image: '/images/about/sales-avatar.jpg',
-        desc: 'ประสานงานลูกค้าภาครัฐ-เอกชน และนำเสนอโซลูชันซอฟต์แวร์',
+        desc: t('orgPage.salesDesc'),
         responsibilities: [
-          'ดูแลความต้องการและให้คำปรึกษาแก่ลูกค้าภาครัฐและเอกชน',
-          'จัดทำข้อเสนอโครงการและประสานงานการสาธิตระบบ',
-          'ติดตามการส่งมอบผลงานและการตรวจรับงานอย่างราบรื่น'
+          t('orgPage.salesR1'),
+          t('orgPage.salesR2'),
+          t('orgPage.salesR3')
         ]
       },
       {
         id: 'promotion',
-        name: 'ฝ่ายส่งเสริมการขาย',
+        name: t('orgPage.promo'),
         en: 'Sales Promotion',
         icon: Award,
         image: '/images/about/sales-promotion-avatar.jpg',
-        desc: 'จัดแคมเปญ ส่งเสริมการขาย และสร้างความสัมพันธ์ลูกค้าระยะยาว',
+        desc: t('orgPage.promoDesc'),
         responsibilities: [
-          'วางแผนแพ็กเกจโซลูชันและสิทธิประโยชน์สำหรับลูกค้าองค์กร',
-          'สำรวจความพึงพอใจและดูแลบริการหลังการขาย',
-          'สร้างเครือข่ายพันธมิตรทางธุรกิจร่วมกับคู่ค้า'
+          t('orgPage.promoR1'),
+          t('orgPage.promoR2'),
+          t('orgPage.promoR3')
         ]
       }
     ]
   },
   {
     id: 'tech',
-    title: 'รองกรรมการสายสารสนเทศ',
-    shortTitle: 'สายสารสนเทศ',
+    title: t('orgPage.it'),
+    shortTitle: t('orgPage.itShort'),
     en: 'Deputy Managing Director - Information Technology',
     color: '#8B5CF6',
     icon: Cpu,
-    desc: 'ผู้นำด้านวิศวกรรมซอฟต์แวร์ การวิจัยและพัฒนาระบบ Web Application และโครงสร้างพื้นฐานไอที',
+    desc: t('orgPage.itDesc'),
     responsibilities: [
-      'กำกับดูแลวิศวกรรมซอฟต์แวร์และนวัตกรรมดิจิทัลขององค์กร',
-      'ควบคุมมาตรฐาน ISO/IEC 29110 ในทุกกระบวนการพัฒนาซอฟต์แวร์',
-      'วางโครงสร้างพื้นฐานระบบเครือข่ายและความปลอดภัยไซเบอร์'
+      t('orgPage.itR1'),
+      t('orgPage.itR2'),
+      t('orgPage.itR3')
     ],
     departments: [
       {
         id: 'biz-app',
         name: 'Business Application',
-        en: 'ระบบงานธุรกิจระดับองค์กร',
+        en: t('orgPage.bizEn'),
         icon: Laptop,
         image: '/images/about/business-application-avatar.jpg',
-        desc: 'วิจัยและพัฒนา Web Application สำเร็จรูปแบรนด์ IGENCO',
+        desc: t('orgPage.bizDesc'),
         responsibilities: [
-          'ออกแบบและพัฒนาซอฟต์แวร์ e-Office และ ERP เฉพาะองค์กร',
-          'พัฒนาระบบ i-SMARTSOFT, I-SERFF และ EFMS',
-          'ควบคุมกระบวนการวิศวกรรมซอฟต์แวร์ตามมาตรฐาน ISO/IEC 29110'
+          t('orgPage.bizR1'),
+          t('orgPage.bizR2'),
+          t('orgPage.bizR3')
         ]
       },
       {
         id: 'inno-app',
         name: 'Innovation Application',
-        en: 'นวัตกรรมซอฟต์แวร์ประยุกต์',
+        en: t('orgPage.innEn'),
         icon: Layers,
         image: '/images/about/innovation-application-avatar.jpg',
-        desc: 'สร้างสรรค์นวัตกรรมระบบงานใหม่ ๆ เพื่อตอบโจทย์ยุคดิจิทัล',
+        desc: t('orgPage.innDesc'),
         responsibilities: [
-          'วิจัยเทคโนโลยี AI, Automation และ Cloud Application',
-          'พัฒนาต้นแบบโซลูชันนวัตกรรมใหม่ (Proof of Concept)',
-          'ทดสอบและปรับปรุงประสิทธิภาพระบบเพื่อรองรับการขยายตัว'
+          t('orgPage.innR1'),
+          t('orgPage.innR2'),
+          t('orgPage.innR3')
         ]
       },
       {
         id: 'net-mkt',
         name: 'Internet Marketing',
-        en: 'การตลาดดิจิทัลและออนไลน์',
+        en: t('orgPage.digEn'),
         icon: Network,
         image: '/images/about/internet-marketing-avatar.jpg',
-        desc: 'บริหารช่องทางออนไลน์ การเชื่อมต่อ และบริการดิจิทัล',
+        desc: t('orgPage.digDesc'),
         responsibilities: [
-          'บริหารจัดการแพลตฟอร์มออนไลน์และเว็บไซต์ขององค์กร',
-          'ดูแลระบบการเชื่อมต่อข้อมูลและบริการดิจิทัลสาธารณะ',
-          'วิเคราะห์ข้อมูลการเข้าชมและประสบการณ์ผู้ใช้งาน (UX/UI)'
+          t('orgPage.digR1'),
+          t('orgPage.digR2'),
+          t('orgPage.digR3')
         ]
       },
       {
         id: 'hardware-sec',
         name: 'Hardware & Surveillance',
-        en: 'ฮาร์ดแวร์และความปลอดภัย',
+        en: t('orgPage.hwEn'),
         icon: Server,
         image: '/images/about/hardware-surveillance-avatar.jpg',
-        desc: 'ดูแลระบบโครงสร้างพื้นฐาน แม่ข่าย และอุปกรณ์ความปลอดภัย',
+        desc: t('orgPage.hwDesc'),
         responsibilities: [
-          'วางระบบคอมพิวเตอร์แม่ข่าย (Server) และระบบเครือข่ายความปลอดภัยสูง',
-          'ดูแลระบบกล้องวงจรปิด ระบบความปลอดภัยทางกายภาพ และ Cloud Data Center',
-          'เฝ้าระวังความเสี่ยงทางไซเบอร์และการสำรองข้อมูลตามมาตรฐาน'
+          t('orgPage.hwR1'),
+          t('orgPage.hwR2'),
+          t('orgPage.hwR3')
         ]
       }
     ]
@@ -286,10 +287,10 @@ const divisions: DivisionNode[] = [
 ]
 
 const quickHighlights = [
-  { icon: Building2, value: '1 CEO', label: 'ผู้บริหารสูงสุดและกำหนดยุทธศาสตร์', accent: false },
-  { icon: Network, value: '3 สายงาน', label: 'บริหาร · การขายและการตลาด · สารสนเทศ', accent: true },
-  { icon: Users, value: '11 ฝ่าย', label: 'ทีมผู้เชี่ยวชาญเฉพาะด้านครบวงจร', accent: false },
-  { icon: ShieldCheck, value: 'ISO 29110', label: 'มาตรฐานวิศวกรรมซอฟต์แวร์สากล', accent: true }
+  { icon: Building2, value: '1 CEO', label: t('orgPage.q1'), accent: false },
+  { icon: Network, value: t('orgPage.q2v'), label: t('orgPage.q2'), accent: true },
+  { icon: Users, value: t('orgPage.q3v'), label: t('orgPage.q3'), accent: false },
+  { icon: ShieldCheck, value: 'ISO 29110', label: t('orgPage.q4'), accent: true }
 ]
 
 const searchQuery = ref('')
@@ -335,7 +336,7 @@ function selectDivision(div: DivisionNode) {
     id: div.id,
     title: div.title,
     en: div.en,
-    badge: `${div.departments.length} แผนกภายใต้สายงาน`,
+    badge: t('orgPage.deptUnder', { n: div.departments.length }),
     icon: div.icon,
     image: div.image,
     desc: div.desc,
@@ -386,34 +387,34 @@ function setAllExpanded(open: boolean) {
           <div class="flex items-center gap-2">
             <NuxtLink to="/" class="hover:text-[#00FF88] flex items-center gap-1 transition-colors">
               <ArrowLeft class="w-3.5 h-3.5" />
-              <span>หน้าแรก</span>
+              <span>{{ $t('nav.home') }}</span>
             </NuxtLink>
             <span>/</span>
-            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
+            <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.about') }}</NuxtLink>
             <span>/</span>
-            <span class="text-[#00FF88] font-bold">แผนผังการบริหาร</span>
+            <span class="text-[#00FF88] font-bold">{{ $t('nav.org') }}</span>
           </div>
 
           <div class="hidden sm:flex items-center gap-3 text-[11px]">
-            <NuxtLink to="/about/history" class="hover:text-[#00FF88] transition-colors">ประวัติความเป็นมา</NuxtLink>
+            <NuxtLink to="/about/history" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.history') }}</NuxtLink>
             <span>•</span>
-            <NuxtLink to="/about/policy" class="hover:text-[#00FF88] transition-colors">นโยบายบริษัท</NuxtLink>
+            <NuxtLink to="/about/policy" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.policy') }}</NuxtLink>
             <span>•</span>
-            <NuxtLink to="/about/values" class="hover:text-[#00FF88] transition-colors">ค่านิยม SMART</NuxtLink>
+            <NuxtLink to="/about/values" class="hover:text-[#00FF88] transition-colors">{{ $t('nav.valuesShort') }}</NuxtLink>
           </div>
         </div>
 
         <div class="max-w-4xl space-y-4 pt-2">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00FF88]/15 border border-[#00FF88]/30 text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#00FF88]">
             <Network class="w-3.5 h-3.5" />
-            <span>ORGANIZATION CHART // แผนผังการบริหาร</span>
+            <span>{{ $t('orgPage.badge') }}</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
-            โครงสร้างการบริหารงาน<br class="hidden sm:block">
-            แบบอินเทอร์แอคทีฟ <span class="text-[#00FF88]">(IGENCO)</span>
+            {{ $t('orgPage.title1') }}<br class="hidden sm:block">
+            {{ $t('orgPage.title2') }} <span class="text-[#00FF88]">(IGENCO)</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
-            คลิกเลือกตำแหน่งหรือฝ่ายงานที่ต้องการเพื่อดูบทบาทหน้าที่และความรับผิดชอบของแต่ละสายงานภายใต้มาตรฐาน ISO/IEC 29110
+            {{ $t('orgPage.intro') }}
           </p>
         </div>
       </div>
@@ -460,7 +461,7 @@ function setAllExpanded(open: boolean) {
             ]"
             @click="activeDivision = 'all'"
           >
-            ทั้งหมด (3 สายงาน)
+            {{ $t('orgPage.allDiv') }}
           </button>
           <button
             v-for="div in divisions"
@@ -485,14 +486,14 @@ function setAllExpanded(open: boolean) {
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="ค้นหาฝ่าย, ตำแหน่ง, หน้าที่..."
+              :placeholder="$t('orgPage.search')"
               class="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/15 text-xs focus:outline-none focus:border-[#00C864]"
             >
             <button
               v-if="searchQuery"
               type="button"
               class="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100 cursor-pointer"
-              aria-label="ล้างคำค้นหา"
+              :aria-label="$t('orgPage.clear')"
               @click="searchQuery = ''"
             >
               <X class="w-3.5 h-3.5" />
@@ -509,7 +510,7 @@ function setAllExpanded(open: boolean) {
               @click="viewMode = 'tree'"
             >
               <GitFork class="w-3.5 h-3.5" />
-              <span>ผังโครงสร้าง</span>
+              <span>{{ $t('orgPage.chart') }}</span>
             </button>
             <button
               type="button"
@@ -520,7 +521,7 @@ function setAllExpanded(open: boolean) {
               @click="viewMode = 'grid'"
             >
               <LayoutGrid class="w-3.5 h-3.5" />
-              <span>มุมมองการ์ด</span>
+              <span>{{ $t('orgPage.cardView') }}</span>
             </button>
           </div>
 
@@ -530,14 +531,14 @@ function setAllExpanded(open: boolean) {
               class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-[11px] font-bold hover:border-[#00C864] cursor-pointer"
               @click="setAllExpanded(true)"
             >
-              กางทั้งหมด
+              {{ $t('orgPage.expand') }}
             </button>
             <button
               type="button"
               class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-[11px] font-bold hover:border-[#00C864] cursor-pointer"
               @click="setAllExpanded(false)"
             >
-              ย่อทั้งหมด
+              {{ $t('orgPage.collapse') }}
             </button>
           </div>
         </div>
@@ -582,9 +583,9 @@ function setAllExpanded(open: boolean) {
 
             <!-- Empty Search State -->
             <div v-if="filteredDivisions.length === 0" class="p-10 rounded-3xl bg-white dark:bg-[#071c14] border border-slate-200 dark:border-white/10 text-center space-y-2">
-              <p class="text-sm font-bold">ไม่พบสายงานหรือฝ่ายที่ตรงกับ "{{ searchQuery }}"</p>
+              <p class="text-sm font-bold">{{ $t('orgPage.noResult', { q: searchQuery }) }}</p>
               <button type="button" class="text-xs font-bold text-[#00A854] hover:underline cursor-pointer" @click="searchQuery = ''; activeDivision = 'all'">
-                แสดงโครงสร้างทั้งหมด
+                {{ $t('orgPage.showAll') }}
               </button>
             </div>
 
@@ -629,14 +630,14 @@ function setAllExpanded(open: boolean) {
 
                   <div class="flex items-center justify-between px-1">
                     <span class="text-[11px] font-mono font-bold opacity-60">
-                      {{ div.departments.length }} ฝ่ายงาน
+                      {{ $t('orgPage.deptCount', { n: div.departments.length }) }}
                     </span>
                     <button
                       type="button"
                       class="inline-flex items-center gap-1 text-[11px] font-bold text-[#00A854] dark:text-[#00FF88] hover:underline cursor-pointer"
                       @click="toggleDivision(div.id)"
                     >
-                      <span>{{ expandedDivisions[div.id] || searchQuery ? 'ซ่อนฝ่าย' : 'แสดงฝ่าย' }}</span>
+                      <span>{{ expandedDivisions[div.id] || searchQuery ? $t('orgPage.hideDept') : $t('orgPage.showDept') }}</span>
                       <ChevronDown
                         class="w-3.5 h-3.5 transition-transform duration-200"
                         :class="{ 'rotate-180': expandedDivisions[div.id] || searchQuery }"
@@ -683,9 +684,9 @@ function setAllExpanded(open: boolean) {
           <!-- GRID DIRECTORY MODE -->
           <div v-else class="space-y-6">
             <div v-if="filteredDivisions.length === 0" class="p-10 rounded-3xl bg-white dark:bg-[#071c14] border border-slate-200 dark:border-white/10 text-center space-y-2">
-              <p class="text-sm font-bold">ไม่พบสายงานหรือฝ่ายที่ตรงกับ "{{ searchQuery }}"</p>
+              <p class="text-sm font-bold">{{ $t('orgPage.noResult', { q: searchQuery }) }}</p>
               <button type="button" class="text-xs font-bold text-[#00A854] hover:underline cursor-pointer" @click="searchQuery = ''; activeDivision = 'all'">
-                แสดงโครงสร้างทั้งหมด
+                {{ $t('orgPage.showAll') }}
               </button>
             </div>
 
@@ -712,7 +713,7 @@ function setAllExpanded(open: boolean) {
                   class="text-xs font-bold text-[#00A854] dark:text-[#00FF88] hover:underline cursor-pointer"
                   @click="selectDivision(div)"
                 >
-                  ดูรายละเอียดสายงาน
+                  {{ $t('orgPage.divDetail') }}
                 </button>
               </div>
 
@@ -775,7 +776,7 @@ function setAllExpanded(open: boolean) {
             </p>
 
             <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10">
-              <div class="text-xs font-bold text-[#022C22] dark:text-white">บทบาทและความรับผิดชอบหลัก:</div>
+              <div class="text-xs font-bold text-[#022C22] dark:text-white">{{ $t('orgPage.resp') }}</div>
               <ul class="space-y-2">
                 <li
                   v-for="(item, idx) in selectedNode.responsibilities"
@@ -800,14 +801,14 @@ function setAllExpanded(open: boolean) {
           to="/about/careers"
           class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] font-bold text-sm hover:opacity-90 transition-all shadow-md"
         >
-          <span>ดูตำแหน่งงานและร่วมงานกับเราต่อไป</span>
+          <span>{{ $t('orgPage.next') }}</span>
           <ArrowUpRight class="w-4 h-4" />
         </NuxtLink>
         <NuxtLink
           to="/about/values"
           class="px-4 py-2.5 rounded-full border border-slate-300 dark:border-white/15 text-xs font-mono font-semibold hover:border-[#00C864] transition-colors"
         >
-          ย้อนกลับไปค่านิยมองค์กร (SMART)
+          {{ $t('orgPage.back') }}
         </NuxtLink>
       </div>
     </main>

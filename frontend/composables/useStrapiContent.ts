@@ -314,6 +314,7 @@ export const useStrapiContent = () => {
   const getContactPage = async (): Promise<ContactPageContent> => {
     try {
       const res = await $fetch<{ data: unknown }>(`${strapiUrl}/api/contact-page`, {
+        query: { locale: currentLocale() },
         cache: 'no-store',
         timeout: 2500
       })
