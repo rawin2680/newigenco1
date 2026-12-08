@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useSiteText()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
@@ -79,7 +80,7 @@ const quickHighlights = [
             <span>/</span>
             <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
             <span>/</span>
-            <span class="text-[#00FF88] font-bold">ค่านิยมและวัฒนธรรมองค์กร</span>
+            <span class="text-[#00FF88] font-bold">{{ t('companyCulture') }}</span>
           </div>
 
           <div class="hidden sm:flex items-center gap-3 text-[11px]">
@@ -97,7 +98,7 @@ const quickHighlights = [
             <span>CULTURE &amp; CORE VALUES // ค่านิยมและวัฒนธรรมองค์กร</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
-            ค่านิยมและวัฒนธรรมองค์กร<br class="hidden sm:block">
+            {{ t('companyCulture') }}<br class="hidden sm:block">
             แนวคิด Small &amp; <span class="text-[#00FF88]">SMART</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">

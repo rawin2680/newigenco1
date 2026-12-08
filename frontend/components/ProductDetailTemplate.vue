@@ -6,6 +6,7 @@ import { safeNewsUrl, youtubeEmbed, type NewsBlock } from '~/shared/newsBlocks'
 import { lines, normalizeProductSections, paragraphs, visibleProductSections } from '~/shared/productBlocks'
 
 const props = defineProps<{ product: StrapiProductItem; preview?: boolean }>()
+const { categoryText } = useSiteText()
 const strapiUrl = useRuntimeConfig().public.strapiUrl as string
 const mediaUrl = (url: string) => {
   const value = safeNewsUrl(resolveNewsImage(url, strapiUrl))
@@ -50,7 +51,7 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
       <section class="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
         <div class="min-w-0 space-y-5 lg:col-span-7">
           <div>
-            <p class="mb-3 inline-flex rounded-full border border-current/15 px-3 py-1 text-xs font-bold opacity-80">{{ product.category }}</p>
+            <p class="mb-3 inline-flex rounded-full border border-current/15 px-3 py-1 text-xs font-bold opacity-80">{{ categoryText(product.category) }}</p>
             <h1 class="font-display text-3xl font-black leading-tight text-[#022C22] dark:text-white sm:text-5xl lg:text-6xl">{{ hero?.title || product.name }}</h1>
             <p v-if="hero?.subtitle || !hero" class="mt-3 font-display text-lg font-bold text-[var(--product-accent)] sm:text-2xl">{{ hero?.subtitle || product.shortDesc }}</p>
             <p v-if="hero?.label" lang="en" class="mt-1 text-sm text-slate-600 dark:text-slate-300">{{ hero.label }}</p>

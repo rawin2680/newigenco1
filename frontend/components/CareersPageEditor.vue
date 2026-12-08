@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const confirmAdminAction = useAdminConfirmation()
 import { Redo2, Undo2, Save, RefreshCw, ExternalLink } from 'lucide-vue-next'
 import { mergeCareersPage, type CareersPageContent } from '~/shared/careersPage'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
@@ -35,6 +36,10 @@ async function load() {
 async function save() {
   if (mediaBusy.value || saving.value) return
   saveError.value = ''
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการบันทึก',
+    message: 'บันทึกหน้าสมัครงานและอัปเดตข้อมูลบนหน้าเว็บใช่หรือไม่?'
+  })) return
   saving.value = true
   try {
     await $fetch('/api/admin/careers-page', {

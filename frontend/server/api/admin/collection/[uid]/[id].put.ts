@@ -1,3 +1,4 @@
+import { cmsTranslations } from '../../../../utils/cmsTranslations'
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
 import { requireAdminUser } from '../../../../utils/auth'
 import { getPrisma } from '../../../../utils/prisma'
@@ -16,7 +17,7 @@ export default defineEventHandler(async (event) => {
   const where = whereByDocOrId(idParam)
 
   if (uid === 'api::product.product') {
-    const cur = await prisma.cmsProduct.findFirst({ where })
+    const cur = await prisma.cmsProduct.findFirst({ where: { ...where, deletedAt: null } })
     if (!cur) throw createError({ statusCode: 404, statusMessage: 'ไม่พบข้อมูลสินค้า' })
 
     const resolvedImg = await resolveMediaFieldUrl(prisma, body.image)
@@ -24,8 +25,16 @@ export default defineEventHandler(async (event) => {
       body._publish === true ? cur.publishedAt || new Date() : body._publish === false ? null : cur.publishedAt
 
     const updated = await prisma.cmsProduct.update({
-      where: { id: cur.id },
+      where: { id: cur.id, deletedAt: null },
       data: {
+        translations: cmsTranslations(body.translations, {
+          name: body.name ?? cur.name,
+          shortDesc: body.shortDesc ?? cur.shortDesc,
+          fullDetails: body.fullDetails ?? cur.fullDetails,
+          badge: body.badge ?? cur.badge,
+          features: (body.features !== undefined ? body.features : cur.features) ?? [],
+          blocks: body.blocks !== undefined ? body.blocks : cur.blocks
+        }),
         name: body.name ?? cur.name,
         slug: body.slug !== undefined ? (body.slug || null) : cur.slug,
         category: body.category ?? cur.category,
@@ -54,7 +63,7 @@ export default defineEventHandler(async (event) => {
   }
 
   if (uid === 'api::news-article.news-article') {
-    const cur = await prisma.cmsNewsArticle.findFirst({ where })
+    const cur = await prisma.cmsNewsArticle.findFirst({ where: { ...where, deletedAt: null } })
     if (!cur) throw createError({ statusCode: 404, statusMessage: 'ไม่พบข้อมูลข่าวสาร' })
 
     const resolvedImg = await resolveMediaFieldUrl(prisma, body.coverImage)
@@ -62,8 +71,14 @@ export default defineEventHandler(async (event) => {
       body._publish === true ? cur.publishedAt || new Date() : body._publish === false ? null : cur.publishedAt
 
     const updated = await prisma.cmsNewsArticle.update({
-      where: { id: cur.id },
+      where: { id: cur.id, deletedAt: null },
       data: {
+        translations: cmsTranslations(body.translations, {
+          title: body.title ?? cur.title,
+          excerpt: body.excerpt ?? cur.excerpt,
+          content: body.content ?? cur.content,
+          detail: body.detail !== undefined ? body.detail : cur.detail
+        }),
         title: body.title ?? cur.title,
         slug: body.slug !== undefined ? (body.slug || null) : cur.slug,
         category: body.category ?? cur.category,

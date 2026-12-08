@@ -18,10 +18,10 @@ export default defineEventHandler(async (event) => {
   const where = whereByDocOrId(idParam)
 
   if (uid === 'api::product.product') {
-    const cur = await prisma.cmsProduct.findFirst({ where })
+    const cur = await prisma.cmsProduct.findFirst({ where: { ...where, deletedAt: null } })
     if (!cur) throw createError({ statusCode: 404, statusMessage: 'ไม่พบรายการที่ต้องการอัปเดตสถานะ' })
     const updated = await prisma.cmsProduct.update({
-      where: { id: cur.id },
+      where: { id: cur.id, deletedAt: null },
       data: { publishedAt: nextPublishedAt, updatedAt: new Date() }
     })
     await logActivity(event, {
@@ -35,10 +35,10 @@ export default defineEventHandler(async (event) => {
   }
 
   if (uid === 'api::news-article.news-article') {
-    const cur = await prisma.cmsNewsArticle.findFirst({ where })
+    const cur = await prisma.cmsNewsArticle.findFirst({ where: { ...where, deletedAt: null } })
     if (!cur) throw createError({ statusCode: 404, statusMessage: 'ไม่พบรายการที่ต้องการอัปเดตสถานะ' })
     const updated = await prisma.cmsNewsArticle.update({
-      where: { id: cur.id },
+      where: { id: cur.id, deletedAt: null },
       data: { publishedAt: nextPublishedAt, updatedAt: new Date() }
     })
     await logActivity(event, {

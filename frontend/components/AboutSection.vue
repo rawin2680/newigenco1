@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useSiteText()
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -89,26 +90,24 @@ onBeforeUnmount(() => {
         <div class="lg:col-span-6 space-y-6 lg:pb-14">
           <div class="inline-flex items-center gap-2.5 text-xs font-mono font-bold tracking-[0.16em] uppercase text-slate-500 dark:text-emerald-200/80">
             <span class="w-1 h-4 rounded-full bg-[#00C864] dark:bg-[#00FF88]" />
-            <span>ABOUT IGENCO</span>
+            <span>{{ t('aboutBrand') }}</span>
             <span class="opacity-40">/</span>
-            <span class="text-[#00A854] dark:text-[#00FF88]">เกี่ยวกับเรา</span>
+            <span class="text-[#00A854] dark:text-[#00FF88]">{{ t('aboutUs') }}</span>
           </div>
 
           <h2 class="font-display font-black tracking-tight text-3xl sm:text-4xl lg:text-[2.75rem] text-[#022C22] dark:text-white leading-tight">
-            บริษัท ไอเจนโก้ จำกัด
+            {{ t('companyName') }}
           </h2>
 
           <p class="text-base sm:text-lg font-medium text-slate-700 dark:text-emerald-50/90 leading-relaxed">
-            ผู้ให้บริการด้านการพัฒนาระบบงานคอมพิวเตอร์และเทคโนโลยีสารสนเทศครบวงจร
-            ด้วยประสบการณ์กว่า
-            <span class="font-extrabold text-[#00A854] dark:text-[#00FF88]">14 ปี (ตั้งแต่ พ.ศ. 2555)</span>
-            อย่างมั่นคง
+            {{ t('aboutIntro') }}
+            <span class="font-extrabold text-[#00A854] dark:text-[#00FF88]">{{ t('aboutExperience') }}</span>
           </p>
 
           <p class="text-sm sm:text-base text-slate-600 dark:text-emerald-100/75 leading-relaxed max-w-xl">
-            เรามุ่งมั่นพัฒนา ดูแล และวางระบบอย่างครบวงจรตามมาตรฐานสากล
+            {{ t('aboutStandardIntro') }}
             <span class="font-semibold text-[#022C22] dark:text-white">ISO/IEC 29110</span>
-            โดยมุ่งเน้นให้ภาครัฐ เอกชน และองค์กรต่างๆ ได้รับโซลูชันที่เชื่อถือได้ มีคุณภาพ และตอบโจทย์การใช้งานจริง
+            {{ t('aboutStandardTail') }}
           </p>
 
           <!-- Action Buttons -->
@@ -117,7 +116,7 @@ onBeforeUnmount(() => {
               to="/about/history"
               class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-[#00C864] to-[#00A854] hover:opacity-95 text-white dark:from-[#00C864] dark:to-[#00FF88] dark:text-[#022C22] shadow-[0_10px_25px_rgba(0,200,100,0.25)] active:scale-95 transition-all"
             >
-              <span>เกี่ยวกับเราเพิ่มเติม</span>
+              <span>{{ t('learnAboutUs') }}</span>
               <ArrowRight class="w-4 h-4" />
             </NuxtLink>
 
@@ -132,7 +131,7 @@ onBeforeUnmount(() => {
                   <Play class="w-2.5 h-2.5 fill-current ml-0.5" />
                 </span>
               </span>
-              <span>ชมวิดีโอแนะนำบริษัท</span>
+              <span>{{ t('companyVideo') }}</span>
             </button>
           </div>
         </div>
@@ -143,7 +142,7 @@ onBeforeUnmount(() => {
             <div class="aspect-[16/10] w-full overflow-hidden">
               <img
                 src="/images/news/efms-attendees-meeting.jpg"
-                alt="ทีมงานและบรรยากาศการวางระบบองค์กรของบริษัท ไอเจนโก้ จำกัด"
+                :alt="t('aboutPhoto')"
                 class="w-full h-full object-cover brightness-[1.03] contrast-[1.02]"
                 loading="lazy"
               >
@@ -156,7 +155,7 @@ onBeforeUnmount(() => {
             />
             <div class="absolute top-4 right-4 z-10 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 dark:bg-[#021c14]/90 backdrop-blur-md border border-emerald-200/80 dark:border-[#00FF88]/30 shadow-sm text-[11px] font-bold text-[#022C22] dark:text-[#00FF88]">
               <ShieldCheck class="w-3.5 h-3.5 text-[#00C864] dark:text-[#00FF88]" />
-              <span>ISO/IEC 29110 Certified</span>
+              <span>{{ t('aboutCertified') }}</span>
             </div>
           </div>
         </div>
@@ -171,10 +170,10 @@ onBeforeUnmount(() => {
           </div>
           <div>
             <div class="text-xl sm:text-2xl font-display font-black text-[#022C22] dark:text-white tabular-nums">
-              {{ yearsCount }}+ ปี
+              {{ t('aboutYears').replace('{count}', String(yearsCount)) }}
             </div>
             <div class="text-xs text-slate-600 dark:text-emerald-100/75">
-              พ.ศ. 2555 – ปัจจุบัน
+              {{ t('aboutSince') }}
             </div>
           </div>
         </div>
@@ -189,7 +188,7 @@ onBeforeUnmount(() => {
               {{ projectsCount }}+
             </div>
             <div class="text-xs text-slate-600 dark:text-emerald-100/75">
-              โครงการที่ส่งมอบสำเร็จ
+              {{ t('aboutProjects') }}
             </div>
           </div>
         </div>
@@ -204,7 +203,7 @@ onBeforeUnmount(() => {
               ISO/IEC 29110
             </div>
             <div class="text-xs text-slate-600 dark:text-emerald-100/75">
-              มาตรฐานการพัฒนาซอฟต์แวร์
+              {{ t('aboutSoftwareStandard') }}
             </div>
           </div>
         </div>
@@ -219,7 +218,7 @@ onBeforeUnmount(() => {
               BOI THAI
             </div>
             <div class="text-xs text-slate-600 dark:text-emerald-100/75">
-              ส่งเสริมการลงทุน (BOI)
+              {{ t('aboutBoi') }}
             </div>
           </div>
         </div>
@@ -240,7 +239,7 @@ onBeforeUnmount(() => {
           v-if="isVideoModalOpen"
           role="dialog"
           aria-modal="true"
-          aria-label="วิดีโอแนะนำบริษัท ไอเจนโก้ จำกัด"
+          :aria-label="t('companyVideo')"
           class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#02120c]/80 backdrop-blur-md"
           @click.self="isVideoModalOpen = false"
         >
@@ -249,12 +248,12 @@ onBeforeUnmount(() => {
               <div class="flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#00C864] dark:bg-[#00FF88]" />
                 <h3 class="text-sm sm:text-base font-bold text-[#022C22] dark:text-white">
-                  แนะนำบริษัท ไอเจนโก้ จำกัด (IGENCO CO., LTD.)
+                  {{ t('aboutProfile') }}
                 </h3>
               </div>
               <button
                 type="button"
-                aria-label="ปิดหน้าต่าง"
+                :aria-label="t('aboutClose')"
                 class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500 dark:text-slate-300 transition-colors cursor-pointer"
                 @click="isVideoModalOpen = false"
               >
@@ -271,10 +270,10 @@ onBeforeUnmount(() => {
                 >
                 <div class="absolute inset-0 bg-gradient-to-t from-[#022C22]/90 via-[#022C22]/40 to-transparent flex flex-col justify-end p-6 text-white">
                   <div class="text-xs font-mono uppercase tracking-wider text-[#00FF88] mb-1">
-                    IGENCO CORPORATE PROFILE
+                    {{ t('aboutProfile') }}
                   </div>
                   <div class="text-lg sm:text-2xl font-extrabold">
-                    มากกว่า 14 ปีแห่งการพัฒนาซอฟต์แวร์องค์กรมาตรฐานสากล
+                    {{ t('aboutShowcase') }}
                   </div>
                 </div>
               </div>
@@ -282,15 +281,15 @@ onBeforeUnmount(() => {
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-white/5 border border-emerald-200/70 dark:border-white/10 flex items-start gap-2">
                   <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
-                  <span class="text-slate-700 dark:text-emerald-100">รับรองมาตรฐาน ISO/IEC 29110 โดย TÜV NORD</span>
+                  <span class="text-slate-700 dark:text-emerald-100">{{ t('aboutTuv') }}</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-white/5 border border-emerald-200/70 dark:border-white/10 flex items-start gap-2">
                   <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
-                  <span class="text-slate-700 dark:text-emerald-100">ส่งมอบระบบให้ภาครัฐและเอกชนกว่า 100+ โครงการ</span>
+                  <span class="text-slate-700 dark:text-emerald-100">{{ t('aboutDelivery') }}</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-white/5 border border-emerald-200/70 dark:border-white/10 flex items-start gap-2">
                   <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
-                  <span class="text-slate-700 dark:text-emerald-100">ได้รับการส่งเสริมการลงทุนจาก BOI ประเทศไทย</span>
+                  <span class="text-slate-700 dark:text-emerald-100">{{ t('aboutBoiThailand') }}</span>
                 </div>
               </div>
 
@@ -300,7 +299,7 @@ onBeforeUnmount(() => {
                   class="px-5 py-2.5 rounded-full text-xs font-bold bg-[#00C864] hover:bg-[#00A854] text-white dark:bg-[#00FF88] dark:text-[#022C22] transition-all"
                   @click="isVideoModalOpen = false"
                 >
-                  ดูข้อมูลบริษัทฉบับเต็ม
+                  {{ t('aboutProfileLink') }}
                 </NuxtLink>
               </div>
             </div>

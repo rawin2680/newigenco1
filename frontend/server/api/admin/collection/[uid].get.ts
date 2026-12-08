@@ -17,15 +17,15 @@ export default defineEventHandler(async (event) => {
 
   if (uid === 'api::product.product') {
     const [count, rows] = await Promise.all([
-      prisma.cmsProduct.count(),
-      prisma.cmsProduct.findMany({ orderBy: [{ sortOrder: 'asc' }, { id: 'desc' }], take: pageSize, skip: offset })
+      prisma.cmsProduct.count({ where: { deletedAt: null } }),
+      prisma.cmsProduct.findMany({ where: { deletedAt: null }, orderBy: [{ sortOrder: 'asc' }, { id: 'desc' }], take: pageSize, skip: offset })
     ])
     total = count
     results = rows.map(mapProductRow)
   } else if (uid === 'api::news-article.news-article') {
     const [count, rows] = await Promise.all([
-      prisma.cmsNewsArticle.count(),
-      prisma.cmsNewsArticle.findMany({ orderBy: [{ sortOrder: 'asc' }, { id: 'desc' }], take: pageSize, skip: offset })
+      prisma.cmsNewsArticle.count({ where: { deletedAt: null } }),
+      prisma.cmsNewsArticle.findMany({ where: { deletedAt: null }, orderBy: [{ sortOrder: 'asc' }, { id: 'desc' }], take: pageSize, skip: offset })
     ])
     total = count
     results = rows.map(mapNewsRow)

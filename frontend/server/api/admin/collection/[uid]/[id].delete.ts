@@ -14,19 +14,27 @@ export default defineEventHandler(async (event) => {
   const where = whereByDocOrId(idParam)
 
   if (uid === 'api::product.product') {
-    const cur = await prisma.cmsProduct.findFirst({ where, select: { id: true, name: true, documentId: true } })
+    const cur = await prisma.cmsProduct.findFirst({ where: { ...where, deletedAt: null }, select: { id: true, name: true, documentId: true } })
     if (cur) {
-      await prisma.cmsProduct.delete({ where: { id: cur.id } })
-      await logActivity(event, { actor, action: 'DELETE', entity: 'product', entityId: cur.documentId, summary: `ลบสินค้า "${cur.name}"` })
+      const moved = await prisma.cmsProduct.updateMany({
+        where: { id: cur.id, deletedAt: null },
+        data: { deletedAt: new Date(), publishedAt: null }
+      })
+      if (!moved.count) return { ok: true }
+      await logActivity(event, { actor, action: 'DELETE', entity: 'product', entityId: cur.documentId, summary: `ย้ายสินค้า "${cur.name}" ไปถังขยะ` })
     }
     return { ok: true }
   }
 
   if (uid === 'api::news-article.news-article') {
-    const cur = await prisma.cmsNewsArticle.findFirst({ where, select: { id: true, title: true, documentId: true } })
+    const cur = await prisma.cmsNewsArticle.findFirst({ where: { ...where, deletedAt: null }, select: { id: true, title: true, documentId: true } })
     if (cur) {
-      await prisma.cmsNewsArticle.delete({ where: { id: cur.id } })
-      await logActivity(event, { actor, action: 'DELETE', entity: 'news', entityId: cur.documentId, summary: `ลบข่าวสาร "${cur.title}"` })
+      const moved = await prisma.cmsNewsArticle.updateMany({
+        where: { id: cur.id, deletedAt: null },
+        data: { deletedAt: new Date(), publishedAt: null }
+      })
+      if (!moved.count) return { ok: true }
+      await logActivity(event, { actor, action: 'DELETE', entity: 'news', entityId: cur.documentId, summary: `ย้ายข่าวสาร "${cur.title}" ไปถังขยะ` })
     }
     return { ok: true }
   }

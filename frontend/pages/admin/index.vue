@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { confirmAdminAction, pendingConfirmation, settleConfirmation } = provideAdminConfirmation()
+import { readContentTranslations, translatedContent, type ContentTranslation } from '~/shared/contentTranslations'
 import { ref, computed, watch, onMounted, onBeforeUnmount, type Ref } from 'vue'
 import {
   LayoutDashboard,
@@ -31,6 +33,7 @@ import {
   Users,
   KeyRound,
   Building2,
+  Trash2,
   Menu
 } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
@@ -138,6 +141,7 @@ type AdminTab =
   | 'about-values'
   | 'about-careers'
   | 'about-pdpa'
+  | 'trash'
   | 'users'
 
 const activeTab = ref<AdminTab>('dashboard')
@@ -228,7 +232,10 @@ const updateAdminUserPassword = async (u: any) => {
 }
 
 const deleteAdminUser = async (u: any) => {
-  if (!confirm(`ต้องการลบบัญชี ${u.email} ใช่หรือไม่?`)) return
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการลบบัญชี', message: 'ลบบัญชี “' + u.email + '” ออกจากระบบใช่หรือไม่?',
+    confirmLabel: 'ยืนยันการลบ', destructive: true
+  })) return
   try {
     await $fetch(`/api/admin/users/${u.id}`, { method: 'DELETE' })
     showToast('ลบบัญชีผู้ดูแลระบบเรียบร้อยแล้ว')
@@ -342,6 +349,11 @@ const openInquiryModal = (item: any) => {
 
 const saveInquiryUpdate = async () => {
   if (!selectedInquiry.value || savingInquiry.value) return
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการบันทึกสถานะ',
+    message: 'บันทึกสถานะและบันทึกช่วยจำของ “' + selectedInquiry.value.name + '” ใช่หรือไม่?'
+  })) return
+  if (!selectedInquiry.value || savingInquiry.value) return
   savingInquiry.value = true
   try {
     const docId = selectedInquiry.value.documentId || selectedInquiry.value.id
@@ -365,6 +377,9 @@ const saveInquiryUpdate = async () => {
 
 const deleteTarget = ref<{ uid: string; item: any; refreshFn: () => Promise<void> } | null>(null)
 const deletingEntry = ref(false)
+const deleteGoesToTrash = computed(() => [
+  'api::product.product', 'api::news-article.news-article'
+].includes(deleteTarget.value?.uid || ''))
 
 const deleteEntry = (uid: string, item: any, refreshFn: () => Promise<void>) => {
   deleteTarget.value = { uid, item, refreshFn }
@@ -373,6 +388,7 @@ const deleteEntry = (uid: string, item: any, refreshFn: () => Promise<void>) => 
 const confirmDeleteEntry = async () => {
   if (!deleteTarget.value || deletingEntry.value) return
   const { uid, item, refreshFn } = deleteTarget.value
+  const goesToTrash = deleteGoesToTrash.value
   deletingEntry.value = true
   try {
     const docId = item.documentId || item.id
@@ -380,7 +396,7 @@ const confirmDeleteEntry = async () => {
       method: 'DELETE'
     })
     deleteTarget.value = null
-    showToast('ลบข้อมูลเรียบร้อยแล้ว')
+    showToast(goesToTrash ? 'ย้ายรายการไปถังขยะแล้ว' : 'ลบข้อมูลเรียบร้อยแล้ว')
     notifyContentChanged(uid)
     await refreshFn()
   } catch {
@@ -399,6 +415,12 @@ const toggleVisibility = async (kind: 'news' | 'products', item: any) => {
   const label = isNews ? 'ข่าว' : 'สินค้า'
   const docId = item.documentId || item.id
   const action = item.publishedAt ? 'unpublish' : 'publish'
+  const show = action === 'publish'
+  if (!await confirmAdminAction({
+    title: show ? 'ยืนยันการเผยแพร่' : 'ยืนยันการซ่อนจากหน้าเว็บ',
+    message: (show ? 'เผยแพร่' : 'ซ่อน') + label + ' “' + (item.title || item.name) + '” ใช่หรือไม่?',
+    confirmLabel: show ? 'ยืนยันการเผยแพร่' : 'ยืนยันการซ่อน'
+  })) return
   visibilityChange.value = { kind, id: docId }
   try {
     const { data } = await $fetch<{ data: { publishedAt: string | null } }>(`/api/admin/collection/${encodeURIComponent(uid)}/${docId}/publish`, {
@@ -595,6 +617,10 @@ watch([newsSearch, newsCategoryFilter, newsStatusFilter, newsPageSize], () => {
 })
 
 const newsModalOpen = ref(false)
+const newsLanguage = ref<'th' | 'en' | 'zh'>('th')
+const newsTranslations = ref<ContentTranslation[]>([])
+const newsTranslationsOriginal = ref('[]')
+const newsTranslationsDirty = () => JSON.stringify(newsTranslations.value) !== newsTranslationsOriginal.value
 const savingNews = ref(false)
 // ---- ฟอร์มเนื้อหาหน้ารายละเอียดข่าว (เก็บใน Strapi ฟิลด์ `detail`) เรียงตามลำดับบล็อกในหน้า /news/[id] ----
 const detailInputCls = 'w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm'
@@ -627,6 +653,9 @@ const newsForm = ref<any>({
 })
 
 const openNewsModal = (item?: any) => {
+  newsLanguage.value = 'th'
+  newsTranslations.value = readContentTranslations(item?.translations)
+  newsTranslationsOriginal.value = JSON.stringify(newsTranslations.value)
   imageUploadError.value = ''
   previewNews.value = false
   newsStep.value = 'main'
@@ -700,6 +729,23 @@ function newsDetailPayload() {
   }
 }
 
+const newsExcerpt = computed(() => {
+  const firstParagraph = Array.isArray(newsForm.value.blocks)
+    ? newsForm.value.blocks.find((b: any) => b.type === 'paragraph' && b.data?.text?.trim())?.data?.text?.trim()
+    : ''
+  return newsForm.value.excerpt.trim()
+    || newsForm.value.originalDetail?.subtitle?.trim()
+    || (firstParagraph ? firstParagraph.slice(0, 220) : '')
+    || newsForm.value.title.trim()
+})
+const newsTranslationSource = computed(() => newsStep.value === 'main'
+  ? { title: newsForm.value.title, excerpt: newsExcerpt.value }
+  : { detail: newsDetailPayload(), content: newsForm.value.content })
+const newsTranslationPreview = computed(() => translatedContent({
+  title: newsForm.value.title, excerpt: newsExcerpt.value, blocks: newsForm.value.blocks,
+  detailHeading: newsForm.value.originalDetail.detailHeading || ''
+}, newsTranslations.value, newsLanguage.value))
+
 const previewArticle = computed(() => {
   const form = newsForm.value
   const detail = newsDetailPayload()
@@ -747,6 +793,8 @@ const onNewsCoverPreviewError = (event: Event) => {
   imageUploadError.value = 'เปิดรูปปกที่อัปโหลดไม่ได้ กรุณาเลือกรูปใหม่'
 }
 
+type ContentSaveResult = { data?: { documentId: string }; documentId?: string }
+
 const saveNews = async (publish: boolean) => {
   if (newsMediaBusy.value || savingNews.value || uploadingImage.value) return
   newsSaveError.value = ''
@@ -761,13 +809,13 @@ const saveNews = async (publish: boolean) => {
     showToast(newsSaveError.value)
     return
   }
-  const firstParagraph = Array.isArray(newsForm.value.blocks)
-    ? newsForm.value.blocks.find((b: any) => b.type === 'paragraph' && b.data?.text?.trim())?.data?.text?.trim()
-    : ''
-  const resolvedExcerpt = newsForm.value.excerpt.trim()
-    || newsForm.value.originalDetail?.subtitle?.trim()
-    || (firstParagraph ? firstParagraph.slice(0, 220) : '')
-    || newsForm.value.title.trim()
+  if (!await confirmAdminAction({
+    title: publish ? 'ยืนยันการเผยแพร่ข่าว' : 'ยืนยันการบันทึกฉบับร่าง',
+    message: publish ? 'เผยแพร่ข่าว “' + newsForm.value.title.trim() + '” ให้ผู้ชมเห็นบนหน้าเว็บใช่หรือไม่?'
+      : 'บันทึกข่าว “' + newsForm.value.title.trim() + '” เป็นฉบับร่างใช่หรือไม่? หากข่าวเผยแพร่อยู่ ข่าวจะถูกซ่อนจากหน้าเว็บ',
+    confirmLabel: publish ? 'ยืนยันการเผยแพร่' : 'ยืนยันบันทึกฉบับร่าง'
+  })) return
+  const resolvedExcerpt = newsExcerpt.value
   savingNews.value = true
   try {
     const uid = encodeURIComponent('api::news-article.news-article')
@@ -777,6 +825,7 @@ const saveNews = async (publish: boolean) => {
       dateText: newsForm.value.dateText || 'วันนี้',
       readTime: newsForm.value.readTime || null,
       excerpt: resolvedExcerpt,
+      translations: newsTranslations.value,
       fallbackImageUrl: newsForm.value.fallbackImageUrl || null,
       _publish: false
     }
@@ -786,12 +835,13 @@ const saveNews = async (publish: boolean) => {
       payload.coverImage = newsForm.value.coverImageId
     }
 
+    let saved: ContentSaveResult
     if (newsForm.value.documentId) {
-      await $fetch(`/api/admin/collection/${uid}/${newsForm.value.documentId}`, { method: 'PUT', body: payload })
+      saved = await $fetch<ContentSaveResult>(`/api/admin/collection/${uid}/${newsForm.value.documentId}`, { method: 'PUT', body: payload })
     } else {
       payload.sortOrder = getTopSortOrder(newsList.value)
-      const created = await $fetch<{ data?: { documentId: string }; documentId?: string }>(`/api/admin/collection/${uid}`, { method: 'POST', body: payload })
-      newsForm.value.documentId = created.data?.documentId || created.documentId
+      saved = await $fetch<ContentSaveResult>(`/api/admin/collection/${uid}`, { method: 'POST', body: payload })
+      newsForm.value.documentId = saved.data?.documentId || saved.documentId
 
     }
     if (publish) {
@@ -934,6 +984,10 @@ watch([productSearch, productCategoryFilter, productStatusFilter, productPageSiz
 })
 
 const productModalOpen = ref(false)
+const productLanguage = ref<'th' | 'en' | 'zh'>('th')
+const productTranslations = ref<ContentTranslation[]>([])
+const productTranslationsOriginal = ref('[]')
+const productTranslationsDirty = () => JSON.stringify(productTranslations.value) !== productTranslationsOriginal.value
 const savingProduct = ref(false)
 // หน้าต่างแก้ไขสินค้า 2 ส่วน: 1) การ์ดแคตตาล็อก 2) หน้ารายละเอียดสินค้า (เหมือนตัวแก้ข่าว)
 const productStep = ref<'main' | 'detail'>('main')
@@ -984,6 +1038,9 @@ const detailHeading = computed({
 })
 
 const openProductModal = (item?: any) => {
+  productLanguage.value = 'th'
+  productTranslations.value = readContentTranslations(item?.translations)
+  productTranslationsOriginal.value = JSON.stringify(productTranslations.value)
   imageUploadError.value = ''
   productStep.value = 'main'
   productSaveError.value = ''
@@ -1040,6 +1097,16 @@ const previewProduct = computed(() => {
   }
 })
 
+const productFeatures = computed(() => productForm.value.featuresText.split('\n').map(text => text.trim()).filter(Boolean))
+const productTranslationSource = computed(() => productStep.value === 'main'
+  ? { name: productForm.value.name, shortDesc: productForm.value.shortDesc, badge: productForm.value.badge,
+      fullDetails: productForm.value.fullDetails, features: productFeatures.value }
+  : { blocks: productForm.value.blocks })
+const productTranslationPreview = computed(() => translatedContent({
+  name: productForm.value.name, shortDesc: productForm.value.shortDesc, badge: productForm.value.badge,
+  detailHeading: detailHeading.value, blocks: productForm.value.blocks, features: productFeatures.value
+}, productTranslations.value, productLanguage.value))
+
 const onProductImageSelect = async (e: Event) => {
   const uploaded = await uploadImageFile(e)
   if (uploaded) {
@@ -1049,12 +1116,19 @@ const onProductImageSelect = async (e: Event) => {
 }
 
 const saveProduct = async (publish: boolean) => {
+  if (savingProduct.value || productMediaBusy.value || uploadingImage.value) return
   productSaveError.value = ''
-  if (!productForm.value.name || !productForm.value.shortDesc) {
+  if (!productForm.value.name.trim() || !productForm.value.shortDesc.trim()) {
     changeProductStep('main')
     productSaveError.value = 'กรุณากรอกชื่อสินค้าและคำอธิบายย่อ'
     return
   }
+  if (!await confirmAdminAction({
+    title: publish ? 'ยืนยันบันทึกและแสดงสินค้า' : 'ยืนยันการบันทึกสินค้า',
+    message: publish ? 'บันทึกสินค้า “' + productForm.value.name.trim() + '” และแสดงข้อมูลล่าสุดบนหน้าเว็บใช่หรือไม่?'
+      : 'บันทึกสินค้า “' + productForm.value.name.trim() + '” โดยซ่อนรายการจากหน้าเว็บใช่หรือไม่?',
+    confirmLabel: publish ? 'ยืนยันบันทึกและแสดง' : 'ยืนยันการบันทึก'
+  })) return
   // ถ้าไม่ได้ใส่ slug จะสร้างจากชื่อสินค้า (ถ้าเป็นภาษาไทยล้วนจะสร้างรหัสให้อัตโนมัติ)
   const slug =
     (productForm.value.slug || '').trim().toLowerCase() ||
@@ -1063,10 +1137,11 @@ const saveProduct = async (publish: boolean) => {
   savingProduct.value = true
   try {
     const uid = encodeURIComponent('api::product.product')
-    const features = productForm.value.featuresText.split('\n').map((s: string) => s.trim()).filter(Boolean)
+    const features = productFeatures.value
 
     const payload: Record<string, any> = {
       name: productForm.value.name,
+      translations: productTranslations.value,
       slug,
       category: productForm.value.category,
       badge: productForm.value.badge || 'ENTERPRISE GRADE',
@@ -1128,6 +1203,14 @@ const valuesEditor = ref<{ isDirty: () => boolean } | null>(null)
 const careersEditor = ref<{ isDirty: () => boolean } | null>(null)
 const pdpaEditor = ref<{ isDirty: () => boolean } | null>(null)
 const pendingTab = ref<AdminTab | null>(null)
+async function refreshRestoredCollection(kind: 'news' | 'product') {
+  if (kind === 'news') {
+    newsList.value = await fetchCollection('api::news-article.news-article', ORDERED_SORT)
+  } else {
+    productsList.value = await fetchCollection('api::product.product', ORDERED_SORT)
+  }
+}
+
 function goTab(tab: AdminTab) {
   if (activeTab.value === 'contact' && tab !== 'contact' && contactEditor.value?.isDirty()) {
     pendingTab.value = tab
@@ -1170,7 +1253,7 @@ function goTab(tab: AdminTab) {
     return
   }
   if (activeTab.value === 'news' && tab !== 'news' && newsModalOpen.value) {
-    if (newsIsDirty()) {
+    if (newsIsDirty() || newsTranslationsDirty()) {
       pendingTab.value = tab
       discardTarget.value = 'news'
       return
@@ -1178,7 +1261,7 @@ function goTab(tab: AdminTab) {
     newsModalOpen.value = false
   }
   if (activeTab.value === 'products' && tab !== 'products' && productModalOpen.value) {
-    if (productIsDirty()) {
+    if (productIsDirty() || productTranslationsDirty()) {
       pendingTab.value = tab
       discardTarget.value = 'product'
       return
@@ -1292,6 +1375,13 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
 
   if (isAdminSystem.value) {
     items.push({
+      id: 'trash',
+      label: 'ถังขยะ',
+      icon: Trash2,
+      isActive: activeTab.value === 'trash',
+      onSelect: () => goTab('trash')
+    })
+    items.push({
       id: 'users',
       label: 'จัดการผู้ดูแลระบบ',
       icon: Users,
@@ -1316,14 +1406,16 @@ function closeEditor(editor: 'news' | 'product' | 'contact' | 'contact-location'
 }
 function requestCloseEditor(editor: 'news' | 'product') {
   if (editorBusy(editor)) return
-  const dirty = editor === 'news' ? newsIsDirty() : productIsDirty()
+  const dirty = editor === 'news'
+    ? newsIsDirty() || newsTranslationsDirty()
+    : productIsDirty() || productTranslationsDirty()
   if (dirty) discardTarget.value = editor
   else closeEditor(editor)
 }
 
 function onEditorKeydown(event: KeyboardEvent) {
   const editor = productModalOpen.value ? 'product' : newsModalOpen.value ? 'news' : null
-  if (!editor || deleteTarget.value) return
+  if (!editor || deleteTarget.value || pendingConfirmation.value) return
   if (event.key === 'Escape') {
     event.preventDefault()
     if (discardTarget.value) discardTarget.value = null
@@ -1362,6 +1454,7 @@ onMounted(() => {
 
 <template>
   <div class="admin-shell min-h-screen bg-[#F4F7F5] dark:bg-[#020c08] text-[#022C22] dark:text-[#F4FBF7] transition-colors selection:bg-[#00C864] selection:text-[#022C22] relative">
+    <AdminConfirmationDialog v-if="pendingConfirmation" v-bind="pendingConfirmation" @resolve="settleConfirmation" />
     
 
     <!-- =========================================================
@@ -1556,6 +1649,7 @@ onMounted(() => {
                 จัดการข่าวสารและกิจกรรม
               </span>
               <span v-else-if="activeTab === 'products'">จัดการสินค้าและบริการ</span>
+              <span v-else-if="activeTab === 'trash'">ถังขยะ</span>
               <span v-else-if="activeTab === 'contact'">ติดต่อสอบถามหรือ ขอคำปรึกษา</span>
               <span v-else-if="activeTab === 'contact-location'">ตำแหน่งที่ตั้ง สำนักงานใหญ่</span>
               <span v-else-if="activeTab === 'navbar'">จัดการเมนู Navbar</span>
@@ -1858,6 +1952,8 @@ onMounted(() => {
                 <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer transition-all" :aria-pressed="newsStep === 'detail'" :class="newsStep === 'detail' ? 'bg-white shadow-sm dark:bg-white/15 text-[#008A45] dark:text-[#00FF88]' : 'opacity-70 hover:opacity-100'" @click="changeNewsStep('detail')">2. หน้ารายละเอียด</button>
               </div>
 
+              <ContentLanguagePicker v-model="newsLanguage" />
+
               <div class="ml-auto flex flex-wrap items-center gap-2">
                 <button type="button" :disabled="savingNews || newsMediaBusy || uploadingImage" class="px-4 py-2 rounded-xl border border-current/15 text-xs font-bold cursor-pointer disabled:opacity-50" @click="saveNews(false)">บันทึกฉบับร่าง</button>
                 <button type="button" :disabled="savingNews || newsMediaBusy || uploadingImage" class="px-5 py-2 rounded-xl bg-[#00C864] text-[#022C22] font-bold text-xs cursor-pointer shadow-md disabled:opacity-50" @click="saveNews(true)">
@@ -1873,7 +1969,14 @@ onMounted(() => {
             <div class="grid gap-5 xl:grid-cols-12 items-start">
               <!-- Left: Form & Block Editor -->
               <div class="xl:col-span-7 space-y-4">
-                <div v-show="newsStep === 'main'" class="space-y-4 rounded-2xl border border-current/10 bg-black/[0.015] dark:bg-white/[0.02] p-4 sm:p-5">
+                <ContentTranslationEditor
+                  v-if="newsLanguage !== 'th'"
+                  v-model="newsTranslations"
+                  :language="newsLanguage"
+                  :source="newsTranslationSource"
+                  :disabled="savingNews"
+                />
+                <div v-show="newsLanguage === 'th' && newsStep === 'main'" class="space-y-4 rounded-2xl border border-current/10 bg-black/[0.015] dark:bg-white/[0.02] p-4 sm:p-5">
                   <div>
                     <h4 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">ข้อมูลการ์ดข่าวหน้าแรก</h4>
                     <p class="text-[11px] opacity-60 mt-0.5">รูปภาพ หมวดหมู่ วันที่ เวลาอ่าน หัวข้อ และเนื้อหาย่อที่แสดงบนการ์ดหน้าแรก</p>
@@ -1937,7 +2040,7 @@ onMounted(() => {
                   </div>
                 </div>
 
-                <div v-show="newsStep === 'detail'" class="space-y-4 rounded-2xl border border-current/10 bg-black/[0.015] dark:bg-white/[0.02] p-4 sm:p-5">
+                <div v-show="newsLanguage === 'th' && newsStep === 'detail'" class="space-y-4 rounded-2xl border border-current/10 bg-black/[0.015] dark:bg-white/[0.02] p-4 sm:p-5">
                   <div>
                     <h4 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">เนื้อหาหน้ารายละเอียดข่าว (สลับลำดับขึ้น-ลงได้)</h4>
                     <p class="text-[11px] opacity-60 mt-0.5">เพิ่มหัวข้อ (ตัวใหญ่ สีเขียว) หัวข้อย่อย (ตัวเล็ก สีดำ) และรูปภาพหลายรูป แล้วกดปุ่ม ↑ ขึ้น / ↓ ลง เพื่อสลับลำดับการแสดงผลในหน้าข่าวสาร</p>
@@ -1980,8 +2083,8 @@ onMounted(() => {
                       <span v-if="newsForm.dateText" class="opacity-60">{{ newsForm.dateText }}</span>
                       <span v-if="newsForm.readTime" class="opacity-60">· {{ newsForm.readTime }}</span>
                     </div>
-                    <h4 class="text-base font-extrabold leading-snug">{{ newsForm.title || 'หัวข้อข่าวสาร...' }}</h4>
-                    <p class="text-xs opacity-75 leading-relaxed line-clamp-3">{{ newsForm.excerpt || 'เนื้อหาย่อที่แสดงบนการ์ดหน้าแรก...' }}</p>
+                    <h4 class="text-base font-extrabold leading-snug">{{ newsTranslationPreview.title || 'หัวข้อข่าวสาร...' }}</h4>
+                    <p class="text-xs opacity-75 leading-relaxed line-clamp-3">{{ newsTranslationPreview.excerpt || 'เนื้อหาย่อที่แสดงบนการ์ดหน้าแรก...' }}</p>
                   </div>
                 </div>
 
@@ -1989,11 +2092,11 @@ onMounted(() => {
                 <div v-else class="space-y-4">
                   <div v-if="newsForm.originalDetail.detailHeading || newsForm.title" class="space-y-1 border-b border-current/10 pb-3">
                     <h4 class="text-xl font-extrabold leading-snug text-[#022C22] dark:text-white">
-                      {{ newsForm.originalDetail.detailHeading || newsForm.title }}
+                      {{ newsTranslationPreview.detailHeading || newsTranslationPreview.title }}
                     </h4>
                     <p v-if="newsForm.authorName" class="text-xs opacity-60">โดย {{ newsForm.authorName }}</p>
                   </div>
-                  <NewsBlockArticle :blocks="newsForm.blocks" />
+                  <NewsBlockArticle :blocks="newsTranslationPreview.blocks" />
                 </div>
               </div>
             </div>
@@ -2213,6 +2316,8 @@ onMounted(() => {
         <!-- =====================================================
              TAB 4: PRODUCTS MANAGEMENT (Compact List Layout)
         ====================================================== -->
+        <AdminTrash v-if="activeTab === 'trash' && isAdminSystem" @restored="refreshRestoredCollection" />
+
         <ContactPageEditor v-if="activeTab === 'contact'" ref="contactEditor" />
 
         <LocationPageEditor v-if="activeTab === 'contact-location'" ref="locationEditor" />
@@ -2386,6 +2491,8 @@ onMounted(() => {
                 <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer transition-all" :aria-pressed="productStep === 'detail'" :class="productStep === 'detail' ? 'bg-white shadow-sm dark:bg-white/15 text-[#008A45] dark:text-[#00FF88]' : 'opacity-70 hover:opacity-100'" @click="changeProductStep('detail')">2. หน้ารายละเอียดสินค้า</button>
               </div>
 
+              <ContentLanguagePicker v-model="productLanguage" />
+
               <div class="ml-auto flex flex-wrap items-center gap-3">
                 <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
                   <input v-model="productForm.visibleOnSite" type="checkbox" role="switch" :disabled="savingProduct" class="size-4 accent-emerald-600">
@@ -2404,7 +2511,14 @@ onMounted(() => {
             <div class="grid gap-5 xl:grid-cols-12 items-start">
               <!-- Left: Form & Block Editor -->
               <div class="xl:col-span-7 space-y-4">
-                <div v-show="productStep === 'main'" class="space-y-4 rounded-2xl border border-current/10 bg-black/[0.015] dark:bg-white/[0.02] p-4 sm:p-5">
+                <ContentTranslationEditor
+                  v-if="productLanguage !== 'th'"
+                  v-model="productTranslations"
+                  :language="productLanguage"
+                  :source="productTranslationSource"
+                  :disabled="savingProduct"
+                />
+                <div v-show="productLanguage === 'th' && productStep === 'main'" class="space-y-4 rounded-2xl border border-current/10 bg-black/[0.015] dark:bg-white/[0.02] p-4 sm:p-5">
                   <div>
                     <h4 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">ข้อมูลการ์ดสินค้าในแคตตาล็อก</h4>
                     <p class="text-[11px] opacity-60 mt-0.5">รูปภาพ ชื่อ หมวดหมู่ ป้าย คำอธิบายย่อ และจุดเด่นที่แสดงบนการ์ดและหน้าต่างดูรายละเอียดในหน้าแรก</p>
@@ -2479,7 +2593,7 @@ onMounted(() => {
                   </div>
                 </div>
 
-                <div v-show="productStep === 'detail'" class="space-y-4 rounded-2xl border border-current/10 bg-black/[0.015] dark:bg-white/[0.02] p-4 sm:p-5">
+                <div v-show="productLanguage === 'th' && productStep === 'detail'" class="space-y-4 rounded-2xl border border-current/10 bg-black/[0.015] dark:bg-white/[0.02] p-4 sm:p-5">
                   <div>
                     <h4 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">เนื้อหาหน้ารายละเอียดสินค้า (เรียงลำดับและลากย้ายได้)</h4>
                     <p class="mt-0.5 text-[11px] opacity-70">เพิ่มหัวข้อ หัวข้อย่อย หรือรูปหลายใบ แล้วลากเพื่อจัดลำดับเหมือนหน้าข่าว</p>
@@ -2514,12 +2628,12 @@ onMounted(() => {
                   <div class="p-4 space-y-2.5">
                     <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
                       <span class="px-2 py-0.5 rounded-full bg-[#00C864]/15 text-[#00A854] dark:text-[#00FF88] font-bold">{{ productForm.category || 'Enterprise Software' }}</span>
-                      <span v-if="productForm.badge" class="px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 font-bold opacity-80">{{ productForm.badge }}</span>
+                      <span v-if="productForm.badge" class="px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 font-bold opacity-80">{{ productTranslationPreview.badge }}</span>
                     </div>
-                    <h4 class="text-base font-extrabold leading-snug">{{ productForm.name || 'ชื่อสินค้า / บริการ...' }}</h4>
-                    <p class="text-xs opacity-75 leading-relaxed">{{ productForm.shortDesc || 'คำอธิบายย่อที่แสดงบนการ์ดแคตตาล็อก...' }}</p>
+                    <h4 class="text-base font-extrabold leading-snug">{{ productTranslationPreview.name || 'ชื่อสินค้า / บริการ...' }}</h4>
+                    <p class="text-xs opacity-75 leading-relaxed">{{ productTranslationPreview.shortDesc || 'คำอธิบายย่อที่แสดงบนการ์ดแคตตาล็อก...' }}</p>
                     <ul v-if="productForm.featuresText.trim()" class="pt-2 border-t border-current/10 space-y-1 text-xs opacity-80 list-disc pl-4">
-                      <li v-for="(feat, i) in productForm.featuresText.split('\n').filter(f => f.trim()).slice(0, 5)" :key="i">{{ feat.trim() }}</li>
+                      <li v-for="(feat, i) in productTranslationPreview.features.slice(0, 5)" :key="i">{{ feat.trim() }}</li>
                     </ul>
                   </div>
                 </div>
@@ -2528,10 +2642,10 @@ onMounted(() => {
                 <div v-else class="space-y-4">
                   <div v-if="detailHeading || productForm.name" class="border-b border-current/10 pb-3">
                     <h4 class="text-xl font-extrabold leading-snug text-[#022C22] dark:text-white">
-                      {{ detailHeading || productForm.name }}
+                      {{ productTranslationPreview.detailHeading || productTranslationPreview.name }}
                     </h4>
                   </div>
-                  <NewsBlockArticle :blocks="(productForm.blocks as any)" />
+                  <NewsBlockArticle :blocks="(productTranslationPreview.blocks as any)" />
                 </div>
               </div>
             </div>
@@ -2813,15 +2927,15 @@ onMounted(() => {
     ========================================================== -->
     <Teleport to="body">
       <div v-if="deleteTarget" class="fixed inset-0 z-[120] bg-black/75 backdrop-blur-lg flex items-center justify-center p-4" @click="!deletingEntry && (deleteTarget = null)">
-        <div class="max-w-md w-full rounded-3xl bg-white dark:bg-[#03150e] border border-red-500/30 shadow-2xl p-6 space-y-4" @click.stop>
-          <h3 class="text-base font-extrabold text-red-600 dark:text-red-400">ยืนยันการลบข้อมูล</h3>
+        <div role="alertdialog" aria-modal="true" aria-labelledby="admin-delete-title" class="max-w-md w-full rounded-3xl bg-white dark:bg-[#03150e] border border-red-500/30 shadow-2xl p-6 space-y-4" @click.stop>
+          <h3 id="admin-delete-title" class="text-base font-extrabold text-red-600 dark:text-red-400">{{ deleteGoesToTrash ? 'ย้ายไปถังขยะ' : 'ยืนยันการลบข้อมูล' }}</h3>
           <p class="text-sm opacity-80">
-            ต้องการลบรายการ <strong class="font-bold">"{{ deleteTarget.item.title || deleteTarget.item.clientName || deleteTarget.item.name }}"</strong> ออกจากระบบใช่หรือไม่?
+            ต้องการลบรายการ <strong class="font-bold">"{{ deleteTarget.item.title || deleteTarget.item.clientName || deleteTarget.item.name }}"</strong> {{ deleteGoesToTrash ? 'ไปถังขยะใช่หรือไม่? กู้คืนได้ภายใน 30 วัน' : 'ออกจากระบบใช่หรือไม่?' }}
           </p>
           <div class="flex items-center justify-end gap-2 pt-2">
             <button type="button" :disabled="deletingEntry" class="px-4 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold cursor-pointer disabled:opacity-50" @click="deleteTarget = null">ยกเลิก</button>
             <button type="button" :disabled="deletingEntry" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50" @click="confirmDeleteEntry">
-              {{ deletingEntry ? 'กำลังลบ...' : 'ยืนยันการลบ' }}
+              {{ deletingEntry ? 'กำลังลบ...' : deleteGoesToTrash ? 'ยืนยันย้ายไปถังขยะ' : 'ยืนยันการลบ' }}
             </button>
           </div>
         </div>

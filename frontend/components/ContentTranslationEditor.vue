@@ -1,0 +1,49 @@
+<script setup lang="ts">
+import { contentTranslationFields, type ContentTranslation } from '~/shared/contentTranslations'
+
+const props = defineProps<{
+  language: 'en' | 'zh'
+  source: Record<string, unknown>
+  disabled?: boolean
+}>()
+const translations = defineModel<ContentTranslation[]>({ required: true })
+
+const labels: Record<string, string> = {
+  name: 'ชื่อสินค้า', title: 'หัวข้อ', excerpt: 'เนื้อหาย่อ', shortDesc: 'คำอธิบายย่อ',
+  fullDetails: 'รายละเอียดเต็ม', text: 'ข้อความ / รายละเอียด', subtitle: 'หัวข้อย่อย',
+  features: 'จุดเด่น', badge: 'ป้ายบนการ์ด', label: 'ป้ายข้อความ / ปุ่ม', alt: 'ข้อความแทนรูป',
+  caption: 'คำบรรยายรูป', columns: 'หัวคอลัมน์', rows: 'ข้อความในตาราง',
+  detailHeading: 'หัวข้อหน้ารายละเอียด', content: 'เนื้อหาข่าว', fullContent: 'เนื้อหาข่าว',
+  seoTitle: 'หัวข้อ SEO', seoDescription: 'คำอธิบาย SEO'
+}
+const fields = computed(() => [...contentTranslationFields(props.source)])
+const bySource = computed(() => new Map(translations.value.map(item => [item.source.trim(), item])))
+
+function updateTranslation(source: string, value: string) {
+  const current = bySource.value.get(source)
+  translations.value = [
+    ...translations.value.filter(item => item.source.trim() !== source),
+    { source, en: current?.en ?? '', zh: current?.zh ?? '', [props.language]: value }
+  ]
+}
+</script>
+
+<template>
+  <section class="space-y-4 rounded-2xl border border-current/10 p-4 sm:p-5">
+    <h4 class="text-sm font-extrabold">{{ language === 'en' ? 'คำแปลภาษาอังกฤษ' : 'คำแปลภาษาจีน' }}</h4>
+    <p class="text-xs opacity-75">วางคำแปลข้างข้อความต้นฉบับ ช่องที่เว้นว่างจะแสดงภาษาไทยบนเว็บ</p>
+    <p v-if="!fields.length" class="text-sm opacity-75">เพิ่มหัวข้อหรือข้อความในแท็บ TH ก่อน</p>
+    <label v-for="[original, field] in fields" :key="original" class="block space-y-1.5">
+      <span class="block text-xs font-bold">{{ labels[field] || 'ข้อความ' }}</span>
+      <span class="block whitespace-pre-wrap break-words text-xs opacity-75">{{ original }}</span>
+      <textarea
+        :value="bySource.get(original)?.[language] ?? ''"
+        :lang="language === 'zh' ? 'zh-CN' : 'en'"
+        :rows="original.length > 120 ? 4 : 2"
+        :disabled="disabled"
+        class="w-full rounded-xl border border-current/15 bg-transparent px-3 py-2 text-sm"
+        @input="updateTranslation(original, ($event.target as HTMLTextAreaElement).value)"
+      />
+    </label>
+  </section>
+</template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useSiteText()
 import { ref, onMounted, onUnmounted } from 'vue'
 import { Handshake } from 'lucide-vue-next'
 
@@ -82,12 +83,12 @@ onUnmounted(() => {
         <div class="inline-flex items-center justify-center gap-3 text-xs font-mono uppercase tracking-[0.22em] text-emerald-200/90">
           <span class="w-8 h-px bg-[#00C864]/60" />
           <Handshake class="w-4 h-4 text-[#00FF88]" />
-          <span>OUR CLIENTS</span>
+          <span>{{ t('ourClients') }}</span>
           <span class="w-8 h-px bg-[#00C864]/60" />
         </div>
 
         <h2 class="font-display font-black tracking-tight text-2xl sm:text-4xl lg:text-[2.6rem] text-white leading-snug">
-          กลุ่มผู้ใช้ผลิตภัณฑ์และพันธมิตรที่ให้ความไว้วางใจ
+          {{ t('trustedBy') }}
           <span class="text-[#00C864] dark:text-[#00FF88]">IGENCO</span>
         </h2>
 

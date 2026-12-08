@@ -1,4 +1,6 @@
 ﻿<script setup lang="ts">
+const { t, categoryText } = useSiteText()
+const productText = useProductText()
 import { ref, computed, watch, reactive, onMounted, onBeforeUnmount, resolveComponent } from 'vue'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -52,6 +54,7 @@ const inquiryButtonThemes: Record<string, string> = {
 }
 
 export interface ProductItem {
+  translations?: unknown
   id: number
   title: string
   category: string
@@ -299,6 +302,7 @@ const activeProductsList = computed(() => {
   return strapiProducts.map((sp, idx) => ({
     id: sp.id || (2000 + idx),
     title: sp.name,
+    translations: sp.translations,
     category: sp.category,
     desc: sp.shortDesc,
     detailedDesc: sp.fullDetails || sp.shortDesc,
@@ -324,13 +328,6 @@ const categoryCounts = computed(() => {
   }
   return counts
 })
-
-const categoryLabels: Record<string, string> = {
-  'Enterprise Software': 'Enterprise Software',
-  'Service Development': 'Service Development',
-  'E-Commerce': 'B2B/B2C E-Commerce'
-}
-const categoryLabel = (cat: string) => categoryLabels[cat] || cat
 
 const categoryIcon = (cat: string) => {
   if (cat === 'ทั้งหมด') return LayoutGrid
@@ -566,15 +563,15 @@ const inquireProduct = (title: string) => {
         <div class="lg:col-span-7 space-y-5 showroom-reveal">
           <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#00A854] dark:bg-emerald-950/80 dark:border-[#00FF88]/30 dark:text-[#00FF88] text-[11px] font-mono uppercase tracking-[0.2em]">
             <span class="w-4 h-[2px] bg-[#00C864] dark:bg-[#00FF88]" />
-            <span>PRODUCTS &amp; SOLUTIONS</span>
+            <span>{{ t('products') }}</span>
           </div>
 
           <h2 class="font-display font-black tracking-tight leading-[1.15] text-3xl sm:text-5xl lg:text-[3.5rem] text-slate-900 dark:text-white">
-            ผลิตภัณฑ์และ<span class="text-[#00C864] dark:text-[#00FF88] dark:drop-shadow-[0_0_24px_rgba(0,255,136,0.45)]">โซลูชัน</span>ของเรา
+            {{ t('products') }}
           </h2>
 
           <p class="text-sm sm:text-base text-slate-600 dark:text-emerald-100/80 max-w-xl leading-relaxed">
-            กลุ่มซอฟต์แวร์และโซลูชันสำหรับองค์กร เพื่อเพิ่มประสิทธิภาพการทำงาน และยกระดับการบริหารจัดการอย่างครบวงจร
+            {{ t('catalogIntro') }}
           </p>
 
           <div class="flex flex-wrap items-center gap-3.5 pt-1">
@@ -586,7 +583,7 @@ const inquireProduct = (title: string) => {
               @mouseleave="onMagneticLeave('hero-demo')"
             >
               <Zap class="w-4 h-4" />
-              <span>ติดต่อสอบถาม</span>
+              <span>{{ t('contactUs') }}</span>
             </a>
             <NuxtLink
               to="/products"
@@ -595,7 +592,7 @@ const inquireProduct = (title: string) => {
               @mousemove="onMagneticMove($event, 'hero-all')"
               @mouseleave="onMagneticLeave('hero-all')"
             >
-              <span>ดูผลิตภัณฑ์ทั้งหมด ({{ activeProductsList.length }})</span>
+              <span>{{ t('browseProducts') }} ({{ activeProductsList.length }})</span>
               <ArrowRight class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
             </NuxtLink>
           </div>
@@ -626,7 +623,7 @@ const inquireProduct = (title: string) => {
           @click="selectCategory(cat)"
         >
           <component :is="categoryIcon(cat)" class="w-4 h-4 shrink-0" />
-          <span>{{ categoryLabel(cat) }}</span>
+          <span>{{ categoryText(cat) }}</span>
           <span
             :class="[
               'px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums',
@@ -675,7 +672,7 @@ const inquireProduct = (title: string) => {
                         class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-[#00C864] dark:text-white dark:group-hover:text-[#00FF88] transition-colors leading-snug text-left"
                         @click="!product.link && openProductDetail(product)"
                       >
-                        {{ product.title }}
+                        {{ productText(product).title }}
                       </component>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -697,7 +694,7 @@ const inquireProduct = (title: string) => {
                     </div>
                   </div>
                   <p class="text-xs text-slate-600 dark:text-emerald-50/85 line-clamp-2 leading-relaxed">
-                    {{ product.desc }}
+                    {{ productText(product).desc }}
                   </p>
                 </div>
 
@@ -756,7 +753,7 @@ const inquireProduct = (title: string) => {
 
                 <div class="relative z-10 flex items-center justify-between gap-2 pb-4 border-b border-white/10">
                   <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00FF88] text-[#022C22] text-[11px] font-bold">
-                    <span>{{ spotlightProduct.category }}</span>
+                    <span>{{ categoryText(spotlightProduct.category) }}</span>
                   </span>
                   <span class="text-[11px] font-mono text-emerald-100/80">
                     {{ String(spotlightIndex + 1).padStart(2, '0') }} / {{ String(displayedProducts.slice(0, 6).length).padStart(2, '0') }}
@@ -770,12 +767,12 @@ const inquireProduct = (title: string) => {
                         <component :is="categoryIcon(spotlightProduct.category)" class="w-5 h-5 text-[#00FF88]" />
                       </span>
                       <h3 class="text-lg sm:text-xl font-black text-white leading-snug">
-                        {{ spotlightProduct.title }}
+                        {{ productText(spotlightProduct).title }}
                       </h3>
                     </div>
 
                     <p class="text-xs sm:text-sm text-emerald-50/95 leading-relaxed">
-                      {{ spotlightProduct.desc }}
+                      {{ productText(spotlightProduct).desc }}
                     </p>
 
                     <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -787,7 +784,7 @@ const inquireProduct = (title: string) => {
                         @mousemove="onMagneticMove($event, 'spot-detail')"
                         @mouseleave="onMagneticLeave('spot-detail')"
                       >
-                        <span>ดูรายละเอียด</span>
+                        <span>{{ t('details') }}</span>
                         <ArrowRight class="w-3.5 h-3.5" />
                       </NuxtLink>
                       <button
@@ -796,7 +793,7 @@ const inquireProduct = (title: string) => {
                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-[#00FF88] hover:bg-[#34ffa0] text-[#022C22] shadow-lg cursor-pointer"
                         @click="openProductDetail(spotlightProduct)"
                       >
-                        <span>ดูรายละเอียด</span>
+                        <span>{{ t('details') }}</span>
                         <ArrowRight class="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -893,7 +890,7 @@ const inquireProduct = (title: string) => {
                         class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-[#00C864] dark:text-white dark:group-hover:text-[#00FF88] transition-colors leading-snug text-left"
                         @click="!bentoCenterBottom.link && openProductDetail(bentoCenterBottom)"
                       >
-                        {{ bentoCenterBottom.title }}
+                        {{ productText(bentoCenterBottom).title }}
                       </component>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -915,7 +912,7 @@ const inquireProduct = (title: string) => {
                     </div>
                   </div>
                   <p class="text-xs text-slate-600 dark:text-emerald-50/85 line-clamp-2 leading-relaxed">
-                    {{ bentoCenterBottom.desc }}
+                    {{ productText(bentoCenterBottom).desc }}
                   </p>
                   <component
                     :is="bentoCenterBottom.link ? NuxtLinkComp : 'button'"
@@ -983,7 +980,7 @@ const inquireProduct = (title: string) => {
                         class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-[#00C864] dark:text-white dark:group-hover:text-[#00FF88] transition-colors leading-snug text-left"
                         @click="!product.link && openProductDetail(product)"
                       >
-                        {{ product.title }}
+                        {{ productText(product).title }}
                       </component>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -1005,7 +1002,7 @@ const inquireProduct = (title: string) => {
                     </div>
                   </div>
                   <p class="text-xs text-slate-600 dark:text-emerald-50/85 line-clamp-2 leading-relaxed">
-                    {{ product.desc }}
+                    {{ productText(product).desc }}
                   </p>
                 </div>
 
@@ -1090,7 +1087,7 @@ const inquireProduct = (title: string) => {
                       class="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-[#00C864] dark:text-white dark:group-hover:text-[#00FF88] transition-colors leading-snug text-left"
                       @click="!product.link && openProductDetail(product)"
                     >
-                      {{ product.title }}
+                      {{ productText(product).title }}
                     </component>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
@@ -1116,7 +1113,7 @@ const inquireProduct = (title: string) => {
                 </div>
 
                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 min-h-[2.5rem] leading-relaxed">
-                  {{ product.desc }}
+                  {{ productText(product).desc }}
                 </p>
               </div>
 
@@ -1133,7 +1130,7 @@ const inquireProduct = (title: string) => {
                     <span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-white/30" />
                   </div>
                   <span class="text-[10px] font-mono text-slate-400 truncate max-w-[140px]">
-                    {{ product.category }}
+                    {{ categoryText(product.category) }}
                   </span>
                 </div>
                 <div class="aspect-[16/10] w-full bg-white flex items-center justify-center p-2.5">
@@ -1157,7 +1154,7 @@ const inquireProduct = (title: string) => {
                   :to="product.link"
                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 hover:bg-[#00C864] text-[#00A854] hover:text-white border border-emerald-200 dark:bg-[#00FF88]/12 dark:hover:bg-[#00FF88] dark:text-[#00FF88] dark:hover:text-[#022C22] dark:border-[#00FF88]/35 text-xs font-bold transition-all"
                 >
-                  <span>ดูรายละเอียด</span>
+                  <span>{{ t('details') }}</span>
                   <ArrowRight class="w-3.5 h-3.5" />
                 </NuxtLink>
                 <button
@@ -1166,7 +1163,7 @@ const inquireProduct = (title: string) => {
                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 hover:bg-[#00C864] text-[#00A854] hover:text-white border border-emerald-200 dark:bg-[#00FF88]/12 dark:hover:bg-[#00FF88] dark:text-[#00FF88] dark:hover:text-[#022C22] dark:border-[#00FF88]/35 text-xs font-bold transition-all cursor-pointer"
                   @click="openProductDetail(product)"
                 >
-                  <span>ดูรายละเอียด</span>
+                  <span>{{ t('details') }}</span>
                   <ArrowRight class="w-3.5 h-3.5" />
                 </button>
 
@@ -1263,7 +1260,7 @@ const inquireProduct = (title: string) => {
                 class="px-3 py-1 rounded-full text-xs font-mono font-bold text-white"
                 :style="{ backgroundColor: selectedProduct.accentColor }"
               >
-                {{ selectedProduct.category }}
+                {{ categoryText(selectedProduct.category) }}
               </span>
               <span class="text-xs font-mono opacity-60">
                 PROD-ID // 0{{ selectedProduct.id }}
@@ -1271,7 +1268,7 @@ const inquireProduct = (title: string) => {
             </div>
 
             <h3 class="text-2xl sm:text-3xl font-display font-extrabold mb-3">
-              {{ selectedProduct.title }}
+              {{ productText(selectedProduct).title }}
             </h3>
 
             <!-- Product Image Preview -->

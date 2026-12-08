@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { translatedContent } from '~/shared/contentTranslations'
 import type { StrapiProductItem } from '~/types/strapi'
 import { mergeStrapiNews } from '~/composables/useNews'
 import { normalizeProductSections, productDetailHeading } from '~/shared/productBlocks'
@@ -7,22 +8,26 @@ import type { NewsBlock } from '~/shared/newsBlocks'
 
 const props = defineProps<{ product: StrapiProductItem; catalog?: StrapiProductItem[]; preview?: boolean }>()
 
+const { locale } = useLocale()
+const displayProduct = computed(() => props.preview ? props.product : translatedContent(props.product, props.product.translations, locale.value))
+
 function productArticle(product: StrapiProductItem, blocks: NewsBlock[] = []) {
   return mergeStrapiNews({
     id: product.id,
     documentId: product.documentId,
     slug: product.slug || product.detailRoute?.match(/^\/products\/([^/]+)$/)?.[1],
     title: product.name,
+    translations: product.translations,
     category: product.category,
     image: product.image,
     blocks
   }, undefined, product.id, undefined, true)
 }
 
-const detailBlocks = computed(() => productDetailBlocks(props.product))
+const detailBlocks = computed(() => productDetailBlocks(displayProduct.value))
 const sections = computed(() => normalizeProductSections(detailBlocks.value))
 const detailHeading = computed(() => productDetailHeading(sections.value) ||
-  (detailBlocks.value == null ? props.product.name : ''))
+  (detailBlocks.value == null ? displayProduct.value.name : ''))
 
 const accents: Record<string, string> = {
   'regist-ai': '#6d28d9',
@@ -53,7 +58,7 @@ const theme = computed(() => {
 
 const article = computed(() => {
   if (detailBlocks.value == null) {
-    const { image, name, fullDetails, shortDesc } = props.product
+    const { image, name, fullDetails, shortDesc } = displayProduct.value
     const text = fullDetails?.trim() || shortDesc?.trim()
     const data = { title: '', text: '', level: 'h2' as const, url: '', media: [], columns: [], rows: [] }
     const blocks: NewsBlock[] = []
@@ -64,7 +69,7 @@ const article = computed(() => {
     if (text) blocks.push({
       id: 'product-description', type: 'paragraph', visible: true, data: { ...data, text }
     })
-    return productArticle(props.product, blocks)
+    return productArticle(displayProduct.value, blocks)
   }
   const blocks = sections.value.flatMap((section): NewsBlock[] => {
     if (section.type !== 'heading' && section.type !== 'paragraph' && section.type !== 'gallery') return []
@@ -74,7 +79,7 @@ const article = computed(() => {
       data: { title, text, media, level: 'h2', url: '', columns: [], rows: [] }
     }]
   })
-  return productArticle(props.product, blocks)
+  return productArticle(displayProduct.value, blocks)
 })
 const related = computed(() => (props.catalog || []).map(item => productArticle(item)).filter(item => item.slug))
 </script>

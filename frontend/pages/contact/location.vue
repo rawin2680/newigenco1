@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useSiteText()
 import { ref, computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
@@ -151,7 +152,7 @@ const landmarkSteps = [
           <span>HEADQUARTERS & LOCATION // ตำแหน่งที่ตั้งสำนักงาน</span>
         </div>
         <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-tight uppercase">
-          ตำแหน่งที่ตั้ง <span class="text-[#00C864] dark:text-[#00FF88]">สำนักงานใหญ่</span>
+          {{ t('location') }} <span class="text-[#00C864] dark:text-[#00FF88]">{{ t('headOffice') }}</span>
         </h1>
         <p class="text-sm sm:text-base opacity-75 mt-3 max-w-3xl leading-relaxed">
           สำนักงานใหญ่ บริษัท ไอเจนโก้ จำกัด (IGENCO) ตั้งอยู่บนถนนวิภาวดีรังสิต แขวงสนามบิน เขตดอนเมือง กรุงเทพมหานคร ใกล้สนามบินดอนเมือง และสะพานกลับรถเข้าฐานทัพอากาศ
@@ -173,7 +174,7 @@ const landmarkSteps = [
                 </div>
                 <div>
                   <span class="text-xs font-mono uppercase text-[#00C864] dark:text-[#00FF88] font-bold block">IGENCO HEADQUARTERS</span>
-                  <h2 class="text-lg font-bold">บริษัท ไอเจนโก้ จำกัด</h2>
+                  <h2 class="text-lg font-bold">{{ t('companyName') }}</h2>
                 </div>
               </div>
             </div>

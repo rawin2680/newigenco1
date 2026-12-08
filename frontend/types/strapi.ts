@@ -69,6 +69,7 @@ export interface ContactInquiry {
 
 // 5. News Article from Strapi
 export interface StrapiNewsItem {
+  translations?: unknown
   legacyId?: number
   slug?: string
   seoTitle?: string
@@ -106,6 +107,7 @@ export interface StrapiPortfolioItem {
 
 // 7. Product from Strapi
 export interface StrapiProductItem {
+  translations?: unknown
   id: number
   documentId?: string
   name: string

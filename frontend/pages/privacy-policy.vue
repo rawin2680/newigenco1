@@ -10,6 +10,8 @@ const documents: { title: string; english?: string; icon: typeof Shield; href: s
   { title: 'คำประกาศเกี่ยวกับความเป็นส่วนตัวสำหรับผู้สมัครงานและผู้ปฏิบัติงาน', icon: Users, href: 'https://igenco.co.th/attactment/pdpa/15-privacyPolicy.pdf' }
 ]
 
+const { t } = useSiteText()
+
 useHead({
   title: 'นโยบายความเป็นส่วนตัว (Privacy Policy) - IGENCO',
   meta: [
@@ -30,7 +32,7 @@ useHead({
           <span>หน้าแรก</span>
         </NuxtLink>
         <span aria-hidden="true">/</span>
-        <span aria-current="page" class="font-semibold">นโยบายความเป็นส่วนตัว</span>
+        <span aria-current="page" class="font-semibold"> {{ t('privacyPolicyTitle') }} </span>
       </nav>
 
       <!-- Header Banner -->
@@ -38,9 +40,7 @@ useHead({
         <div class="mx-auto grid size-14 place-items-center rounded-2xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
           <Shield class="size-7" aria-hidden="true" />
         </div>
-        <h1 id="privacy-heading" class="text-center font-display text-3xl font-black leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-          นโยบายความเป็นส่วนตัว
-        </h1>
+        <h1 id="privacy-heading" class="text-center font-display text-3xl font-black leading-tight tracking-tight sm:text-5xl lg:text-6xl"> {{ t('privacyPolicyTitle') }} </h1>
         <p class="mx-auto max-w-2xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
           บริษัท ไอเจนโก้ จำกัด ให้ความสำคัญอย่างยิ่งต่อการคุ้มครองข้อมูลส่วนบุคคลของท่าน เพื่อให้ท่านมั่นใจว่าข้อมูลส่วนบุคคลของท่านจะได้รับความคุ้มครองตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA)
         </p>

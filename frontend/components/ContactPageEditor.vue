@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const confirmAdminAction = useAdminConfirmation()
 import { Redo2, Undo2, Save, RefreshCw, ExternalLink } from 'lucide-vue-next'
 import { mergeContactPage, isValidEmail, isValidPhone, type ContactPageContent } from '~/shared/contactPage'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
@@ -52,11 +53,16 @@ const problems = computed(() => {
 })
 
 async function save() {
+  if (saving.value || loading.value) return
   saveError.value = ''
   if (problems.value.length) {
     saveError.value = problems.value.join(' · ')
     return
   }
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการบันทึก',
+    message: 'บันทึกหน้าติดต่อเราและอัปเดตข้อมูลบนหน้าเว็บใช่หรือไม่?'
+  })) return
   saving.value = true
   try {
     const body = {

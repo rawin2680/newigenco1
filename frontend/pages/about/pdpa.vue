@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useSiteText()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
@@ -88,7 +89,7 @@ const pdpaDocuments = [
             <span>/</span>
             <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
             <span>/</span>
-            <span class="text-[#00FF88] font-bold">การคุ้มครองข้อมูลส่วนบุคคล</span>
+            <span class="text-[#00FF88] font-bold">{{ t('personalData') }}</span>
           </div>
 
           <div class="hidden sm:flex items-center gap-3 text-[11px]">
@@ -106,8 +107,8 @@ const pdpaDocuments = [
             <span>PDPA &amp; PRIVACY // การคุ้มครองข้อมูลส่วนบุคคล</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
-            การคุ้มครองข้อมูลส่วนบุคคล<br class="hidden sm:block">
-            และนโยบายความเป็นส่วนตัว <span class="text-[#00FF88]">(PDPA)</span>
+            {{ t('personalData') }}<br class="hidden sm:block">
+            {{ t('privacyPolicy') }} <span class="text-[#00FF88]">(PDPA)</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
             บริษัท ไอเจนโก้ จำกัด ให้ความสำคัญอย่างยิ่งต่อการคุ้มครองข้อมูลส่วนบุคคลของท่านตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562

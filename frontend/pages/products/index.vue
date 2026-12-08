@@ -7,12 +7,15 @@ import { productPath } from '~/shared/productBlocks'
 import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
-useHead({
-  title: 'ผลิตภัณฑ์และโซลูชันทั้งหมด | IGENCO',
+const { t, categoryText } = useSiteText()
+const productText = useProductText()
+
+useHead(() => ({
+  title: t('allProducts') + ' | IGENCO',
   meta: [
-    { name: 'description', content: 'รวมซอฟต์แวร์และโซลูชันดิจิทัลสำหรับองค์กรทั้งหมดจากบริษัท ไอเจนโก้ จำกัด (IGENCO)' }
+    { name: 'description', content: t('allProducts') + ' | IGENCO' }
   ]
-})
+}))
 
 const route = useRoute()
 const { getProducts } = useStrapiContent()
@@ -49,6 +52,7 @@ const allProducts = computed(() => {
     return {
       id: sp.id || (2000 + idx),
       title: sp.name,
+      translations: sp.translations,
       category: sp.category || 'Enterprise Software',
       desc: sp.shortDesc || '',
       badge: sp.badge || 'ENTERPRISE GRADE',
@@ -113,13 +117,6 @@ const goToPage = (page: number) => {
   }
 }
 
-const categoryLabels: Record<string, string> = {
-  'Enterprise Software': 'Enterprise Software',
-  'Service Development': 'Service Development',
-  'E-Commerce': 'B2B/B2C E-Commerce'
-}
-const categoryLabel = (cat: string) => categoryLabels[cat] || cat
-
 const categoryIcon = (cat: string) => {
   if (cat === 'ทั้งหมด') return LayoutGrid
   if (cat === 'Enterprise Software') return Box
@@ -141,7 +138,7 @@ const categoryIcon = (cat: string) => {
           class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#00C864] dark:text-emerald-200/80 dark:hover:text-[#00FF88] transition-colors"
         >
           <ArrowLeft class="w-4 h-4" />
-          <span>กลับหน้าแรก</span>
+          <span>{{ t('home') }}</span>
         </NuxtLink>
       </div>
 
@@ -149,13 +146,13 @@ const categoryIcon = (cat: string) => {
       <div class="space-y-3 mb-10">
         <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-[#00C864] dark:text-[#00FF88]">
           <Box class="w-4 h-4" />
-          <span>PRODUCTS &amp; SOLUTIONS</span>
+          <span>{{ t('products') }}</span>
         </div>
         <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-[#022C22] dark:text-white">
-          ผลิตภัณฑ์และโซลูชันทั้งหมด
+          {{ t('allProducts') }}
         </h1>
         <p class="text-sm sm:text-base text-slate-600 dark:text-emerald-100/75 max-w-2xl">
-          ซอฟต์แวร์และโซลูชันดิจิทัลสำหรับองค์กรครบทั้ง {{ allProducts.length }} ระบบ ดึงข้อมูลล่าสุดจากระบบจัดการเนื้อหา
+          {{ t('productSummary').replace('{count}', String(allProducts.length)) }}
         </p>
       </div>
 
@@ -174,7 +171,7 @@ const categoryIcon = (cat: string) => {
           @click="activeCategory = cat"
         >
           <component :is="categoryIcon(cat)" class="w-4 h-4 shrink-0" />
-          <span>{{ categoryLabel(cat) }}</span>
+          <span>{{ categoryText(cat) }}</span>
           <span
             :class="[
               'px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums',
@@ -216,7 +213,7 @@ const categoryIcon = (cat: string) => {
                   borderColor: `${product.accentColor}35`
                 }"
               >
-                {{ categoryLabel(product.category) }}
+                {{ categoryText(product.category) }}
               </span>
             </div>
 
@@ -225,14 +222,14 @@ const categoryIcon = (cat: string) => {
               :to="product.link"
               class="block text-base sm:text-lg font-extrabold text-[#022C22] dark:text-white group-hover:text-[#00C864] dark:group-hover:text-[#00FF88] transition-colors leading-snug"
             >
-              {{ product.title }}
+              {{ productText(product).title }}
             </NuxtLink>
             <h2 v-else class="text-base sm:text-lg font-extrabold text-[#022C22] dark:text-white leading-snug">
-              {{ product.title }}
+              {{ productText(product).title }}
             </h2>
 
             <p class="text-xs sm:text-sm text-slate-600 dark:text-emerald-100/75 line-clamp-2 min-h-[2.5rem] leading-relaxed">
-              {{ product.desc }}
+              {{ productText(product).desc }}
             </p>
           </div>
 
@@ -270,7 +267,7 @@ const categoryIcon = (cat: string) => {
               :to="product.link"
               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-emerald-50 hover:bg-[#00C864] text-[#00A854] hover:text-white border border-emerald-200 dark:bg-[#00FF88]/12 dark:hover:bg-[#00FF88] dark:text-[#00FF88] dark:hover:text-[#022C22] dark:border-[#00FF88]/30 transition-all"
             >
-              <span>ดูรายละเอียด</span>
+              <span>{{ t('details') }}</span>
               <ArrowRight class="w-3.5 h-3.5" />
             </NuxtLink>
           </div>
@@ -285,7 +282,7 @@ const categoryIcon = (cat: string) => {
         <button
           type="button"
           :disabled="currentPage <= 1"
-          aria-label="หน้าก่อนหน้า"
+          :aria-label="t('previous')"
           class="w-10 h-10 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0a1914] flex items-center justify-center text-[#022C22] dark:text-white hover:border-[#00C864] hover:text-[#00A854] dark:hover:border-[#00FF88] dark:hover:text-[#00FF88] transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
           @click="goToPage(currentPage - 1)"
         >
@@ -312,7 +309,7 @@ const categoryIcon = (cat: string) => {
         <button
           type="button"
           :disabled="currentPage >= totalPages"
-          aria-label="หน้าถัดไป"
+          :aria-label="t('next')"
           class="w-10 h-10 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0a1914] flex items-center justify-center text-[#022C22] dark:text-white hover:border-[#00C864] hover:text-[#00A854] dark:hover:border-[#00FF88] dark:hover:text-[#00FF88] transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
           @click="goToPage(currentPage + 1)"
         >

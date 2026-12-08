@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useSiteText()
 import { ref, computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
@@ -409,8 +410,8 @@ function setAllExpanded(open: boolean) {
             <span>ORGANIZATION CHART // แผนผังการบริหาร</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
-            โครงสร้างการบริหารงาน<br class="hidden sm:block">
-            แบบอินเทอร์แอคทีฟ <span class="text-[#00FF88]">(IGENCO)</span>
+            {{ t('orgStructure') }}<br class="hidden sm:block">
+            {{ t('interactive') }} <span class="text-[#00FF88]">(IGENCO)</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
             คลิกเลือกตำแหน่งหรือฝ่ายงานที่ต้องการเพื่อดูบทบาทหน้าที่และความรับผิดชอบของแต่ละสายงานภายใต้มาตรฐาน ISO/IEC 29110

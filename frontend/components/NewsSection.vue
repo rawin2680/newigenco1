@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { parseNewsTimestamp } from '~/shared/newsDate'
+
+const { t } = useSiteText()
+const { newsText } = useNewsText()
 import { ref, computed, watch, reactive, nextTick } from 'vue'
 import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-vue-next'
 import { useNews, mergePublishedNews, newsPath } from '~/composables/useNews'
@@ -10,44 +14,6 @@ const { getNewsArticles } = useStrapiContent()
 const newsStrapiUrl = useRuntimeConfig().public.strapiUrl as string
 
 const publishedNews = await useStablePublishedData('home-published-news', getNewsArticles)
-
-const thaiMonthMap: Record<string, number> = {
-  มกราคม: 0, 'ม.ค.': 0,
-  กุมภาพันธ์: 1, 'ก.พ.': 1,
-  มีนาคม: 2, 'มี.ค.': 2,
-  เมษายน: 3, 'เม.ย.': 3,
-  พฤษภาคม: 4, 'พ.ค.': 4,
-  มิถุนายน: 5, 'มิ.ย.': 5,
-  กรกฎาคม: 6, 'ก.ค.': 6,
-  สิงหาคม: 7, 'ส.ค.': 7,
-  กันยายน: 8, 'ก.ย.': 8,
-  ตุลาคม: 9, 'ต.ค.': 9,
-  พฤศจิกายน: 10, 'พ.ย.': 10,
-  ธันวาคม: 11, 'ธ.ค.': 11
-}
-
-const parseNewsTimestamp = (item: { publishedDateRaw?: string; date?: string }): number => {
-  if (item.publishedDateRaw) {
-    const raw = Date.parse(item.publishedDateRaw)
-    if (!Number.isNaN(raw)) return raw
-  }
-  const dateStr = (item.date || '').trim()
-  if (!dateStr) return 0
-  const iso = Date.parse(dateStr)
-  if (!Number.isNaN(iso)) return iso
-
-  const parts = dateStr.split(/\s+/)
-  if (parts.length >= 3) {
-    const day = parseInt(parts[0], 10)
-    const month = thaiMonthMap[parts[1]]
-    let year = parseInt(parts[2], 10)
-    if (!Number.isNaN(day) && month !== undefined && !Number.isNaN(year)) {
-      if (year > 2400) year -= 543
-      return new Date(year, month, day).getTime()
-    }
-  }
-  return 0
-}
 
 const activeNewsList = computed(() => {
   const merged = mergePublishedNews(publishedNews.value || [], staticNewsList, newsStrapiUrl, true)
@@ -152,14 +118,14 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
           <div class="lg:col-span-5 space-y-7">
             <div class="space-y-2.5">
               <div class="text-xs sm:text-sm font-bold tracking-wide text-[#00C864] dark:text-[#00FF88]">
-                อัปเดตล่าสุด
+                {{ t('latestUpdates') }}
               </div>
               <h2 class="flex items-center gap-3 font-display font-black tracking-tight text-3xl sm:text-4xl lg:text-[2.75rem] text-[#022C22] dark:text-white leading-tight">
                 <BrandIcon name="news" class="size-7 shrink-0 text-emerald-700 dark:text-emerald-300" />
-                <span>ข่าวสารและกิจกรรม</span>
+                <span>{{ t('news') }}</span>
               </h2>
               <p class="text-sm sm:text-base text-slate-600 dark:text-emerald-100/80 leading-relaxed max-w-lg">
-                ติดตามข่าวสาร ความเคลื่อนไหว และกิจกรรมสำคัญของ IGENCO
+                {{ t('newsIntro') }}
               </p>
             </div>
 
@@ -197,7 +163,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                         : 'text-slate-500 dark:text-emerald-200/65'
                     ]"
                   >
-                    {{ item.date }}
+                    {{ newsText(item).date }}
                   </span>
 
                   <div class="flex-1 min-w-0">
@@ -210,7 +176,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                           : 'text-slate-700 dark:text-emerald-100/80'
                       ]"
                     >
-                      {{ item.title }}
+                      {{ newsText(item).title }}
                     </NuxtLink>
                   </div>
                 </div>
@@ -219,7 +185,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
 
             <!-- Empty State -->
             <div v-else class="py-8 text-sm text-slate-500 dark:text-emerald-200/70">
-              ไม่พบข่าวสารในหมวดหมู่นี้
+              {{ t('emptyNewsCategory') }}
               <button
                 type="button"
                 class="ml-2 font-bold text-[#00C864] hover:underline cursor-pointer"
@@ -235,7 +201,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 to="/news"
                 class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-[#00C864] to-[#00A854] hover:opacity-95 text-white dark:from-[#00C864] dark:to-[#00FF88] dark:text-[#022C22] shadow-[0_10px_25px_rgba(0,200,100,0.28)] active:scale-95 transition-all"
               >
-                <span>ดูข่าวทั้งหมด ({{ activeNewsList.length }})</span>
+                <span>{{ t('browseNews') }} ({{ activeNewsList.length }})</span>
                 <ArrowRight class="w-4 h-4" />
               </NuxtLink>
 
@@ -287,7 +253,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                     <img
                       :key="featuredNews.image"
                       :src="featuredNews.image"
-                      :alt="featuredNews.title"
+                      :alt="newsText(featuredNews).title"
                       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                     >
                   </Transition>
@@ -298,10 +264,10 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                   <div class="absolute inset-x-0 bottom-0 p-5 sm:p-7 flex items-end justify-between gap-4">
                     <div class="space-y-1.5 min-w-0">
                       <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#00C864] text-[#022C22]">
-                        {{ featuredNews.category }}
+                        {{ newsText(featuredNews).category }}
                       </span>
                       <h3 class="text-lg sm:text-2xl font-extrabold text-white leading-snug line-clamp-2 drop-shadow-sm">
-                        {{ featuredNews.title }}
+                        {{ newsText(featuredNews).title }}
                       </h3>
                     </div>
                     <span class="w-10 h-10 rounded-full border border-white/60 bg-white/15 group-hover:bg-[#00C864] group-hover:border-[#00C864] text-white group-hover:text-[#022C22] flex items-center justify-center shrink-0 transition-all backdrop-blur-sm">
@@ -355,7 +321,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                   <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
                     <img
                       :src="item.image"
-                      :alt="item.title"
+                      :alt="newsText(item).title"
                       class="w-full h-full object-cover brightness-[1.04] contrast-[1.02] group-hover:scale-105 transition-transform duration-500"
                       loading="lazy"
                     >
@@ -365,7 +331,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                   </div>
                   <div class="p-3 sm:p-3.5 border-t border-slate-100 dark:border-white/10">
                     <p class="text-xs sm:text-sm font-bold text-[#022C22] dark:text-white group-hover:text-[#00C864] dark:group-hover:text-[#00FF88] line-clamp-1 transition-colors">
-                      {{ item.title }}
+                      {{ newsText(item).title }}
                     </p>
                   </div>
                 </NuxtLink>
@@ -381,10 +347,10 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div class="text-xs font-bold text-[#00C864] dark:text-[#00FF88]">
-                อัปเดตล่าสุด ({{ activeNewsList.length }} รายการ)
+                {{ t('latestUpdates') }} ({{ activeNewsList.length }} รายการ)
               </div>
               <h2 class="font-display font-black text-2xl sm:text-3xl text-[#022C22] dark:text-white">
-                ข่าวสารและกิจกรรมทั้งหมด
+                {{ t('allNews') }}
               </h2>
             </div>
             <button
@@ -393,7 +359,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
               @click="showAllGrid = false"
             >
               <LayoutGrid class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
-              <span>กลับสู่มุมมองไทม์ไลน์</span>
+              <span>{{ t('returnToTimeline') }}</span>
             </button>
           </div>
 
@@ -408,28 +374,28 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
                   <img
                     :src="item.image"
-                    :alt="item.title"
+                    :alt="newsText(item).title"
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                   >
                   <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-[#022C22]/85 text-white">
-                    {{ item.category }}
+                    {{ newsText(item).category }}
                   </span>
                 </div>
                 <div class="p-5 space-y-2">
                   <div class="text-xs font-mono text-slate-500 dark:text-emerald-200/70">
-                    {{ item.date }} • {{ item.readTime }}
+                    {{ newsText(item).date }} • {{ newsText(item).readTime }}
                   </div>
                   <h3 class="text-base sm:text-lg font-extrabold text-[#022C22] dark:text-white group-hover:text-[#00C864] dark:group-hover:text-[#00FF88] transition-colors leading-snug">
-                    {{ item.title }}
+                    {{ newsText(item).title }}
                   </h3>
                   <p class="text-xs text-slate-600 dark:text-emerald-100/75 line-clamp-2 leading-relaxed">
-                    {{ item.summary }}
+                    {{ newsText(item).summary }}
                   </p>
                 </div>
               </div>
               <div class="px-5 pb-5 pt-2 flex items-center gap-1.5 text-xs font-bold text-[#00C864] dark:text-[#00FF88]">
-                <span>อ่านบทความเต็ม</span>
+                <span>{{ t('readFullArticle') }}</span>
                 <ArrowRight class="w-3.5 h-3.5" />
               </div>
             </NuxtLink>

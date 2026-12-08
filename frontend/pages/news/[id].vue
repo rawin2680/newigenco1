@@ -4,6 +4,8 @@ import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 
 const route = useRoute()
+const { t } = useSiteText()
+const { newsText } = useNewsText()
 const { newsList } = useNews()
 const { getNewsArticles } = useStrapiContent()
 const published = await useStablePublishedData('published-news-detail', getNewsArticles)
@@ -22,25 +24,34 @@ if (import.meta.server && !article.value) {
 const index = computed(() => catalog.value.findIndex(item => item === article.value))
 const previous = computed(() => index.value > 0 ? catalog.value[index.value - 1] : undefined)
 const next = computed(() => index.value >= 0 ? catalog.value[index.value + 1] : undefined)
+const localizedArticle = computed(() => article.value ? newsText(article.value) : undefined)
 
 useSeoMeta({
-  title: () => article.value?.seoTitle || (article.value ? article.value.title + ' | IGENCO' : 'ข่าวสารและกิจกรรม | IGENCO'),
-  description: () => article.value?.seoDescription || article.value?.summary || 'ข่าวสารและกิจกรรมล่าสุดของ IGENCO'
+  title: () => localizedArticle.value?.title === article.value?.title && article.value?.seoTitle
+    ? article.value.seoTitle
+    : (localizedArticle.value?.title || t('news')) + ' | IGENCO',
+  description: () => localizedArticle.value?.summary === article.value?.summary && article.value?.seoDescription
+    ? article.value.seoDescription
+    : localizedArticle.value?.summary || t('newsIntro')
 })
 </script>
 
 <template>
-  <NewsDetailTemplate v-if="article" :article="article" :catalog="catalog">
+  <NewsDetailTemplate
+    v-if="article && localizedArticle"
+    :article="localizedArticle"
+    :catalog="catalog"
+  >
     <template v-if="previous || next" #navigation>
-      <NuxtLink v-if="previous" :to="newsPath(previous)">← {{ previous.title }}</NuxtLink>
-      <NuxtLink v-if="next" :to="newsPath(next)" class="ml-auto">{{ next.title }} →</NuxtLink>
+      <NuxtLink v-if="previous" :to="newsPath(previous)">← {{ newsText(previous).title }}</NuxtLink>
+      <NuxtLink v-if="next" :to="newsPath(next)" class="ml-auto">{{ newsText(next).title }} →</NuxtLink>
     </template>
   </NewsDetailTemplate>
   <div v-else class="min-h-screen">
     <AppHeader />
     <main class="mx-auto max-w-4xl space-y-4 px-5 pb-20 pt-32 text-center">
-      <h1 class="text-3xl font-bold">ไม่พบข่าวนี้</h1>
-      <NuxtLink to="/#news" class="font-semibold underline">กลับไปดูข่าวสารและกิจกรรม</NuxtLink>
+      <h1 class="text-3xl font-bold">{{ t('newsNotFound') }}</h1>
+      <NuxtLink to="/#news" class="font-semibold underline">{{ t('backToNews') }}</NuxtLink>
     </main>
   </div>
 </template>

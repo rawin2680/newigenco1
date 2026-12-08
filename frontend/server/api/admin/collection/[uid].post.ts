@@ -1,3 +1,4 @@
+import { cmsTranslations } from '../../../utils/cmsTranslations'
 import { randomUUID } from 'node:crypto'
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
 import { requireAdminUser } from '../../../utils/auth'
@@ -17,6 +18,14 @@ export default defineEventHandler(async (event) => {
     const imageUrl = (await resolveMediaFieldUrl(prisma, body.image)) ?? ''
     const created = await prisma.cmsProduct.create({
       data: {
+        translations: cmsTranslations(body.translations, {
+          name: body.name || 'Untitled Product',
+          shortDesc: body.shortDesc || '',
+          fullDetails: body.fullDetails || '',
+          badge: body.badge || 'ENTERPRISE GRADE',
+          features: Array.isArray(body.features) ? body.features : [],
+          blocks: body.blocks ?? undefined
+        }),
         documentId: docId,
         name: body.name || 'Untitled Product',
         slug: body.slug || null,
@@ -45,6 +54,12 @@ export default defineEventHandler(async (event) => {
     const coverImageUrl = (await resolveMediaFieldUrl(prisma, body.coverImage)) ?? ''
     const created = await prisma.cmsNewsArticle.create({
       data: {
+        translations: cmsTranslations(body.translations, {
+          title: body.title || 'Untitled News',
+          excerpt: body.excerpt || '',
+          content: body.content || '',
+          detail: body.detail ?? undefined
+        }),
         documentId: docId,
         title: body.title || 'Untitled News',
         slug: body.slug || null,

@@ -28,7 +28,8 @@ defineProps<{ hideInquiry?: boolean }>()
 const { submitInquiry, getContactPage, getProducts } = useStrapiContent()
 // ที่อยู่และเบอร์โทร ใช้ข้อมูลเดียวกับหน้าติดต่อเรา (แก้ได้จากแอดมิน แท็บ "หน้าติดต่อเรา")
 const { data: fetchedContact, refresh: refreshContact } = await useAsyncData('contact-page-content', getContactPage)
-const contact = computed(() => fetchedContact.value || mergeContactPage(null))
+const contactText = useContactText()
+const contact = computed(() => contactText(fetchedContact.value || mergeContactPage(null)))
 const products = await useStablePublishedData('footer-published-products', getProducts)
 const requestFetch = useRequestFetch()
 const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('footer-navbar-config', () =>
@@ -51,12 +52,6 @@ const solutionLinks = computed(() => {
   return [...links.values()]
 })
 
-const categoryLabels: Record<string, string> = {
-  'Enterprise Software': 'Enterprise Software',
-  'Service Development': 'Service Development',
-  'E-Commerce': 'B2B/B2C E-Commerce'
-}
-
 const solutionGroups = computed(() => {
   const grouped = new Map<string, { path: string; name: string }[]>()
   for (const item of solutionLinks.value) {
@@ -65,7 +60,7 @@ const solutionGroups = computed(() => {
   }
   return [...grouped.entries()].map(([category, items]) => ({
     category,
-    label: categoryLabels[category] || category,
+    label: categoryText(category),
     items
   }))
 })
@@ -76,6 +71,7 @@ const toggleSolutionCategory = (category: string) => {
 }
 useLiveRefresh(async () => { await refreshContact() })
 const { showToast } = useTheme()
+const { t, categoryText } = useSiteText()
 
 const solutionOptions = [
   'ปรึกษาเรื่องทั่วไป',
@@ -104,7 +100,7 @@ const isSubmitting = ref(false)
 
 const handleSubmit = async () => {
   if (!form.value.name || !form.value.email || !form.value.projectSummary) {
-    showToast('กรุณากรอกชื่อ อีเมล และเลือกหัวข้อที่สนใจให้ครบถ้วน')
+    showToast(t('contactRequired'))
     return
   }
 
@@ -114,7 +110,7 @@ const handleSubmit = async () => {
     ? `${summary} | เบอร์โทร: ${form.value.phone || '-'} | ข้อความ: ${form.value.message}`
     : `${summary} | เบอร์โทร: ${form.value.phone || '-'}`
 
-  const result = await submitInquiry({
+  await submitInquiry({
     name: form.value.name,
     email: form.value.email,
     phone: form.value.phone,
@@ -122,7 +118,7 @@ const handleSubmit = async () => {
   })
   isSubmitting.value = false
 
-  showToast(result.isLive ? 'ส่งข้อความสอบถามและบันทึกลงระบบเรียบร้อยแล้ว ทีมงานจะติดต่อกลับโดยเร็วที่สุด' : 'ส่งข้อความสอบถามเรียบร้อยแล้ว ทีมงาน IGENCO จะติดต่อกลับโดยเร็วที่สุด')
+  showToast(t('inquirySuccess'))
   form.value = { name: '', email: '', phone: '', projectSummary: '', message: '' }
 }
 
@@ -177,15 +173,15 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
           <!-- Left Column: Title & Key Highlights -->
           <div class="lg:col-span-5 space-y-6 reveal-init reveal-left">
             <SectionHeading
-              eyebrow="CONSULTATION & INQUIRY // ติดต่อเรา"
-              title-prefix="ติดต่อสอบถาม หรือ"
-              title-highlight="ขอคำปรึกษา"
+              :eyebrow="t('inquiryBadge')"
+              :title-prefix="t('inquiryPrefix')"
+              :title-highlight="t('inquiryHighlight')"
               size="lg"
               :icon="ShieldCheck"
             />
             
             <p class="text-sm sm:text-base opacity-85 leading-relaxed">
-              สนใจระบบซอฟต์แวร์ตัวไหน หรือต้องการปรึกษาเพื่อนำโซลูชันไปปรับใช้กับองค์กรของคุณ สามารถกรอกฟอร์มได้ทันทีโดยไม่ต้องลงทะเบียนล่วงหน้า ทีมผู้เชี่ยวชาญ IGENCO จะติดต่อกลับอย่างรวดเร็ว
+              {{ t('inquiryIntro') }}
             </p>
 
             <!-- Quick Trust Badges (Unified Spatial Glass) -->
@@ -195,8 +191,8 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   <ShieldCheck class="w-5 h-5" />
                 </div>
                 <div class="text-xs">
-                  <span class="font-bold">มาตรฐานระดับสากล ISO/IEC 29110</span>
-                  <p class="opacity-75">ผ่านการรับรองโดย TÜV NORD (Thailand) Co., Ltd.</p>
+                  <span class="font-bold">{{ t('inquiryStandard') }}</span>
+                  <p class="opacity-75">{{ t('inquiryCertifier') }}</p>
                 </div>
               </div>
 
@@ -205,8 +201,8 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   <Clock class="w-5 h-5" />
                 </div>
                 <div class="text-xs">
-                  <span class="font-bold">ตอบกลับรวดเร็วภายใน 24 ชม.</span>
-                  <p class="opacity-75">วันจันทร์ - ศุกร์ เวลา 08:30 - 17:30 น.</p>
+                  <span class="font-bold">{{ t('inquiryResponse') }}</span>
+                  <p class="opacity-75">{{ t('inquiryHours') }}</p>
                 </div>
               </div>
             </div>
@@ -216,19 +212,19 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
           <form class="lg:col-span-7 space-y-4 reveal-init reveal-right delay-150" @submit.prevent="handleSubmit">
             <!-- 1. ชื่อผู้ติดต่อ / หน่วยงาน * -->
             <div>
-              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">ชื่อผู้ติดต่อ / หน่วยงาน *</label>
+              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactName') }} *</label>
               <input
                 v-model="form.name"
                 type="text"
                 required
-                placeholder="ระบุชื่อ - นามสกุล หรือชื่อองค์กร"
+                :placeholder="t('contactNameHint')"
                 class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
               >
             </div>
 
             <!-- 2. อีเมลติดต่อกลับ * -->
             <div>
-              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">อีเมลติดต่อกลับ *</label>
+              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactEmail') }} *</label>
               <input
                 v-model="form.email"
                 type="email"
@@ -240,18 +236,18 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
 
             <!-- 3. เบอร์โทรศัพท์ติดต่อ -->
             <div>
-              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">เบอร์โทรศัพท์ติดต่อ</label>
+              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactPhone') }}</label>
               <input
                 v-model="form.phone"
                 type="tel"
-                placeholder="08X-XXX-XXXX หรือ 02-XXX-XXXX"
+                :placeholder="t('inquiryPhoneHint')"
                 class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
               >
             </div>
 
-            <!-- 4. หัวข้อหรือโซลูชันที่สนใจ * (Dropdown) -->
+            <!-- 4. หัวข้อสอบถาม -->
             <div>
-              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">หัวข้อหรือโซลูชันที่สนใจ *</label>
+              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('inquiryTopic') }} *</label>
               <div class="relative">
                 <select
                   id="projectSummaryInput"
@@ -260,7 +256,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   class="w-full px-4 py-3.5 pr-10 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all appearance-none [-webkit-appearance:none] [-moz-appearance:none] bg-none cursor-pointer text-[#0A1A12] dark:text-[#F8FAFC]"
                 >
                   <option value="" disabled selected class="text-gray-400 dark:text-gray-500 bg-white dark:bg-[#0A1A12]">
-                    -- เลือกหัวข้อที่สนใจ --
+                    {{ t('chooseTopic') }}
                   </option>
                   <option
                     v-for="opt in solutionOptions"
@@ -268,7 +264,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                     :value="opt"
                     class="text-[#0A1A12] dark:text-[#F8FAFC] bg-white dark:bg-[#0A1A12] py-1.5"
                   >
-                    {{ opt }}
+                    {{ opt === 'ปรึกษาเรื่องทั่วไป' ? t('inquiryGeneral') : opt }}
                   </option>
                 </select>
                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-current opacity-60">
@@ -279,11 +275,11 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
 
             <!-- 5. รายละเอียดเพิ่มเติม -->
             <div>
-              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">รายละเอียดเพิ่มเติม</label>
+              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactMessage') }}</label>
               <textarea
                 v-model="form.message"
                 rows="4"
-                placeholder="ระบุขอบเขตงาน จำนวนผู้ใช้งาน หรือฟังก์ชันที่ต้องการให้ระบบรองรับ..."
+                :placeholder="t('contactMessageHint')"
                 class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
               />
             </div>
@@ -294,7 +290,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               :disabled="isSubmitting"
               class="w-full py-4 rounded-xl font-bold text-sm uppercase tracking-wider bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-xl hover:shadow-[0_8px_25px_rgba(0,200,100,0.35)] disabled:opacity-50 hover:scale-[1.01] active:scale-[0.99]"
             >
-              <span>{{ isSubmitting ? 'กำลังส่งข้อมูล...' : 'ส่งแบบฟอร์มสอบถาม / ขอคำปรึกษา' }}</span>
+              <span>{{ isSubmitting ? t('contactSending') : t('contactSubmit') }}</span>
               <Send class="w-4 h-4" />
             </button>
           </form>

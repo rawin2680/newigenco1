@@ -13,6 +13,7 @@ export const mapProductRow = (row: any) => ({
   image: (row.imageUrl ?? row.image_url) ? { url: row.imageUrl ?? row.image_url } : null,
   features: Array.isArray(row.features) ? row.features : [],
   blocks: row.blocks ?? null,
+  translations: row.translations ?? null,
   publishedAt: row.publishedAt ?? row.published_at ?? null,
   createdAt: row.createdAt ?? row.created_at,
   updatedAt: row.updatedAt ?? row.updated_at
@@ -32,6 +33,7 @@ export const mapNewsRow = (row: any) => ({
   coverImage: (row.coverImageUrl ?? row.cover_image_url) ? { url: row.coverImageUrl ?? row.cover_image_url } : null,
   fallbackImageUrl: row.fallbackImageUrl ?? row.fallback_image_url ?? '',
   detail: row.detail ?? null,
+  translations: row.translations ?? null,
   publishedAt: row.publishedAt ?? row.published_at ?? null,
   createdAt: row.createdAt ?? row.created_at,
   updatedAt: row.updatedAt ?? row.updated_at

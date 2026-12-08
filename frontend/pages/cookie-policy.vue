@@ -3,6 +3,8 @@ import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import { Cookie, Settings, ArrowLeft, CheckCircle2 } from 'lucide-vue-next'
 
+const { t } = useSiteText()
+
 useHead({
   title: 'นโยบายการใช้คุกกี้ (Cookie Policy) - IGENCO',
   meta: [
@@ -25,7 +27,7 @@ useHead({
         <span>/</span>
         <span>การคุ้มครองข้อมูลส่วนบุคคล</span>
         <span>/</span>
-        <span class="text-[#00C864] dark:text-[#00FF88] font-semibold">นโยบายการใช้คุกกี้</span>
+        <span class="text-[#00C864] dark:text-[#00FF88] font-semibold"> {{ t('cookiePolicy') }} </span>
       </div>
 
       <!-- Header Banner -->
@@ -34,9 +36,7 @@ useHead({
           <Cookie class="w-4 h-4" />
           <span>COOKIE POLICY // นโยบายการใช้คุกกี้</span>
         </div>
-        <h1 class="font-display font-extrabold text-2xl sm:text-4xl leading-tight">
-          นโยบายการใช้คุกกี้ (Cookie Policy)
-        </h1>
+        <h1 class="font-display font-extrabold text-2xl sm:text-4xl leading-tight"> {{ t('cookiePolicy') }} </h1>
         <p class="text-sm sm:text-base opacity-75 mt-3 leading-relaxed">
           เว็บไซต์ของบริษัท ไอเจนโก้ จำกัด มีการใช้คุกกี้ (Cookies) เพื่อพัฒนาประสบการณ์การใช้งานและปรับปรุงประสิทธิภาพการให้บริการเว็บไซต์ของท่าน
         </p>

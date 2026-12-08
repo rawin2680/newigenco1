@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useSiteText()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
@@ -166,7 +167,7 @@ const servicePillars = [
             <span>/</span>
             <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors">เกี่ยวกับเรา</NuxtLink>
             <span>/</span>
-            <span class="text-[#00FF88] font-bold">ประวัติความเป็นมา</span>
+            <span class="text-[#00FF88] font-bold">{{ t('companyHistory') }}</span>
           </div>
 
           <div class="hidden sm:flex items-center gap-3 text-[11px]">
@@ -184,8 +185,8 @@ const servicePillars = [
             <span>HERITAGE &amp; JOURNEY // ประวัติความเป็นมา</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
-            ประวัติความเป็นมา<br class="hidden sm:block">
-            บริษัท ไอเจนโก้ จำกัด <span class="text-[#00FF88]">(IGENCO)</span>
+            {{ t('companyHistory') }}<br class="hidden sm:block">
+            {{ t('companyName') }} <span class="text-[#00FF88]">(IGENCO)</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
             ผู้ให้บริการที่ปรึกษา ออกแบบและพัฒนาระบบคอมพิวเตอร์ เครือข่ายสารสนเทศ และ Web Application คุณภาพสูง มุ่งมั่นส่งมอบผลงานที่เหนือความประทับใจ
@@ -256,7 +257,7 @@ const servicePillars = [
           <div class="relative z-10 pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-emerald-900/10 dark:border-white/10 text-xs font-mono opacity-75">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-[#00C864] dark:bg-[#00FF88]" />
-              <span class="font-bold">บริษัท ไอเจนโก้ จำกัด (IGENCO)</span>
+              <span class="font-bold">{{ t('companyName') }} (IGENCO)</span>
             </div>
             <span>ส่งมอบความสำเร็จและบูรณาการข้อมูลเพื่อการบริหาร</span>
           </div>

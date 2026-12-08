@@ -28,7 +28,9 @@ const { showToast } = useTheme()
 
 // เนื้อหาหน้า (แก้ได้จากแอดมิน แท็บ "หน้าติดต่อเรา") ถ้า Strapi ยังไม่มีข้อมูลจะใช้ข้อความเดิม
 const { data: fetchedContent, refresh: refreshContent } = await useAsyncData('contact-page-content', getContactPage)
-const content = computed(() => fetchedContent.value || mergeContactPage(null))
+const { t } = useSiteText()
+const contactText = useContactText()
+const content = computed(() => contactText(fetchedContent.value || mergeContactPage(null)))
 useLiveRefresh(async () => { await refreshContent() })
 const badgeIcons = [ShieldCheck, Award, Sparkles]
 
@@ -49,7 +51,7 @@ const isSubmitting = ref(false)
 
 const handleSubmit = async () => {
   if (!form.value.name || !form.value.email || !form.value.projectSummary) {
-    showToast('กรุณากรอกชื่อ อีเมล และเลือกหัวข้อที่สนใจให้ครบถ้วน')
+    showToast(t('contactRequired'))
     return
   }
 
@@ -104,7 +106,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
           <span>หน้าแรก</span>
         </NuxtLink>
         <span>/</span>
-        <span class="opacity-60">ติดต่อเรา</span>
+        <span class="opacity-60">{{ t('contactUs') }}</span>
         <span>/</span>
         <span class="text-[#00C864] dark:text-[#00FF88] font-bold">{{ content.headingMain }} {{ content.headingHighlight }}</span>
       </nav>
@@ -241,19 +243,19 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
             <form class="space-y-4" @submit.prevent="handleSubmit">
               <!-- Name -->
               <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">ชื่อผู้ติดต่อ / หน่วยงาน *</label>
+                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactName') }} *</label>
                 <input
                   v-model="form.name"
                   type="text"
                   required
-                  placeholder="ระบุชื่อ - นามสกุล หรือชื่อบริษัท/หน่วยงานของท่าน"
+                  :placeholder="t('contactNameHint')"
                   class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
                 >
               </div>
 
               <!-- Email -->
               <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">อีเมลติดต่อกลับ *</label>
+                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactEmail') }} *</label>
                 <input
                   v-model="form.email"
                   type="email"
@@ -265,7 +267,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
 
               <!-- Phone -->
               <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">เบอร์โทรศัพท์ติดต่อ</label>
+                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactPhone') }}</label>
                 <input
                   v-model="form.phone"
                   type="tel"
@@ -276,7 +278,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
 
               <!-- Solution Topic -->
               <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">หัวข้อหรือโซลูชันที่ต้องการปรึกษา *</label>
+                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactTopic') }} *</label>
                 <div class="relative">
                   <select
                     v-model="form.projectSummary"
@@ -284,7 +286,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
                     class="w-full px-4 py-3.5 pr-10 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all appearance-none cursor-pointer text-[#0A1A12] dark:text-[#F8FAFC]"
                   >
                     <option value="" disabled selected class="text-gray-400 dark:text-gray-500 bg-white dark:bg-[#0A1A12]">
-                      -- เลือกหัวข้อหรือโซลูชันที่ต้องการ --
+                      {{ t('chooseTopic') }}
                     </option>
                     <option
                       v-for="opt in content.topicOptions"
@@ -303,11 +305,11 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
 
               <!-- Message -->
               <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">รายละเอียดเพิ่มเติม (ถ้ามี)</label>
+                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactMessage') }}</label>
                 <textarea
                   v-model="form.message"
                   rows="4"
-                  placeholder="ระบุความต้องการ จำนวนผู้ใช้งาน รูปแบบหน่วยงาน หรือเวลาที่สะดวกให้ทีมงานติดต่อกลับ..."
+                  :placeholder="t('contactMessageHint')"
                   class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
                 />
               </div>
@@ -318,7 +320,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
                 :disabled="isSubmitting"
                 class="w-full py-4 rounded-xl font-bold text-sm uppercase tracking-wider bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-xl hover:shadow-[0_8px_25px_rgba(0,200,100,0.35)] disabled:opacity-50 hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
               >
-                <span>{{ isSubmitting ? 'กำลังส่งข้อมูล...' : 'ส่งแบบฟอร์มขอรับคำปรึกษา' }}</span>
+                <span>{{ isSubmitting ? t('contactSending') : t('contactSubmit') }}</span>
                 <Send class="w-4 h-4" />
               </button>
             </form>

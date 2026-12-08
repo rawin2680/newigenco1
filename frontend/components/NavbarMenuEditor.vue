@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const confirmAdminAction = useAdminConfirmation()
 import { Redo2, Undo2, Save, RefreshCw, ExternalLink, RotateCcw, Plus, ChevronDown, Info } from 'lucide-vue-next'
 import { defaultNavbarItems, mergeNavbarConfig, type NavbarConfigData, type NavbarMenuNode } from '~/shared/navbarConfig'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
@@ -108,6 +109,10 @@ const visibleTopItems = computed(() => form.value.items.filter(i => i.visible))
 async function save() {
   if (saving.value) return
   saveError.value = ''
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการบันทึก',
+    message: 'บันทึกเมนู Navbarและอัปเดตข้อมูลบนหน้าเว็บใช่หรือไม่?'
+  })) return
   saving.value = true
   try {
     await $fetch('/api/admin/navbar-config', {

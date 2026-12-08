@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useSiteText()
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
@@ -193,8 +194,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             <span>CAREERS AT IGENCO // สมัครงานและร่วมงานกับเรา</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
-            ตำแหน่งงานและสวัสดิการ<br class="hidden sm:block">
-            บริษัท ไอเจนโก้ จำกัด <span class="text-[#00FF88]">(IGENCO)</span>
+            {{ t('careersAndBenefits') }}<br class="hidden sm:block">
+            {{ t('companyName') }} <span class="text-[#00FF88]">(IGENCO)</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
             คลิกเลือกตำแหน่งงานที่สนใจเพื่อดูหน้าที่ความรับผิดชอบและคุณสมบัติ หรือส่ง Resume ทาง E-mail: siraprapa@igenco.co.th

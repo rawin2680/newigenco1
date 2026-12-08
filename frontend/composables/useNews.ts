@@ -64,6 +64,7 @@ export interface NewsSidebarCta {
 }
 
 export interface NewsItem {
+  translations?: unknown
   detailHeading?: string
   documentId?: string
   slug?: string
@@ -223,7 +224,7 @@ export const mergeStrapiNews = (
 
   return {
     ...(staticItem || {}),
-    documentId: strapiItem.documentId, slug: strapiItem.slug, seoTitle: strapiItem.seoTitle, seoDescription: strapiItem.seoDescription, blocks: strapiItem.blocks,
+    translations: strapiItem.translations, documentId: strapiItem.documentId, slug: strapiItem.slug, seoTitle: strapiItem.seoTitle, seoDescription: strapiItem.seoDescription, blocks: strapiItem.blocks,
     id: staticItem ? staticItem.id : (strapiItem.id ?? fallbackId),
     title: strapiItem.title || staticItem?.title || '',
     detailHeading: typeof detail.detailHeading === 'string' ? detail.detailHeading : '',
