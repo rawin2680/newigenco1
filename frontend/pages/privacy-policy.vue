@@ -57,7 +57,7 @@ useHead({
               </span>
               <div class="space-y-1">
                 <h3 class="font-display text-base font-bold leading-snug">{{ entry.title }}</h3>
-                <p v-if="entry.english && $i18n.locale === 'th'" lang="en" class="text-sm text-slate-600 dark:text-slate-300">{{ entry.english }}</p>
+                <p v-if="entry.english && $i18n.locale.value === 'th'" lang="en" class="text-sm text-slate-600 dark:text-slate-300">{{ entry.english }}</p>
               </div>
               <span class="mt-auto flex min-h-11 items-center justify-between gap-2 rounded-xl bg-emerald-500/10 px-3.5 py-2 text-sm font-bold text-emerald-900 group-hover:bg-emerald-500/20 dark:text-emerald-200">
                 {{ $t('privacy.openPdf') }}

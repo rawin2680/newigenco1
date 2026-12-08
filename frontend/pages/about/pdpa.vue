@@ -15,12 +15,13 @@ import {
   Users
 } from 'lucide-vue-next'
 import { mergePdpaPage } from '~/shared/pdpaPage'
+import { translatePageDefaults } from '~/shared/pageDefaultsI18n'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const { data: fetchedPdpa, refresh: refreshPdpa } = await useAsyncData(`pdpa-page-content-${$i18n.locale.value}`, () =>
   $fetch<{ data: unknown }>('/api/pdpa-page', { query: { locale: $i18n.locale.value } })
 )
-const pdpaContent = computed(() => mergePdpaPage(fetchedPdpa.value?.data))
+const pdpaContent = computed(() => translatePageDefaults(mergePdpaPage(fetchedPdpa.value?.data), $i18n.locale.value))
 useLiveRefresh(async () => { await refreshPdpa() })
 
 useHead({
@@ -169,7 +170,7 @@ const pdpaDocuments = [
                   </h2>
                   <ArrowUpRight class="w-3.5 h-3.5 shrink-0 opacity-45 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <div class="text-[11px] font-mono opacity-55">{{ $i18n.locale === 'th' ? `${doc.en} · ` : '' }}PDF</div>
+                <div class="text-[11px] font-mono opacity-55">{{ $i18n.locale.value === 'th' ? `${doc.en} · ` : '' }}PDF</div>
               </div>
             </a>
           </div>

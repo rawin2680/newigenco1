@@ -9,6 +9,7 @@ import type {
   StrapiProductItem
 } from '~/types/strapi'
 import { mergeContactPage, type ContactPageContent } from '~/shared/contactPage'
+import { translatePageDefaults } from '~/shared/pageDefaultsI18n'
 
 export const useStrapiContent = () => {
   const apiBase = import.meta.server ? `http://127.0.0.1:${process.env.NUXT_PORT || 3000}` : ''
@@ -318,9 +319,9 @@ export const useStrapiContent = () => {
         cache: 'no-store',
         timeout: 2500
       })
-      return mergeContactPage(res?.data)
+      return translatePageDefaults(mergeContactPage(res?.data), currentLocale())
     } catch {
-      return mergeContactPage(null)
+      return translatePageDefaults(mergeContactPage(null), currentLocale())
     }
   }
 

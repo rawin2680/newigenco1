@@ -24,6 +24,7 @@ import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { productPath } from '~/shared/productBlocks'
 import { mergeContactPage, telDigits } from '~/shared/contactPage'
+import { translatePageDefaults } from '~/shared/pageDefaultsI18n'
 import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
 
 // hideInquiry: ซ่อนส่วนแบบฟอร์มขอคำปรึกษาด้านบนของส่วนท้าย (ใช้ในหน้า /contact ซึ่งมีแบบฟอร์มของตัวเองแล้ว)
@@ -32,7 +33,7 @@ defineProps<{ hideInquiry?: boolean }>()
 const { submitInquiry, getContactPage, getProducts } = useStrapiContent()
 // ที่อยู่และเบอร์โทร ใช้ข้อมูลเดียวกับหน้าติดต่อเรา (แก้ได้จากแอดมิน แท็บ "หน้าติดต่อเรา")
 const { data: fetchedContact, refresh: refreshContact } = await useAsyncData(`contact-page-content-${$i18n.locale.value}`, getContactPage)
-const contact = computed(() => fetchedContact.value || mergeContactPage(null))
+const contact = computed(() => fetchedContact.value || translatePageDefaults(mergeContactPage(null), $i18n.locale.value))
 const products = await useStablePublishedData('footer-published-products', getProducts)
 const requestFetch = useRequestFetch()
 const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('footer-navbar-config', () =>

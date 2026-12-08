@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Redo2, Undo2, Save, RefreshCw, ExternalLink } from 'lucide-vue-next'
 import { mergeContactPage, isValidEmail, isValidPhone, type ContactPageContent } from '~/shared/contactPage'
+import { translatePageDefaults } from '~/shared/pageDefaultsI18n'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
@@ -36,7 +37,7 @@ async function load() {
     hasTranslation.value = Boolean(res?.translated)
     savedFromStrapi.value = Boolean(res?.data)
     // ยังไม่เคยบันทึก = เริ่มจากข้อความเดิมของหน้าเว็บ
-    form.value = mergeContactPage(res?.data)
+    form.value = translatePageDefaults(mergeContactPage(res?.data), editLocale.value)
   } catch (err: any) {
     loadError.value = 'โหลดข้อมูลไม่สำเร็จ: ' + (err?.data?.statusMessage || err?.statusMessage || 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')
     form.value = mergeContactPage(null)

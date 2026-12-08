@@ -23,13 +23,14 @@ import {
   X
 } from 'lucide-vue-next'
 import { mergeCareersPage } from '~/shared/careersPage'
+import { translatePageDefaults } from '~/shared/pageDefaultsI18n'
 import type { NewsBlock } from '~/shared/newsBlocks'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const { data: fetchedCareers, refresh: refreshCareers } = await useAsyncData(`careers-page-content-${$i18n.locale.value}`, () =>
   $fetch<{ data: unknown }>('/api/careers-page', { query: { locale: $i18n.locale.value } })
 )
-const careersContent = computed(() => mergeCareersPage(fetchedCareers.value?.data))
+const careersContent = computed(() => translatePageDefaults(mergeCareersPage(fetchedCareers.value?.data), $i18n.locale.value))
 useLiveRefresh(async () => { await refreshCareers() })
 
 useHead({
@@ -196,7 +197,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
             {{ $t('careersPage.title1') }}<br class="hidden sm:block">
-            {{ $t('careersPage.title2') }} <span class="text-[#00FF88]">(IGENCO)</span>
+            <span :class="$i18n.locale.value === 'th' ? '' : 'text-[#00FF88]'">{{ $t('careersPage.title2') }}</span> <span v-if="$i18n.locale.value === 'th'" class="text-[#00FF88]">(IGENCO)</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
             {{ $t('careersPage.intro') }}

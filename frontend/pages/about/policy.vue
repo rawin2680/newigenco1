@@ -15,12 +15,13 @@ import {
   Sparkles
 } from 'lucide-vue-next'
 import { mergePolicyPage } from '~/shared/policyPage'
+import { translatePageDefaults } from '~/shared/pageDefaultsI18n'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const { data: fetchedPolicy, refresh: refreshPolicy } = await useAsyncData(`policy-page-content-${$i18n.locale.value}`, () =>
   $fetch<{ data: unknown }>('/api/policy-page', { query: { locale: $i18n.locale.value } })
 )
-const policyContent = computed(() => mergePolicyPage(fetchedPolicy.value?.data))
+const policyContent = computed(() => translatePageDefaults(mergePolicyPage(fetchedPolicy.value?.data), $i18n.locale.value))
 useLiveRefresh(async () => { await refreshPolicy() })
 
 useHead({

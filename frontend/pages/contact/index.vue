@@ -25,6 +25,7 @@ import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useTheme } from '~/composables/useTheme'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { mergeContactPage, telDigits } from '~/shared/contactPage'
+import { translatePageDefaults } from '~/shared/pageDefaultsI18n'
 import { inlineNewsText } from '~/shared/newsBlocks'
 
 const { submitInquiry, getContactPage } = useStrapiContent()
@@ -32,7 +33,7 @@ const { showToast } = useTheme()
 
 // เนื้อหาหน้า (แก้ได้จากแอดมิน แท็บ "หน้าติดต่อเรา") ถ้า Strapi ยังไม่มีข้อมูลจะใช้ข้อความเดิม
 const { data: fetchedContent, refresh: refreshContent } = await useAsyncData(`contact-page-content-${$i18n.locale.value}`, getContactPage)
-const content = computed(() => fetchedContent.value || mergeContactPage(null))
+const content = computed(() => fetchedContent.value || translatePageDefaults(mergeContactPage(null), $i18n.locale.value))
 useLiveRefresh(async () => { await refreshContent() })
 const badgeIcons = [ShieldCheck, Award, Sparkles]
 

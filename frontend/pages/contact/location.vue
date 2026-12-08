@@ -31,6 +31,7 @@ import { useTheme } from '~/composables/useTheme'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { mergeContactPage, telDigits } from '~/shared/contactPage'
+import { translatePageDefaults } from '~/shared/pageDefaultsI18n'
 import { mergeLocationPage } from '~/shared/locationPage'
 
 useHead({
@@ -51,8 +52,8 @@ const { data: fetchedContact, refresh: refreshContact } = await useAsyncData(`co
 const { data: fetchedLocation, refresh: refreshLocation } = await useAsyncData(`location-page-content-${$i18n.locale.value}`, () =>
   $fetch<{ data: unknown }>('/api/location-page', { query: { locale: $i18n.locale.value } })
 )
-const contact = computed(() => fetchedContact.value || mergeContactPage(null))
-const locationContent = computed(() => mergeLocationPage(fetchedLocation.value?.data))
+const contact = computed(() => fetchedContact.value || translatePageDefaults(mergeContactPage(null), $i18n.locale.value))
+const locationContent = computed(() => translatePageDefaults(mergeLocationPage(fetchedLocation.value?.data), $i18n.locale.value))
 useLiveRefresh(async () => {
   await Promise.all([refreshContact(), refreshLocation()])
 })

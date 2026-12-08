@@ -13,12 +13,13 @@ import {
   Users2
 } from 'lucide-vue-next'
 import { mergeValuesPage } from '~/shared/valuesPage'
+import { translatePageDefaults } from '~/shared/pageDefaultsI18n'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const { data: fetchedValues, refresh: refreshValues } = await useAsyncData(`values-page-content-${$i18n.locale.value}`, () =>
   $fetch<{ data: unknown }>('/api/values-page', { query: { locale: $i18n.locale.value } })
 )
-const valuesContent = computed(() => mergeValuesPage(fetchedValues.value?.data))
+const valuesContent = computed(() => translatePageDefaults(mergeValuesPage(fetchedValues.value?.data), $i18n.locale.value))
 useLiveRefresh(async () => { await refreshValues() })
 
 useHead({

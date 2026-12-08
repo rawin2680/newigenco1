@@ -19,12 +19,13 @@ import {
   Sparkles
 } from 'lucide-vue-next'
 import { mergeHistoryPage } from '~/shared/historyPage'
+import { translatePageDefaults } from '~/shared/pageDefaultsI18n'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const { data: fetchedHistory, refresh: refreshHistory } = await useAsyncData(`history-page-content-${$i18n.locale.value}`, () =>
   $fetch<{ data: unknown }>('/api/history-page', { query: { locale: $i18n.locale.value } })
 )
-const historyContent = computed(() => mergeHistoryPage(fetchedHistory.value?.data))
+const historyContent = computed(() => translatePageDefaults(mergeHistoryPage(fetchedHistory.value?.data), $i18n.locale.value))
 useLiveRefresh(async () => { await refreshHistory() })
 
 useHead({
@@ -187,7 +188,7 @@ const servicePillars = [
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
             {{ $t('history.title') }}<br class="hidden sm:block">
-            {{ $t('history.titleCompany') }} <span class="text-[#00FF88]">(IGENCO)</span>
+            <span :class="$i18n.locale.value === 'th' ? '' : 'text-[#00FF88]'">{{ $t('history.titleCompany') }}</span> <span v-if="$i18n.locale.value === 'th'" class="text-[#00FF88]">(IGENCO)</span>
           </h1>
           <p class="text-base sm:text-lg text-emerald-100/80 leading-relaxed max-w-3xl">
             {{ $t('history.intro') }}
