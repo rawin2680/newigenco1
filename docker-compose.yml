@@ -48,6 +48,8 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-123456789asdF}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      INQUIRY_EMAIL_FROM: ${INQUIRY_EMAIL_FROM:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
     command: sh -c "npx prisma generate && npm run build && rm -rf /app-build/.output/public/uploads && ln -s /app/public/uploads /app-build/.output/public/uploads && node /app-build/.output/server/index.mjs"
     depends_on:

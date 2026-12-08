@@ -8,7 +8,6 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  ShieldCheck,
   X
 } from 'lucide-vue-next'
 import AdminSidebarSubmenu, { type AdminMenuItem } from '~/components/AdminSidebarSubmenu.vue'
@@ -274,7 +273,7 @@ onBeforeUnmount(() => {
             {{ currentUser.firstname }} {{ currentUser.lastname }}
           </div>
           <div class="text-[11px] font-mono text-[#00A854] dark:text-[#00FF88] font-bold flex items-center gap-1">
-            <ShieldCheck class="w-3 h-3 shrink-0" />
+            <BrandIcon name="shield" class="w-3 h-3 shrink-0" />
             <span class="truncate">{{ userRoleLabel }}</span>
           </div>
         </div>
@@ -289,6 +288,7 @@ onBeforeUnmount(() => {
             role="menuitem"
             :aria-expanded="hasChildren(item) ? Boolean(isCollapsed ? activePopoverItem?.id === item.id : expandedIds[item.id]) : undefined"
             :aria-haspopup="hasChildren(item) ? 'menu' : undefined"
+            :aria-label="isCollapsed && item.badge ? `${item.label} (${item.badge})` : undefined"
             :title="isCollapsed ? item.label : undefined"
             :class="[
               'relative w-full rounded-xl text-xs sm:text-sm font-bold flex items-center transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C864]',
@@ -304,13 +304,14 @@ onBeforeUnmount(() => {
               <span :class="['truncate', isCollapsed ? 'lg:hidden' : '']">{{ item.label }}</span>
             </span>
 
-            <!-- Collapsed Badge Dot -->
+            <!-- Collapsed count -->
             <span
               v-if="isCollapsed && item.badge !== undefined && item.badge !== null && item.badge !== '' && item.badge !== 0"
               :class="[
-                'hidden lg:inline-flex absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full text-[9px] font-mono font-bold shadow',
-                item.badgeTone === 'warning' ? 'bg-amber-500 text-white' : 'bg-[#022C22] text-[#00FF88] dark:bg-white dark:text-[#022C22]'
+                'hidden lg:inline-flex pointer-events-none absolute right-0.5 top-0.5 h-[17px] min-w-[17px] whitespace-nowrap rounded-full px-1 items-center justify-center text-[10px] font-bold leading-none tabular-nums',
+                item.badgeTone === 'warning' ? 'bg-amber-100 text-amber-950 dark:bg-amber-900 dark:text-amber-50' : 'bg-[#022C22] text-white dark:bg-emerald-100 dark:text-emerald-950'
               ]"
+              aria-hidden="true"
             >
               {{ item.badge }}
             </span>

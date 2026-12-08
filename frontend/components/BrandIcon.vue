@@ -2,6 +2,7 @@
 defineProps<{
   name: 'mail' | 'phone' | 'product' | 'news' | 'eye' | 'eye-off' | 'edit' | 'trash'
     | 'calendar' | 'projects' | 'certificate' | 'office'
+    | 'pin' | 'clock' | 'shield' | 'check' | 'people' | 'grid' | 'headset' | 'globe' | 'briefcase'
 }>()
 </script>
 
@@ -42,6 +43,42 @@ defineProps<{
     <template v-else-if="name === 'office'">
       <path opacity=".4" d="M2 11h5v9H2Zm15-2h5v11h-5Z" />
       <path fill-rule="evenodd" d="M7 3h10a1 1 0 0 1 1 1v16H6V4a1 1 0 0 1 1-1Zm2 3v2h2V6Zm4 0v2h2V6Zm-4 4v2h2v-2Zm4 0v2h2v-2Zm-2 5v5h2v-5Z" />
+    </template>
+    <template v-else-if="name === 'pin'">
+      <ellipse cx="12" cy="21" rx="6" ry="1.5" opacity=".35" />
+      <path fill-rule="evenodd" d="M12 2a7 7 0 0 1 7 7c0 4-4 8-7 11-3-3-7-7-7-11a7 7 0 0 1 7-7Zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />
+    </template>
+    <template v-else-if="name === 'clock' || name === 'check'">
+      <circle cx="12" cy="12" r="10" opacity=".35" />
+      <path v-if="name === 'clock'" d="M11 6h2v5.4l4 2.4-1 1.8-5-3Z" />
+      <path v-else d="m6 12 1.5-1.5 3 3 6-6L18 9l-7.5 7.5Z" />
+    </template>
+    <template v-else-if="name === 'shield'">
+      <path opacity=".35" d="M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6Z" />
+      <path d="m7 11.5 1.5-1.5 2.5 2.5 4.5-4.5L17 9.5l-6 6Z" />
+    </template>
+    <template v-else-if="name === 'people'">
+      <path opacity=".4" d="M18 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm-1 8h1a4 4 0 0 1 4 4v3h-4v-2a7 7 0 0 0-1-5Z" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M7 13h4a5 5 0 0 1 5 5v2H2v-2a5 5 0 0 1 5-5Z" />
+    </template>
+    <template v-else-if="name === 'grid'">
+      <path d="M3 3h8v8H3Zm10 10h8v8h-8Z" />
+      <path opacity=".4" d="M13 3h8v8h-8ZM3 13h8v8H3Z" />
+    </template>
+    <template v-else-if="name === 'headset'">
+      <path opacity=".4" d="M3 13V11a9 9 0 1 1 18 0v5a5 5 0 0 1-5 5h-3v-2h3a3 3 0 0 0 3-3v-5a7 7 0 0 0-14 0v2Z" />
+      <path d="M4 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm13 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Z" />
+    </template>
+    <template v-else-if="name === 'globe'">
+      <circle cx="12" cy="12" r="10" opacity=".35" />
+      <ellipse cx="12" cy="12" rx="4" ry="9" fill="none" stroke="currentColor" stroke-width="1.5" />
+      <path d="M3 11h18v2H3Z" />
+    </template>
+    <template v-else-if="name === 'briefcase'">
+      <path fill-rule="evenodd" d="M9 3h6a2 2 0 0 1 2 2v2h2a2 2 0 0 1 2 2v3H3V9a2 2 0 0 1 2-2h2V5a2 2 0 0 1 2-2Zm0 2v2h6V5Z" />
+      <path opacity=".4" d="M3 13h18v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+      <path d="M10 12h4v3h-4Z" />
     </template>
     <path v-else-if="name === 'edit'" d="m14 5 5 5L9 20l-6 1 1-6Zm1.4-1.4 1.3-1.3a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8l-1.3 1.3Z" />
     <path v-else-if="name === 'trash'" fill-rule="evenodd" d="M9 3h6l1 2h4v2H4V5h4Zm-3 6h12l-.8 10a2 2 0 0 1-2 2H8.8a2 2 0 0 1-2-2Zm3 2 .4 7h1.5l-.4-7Zm4.5 0-.4 7h1.5l.4-7Z" />

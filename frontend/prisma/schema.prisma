@@ -90,6 +90,7 @@ model CmsInquiry {
   projectSummary String?   @default("") @map("project_summary")
   status         String?   @default("new")
   adminNote      String?   @default("") @map("admin_note")
+  lastRepliedAt  DateTime? @map("last_replied_at") @db.Timestamptz(6)
   createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
 
@@ -150,6 +151,14 @@ model CmsLocationPage {
   updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
 
   @@map("cms_location_page")
+}
+
+model CmsInquiryEmailTemplate {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_inquiry_email_template")
 }
 
 model CmsNavbarConfig {

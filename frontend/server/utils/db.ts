@@ -321,6 +321,15 @@ export const ensureDbReady = async (): Promise<Pool> => {
         );
 
         ALTER TABLE cms_inquiries ADD COLUMN IF NOT EXISTS admin_note TEXT DEFAULT '';
+        ALTER TABLE cms_inquiries ADD COLUMN IF NOT EXISTS last_replied_at TIMESTAMPTZ;
+
+        CREATE TABLE IF NOT EXISTS cms_inquiry_notification_reads (
+          admin_id INTEGER NOT NULL REFERENCES cms_admin_users(id) ON DELETE CASCADE,
+          inquiry_id INTEGER NOT NULL REFERENCES cms_inquiries(id) ON DELETE CASCADE,
+          PRIMARY KEY (admin_id, inquiry_id)
+        );
+        CREATE INDEX IF NOT EXISTS cms_inquiry_notification_reads_inquiry_idx
+          ON cms_inquiry_notification_reads (inquiry_id);
 
         CREATE TABLE IF NOT EXISTS cms_contact_page (
           id INTEGER PRIMARY KEY DEFAULT 1,
@@ -359,6 +368,12 @@ export const ensureDbReady = async (): Promise<Pool> => {
         );
 
         CREATE TABLE IF NOT EXISTS cms_location_page (
+          id INTEGER PRIMARY KEY DEFAULT 1,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS cms_inquiry_email_template (
           id INTEGER PRIMARY KEY DEFAULT 1,
           data JSONB NOT NULL,
           updated_at TIMESTAMPTZ DEFAULT NOW()

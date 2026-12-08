@@ -10,8 +10,6 @@ import {
   LogOut,
   Plus,
   Search,
-  CheckCircle2,
-  Clock,
   Eye,
   EyeOff,
   Upload,
@@ -19,7 +17,6 @@ import {
   Phone,
   X,
   Contrast,
-  ShieldCheck,
   Sparkles,
   Send,
   Image as ImageIcon,
@@ -141,6 +138,7 @@ type AdminTab =
   | 'about-values'
   | 'about-careers'
   | 'about-pdpa'
+  | 'email-template'
   | 'trash'
   | 'users'
 
@@ -153,7 +151,54 @@ const inquiries = ref<any[]>([])
 const newsList = ref<any[]>([])
 const productsList = ref<any[]>([])
 const currentUsersList = ref<any[]>([])
-const activityLogsList = ref<any[]>([])
+interface ActivityLog {
+  id: number
+  action: string
+  entity: string
+  summary: string
+  actorEmail: string
+  createdAt: string
+}
+
+const activityLogsList = ref<ActivityLog[]>([])
+const activityLogFilter = ref('all')
+const activityLogCategories = [
+  { id: 'auth', label: 'การเข้าสู่ระบบ', icon: KeyRound, entities: ['auth'], tone: 'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200' },
+  { id: 'users', label: 'บัญชีและสิทธิ์แอดมิน', icon: Users, entities: ['admin-user'], tone: 'bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-200' },
+  { id: 'news', label: 'ข่าวสาร', icon: Newspaper, entities: ['news'], tone: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200' },
+  { id: 'products', label: 'สินค้าและบริการ', icon: Box, entities: ['product'], tone: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200' },
+  { id: 'inquiries', label: 'ข้อความติดต่อลูกค้า', icon: Mail, entities: ['inquiry', 'inquiry-email-template'], tone: 'bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200' },
+  { id: 'website', label: 'เนื้อหาเว็บไซต์', icon: LayoutDashboard, entities: ['portfolio', 'navbar-config', 'contact-page', 'location-page', 'history-page', 'careers-page', 'policy-page', 'values-page', 'pdpa-page'], tone: 'bg-indigo-100 text-indigo-900 dark:bg-indigo-950 dark:text-indigo-200' },
+  { id: 'media', label: 'ไฟล์และรูปภาพ', icon: ImageIcon, entities: ['media'], tone: 'bg-teal-100 text-teal-900 dark:bg-teal-950 dark:text-teal-200' },
+  { id: 'other', label: 'อื่น ๆ', icon: Menu, entities: [], tone: 'bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-200' }
+]
+const activityLogActions: Record<string, string> = {
+  LOGIN: 'เข้าสู่ระบบ',
+  USER_CREATE: 'เพิ่มบัญชี',
+  USER_UPDATE: 'แก้ไขบัญชี',
+  USER_DELETE: 'ลบบัญชี',
+  CREATE: 'เพิ่มรายการ',
+  UPDATE: 'แก้ไขรายการ',
+  DELETE: 'ลบรายการ',
+  PUBLISH: 'เผยแพร่',
+  UNPUBLISH: 'ซ่อน',
+  RESTORE: 'กู้คืน',
+  UPLOAD: 'อัปโหลด',
+  SEND_EMAIL: 'ส่งอีเมล'
+}
+const activityLogGroups = computed(() => {
+  const groups = activityLogCategories.map(category => ({ ...category, logs: [] as ActivityLog[] }))
+  const other = groups[groups.length - 1]!
+  for (const log of activityLogsList.value) {
+    const group = groups.find(category => category.entities.includes(log.entity)) ?? other
+    group.logs.push(log)
+  }
+  return groups.filter(group => group.logs.length)
+})
+const visibleActivityLogGroups = computed(() => activityLogFilter.value === 'all'
+  ? activityLogGroups.value
+  : activityLogGroups.value.filter(group => group.id === activityLogFilter.value))
+const activityLogsError = ref(false)
 const pendingUsersList = computed(() => currentUsersList.value.filter(u => u.role === 'pending'))
 const approvedUsersList = computed(() => currentUsersList.value.filter(u => u.role !== 'pending'))
 
@@ -261,10 +306,12 @@ const fetchActivityLogs = async () => {
     return
   }
   try {
-    const res: any = await $fetch('/api/admin/activity-logs', { query: { limit: 20 } })
-    activityLogsList.value = res?.results || []
+    const res = await $fetch<{ results: ActivityLog[] }>('/api/admin/activity-logs', { query: { limit: 20 } })
+    activityLogsList.value = res.results
+    if (!activityLogGroups.value.some(group => group.id === activityLogFilter.value)) activityLogFilter.value = 'all'
+    activityLogsError.value = false
   } catch {
-    activityLogsList.value = []
+    activityLogsError.value = true
   }
 }
 
@@ -329,22 +376,30 @@ const filteredInquiries = computed(() => {
 
 const pendingCount = computed(() => inquiries.value.filter(i => inquiryStatusOf(i) === 'pending').length)
 
-const inquiryGmailUrl = (email: string) => {
-  const params = new URLSearchParams({
-    view: 'cm',
-    fs: '1',
-    to: email,
-    su: 'ตอบกลับเรื่องที่คุณสอบถามกับ IGENCO'
-  })
-  return `https://mail.google.com/mail/?${params}`
-}
+const inquiryReplyOpen = ref(false)
+const inquiryReplyBusy = ref(false)
+const notificationBell = ref<{ markRead: (documentId?: string) => Promise<unknown>; refresh: () => Promise<void> } | null>(null)
 
-const openInquiryModal = (item: any) => {
+const openInquiryModal = (item: any, markNotification = true) => {
+  inquiryReplyOpen.value = false
   selectedInquiry.value = {
     ...item,
     status: inquiryStatusOf(item),
     adminNote: item.adminNote || ''
   }
+  if (markNotification) void notificationBell.value?.markRead(item.documentId)
+}
+
+function closeInquiryModal() {
+  if (!inquiryReplyBusy.value && !savingInquiry.value) selectedInquiry.value = null
+}
+
+function recordInquiryReply(lastRepliedAt: string | null) {
+  if (!selectedInquiry.value || !lastRepliedAt) return
+  const documentId = selectedInquiry.value.documentId
+  selectedInquiry.value.lastRepliedAt = lastRepliedAt
+  const item = inquiries.value.find(inquiry => inquiry.documentId === documentId)
+  if (item) item.lastRepliedAt = lastRepliedAt
 }
 
 const saveInquiryUpdate = async () => {
@@ -1193,7 +1248,7 @@ const {
 watch(newsModalOpen, open => { if (!open) stopNewsHistory() })
 watch(productModalOpen, open => { if (!open) stopProductHistory() })
 
-const discardTarget = ref<'news' | 'product' | 'contact' | 'contact-location' | 'navbar' | 'history' | 'about-policy' | 'about-values' | 'about-careers' | 'about-pdpa' | null>(null)
+const discardTarget = ref<'news' | 'product' | 'contact' | 'contact-location' | 'navbar' | 'history' | 'about-policy' | 'about-values' | 'about-careers' | 'about-pdpa' | 'email-template' | null>(null)
 const contactEditor = ref<{ isDirty: () => boolean } | null>(null)
 const locationEditor = ref<{ isDirty: () => boolean } | null>(null)
 const navbarEditor = ref<{ isDirty: () => boolean } | null>(null)
@@ -1202,6 +1257,7 @@ const policyEditor = ref<{ isDirty: () => boolean } | null>(null)
 const valuesEditor = ref<{ isDirty: () => boolean } | null>(null)
 const careersEditor = ref<{ isDirty: () => boolean } | null>(null)
 const pdpaEditor = ref<{ isDirty: () => boolean } | null>(null)
+const emailTemplateEditor = ref<{ isDirty: () => boolean } | null>(null)
 const pendingTab = ref<AdminTab | null>(null)
 async function refreshRestoredCollection(kind: 'news' | 'product') {
   if (kind === 'news') {
@@ -1212,6 +1268,11 @@ async function refreshRestoredCollection(kind: 'news' | 'product') {
 }
 
 function goTab(tab: AdminTab) {
+  if (activeTab.value === 'email-template' && tab !== 'email-template' && emailTemplateEditor.value?.isDirty()) {
+    pendingTab.value = tab
+    discardTarget.value = 'email-template'
+    return
+  }
   if (activeTab.value === 'contact' && tab !== 'contact' && contactEditor.value?.isDirty()) {
     pendingTab.value = tab
     discardTarget.value = 'contact'
@@ -1375,6 +1436,13 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
 
   if (isAdminSystem.value) {
     items.push({
+      id: 'email-template',
+      label: 'เทมเพลตอีเมล',
+      icon: Mail,
+      isActive: activeTab.value === 'email-template',
+      onSelect: () => goTab('email-template')
+    })
+    items.push({
       id: 'trash',
       label: 'ถังขยะ',
       icon: Trash2,
@@ -1397,7 +1465,7 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
 const editorBusy = (editor: 'news' | 'product') => editor === 'news'
   ? newsMediaBusy.value || uploadingImage.value || savingNews.value
   : productMediaBusy.value || uploadingImage.value || savingProduct.value
-function closeEditor(editor: 'news' | 'product' | 'contact' | 'contact-location' | 'navbar' | 'history' | 'about-policy' | 'about-values' | 'about-careers' | 'about-pdpa') {
+function closeEditor(editor: 'news' | 'product' | 'contact' | 'contact-location' | 'navbar' | 'history' | 'about-policy' | 'about-values' | 'about-careers' | 'about-pdpa' | 'email-template') {
   if (editor === 'news') newsModalOpen.value = false
   else if (editor === 'product') productModalOpen.value = false
   if (pendingTab.value) activeTab.value = pendingTab.value
@@ -1570,7 +1638,7 @@ onMounted(() => {
       <div class="w-full max-w-lg spatial-glass rounded-3xl p-8 sm:p-10 shadow-2xl border border-amber-500/30 space-y-6 text-center">
         <div class="space-y-3">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-wider">
-            <Clock class="w-3.5 h-3.5" />
+            <BrandIcon name="clock" class="w-3.5 h-3.5" />
             <span>Pending Approval // รอการอนุมัติสิทธิ์</span>
           </div>
           <h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">
@@ -1649,6 +1717,7 @@ onMounted(() => {
                 จัดการข่าวสารและกิจกรรม
               </span>
               <span v-else-if="activeTab === 'products'">จัดการสินค้าและบริการ</span>
+              <span v-else-if="activeTab === 'email-template'">เทมเพลตอีเมลตอบลูกค้า</span>
               <span v-else-if="activeTab === 'trash'">ถังขยะ</span>
               <span v-else-if="activeTab === 'contact'">ติดต่อสอบถามหรือ ขอคำปรึกษา</span>
               <span v-else-if="activeTab === 'contact-location'">ตำแหน่งที่ตั้ง สำนักงานใหญ่</span>
@@ -1663,10 +1732,15 @@ onMounted(() => {
           </div>
 
           <div class="flex items-center gap-2.5">
+            <AdminNotificationBell
+              ref="notificationBell"
+              class="order-last ml-auto sm:ml-0"
+              @open-inquiry="openInquiryModal($event, false)"
+            />
             <button
               type="button"
               class="px-4 py-2.5 rounded-xl spatial-glass border border-current/15 hover:border-[#00C864] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-              @click="fetchAllCollections"
+              @click="fetchAllCollections(); notificationBell?.refresh()"
             >
               <RefreshCw :class="['w-3.5 h-3.5 text-[#00C864]', isLoadingData ? 'animate-spin' : '']" />
               <span>รีเฟรชข้อมูล</span>
@@ -1714,7 +1788,7 @@ onMounted(() => {
             >
               <div class="flex items-center justify-between text-xs font-mono opacity-70">
                 <span>ข้อความติดต่อลูกค้า</span>
-                <Mail class="w-4 h-4 text-[#00C864]" />
+                <BrandIcon name="mail" class="w-4 h-4 text-[#00C864]" />
               </div>
               <div class="text-3xl font-black font-display">{{ inquiries.length }}</div>
               <div class="text-xs font-semibold text-amber-600 dark:text-amber-400">
@@ -1740,7 +1814,7 @@ onMounted(() => {
             >
               <div class="flex items-center justify-between text-xs font-mono opacity-70">
                 <span>สินค้าและบริการ</span>
-                <Box class="w-4 h-4 text-[#00C864]" />
+                <BrandIcon name="product" class="w-4 h-4 text-[#00C864]" />
               </div>
               <div class="text-3xl font-black font-display">{{ productsList.length }}</div>
               <div class="text-xs opacity-70">รายการในแคตตาล็อก</div>
@@ -1752,7 +1826,7 @@ onMounted(() => {
             <div class="lg:col-span-7 p-6 rounded-3xl spatial-glass border border-current/10 space-y-4">
               <div class="flex items-center justify-between">
                 <h2 class="font-bold text-base flex items-center gap-2">
-                  <Mail class="w-4 h-4 text-[#00C864]" />
+                  <BrandIcon name="mail" class="w-4 h-4 text-[#00C864]" />
                   <span>ข้อความติดต่อสอบถามล่าสุด</span>
                 </h2>
                 <button type="button" class="text-xs font-bold text-[#00A854] dark:text-[#00FF88] hover:underline cursor-pointer" @click="goTab('inquiries')">
@@ -1816,8 +1890,8 @@ onMounted(() => {
           <div v-if="isAdminSystem" class="p-6 rounded-3xl spatial-glass border border-current/10 space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="font-bold text-base flex items-center gap-2">
-                <Clock class="w-4 h-4 text-[#00C864]" />
-                <span>ประวัติการใช้งานล่าสุด (activity_logs)</span>
+                <BrandIcon name="clock" class="w-4 h-4 text-[#00C864]" />
+                <span>ประวัติการใช้งานล่าสุด</span>
               </h2>
               <button
                 type="button"
@@ -1827,28 +1901,46 @@ onMounted(() => {
                 รีเฟรชประวัติ
               </button>
             </div>
-            <div v-if="activityLogsList.length === 0" class="text-xs opacity-60 py-4 text-center">
-              ยังไม่มีประวัติการใช้งาน
-            </div>
-            <div v-else class="space-y-2 max-h-64 overflow-y-auto pr-1">
-              <div
-                v-for="log in activityLogsList"
-                :key="log.id"
-                class="p-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-current/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+            <div class="flex flex-wrap gap-2" role="group" aria-label="กรองประวัติตามหมวด">
+              <button
+                v-for="category in [{ id: 'all', label: 'ทั้งหมด', logs: activityLogsList, icon: Menu, tone: 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100' }, ...activityLogGroups]"
+                :key="category.id"
+                type="button"
+                :aria-pressed="activityLogFilter === category.id"
+                class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold hover:border-current/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                :class="[category.tone, activityLogFilter === category.id ? 'border-current ring-1 ring-current' : 'border-transparent']"
+                @click="activityLogFilter = category.id"
               >
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="px-2 py-0.5 rounded-md font-mono font-bold text-[10px] bg-[#00C864]/15 text-[#00A854] dark:text-[#00FF88] shrink-0">
-                    {{ log.action }}
-                  </span>
-                  <span class="font-medium truncate">{{ log.summary }}</span>
-                </div>
-                <div class="flex items-center gap-2 text-[11px] opacity-65 shrink-0 font-mono">
-                  <span>{{ log.actorEmail }}</span>
-                  <span>•</span>
-                  <span>{{ new Date(log.createdAt).toLocaleString('th-TH') }}</span>
-                </div>
-              </div>
+                <component :is="category.icon" class="size-3.5 shrink-0" aria-hidden="true" />
+                {{ category.label }} <span class="ml-0.5 tabular-nums">{{ category.logs.length }}</span>
+              </button>
             </div>
+            <p v-if="activityLogsError" role="status" class="text-xs text-red-700 dark:text-red-300">
+              โหลดประวัติไม่สำเร็จ กรุณากดรีเฟรชประวัติ
+            </p>
+            <p v-else-if="!visibleActivityLogGroups.length" class="py-4 text-center text-xs opacity-70">
+              ยังไม่มีประวัติการใช้งานในหมวดนี้
+            </p>
+            <section v-for="group in visibleActivityLogGroups" :key="group.id" class="overflow-hidden rounded-xl border border-current/10">
+              <h3 class="flex items-center gap-2 px-3 py-2.5 text-sm font-bold" :class="group.tone">
+                <component :is="group.icon" class="size-4 shrink-0" aria-hidden="true" />
+                {{ group.label }}
+              </h3>
+              <ul class="divide-y divide-current/10">
+                <li v-for="log in group.logs" :key="log.id" class="px-3 py-2.5 text-sm">
+                  <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                    <span class="rounded-md border border-current/15 px-2 py-0.5 text-xs font-semibold">
+                      {{ activityLogActions[log.action] || log.action }}
+                    </span>
+                    <span class="min-w-0 break-words font-medium">{{ log.summary }}</span>
+                  </div>
+                  <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 break-all text-[11px] opacity-75">
+                    <span>{{ log.actorEmail }}</span>
+                    <time :datetime="log.createdAt">{{ new Date(log.createdAt).toLocaleString('th-TH') }}</time>
+                  </div>
+                </li>
+              </ul>
+            </section>
           </div>
         </div>
 
@@ -2316,6 +2408,7 @@ onMounted(() => {
         <!-- =====================================================
              TAB 4: PRODUCTS MANAGEMENT (Compact List Layout)
         ====================================================== -->
+        <InquiryEmailTemplateEditor v-if="activeTab === 'email-template' && isAdminSystem" ref="emailTemplateEditor" />
         <AdminTrash v-if="activeTab === 'trash' && isAdminSystem" @restored="refreshRestoredCollection" />
 
         <ContactPageEditor v-if="activeTab === 'contact'" ref="contactEditor" />
@@ -2344,7 +2437,7 @@ onMounted(() => {
             class="spatial-glass rounded-3xl p-6 border border-amber-500/35 bg-amber-500/[0.04] space-y-4"
           >
             <h2 class="text-base font-extrabold flex items-center gap-2 text-amber-600 dark:text-amber-400">
-              <Clock class="w-4 h-4" />
+              <BrandIcon name="clock" class="w-4 h-4" />
               <span>คำขอรอการอนุมัติสิทธิ์ ({{ pendingUsersList.length }})</span>
             </h2>
             <div class="space-y-3">
@@ -2371,7 +2464,7 @@ onMounted(() => {
                     class="px-3.5 py-2 rounded-xl bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                     @click="updateAdminUserRole(u, 'admin')"
                   >
-                    <CheckCircle2 class="w-3.5 h-3.5" />
+                    <BrandIcon name="check" class="w-3.5 h-3.5" />
                     <span>อนุมัติเป็น admin</span>
                   </button>
                   <button
@@ -2379,7 +2472,7 @@ onMounted(() => {
                     class="px-3.5 py-2 rounded-xl bg-emerald-700/15 text-emerald-700 dark:bg-[#00FF88]/15 dark:text-[#00FF88] hover:bg-emerald-700/25 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                     @click="updateAdminUserRole(u, 'adminsystem')"
                   >
-                    <ShieldCheck class="w-3.5 h-3.5" />
+                    <BrandIcon name="shield" class="w-3.5 h-3.5" />
                     <span>อนุมัติเป็น adminsystem</span>
                   </button>
                   <button
@@ -2398,7 +2491,7 @@ onMounted(() => {
           <!-- Existing Admin Accounts List -->
           <div class="spatial-glass rounded-3xl p-6 border border-current/10 space-y-4">
             <h2 class="text-base font-extrabold flex items-center gap-2">
-              <Users class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
+              <BrandIcon name="people" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
               <span>รายชื่อผู้ดูแลทั้งหมด ({{ approvedUsersList.length }})</span>
             </h2>
             <div class="space-y-3">
@@ -2868,28 +2961,42 @@ onMounted(() => {
          MODAL 1: INQUIRY DETAIL & FOLLOW-UP
     ========================================================== -->
     <Teleport to="body">
-      <div v-if="selectedInquiry" class="fixed inset-0 z-[100] bg-black/70 backdrop-blur-lg flex items-center justify-center p-4" @click="selectedInquiry = null">
-        <div class="max-w-xl w-full rounded-3xl bg-white dark:bg-[#03150e] border border-[#00C864]/30 shadow-2xl p-6 sm:p-8 space-y-5" @click.stop>
+      <div v-if="selectedInquiry" class="fixed inset-0 z-[100] bg-black/70 backdrop-blur-lg flex items-center justify-center p-4" @click.self="closeInquiryModal">
+        <div class="max-h-[90dvh] max-w-xl w-full overflow-y-auto rounded-3xl bg-white dark:bg-[#03150e] border border-[#00C864]/30 shadow-2xl p-6 sm:p-8 space-y-5">
           <div class="flex items-start justify-between gap-4 border-b border-current/10 pb-4">
             <div>
               <span class="text-xs font-mono text-[#00A854] dark:text-[#00FF88] font-bold">CONTACT INQUIRY</span>
               <h3 class="text-xl font-extrabold mt-0.5">{{ selectedInquiry.name }}</h3>
               <div class="text-xs opacity-75 font-mono mt-1 space-x-3">
-                <a
+                <button
                   v-if="selectedInquiry.email"
-                  :href="inquiryGmailUrl(selectedInquiry.email)"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  type="button"
+                  :aria-label="'ตอบอีเมลถึง ' + selectedInquiry.email"
+                  :disabled="savingInquiry || inquiryReplyBusy"
+                  @click="inquiryReplyOpen = true"
                   class="hover:text-[#00C864] underline"
-                >{{ selectedInquiry.email }}</a>
+                >{{ selectedInquiry.email }}</button>
                 <a v-if="selectedInquiry.phone" :href="`tel:${selectedInquiry.phone}`" class="hover:text-[#00C864] underline">{{ selectedInquiry.phone }}</a>
               </div>
             </div>
-            <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer" @click="selectedInquiry = null">
+            <button type="button" aria-label="ปิดรายละเอียด" :disabled="inquiryReplyBusy || savingInquiry" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-50" @click="closeInquiryModal">
               <X class="w-4 h-4" />
             </button>
           </div>
 
+          <InquiryReplyForm
+            v-if="inquiryReplyOpen"
+            v-model:busy="inquiryReplyBusy"
+            :document-id="selectedInquiry.documentId"
+            :recipient="selectedInquiry.email"
+            :customer-name="selectedInquiry.name"
+            :original-message="selectedInquiry.projectSummary"
+            :contacted-at="selectedInquiry.createdAt"
+            :last-replied-at="selectedInquiry.lastRepliedAt"
+            @close="inquiryReplyOpen = false"
+            @sent="recordInquiryReply"
+          />
+          <template v-else>
           <div class="p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10 text-sm leading-relaxed">
             <div class="text-xs font-bold opacity-60 mb-1">รายละเอียดที่ลูกค้าส่งเข้ามา:</div>
             <p>{{ selectedInquiry.projectSummary }}</p>
@@ -2913,11 +3020,13 @@ onMounted(() => {
           </div>
 
           <div class="flex items-center justify-end gap-2 pt-2">
-            <button type="button" class="px-4 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold cursor-pointer" @click="selectedInquiry = null">ยกเลิก</button>
+            <button v-if="selectedInquiry.email" type="button" :disabled="savingInquiry" class="mr-auto px-4 py-2.5 rounded-xl bg-emerald-500/10 text-xs font-bold cursor-pointer" @click="inquiryReplyOpen = true">ตอบอีเมล</button>
+            <button type="button" class="px-4 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold cursor-pointer" @click="closeInquiryModal">ยกเลิก</button>
             <button type="button" :disabled="savingInquiry" class="px-5 py-2.5 rounded-xl bg-[#00C864] text-[#022C22] font-bold text-xs cursor-pointer" @click="saveInquiryUpdate">
               {{ savingInquiry ? 'กำลังบันทึก...' : 'บันทึกการอัปเดต' }}
             </button>
           </div>
+          </template>
         </div>
       </div>
     </Teleport>
