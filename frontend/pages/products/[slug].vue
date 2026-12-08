@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 import type { Component } from 'vue'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
@@ -38,7 +39,7 @@ const useLegacyDetail = computed(() => Boolean(legacyLoader.value) && (
 if (!useLegacyDetail.value && !product.value) {
   throw createError({
     statusCode: 404,
-    statusMessage: 'ไม่พบสินค้านี้หรือยังไม่เปิดเผยแพร่',
+    statusMessage: t('productsPage.notFoundMsg'),
     fatal: true
   })
 }
@@ -56,8 +57,8 @@ useSeoMeta({
   <div v-else class="min-h-screen">
     <AppHeader />
     <main class="mx-auto max-w-4xl space-y-4 px-5 pb-20 pt-32 text-center">
-      <h1 class="text-3xl font-bold">ไม่พบสินค้านี้</h1>
-      <NuxtLink to="/#products" class="font-semibold underline">กลับไปดูผลิตภัณฑ์และโซลูชัน</NuxtLink>
+      <h1 class="text-3xl font-bold">{{ $t('productsPage.notFound') }}</h1>
+      <NuxtLink to="/#products" class="font-semibold underline">{{ $t('productsPage.backToProducts') }}</NuxtLink>
     </main>
     <ContactFooter />
   </div>

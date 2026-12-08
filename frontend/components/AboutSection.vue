@@ -95,24 +95,23 @@ onBeforeUnmount(() => {
             <span class="w-1 h-4 rounded-full bg-[#00C864] dark:bg-[#00FF88]" />
             <span>ABOUT IGENCO</span>
             <span class="opacity-40">/</span>
-            <span class="text-[#00A854] dark:text-[#00FF88]">เกี่ยวกับเรา</span>
+            <span class="text-[#00A854] dark:text-[#00FF88]">{{ $t('about.aboutUs') }}</span>
           </div>
 
           <h2 class="font-display font-black tracking-tight text-3xl sm:text-4xl lg:text-[2.75rem] text-[#022C22] dark:text-white leading-tight">
-            บริษัท ไอเจนโก้ จำกัด
+            {{ $t('about.heading') }}
           </h2>
 
           <p class="text-base sm:text-lg font-medium text-slate-700 dark:text-emerald-50/90 leading-relaxed">
-            ผู้ให้บริการด้านการพัฒนาระบบงานคอมพิวเตอร์และเทคโนโลยีสารสนเทศครบวงจร
-            ด้วยประสบการณ์กว่า
-            <span class="font-extrabold text-[#00A854] dark:text-[#00FF88]">14 ปี (ตั้งแต่ พ.ศ. 2555)</span>
-            อย่างมั่นคง
+            {{ $t('about.lead') }}
+            <span class="font-extrabold text-[#00A854] dark:text-[#00FF88]">{{ $t('about.leadYears') }}</span>
+            {{ $t('about.leadEnd') }}
           </p>
 
           <p class="text-sm sm:text-base text-slate-600 dark:text-emerald-100/75 leading-relaxed max-w-xl">
-            เรามุ่งมั่นพัฒนา ดูแล และวางระบบอย่างครบวงจรตามมาตรฐานสากล
+            {{ $t('about.body1') }}
             <span class="font-semibold text-[#022C22] dark:text-white">ISO/IEC 29110</span>
-            โดยมุ่งเน้นให้ภาครัฐ เอกชน และองค์กรต่างๆ ได้รับโซลูชันที่เชื่อถือได้ มีคุณภาพ และตอบโจทย์การใช้งานจริง
+            {{ $t('about.body2') }}
           </p>
 
           <!-- Action Buttons -->
@@ -121,7 +120,7 @@ onBeforeUnmount(() => {
               to="/about/history"
               class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-[#00C864] to-[#00A854] hover:opacity-95 text-white dark:from-[#00C864] dark:to-[#00FF88] dark:text-[#022C22] shadow-[0_10px_25px_rgba(0,200,100,0.25)] active:scale-95 transition-all"
             >
-              <span>เกี่ยวกับเราเพิ่มเติม</span>
+              <span>{{ $t('about.more') }}</span>
               <ArrowRight class="w-4 h-4" />
             </NuxtLink>
 
@@ -136,7 +135,7 @@ onBeforeUnmount(() => {
                   <Play class="w-2.5 h-2.5 fill-current ml-0.5" />
                 </span>
               </span>
-              <span>ชมวิดีโอแนะนำบริษัท</span>
+              <span>{{ $t('about.watchVideo') }}</span>
             </button>
           </div>
         </div>
@@ -147,7 +146,7 @@ onBeforeUnmount(() => {
             <div class="aspect-[16/10] w-full overflow-hidden">
               <img
                 src="/images/news/efms-attendees-meeting.jpg"
-                alt="ทีมงานและบรรยากาศการวางระบบองค์กรของบริษัท ไอเจนโก้ จำกัด"
+                :alt="$t('about.imgAlt')"
                 class="w-full h-full object-cover brightness-[1.03] contrast-[1.02]"
                 loading="lazy"
               >
@@ -175,10 +174,10 @@ onBeforeUnmount(() => {
           </div>
           <div>
             <div class="text-xl sm:text-2xl font-display font-black text-[#022C22] dark:text-white tabular-nums">
-              {{ yearsCount }}+ ปี
+              {{ $t('about.years', { n: yearsCount }) }}
             </div>
             <div class="text-xs text-slate-600 dark:text-emerald-100/75">
-              พ.ศ. 2555 – ปัจจุบัน
+              {{ $t('about.since') }}
             </div>
           </div>
         </div>
@@ -193,7 +192,7 @@ onBeforeUnmount(() => {
               {{ projectsCount }}+
             </div>
             <div class="text-xs text-slate-600 dark:text-emerald-100/75">
-              โครงการที่ส่งมอบสำเร็จ
+              {{ $t('about.projects') }}
             </div>
           </div>
         </div>
@@ -208,7 +207,7 @@ onBeforeUnmount(() => {
               ISO/IEC 29110
             </div>
             <div class="text-xs text-slate-600 dark:text-emerald-100/75">
-              มาตรฐานการพัฒนาซอฟต์แวร์
+              {{ $t('about.isoStd') }}
             </div>
           </div>
         </div>
@@ -223,7 +222,7 @@ onBeforeUnmount(() => {
               BOI THAI
             </div>
             <div class="text-xs text-slate-600 dark:text-emerald-100/75">
-              ส่งเสริมการลงทุน (BOI)
+              {{ $t('about.boi') }}
             </div>
           </div>
         </div>
@@ -244,7 +243,7 @@ onBeforeUnmount(() => {
           v-if="isVideoModalOpen"
           role="dialog"
           aria-modal="true"
-          aria-label="วิดีโอแนะนำบริษัท ไอเจนโก้ จำกัด"
+          :aria-label="$t('about.videoAria')"
           class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#02120c]/80 backdrop-blur-md"
           @click.self="isVideoModalOpen = false"
         >
@@ -253,12 +252,12 @@ onBeforeUnmount(() => {
               <div class="flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#00C864] dark:bg-[#00FF88]" />
                 <h3 class="text-sm sm:text-base font-bold text-[#022C22] dark:text-white">
-                  แนะนำบริษัท ไอเจนโก้ จำกัด (IGENCO CO., LTD.)
+                  {{ $t('about.videoTitle') }}
                 </h3>
               </div>
               <button
                 type="button"
-                aria-label="ปิดหน้าต่าง"
+                :aria-label="$t('about.close')"
                 class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500 dark:text-slate-300 transition-colors cursor-pointer"
                 @click="isVideoModalOpen = false"
               >
@@ -278,7 +277,7 @@ onBeforeUnmount(() => {
                     IGENCO CORPORATE PROFILE
                   </div>
                   <div class="text-lg sm:text-2xl font-extrabold">
-                    มากกว่า 14 ปีแห่งการพัฒนาซอฟต์แวร์องค์กรมาตรฐานสากล
+                    {{ $t('about.videoHeadline') }}
                   </div>
                 </div>
               </div>
@@ -286,15 +285,15 @@ onBeforeUnmount(() => {
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-white/5 border border-emerald-200/70 dark:border-white/10 flex items-start gap-2">
                   <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
-                  <span class="text-slate-700 dark:text-emerald-100">รับรองมาตรฐาน ISO/IEC 29110 โดย TÜV NORD</span>
+                  <span class="text-slate-700 dark:text-emerald-100">{{ $t('about.point1') }}</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-white/5 border border-emerald-200/70 dark:border-white/10 flex items-start gap-2">
                   <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
-                  <span class="text-slate-700 dark:text-emerald-100">ส่งมอบระบบให้ภาครัฐและเอกชนกว่า 100+ โครงการ</span>
+                  <span class="text-slate-700 dark:text-emerald-100">{{ $t('about.point2') }}</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-white/5 border border-emerald-200/70 dark:border-white/10 flex items-start gap-2">
                   <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
-                  <span class="text-slate-700 dark:text-emerald-100">ได้รับการส่งเสริมการลงทุนจาก BOI ประเทศไทย</span>
+                  <span class="text-slate-700 dark:text-emerald-100">{{ $t('about.point3') }}</span>
                 </div>
               </div>
 
@@ -304,7 +303,7 @@ onBeforeUnmount(() => {
                   class="px-5 py-2.5 rounded-full text-xs font-bold bg-[#00C864] hover:bg-[#00A854] text-white dark:bg-[#00FF88] dark:text-[#022C22] transition-all"
                   @click="isVideoModalOpen = false"
                 >
-                  ดูข้อมูลบริษัทฉบับเต็ม
+                  {{ $t('about.fullProfile') }}
                 </NuxtLink>
               </div>
             </div>

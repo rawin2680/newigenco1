@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// Admin is Thai only: no /en or /zh copy of this page
+defineI18nRoute(false)
 import { ref, computed, watch, onMounted, onBeforeUnmount, type Ref } from 'vue'
 import {
   LayoutDashboard,
@@ -635,6 +637,29 @@ const newsSaveError = ref('')
 const newsEditorBody = ref<HTMLElement | null>(null)
 const { newsList: originalNews } = useNews()
 const newsMediaBusy = ref(false)
+// คำแปลภาษาอังกฤษ / จีน ของสินค้าและข่าว (เก็บในคอลัมน์ translations)
+const cloneTranslations = (value: any) => {
+  const out = value && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : {}
+  out.en = out.en && typeof out.en === 'object' ? out.en : {}
+  out.zh = out.zh && typeof out.zh === 'object' ? out.zh : {}
+  return out
+}
+const newsTranslationFields = computed(() => [
+  { key: 'title', label: 'หัวข้อข่าว', thai: newsForm.value.title },
+  { key: 'excerpt', label: 'เนื้อหาย่อ', type: 'textarea' as const, thai: newsForm.value.excerpt },
+  { key: 'seoTitle', label: 'หัวข้อ SEO', thai: newsForm.value.seoTitle },
+  { key: 'seoDescription', label: 'คำอธิบาย SEO', type: 'textarea' as const, thai: newsForm.value.seoDescription }
+])
+const productTranslationFields = computed(() => [
+  { key: 'name', label: 'ชื่อสินค้า', thai: productForm.value.name },
+  { key: 'badge', label: 'ป้ายกำกับ', thai: productForm.value.badge },
+  { key: 'shortDesc', label: 'คำอธิบายย่อ', type: 'textarea' as const, thai: productForm.value.shortDesc },
+  { key: 'fullDetails', label: 'รายละเอียดเต็ม', type: 'textarea' as const, thai: productForm.value.fullDetails },
+  { key: 'features', label: 'จุดเด่น / คุณสมบัติ (บรรทัดละ 1 ข้อ)', type: 'lines' as const, thai: productForm.value.featuresText },
+  { key: 'seoTitle', label: 'หัวข้อ SEO', thai: productForm.value.seoTitle },
+  { key: 'seoDescription', label: 'คำอธิบาย SEO', type: 'textarea' as const, thai: productForm.value.seoDescription }
+])
+
 const newsForm = ref<any>({
   documentId: null,
   title: '',
@@ -676,7 +701,8 @@ const openNewsModal = (item?: any) => {
       coverGallery: Array.isArray(item.detail?.coverGallery) ? [...item.detail.coverGallery] : [],
       coverImageId: item.coverImage?.id || null,
       previewUrl: item.coverImage?.url ? resolveImage(item.coverImage) : item.fallbackImageUrl || '',
-      fallbackImageUrl: item.fallbackImageUrl || ''
+      fallbackImageUrl: item.fallbackImageUrl || '',
+      translations: cloneTranslations(item.translations)
     }
   } else {
     const todayThai = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -698,7 +724,8 @@ const openNewsModal = (item?: any) => {
       coverGallery: [],
       coverImageId: null,
       previewUrl: '',
-      fallbackImageUrl: ''
+      fallbackImageUrl: '',
+      translations: cloneTranslations(null)
     }
   }
   newsModalOpen.value = true
@@ -800,6 +827,7 @@ const saveNews = async (publish: boolean) => {
       readTime: newsForm.value.readTime || null,
       excerpt: resolvedExcerpt,
       fallbackImageUrl: newsForm.value.fallbackImageUrl || null,
+      translations: newsForm.value.translations,
       _publish: false
     }
     const detail = newsDetailPayload()
@@ -979,7 +1007,8 @@ const blankProductForm = () => ({
   blocks: [] as ProductSection[],
   imageId: null as number | null,
   previewUrl: '',
-  fallbackImageUrl: '/images/products/software-ondemand.svg'
+  fallbackImageUrl: '/images/products/software-ondemand.svg',
+  translations: cloneTranslations(null)
 })
 const productForm = ref<any>(blankProductForm())
 const restorableProductBlocks = computed(() => productForm.value.documentId && !productForm.value.blocks.length
@@ -1028,7 +1057,8 @@ const openProductModal = (item?: any) => {
         blocks: normalizeProductSections(JSON.parse(JSON.stringify(productDetailBlocks(item) ?? []))),
         imageId: item.image?.id || null,
         previewUrl: resolveImage(item.image, item.fallbackImageUrl),
-        fallbackImageUrl: item.fallbackImageUrl || ''
+        fallbackImageUrl: item.fallbackImageUrl || '',
+        translations: cloneTranslations(item.translations)
       }
     : blankProductForm()
   productModalOpen.value = true
@@ -1100,6 +1130,7 @@ const saveProduct = async (publish: boolean) => {
       seoDescription: (productForm.value.seoDescription || '').trim(),
       blocks: productForm.value.blocks,
       fallbackImageUrl: productForm.value.fallbackImageUrl || '/images/products/software-ondemand.svg',
+      translations: productForm.value.translations,
       _publish: publish
     }
     if (productForm.value.imageId) payload.image = productForm.value.imageId
@@ -1983,6 +2014,8 @@ onMounted(() => {
                     <textarea v-model="newsForm.excerpt" rows="2" placeholder="สรุปสั้นๆ 1-2 บรรทัด..." class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-xs sm:text-sm text-black dark:text-white" />
                   </div>
 
+                  <AdminTranslationFields v-if="newsForm.translations" v-model="newsForm.translations" :fields="newsTranslationFields" />
+
                   <details class="space-y-3 border-t border-current/10 pt-3">
                     <summary class="cursor-pointer text-xs font-bold opacity-75">ตั้งค่า URL และ SEO (ไม่บังคับ)</summary>
                     <label class="block text-xs font-bold">Slug<input v-model="newsForm.slug" :class="detailInputCls" maxlength="100" placeholder="เช่น company-news"></label>
@@ -2578,6 +2611,8 @@ onMounted(() => {
                     <label class="block text-xs font-bold mb-1">จุดเด่น / คุณสมบัติ (บรรทัดละ 1 ข้อ)</label>
                     <textarea v-model="productForm.featuresText" rows="3" placeholder="รองรับการใช้งานผ่านเว็บเบราว์เซอร์&#10;เชื่อมต่อฐานข้อมูลองค์กรได้" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm" />
                   </div>
+
+                  <AdminTranslationFields v-if="productForm.translations" v-model="productForm.translations" :fields="productTranslationFields" />
 
                   <details class="space-y-3 border-t border-current/10 pt-3">
                     <summary class="cursor-pointer text-xs font-bold opacity-75">ตั้งค่า URL และ SEO (ไม่บังคับ)</summary>

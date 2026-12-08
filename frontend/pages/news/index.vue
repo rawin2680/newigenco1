@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 import { ArrowLeft, Newspaper } from 'lucide-vue-next'
 import { mergePublishedNews, newsPath, useNews } from '~/composables/useNews'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
@@ -6,14 +7,15 @@ import { useStrapiContent } from '~/composables/useStrapiContent'
 
 const { getNewsArticles } = useStrapiContent()
 const { newsList } = useNews()
+const { dateLabel } = useContentLabels()
 const published = await useStablePublishedData('published-news-index', getNewsArticles)
 const strapiUrl = useRuntimeConfig().public.strapiUrl as string
 const articles = computed(() => mergePublishedNews(published.value || [], newsList, strapiUrl, true))
 
 useHead({
-  title: 'ข่าวสารและกิจกรรมทั้งหมด | IGENCO',
+  title: t('newsPage.metaTitle'),
   meta: [
-    { name: 'description', content: 'ติดตามข่าวสาร ความเคลื่อนไหว และกิจกรรมสำคัญของบริษัท ไอเจนโก้ จำกัด (IGENCO)' }
+    { name: 'description', content: t('newsPage.metaDesc') }
   ]
 })
 </script>
@@ -30,7 +32,7 @@ useHead({
           class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#00C864] dark:text-emerald-200/80 dark:hover:text-[#00FF88] transition-colors"
         >
           <ArrowLeft class="w-4 h-4" />
-          <span>กลับหน้าแรก</span>
+          <span>{{ $t('nav.backHome') }}</span>
         </NuxtLink>
       </div>
 
@@ -41,7 +43,7 @@ useHead({
           <span>NEWS &amp; ACTIVITIES</span>
         </div>
         <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-[#022C22] dark:text-white">
-          ข่าวสารและกิจกรรมทั้งหมด
+          {{ $t('newsPage.title') }}
         </h1>
       </div>
 
@@ -50,14 +52,14 @@ useHead({
           <NuxtLink :to="newsPath(article)" class="block h-full hover:bg-emerald-500/5">
             <img v-if="article.image" :src="article.image" alt="" loading="lazy" class="w-full aspect-video object-cover">
             <div class="space-y-2 p-5">
-              <p class="text-xs opacity-70">{{ article.date }}</p>
+              <p class="text-xs opacity-70">{{ dateLabel(article.date) }}</p>
               <h2 class="font-bold">{{ article.title }}</h2>
               <p v-if="article.summary" class="text-sm opacity-75 line-clamp-2">{{ article.summary }}</p>
             </div>
           </NuxtLink>
         </li>
       </ul>
-      <p v-else class="text-sm opacity-75">ยังไม่มีข่าวที่เผยแพร่</p>
+      <p v-else class="text-sm opacity-75">{{ $t('newsPage.empty') }}</p>
     </main>
 
     <ContactFooter />

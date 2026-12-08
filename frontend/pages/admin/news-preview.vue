@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// Admin is Thai only: no /en or /zh copy of this page
+defineI18nRoute(false)
 import { mergePublishedNews, useNews, type NewsItem } from '~/composables/useNews'
 
 definePageMeta({ layout: false })

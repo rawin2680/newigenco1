@@ -1,4 +1,5 @@
 ﻿<script setup lang="ts">
+const { t } = useI18n()
 import { ref, computed, watch, reactive, onMounted, onBeforeUnmount, resolveComponent } from 'vue'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -304,7 +305,7 @@ const activeProductsList = computed(() => {
     detailedDesc: sp.fullDetails || sp.shortDesc,
     price: sp.badge || 'ENTERPRISE GRADE',
     tags: sp.features?.slice(0, 4) || ['IGENCO Solution'],
-    specs: (sp.features || []).map((f, i) => ({ label: `คุณสมบัติ ${i + 1}`, value: f })),
+    specs: (sp.features || []).map((f, i) => ({ label: t('catalog.spec', { n: i + 1 }), value: f })),
     image: sp.image,
     accentColor: catalogueThemes.get(productPath(sp))?.accentColor || '#00C864',
     glowColor: catalogueThemes.get(productPath(sp))?.glowColor || 'rgba(0, 200, 100, 0.25)',
@@ -330,7 +331,7 @@ const categoryLabels: Record<string, string> = {
   'Service Development': 'Service Development',
   'E-Commerce': 'B2B/B2C E-Commerce'
 }
-const categoryLabel = (cat: string) => categoryLabels[cat] || cat
+const categoryLabel = (cat: string) => (cat === 'ทั้งหมด' ? t('category.all') : categoryLabels[cat] || cat)
 
 const categoryIcon = (cat: string) => {
   if (cat === 'ทั้งหมด') return LayoutGrid
@@ -530,7 +531,7 @@ const inquireProduct = (title: string) => {
   if (import.meta.client) {
     const input = document.getElementById('projectSummaryInput') as HTMLInputElement | null
     if (input) {
-      input.value = `สนใจสอบถามข้อมูลสินค้า: ${title}`
+      input.value = t('catalog.interested', { title })
     }
     const contactSection = document.getElementById('contact')
     if (contactSection) {
@@ -538,7 +539,7 @@ const inquireProduct = (title: string) => {
     }
   }
   closeProductDetail()
-  showToast(`เลือกสอบถามสินค้า: ${title}`)
+  showToast(t('catalog.picked', { title }))
 }
 </script>
 
@@ -586,11 +587,11 @@ const inquireProduct = (title: string) => {
           </div>
 
           <h2 class="font-display font-black tracking-tight leading-[1.15] text-3xl sm:text-5xl lg:text-[3.5rem] text-slate-900 dark:text-white">
-            ผลิตภัณฑ์และ<span class="text-[#047A42] dark:text-[#4BE09A] dark:drop-shadow-[0_0_24px_rgba(47,213,131,0.22)]">โซลูชัน</span>ของเรา
+            {{ $t('catalog.titleA') }}<span class="text-[#047A42] dark:text-[#4BE09A] dark:drop-shadow-[0_0_24px_rgba(47,213,131,0.22)]">{{ $t('catalog.titleB') }}</span>{{ $t('catalog.titleC') }}
           </h2>
 
           <p class="text-sm sm:text-base text-slate-600 dark:text-slate-100/80 max-w-xl leading-relaxed">
-            กลุ่มซอฟต์แวร์และโซลูชันสำหรับองค์กร เพื่อเพิ่มประสิทธิภาพการทำงาน และยกระดับการบริหารจัดการอย่างครบวงจร
+            {{ $t('catalog.intro') }}
           </p>
 
           <div class="flex flex-wrap items-center gap-3.5 pt-1">
@@ -602,7 +603,7 @@ const inquireProduct = (title: string) => {
               @mouseleave="onMagneticLeave('hero-demo')"
             >
               <Zap class="w-4 h-4" />
-              <span>ติดต่อสอบถาม</span>
+              <span>{{ $t('catalog.contactUs') }}</span>
             </a>
             <NuxtLink
               to="/products"
@@ -611,7 +612,7 @@ const inquireProduct = (title: string) => {
               @mousemove="onMagneticMove($event, 'hero-all')"
               @mouseleave="onMagneticLeave('hero-all')"
             >
-              <span>ดูผลิตภัณฑ์ทั้งหมด ({{ activeProductsList.length }})</span>
+              <span>{{ $t('catalog.allProducts', { n: activeProductsList.length }) }}</span>
               <ArrowRight class="w-4 h-4 text-[#047A42] dark:text-[#4BE09A]" />
             </NuxtLink>
           </div>
@@ -705,8 +706,8 @@ const inquireProduct = (title: string) => {
                       </span>
                       <button
                         type="button"
-                        title="แสดงเป็นสินค้าเด่นตรงกลาง"
-                        aria-label="แสดงเป็นสินค้าเด่นตรงกลาง"
+                        :title="$t('catalog.feature')"
+                        :aria-label="$t('catalog.feature')"
                         class="shrink-0 p-1.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:border-[#00C864] hover:bg-[#00C864] text-[#047A42] hover:text-[#0F1E33] dark:border-white/15 dark:bg-white/5 dark:hover:border-[#4BE09A] dark:hover:bg-[#2FD583] dark:text-slate-200/80 dark:hover:text-[#0F1E33] transition-all cursor-pointer"
                         @click.stop="focusInSpotlight(product)"
                       >
@@ -727,7 +728,7 @@ const inquireProduct = (title: string) => {
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#00C864]/35 bg-slate-50 hover:bg-[#00C864] text-[#047A42] hover:text-[#0F1E33] dark:border-[#4BE09A]/40 dark:bg-[#2FD583]/[0.12] dark:hover:bg-[#2FD583] dark:text-[#4BE09A] dark:hover:text-[#0F1E33] text-[11px] font-bold transition-all shrink-0 cursor-pointer"
                     @click="!product.link && openProductDetail(product)"
                   >
-                    <span>ดูเพิ่มเติม</span>
+                    <span>{{ $t('catalog.seeMore') }}</span>
                     <ArrowRight class="w-3.5 h-3.5" />
                   </component>
                   <component
@@ -805,7 +806,7 @@ const inquireProduct = (title: string) => {
                         @mousemove="onMagneticMove($event, 'spot-detail')"
                         @mouseleave="onMagneticLeave('spot-detail')"
                       >
-                        <span>ดูรายละเอียด</span>
+                        <span>{{ $t('catalog.details') }}</span>
                         <ArrowRight class="w-3.5 h-3.5" />
                       </NuxtLink>
                       <button
@@ -814,7 +815,7 @@ const inquireProduct = (title: string) => {
                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-[#2FD583] hover:bg-[#4BE09A] text-[#0F1E33] shadow-lg cursor-pointer"
                         @click="openProductDetail(spotlightProduct)"
                       >
-                        <span>ดูรายละเอียด</span>
+                        <span>{{ $t('catalog.details') }}</span>
                         <ArrowRight class="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -853,7 +854,7 @@ const inquireProduct = (title: string) => {
                 <div class="relative z-10 mt-4 pt-3 flex items-center justify-center gap-2.5">
                   <button
                     type="button"
-                    aria-label="ผลิตภัณฑ์ก่อนหน้า"
+                    :aria-label="$t('catalog.prev')"
                     class="w-8 h-8 rounded-full border border-white/30 bg-white/10 hover:bg-[#2FD583] text-white hover:text-[#0F1E33] flex items-center justify-center transition-all cursor-pointer"
                     @click="cycleSpotlight(-1)"
                   >
@@ -864,7 +865,7 @@ const inquireProduct = (title: string) => {
                       v-for="(_, idx) in displayedProducts.slice(0, 6)"
                       :key="idx"
                       type="button"
-                      :aria-label="`เลือกผลิตภัณฑ์เด่นลำดับ ${idx + 1}`"
+                      :aria-label="$t('catalog.pickFeatured', { n: idx + 1 })"
                       :class="[
                         'h-2 rounded-full transition-all cursor-pointer',
                         spotlightIndex === idx ? 'w-5 bg-[#2FD583] shadow-[0_0_8px_#4BE09A]' : 'w-2 bg-white/35 hover:bg-white/65'
@@ -874,7 +875,7 @@ const inquireProduct = (title: string) => {
                   </div>
                   <button
                     type="button"
-                    aria-label="ผลิตภัณฑ์ถัดไป"
+                    :aria-label="$t('catalog.next')"
                     class="w-8 h-8 rounded-full border border-white/30 bg-white/10 hover:bg-[#2FD583] text-white hover:text-[#0F1E33] flex items-center justify-center transition-all cursor-pointer"
                     @click="cycleSpotlight(1)"
                   >
@@ -923,8 +924,8 @@ const inquireProduct = (title: string) => {
                       </span>
                       <button
                         type="button"
-                        title="แสดงเป็นสินค้าเด่นตรงกลาง"
-                        aria-label="แสดงเป็นสินค้าเด่นตรงกลาง"
+                        :title="$t('catalog.feature')"
+                        :aria-label="$t('catalog.feature')"
                         class="shrink-0 p-1.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:border-[#00C864] hover:bg-[#00C864] text-[#047A42] hover:text-[#0F1E33] dark:border-white/15 dark:bg-white/5 dark:hover:border-[#4BE09A] dark:hover:bg-[#2FD583] dark:text-slate-200/80 dark:hover:text-[#0F1E33] transition-all cursor-pointer"
                         @click.stop="focusInSpotlight(bentoCenterBottom)"
                       >
@@ -942,7 +943,7 @@ const inquireProduct = (title: string) => {
                     class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#00C864]/35 bg-slate-50 hover:bg-[#00C864] text-[#047A42] hover:text-[#0F1E33] dark:border-[#4BE09A]/40 dark:bg-[#2FD583]/[0.12] dark:hover:bg-[#2FD583] dark:text-[#4BE09A] dark:hover:text-[#0F1E33] text-[11px] font-bold transition-all cursor-pointer"
                     @click="!bentoCenterBottom.link && openProductDetail(bentoCenterBottom)"
                   >
-                    <span>ดูเพิ่มเติม</span>
+                    <span>{{ $t('catalog.seeMore') }}</span>
                     <ArrowRight class="w-3.5 h-3.5" />
                   </component>
                 </div>
@@ -1013,8 +1014,8 @@ const inquireProduct = (title: string) => {
                       </span>
                       <button
                         type="button"
-                        title="แสดงเป็นสินค้าเด่นตรงกลาง"
-                        aria-label="แสดงเป็นสินค้าเด่นตรงกลาง"
+                        :title="$t('catalog.feature')"
+                        :aria-label="$t('catalog.feature')"
                         class="shrink-0 p-1.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:border-[#00C864] hover:bg-[#00C864] text-[#047A42] hover:text-[#0F1E33] dark:border-white/15 dark:bg-white/5 dark:hover:border-[#4BE09A] dark:hover:bg-[#2FD583] dark:text-slate-200/80 dark:hover:text-[#0F1E33] transition-all cursor-pointer"
                         @click.stop="focusInSpotlight(product)"
                       >
@@ -1035,7 +1036,7 @@ const inquireProduct = (title: string) => {
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#00C864]/35 bg-slate-50 hover:bg-[#00C864] text-[#047A42] hover:text-[#0F1E33] dark:border-[#4BE09A]/40 dark:bg-[#2FD583]/[0.12] dark:hover:bg-[#2FD583] dark:text-[#4BE09A] dark:hover:text-[#0F1E33] text-[11px] font-bold transition-all shrink-0 cursor-pointer"
                     @click="!product.link && openProductDetail(product)"
                   >
-                    <span>ดูเพิ่มเติม</span>
+                    <span>{{ $t('catalog.seeMore') }}</span>
                     <ArrowRight class="w-3.5 h-3.5" />
                   </component>
                   <component
@@ -1122,12 +1123,12 @@ const inquireProduct = (title: string) => {
                       :is="product.link ? NuxtLinkComp : 'button'"
                       :to="product.link"
                       type="button"
-                      title="เปิดหน้าระบบ"
-                      aria-label="เปิดหน้าระบบ"
+                      :title="$t('catalog.openPage')"
+                      :aria-label="$t('catalog.openPage')"
                       class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-600 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
                       @click.stop="!product.link && openProductDetail(product)"
                     >
-                      <span>{{ product.tags?.[0] || 'ระบบ' }}</span>
+                      <span>{{ product.tags?.[0] || $t('catalog.system') }}</span>
                       <ArrowUpRight class="w-3 h-3" />
                     </component>
                   </div>
@@ -1175,7 +1176,7 @@ const inquireProduct = (title: string) => {
                   :to="product.link"
                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-[#00C864] text-[#047A42] hover:text-[#0F1E33] border border-slate-200 dark:bg-[#2FD583]/[0.12] dark:hover:bg-[#2FD583] dark:text-[#4BE09A] dark:hover:text-[#0F1E33] dark:border-[#4BE09A]/35 text-xs font-bold transition-all"
                 >
-                  <span>ดูรายละเอียด</span>
+                  <span>{{ $t('catalog.details') }}</span>
                   <ArrowRight class="w-3.5 h-3.5" />
                 </NuxtLink>
                 <button
@@ -1184,7 +1185,7 @@ const inquireProduct = (title: string) => {
                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-[#00C864] text-[#047A42] hover:text-[#0F1E33] border border-slate-200 dark:bg-[#2FD583]/[0.12] dark:hover:bg-[#2FD583] dark:text-[#4BE09A] dark:hover:text-[#0F1E33] dark:border-[#4BE09A]/35 text-xs font-bold transition-all cursor-pointer"
                   @click="openProductDetail(product)"
                 >
-                  <span>ดูรายละเอียด</span>
+                  <span>{{ $t('catalog.details') }}</span>
                   <ArrowRight class="w-3.5 h-3.5" />
                 </button>
 
@@ -1193,7 +1194,7 @@ const inquireProduct = (title: string) => {
                   class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-[#047A42] hover:bg-slate-50 dark:text-slate-200/80 dark:hover:text-[#4BE09A] dark:hover:bg-white/10 transition-all cursor-pointer"
                   @click="inquireProduct(product.title)"
                 >
-                  สอบถามสินค้านี้
+                  {{ $t('catalog.askThis') }}
                 </button>
               </div>
             </article>
@@ -1208,15 +1209,15 @@ const inquireProduct = (title: string) => {
         class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-slate-200/80 dark:border-white/10"
       >
         <div class="text-xs font-mono text-slate-600 dark:text-slate-200/70">
-          แสดงผลิตภัณฑ์ {{ ((currentPage - 1) * itemsPerPage) + 1 }} - {{ Math.min(currentPage * itemsPerPage, filteredProducts.length) }} จากทั้งหมด {{ filteredProducts.length }} รายการ
+          {{ $t('catalog.showing', { from: ((currentPage - 1) * itemsPerPage) + 1, to: Math.min(currentPage * itemsPerPage, filteredProducts.length), total: filteredProducts.length }) }}
         </div>
 
         <div class="flex items-center gap-2 p-1.5 px-3 rounded-full bg-white border border-slate-200 shadow-sm dark:bg-white/5 dark:border-white/15 sm:ml-auto">
           <button
             type="button"
             :disabled="currentPage === 1"
-            aria-label="ย้อนกลับ"
-            title="ย้อนกลับ"
+            :aria-label="$t('catalog.back')"
+            :title="$t('catalog.back')"
             class="w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 text-slate-700 hover:bg-[#00C864] hover:text-[#0F1E33] dark:text-white dark:hover:bg-[#2FD583] dark:hover:text-[#0F1E33]"
             @click="prevPage"
           >
@@ -1230,8 +1231,8 @@ const inquireProduct = (title: string) => {
           <button
             type="button"
             :disabled="currentPage === totalPages"
-            aria-label="ถัดไป"
-            title="ถัดไป"
+            :aria-label="$t('catalog.forward')"
+            :title="$t('catalog.forward')"
             class="w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 text-slate-700 hover:bg-[#00C864] hover:text-[#0F1E33] dark:text-white dark:hover:bg-[#2FD583] dark:hover:text-[#0F1E33]"
             @click="nextPage"
           >
@@ -1305,7 +1306,7 @@ const inquireProduct = (title: string) => {
             <!-- Detailed Description -->
             <div class="mb-6 space-y-2">
               <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-[#047A42] dark:text-[#4BE09A]">
-                ข้อมูลผลิตภัณฑ์และจุดเด่น (PRODUCT OVERVIEW)
+                {{ $t('catalog.overview') }}
               </h4>
               <p class="text-sm sm:text-base opacity-90 leading-relaxed">
                 {{ selectedProduct.detailedDesc }}
@@ -1315,7 +1316,7 @@ const inquireProduct = (title: string) => {
             <!-- Specifications Table -->
             <div v-if="selectedProduct.specs.length" class="mb-6 space-y-3">
               <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-[#047A42] dark:text-[#4BE09A]">
-                ข้อมูลจำเพาะทางเทคนิค (SPECIFICATIONS)
+                {{ $t('catalog.specs') }}
               </h4>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div
@@ -1348,7 +1349,7 @@ const inquireProduct = (title: string) => {
             <!-- Modal Action Buttons -->
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-current/10">
               <div class="text-sm font-mono font-bold text-[#047A42] dark:text-[#4BE09A]">
-                ราคา / ค่าบริการ: {{ selectedProduct.price }}
+                {{ $t('catalog.price', { price: selectedProduct.price }) }}
               </div>
               <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
                 <NuxtLink
@@ -1356,7 +1357,7 @@ const inquireProduct = (title: string) => {
                   :to="selectedProduct.link"
                   class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold bg-[#00C864] hover:bg-[#00a854] text-[#0F1E33] dark:text-[#0A1220] transition-all flex items-center justify-center gap-1.5 shadow-md hover:scale-105 active:scale-95"
                 >
-                  <span>ดูหน้าระบบฉบับเต็ม</span>
+                  <span>{{ $t('catalog.fullPage') }}</span>
                   <ArrowUpRight class="w-3.5 h-3.5" />
                 </NuxtLink>
                 <button
@@ -1364,14 +1365,14 @@ const inquireProduct = (title: string) => {
                   class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-semibold spatial-glass hover:bg-current/10 transition-all cursor-pointer"
                   @click.stop="closeProductDetail"
                 >
-                  ปิดหน้าต่าง
+                  {{ $t('catalog.close') }}
                 </button>
                 <button
                   type="button"
                   class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-bold bg-[#00C864] text-[#0F1E33] dark:bg-[#2FD583] dark:text-[#0A1220] hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-[0_8px_24px_rgba(0,200,100,0.3)]"
                   @click="inquireProduct(selectedProduct.title)"
                 >
-                  <span>สอบถามสินค้านี้</span>
+                  <span>{{ $t('catalog.askThis') }}</span>
                   <ArrowUpRight class="w-4 h-4" />
                 </button>
               </div>

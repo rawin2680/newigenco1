@@ -1,7 +1,9 @@
 import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
+import { stripLocalePrefix } from '~/composables/useLocale'
 
 export default defineNuxtRouteMiddleware(async (to) => {
-  if (to.path === '/' || to.path.startsWith('/admin') || to.path.startsWith('/api')) {
+  const path = stripLocalePrefix(to.path)
+  if (path === '/' || path.startsWith('/admin') || path.startsWith('/api')) {
     return
   }
 
@@ -15,7 +17,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   }
 
   const config = mergeNavbarConfig(data)
-  if (!isPathPublished(config.items, to.path)) {
+  if (!isPathPublished(config.items, path)) {
     throw createError({
       statusCode: 404,
       statusMessage: 'หน้านี้ยังไม่เปิดเผยแพร่',

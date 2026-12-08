@@ -1,10 +1,16 @@
 import { randomUUID } from 'node:crypto'
+import { Prisma } from '@prisma/client'
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
 import { requireAdminUser } from '../../../utils/auth'
 import { getPrisma } from '../../../utils/prisma'
 import { logActivity } from '../../../utils/activityLog'
 import { mapInquiryRow, mapNewsRow, mapPortfolioRow, mapProductRow, resolveMediaFieldUrl } from '../../../utils/mappers'
 import { actorId } from '../../../utils/audit'
+import { cleanTranslations, type TranslatableEntity } from '../../../utils/translations'
+
+// undefined = leave as is, DbNull = clear, object = save
+const translationsField = (entity: TranslatableEntity, input: unknown) =>
+  input === undefined ? undefined : (cleanTranslations(entity, input) ?? Prisma.DbNull)
 
 export default defineEventHandler(async (event) => {
   const actor = requireAdminUser(event)
@@ -36,6 +42,7 @@ export default defineEventHandler(async (event) => {
         seoDescription: body.seoDescription || null,
         detailRoute: body.detailRoute || null,
         fallbackImageUrl: body.fallbackImageUrl || null,
+        translations: translationsField('product', body.translations),
         publishedAt
       }
     })
@@ -71,6 +78,7 @@ export default defineEventHandler(async (event) => {
         seoDescription: body.seoDescription || null,
         blocks: body.blocks ?? undefined,
         legacyId: body.legacyId != null ? Number(body.legacyId) : null,
+        translations: translationsField('news', body.translations),
         publishedAt
       }
     })
@@ -103,6 +111,7 @@ export default defineEventHandler(async (event) => {
         tags: Array.isArray(body.tags) ? body.tags : undefined,
         fallbackImageUrl: body.fallbackImageUrl || null,
         coverImageUrl,
+        translations: translationsField('portfolio', body.translations),
         publishedAt
       }
     })

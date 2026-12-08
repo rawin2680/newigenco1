@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useI18n()
+const { categoryLabel, dateLabel } = useContentLabels()
 import { CalendarDays, ChevronRight, House, ArrowRight, UserRound, Link2 } from 'lucide-vue-next'
 import { newsPath, resolveNewsImage, type NewsItem } from '~/composables/useNews'
 import { articleBlocks } from '~/composables/articleBlocks'
@@ -60,7 +62,7 @@ async function copyLink() {
   if (props.preview) return
   try {
     await navigator.clipboard.writeText(canonicalUrl.value)
-    shareStatus.value = 'คัดลอกลิงก์แล้ว'
+    shareStatus.value = t('detail.copied')
   } catch {
     shareStatus.value = canonicalUrl.value
   }
@@ -72,9 +74,9 @@ watch(() => route.path, () => { shareStatus.value = '' })
   <div class="min-h-screen bg-[#fbfcfc] text-[#082e2b] dark:bg-[#071710] dark:text-[#edf8f2]" @click.capture="preview && $event.preventDefault()">
     <AppHeader />
     <main class="mx-auto max-w-[1320px] px-5 pb-12 pt-24 sm:px-9 lg:px-14">
-      <nav aria-label="เส้นทางหน้าเว็บ" class="mb-7 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-        <NuxtLink to="/" aria-label="หน้าแรก"><House class="size-4" /></NuxtLink><ChevronRight class="size-3 shrink-0" />
-        <NuxtLink :to="indexPath()" class="shrink-0 font-bold text-current">{{ product ? 'ผลิตภัณฑ์และบริการ' : 'ข่าวสารและกิจกรรม' }}</NuxtLink>
+      <nav :aria-label="$t('nav.breadcrumb')" class="mb-7 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+        <NuxtLink to="/" :aria-label="$t('nav.home')"><House class="size-4" /></NuxtLink><ChevronRight class="size-3 shrink-0" />
+        <NuxtLink :to="indexPath()" class="shrink-0 font-bold text-current">{{ product ? $t('nav.products') : $t('nav.news') }}</NuxtLink>
         <ChevronRight class="size-3 shrink-0" /><span aria-current="page" class="truncate">{{ article.title }}</span>
       </nav>
 
@@ -82,9 +84,9 @@ watch(() => route.path, () => { shareStatus.value = '' })
         <article class="no-heading-bar min-w-0 space-y-7 break-words">
           <header v-if="displayHeading || article.category.trim() || article.date.trim() || article.author?.name?.trim()" class="space-y-3">
             <div v-if="article.category.trim() || article.date.trim() || article.author?.name?.trim()" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-              <span v-if="article.category.trim()" class="rounded-full bg-[var(--detail-accent,#00c864)] px-3 py-1 font-bold text-[var(--detail-badge-text,#052c22)]">{{ article.category }}</span>
-              <span v-if="article.date.trim()" class="inline-flex items-center gap-1.5"><CalendarDays class="size-4" />{{ article.date }}</span>
-              <span v-if="article.author?.name?.trim()" class="inline-flex items-center gap-1.5"><UserRound class="size-4" />โดย {{ article.author.name }}</span>
+              <span v-if="article.category.trim()" class="rounded-full bg-[var(--detail-accent,#00c864)] px-3 py-1 font-bold text-[var(--detail-badge-text,#052c22)]">{{ categoryLabel(article.category) }}</span>
+              <span v-if="article.date.trim()" class="inline-flex items-center gap-1.5"><CalendarDays class="size-4" />{{ dateLabel(article.date) }}</span>
+              <span v-if="article.author?.name?.trim()" class="inline-flex items-center gap-1.5"><UserRound class="size-4" />{{ $t('detail.by', { name: article.author.name }) }}</span>
             </div>
             <h1 v-if="displayHeading" class="text-[clamp(1.75rem,3.2vw,3rem)] font-extrabold leading-[1.18] text-[var(--detail-accent,#008A45)] dark:text-[var(--detail-accent-dark,#00FF88)]">{{ displayHeading }}</h1>
           </header>
@@ -92,23 +94,23 @@ watch(() => route.path, () => { shareStatus.value = '' })
           <NewsBlockArticle v-if="visible.length" :blocks="visible" />
 
           <div class="flex flex-wrap items-center gap-2 border-t border-current/10 pt-4">
-            <span class="mr-3 text-sm font-bold">{{ product ? 'แชร์ผลิตภัณฑ์' : 'แชร์บทความนี้' }}</span>
-            <button type="button" aria-label="คัดลอกลิงก์" class="inline-flex size-10 items-center justify-center rounded-xl border border-current/10" @click="copyLink"><Link2 class="size-4" /></button>
-            <a v-for="link in shareLinks" :key="link.name" :href="link.url" :aria-label="'แชร์ทาง ' + link.name" target="_blank" rel="noopener noreferrer" class="inline-flex size-10 items-center justify-center rounded-xl border border-current/10 text-xs font-extrabold">{{ link.label }}</a>
+            <span class="mr-3 text-sm font-bold">{{ product ? $t('detail.shareProduct') : $t('detail.shareArticle') }}</span>
+            <button type="button" :aria-label="$t('detail.copyLink')" class="inline-flex size-10 items-center justify-center rounded-xl border border-current/10" @click="copyLink"><Link2 class="size-4" /></button>
+            <a v-for="link in shareLinks" :key="link.name" :href="link.url" :aria-label="$t('detail.shareVia', { name: link.name })" target="_blank" rel="noopener noreferrer" class="inline-flex size-10 items-center justify-center rounded-xl border border-current/10 text-xs font-extrabold">{{ link.label }}</a>
             <span role="status" class="break-all text-xs">{{ shareStatus }}</span>
           </div>
         </article>
 
         <aside v-if="counts.length || latest.length" class="space-y-5 self-start lg:sticky lg:top-24">
-          <nav v-if="counts.length" :aria-label="product ? 'หมวดหมู่สินค้า' : 'หมวดหมู่ข่าว'" class="rounded-2xl border border-current/10 bg-white p-4 shadow-sm dark:bg-white/5 sm:p-5">
-            <h2 class="mb-3 border-l-4 border-[var(--detail-line,#00c864)] pl-3 text-lg font-extrabold">{{ product ? 'หมวดหมู่สินค้า' : 'หมวดหมู่ข่าว' }}</h2>
-            <NuxtLink :to="indexPath()" class="flex justify-between gap-3 border-t border-current/10 px-3 py-2.5 text-sm font-bold">ทั้งหมด<span class="rounded-full bg-current/5 px-2">{{ catalog.length }}</span></NuxtLink>
+          <nav v-if="counts.length" :aria-label="product ? $t('detail.productCats') : $t('detail.newsCats')" class="rounded-2xl border border-current/10 bg-white p-4 shadow-sm dark:bg-white/5 sm:p-5">
+            <h2 class="mb-3 border-l-4 border-[var(--detail-line,#00c864)] pl-3 text-lg font-extrabold">{{ product ? $t('detail.productCats') : $t('detail.newsCats') }}</h2>
+            <NuxtLink :to="indexPath()" class="flex justify-between gap-3 border-t border-current/10 px-3 py-2.5 text-sm font-bold">{{ $t('category.all') }}<span class="rounded-full bg-current/5 px-2">{{ catalog.length }}</span></NuxtLink>
             <NuxtLink v-for="entry in counts" :key="entry.category" :to="indexPath(entry.category)" class="flex justify-between gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-[var(--detail-soft,#10b9811a)]" :class="{ 'bg-[var(--detail-soft,#10b98126)]': entry.category === article.category }">
               {{ entry.category }}<span class="rounded-full bg-current/5 px-2">{{ entry.count }}</span>
             </NuxtLink>
           </nav>
-          <nav v-if="latest.length" :aria-label="product ? 'ผลิตภัณฑ์อื่น' : 'ข่าวล่าสุด'" class="space-y-3 rounded-2xl border border-current/10 bg-white p-4 shadow-sm dark:bg-white/5 sm:p-5">
-            <h2 class="border-l-4 border-[var(--detail-line,#00c864)] pl-3 text-lg font-extrabold">{{ product ? 'ผลิตภัณฑ์อื่น' : 'ข่าวล่าสุด' }}</h2>
+          <nav v-if="latest.length" :aria-label="product ? $t('detail.otherProducts') : $t('detail.latestNews')" class="space-y-3 rounded-2xl border border-current/10 bg-white p-4 shadow-sm dark:bg-white/5 sm:p-5">
+            <h2 class="border-l-4 border-[var(--detail-line,#00c864)] pl-3 text-lg font-extrabold">{{ product ? $t('detail.otherProducts') : $t('detail.latestNews') }}</h2>
             <NuxtLink v-for="item in latest" :key="itemPath(item)" :to="itemPath(item)" class="flex items-center gap-3 border-t border-current/10 pt-3">
               <img v-if="mediaUrl(item.image)" :src="mediaUrl(item.image)" alt="" loading="lazy" class="h-14 w-20 rounded-lg object-cover">
               <span class="flex-1 text-sm font-bold">{{ item.title }}<span v-if="item.date" class="mt-1 block text-xs font-normal opacity-75">{{ item.date }}</span></span>
@@ -119,14 +121,14 @@ watch(() => route.path, () => { shareStatus.value = '' })
       </div>
 
 
-      <nav v-if="$slots.navigation" aria-label="ข่าวก่อนหน้าและถัดไป" class="mt-6 flex flex-wrap justify-between gap-4 border-t border-current/10 pt-4 text-sm font-bold">
+      <nav v-if="$slots.navigation" :aria-label="$t('detail.prevNext')" class="mt-6 flex flex-wrap justify-between gap-4 border-t border-current/10 pt-4 text-sm font-bold">
         <slot name="navigation" />
       </nav>
     </main>
     <footer class="bg-[#032a26] text-white">
       <div class="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-9 lg:px-14">
         <NuxtLink to="/" class="text-lg font-extrabold">IGENCO</NuxtLink>
-        <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs"><NuxtLink to="/privacy-policy">นโยบายความเป็นส่วนตัว</NuxtLink><span>© IGENCO Co., Ltd.</span></div>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs"><NuxtLink to="/privacy-policy">{{ $t('nav.privacy') }}</NuxtLink><span>© IGENCO Co., Ltd.</span></div>
       </div>
     </footer>
   </div>

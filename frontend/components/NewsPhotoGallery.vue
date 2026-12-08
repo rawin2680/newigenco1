@@ -19,7 +19,7 @@ function move(offset: number) {
     v-if="photos.length"
     class="space-y-2"
     role="region"
-    aria-label="แกลเลอรีภาพข่าว"
+    :aria-label="$t('gallery.label')"
     tabindex="0"
     @keydown.left.prevent="move(-1)"
     @keydown.right.prevent="move(1)"
@@ -33,7 +33,7 @@ function move(offset: number) {
           <a :href="photo.url" target="_blank" rel="noopener noreferrer" class="block">
             <img
               :src="photo.url"
-              :alt="photo.alt || photo.caption || 'ภาพประกอบข่าว ' + (index + 1)"
+              :alt="photo.alt || photo.caption || $t('gallery.photo', { n: index + 1 })"
               :loading="cover && index === 0 ? 'eager' : 'lazy'"
               :fetchpriority="cover && index === 0 ? 'high' : undefined"
               class="w-full"
@@ -48,7 +48,7 @@ function move(offset: number) {
       <template v-if="photos.length > 1">
         <button
           type="button"
-          aria-label="รูปก่อนหน้า"
+          :aria-label="$t('gallery.prev')"
           class="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex size-10 sm:size-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm border border-white/20 shadow-lg hover:bg-black/75 transition-all cursor-pointer"
           @click.stop.prevent="move(-1)"
         >
@@ -56,7 +56,7 @@ function move(offset: number) {
         </button>
         <button
           type="button"
-          aria-label="รูปถัดไป"
+          :aria-label="$t('gallery.next')"
           class="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex size-10 sm:size-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm border border-white/20 shadow-lg hover:bg-black/75 transition-all cursor-pointer"
           @click.stop.prevent="move(1)"
         >

@@ -1,12 +1,13 @@
 <script setup lang="ts">
+const { t } = useI18n()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import { Cookie, Settings, ArrowLeft, CheckCircle2 } from 'lucide-vue-next'
 
 useHead({
-  title: 'นโยบายการใช้คุกกี้ (Cookie Policy) - IGENCO',
+  title: t('cookie.metaTitle'),
   meta: [
-    { name: 'description', content: 'นโยบายการใช้คุกกี้ (Cookie Policy) บริษัท ไอเจนโก้ จำกัด' }
+    { name: 'description', content: t('cookie.metaDesc') }
   ]
 })
 </script>
@@ -20,25 +21,25 @@ useHead({
       <div class="flex items-center gap-2 text-xs font-mono mb-8 opacity-70">
         <NuxtLink to="/" class="hover:text-[#00C864] dark:hover:text-[#00FF88] flex items-center gap-1">
           <ArrowLeft class="w-3.5 h-3.5" />
-          <span>หน้าแรก</span>
+          <span>{{ $t('nav.home') }}</span>
         </NuxtLink>
         <span>/</span>
-        <span>การคุ้มครองข้อมูลส่วนบุคคล</span>
+        <span>{{ $t('nav.pdpa') }}</span>
         <span>/</span>
-        <span class="text-[#00C864] dark:text-[#00FF88] font-semibold">นโยบายการใช้คุกกี้</span>
+        <span class="text-[#00C864] dark:text-[#00FF88] font-semibold">{{ $t('cookie.cookieShort') }}</span>
       </div>
 
       <!-- Header Banner -->
       <div class="spatial-glass rounded-3xl p-8 sm:p-12 border border-current/10 mb-10 relative overflow-hidden">
         <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-[#00C864] dark:text-[#00FF88] mb-3 font-bold">
           <Cookie class="w-4 h-4" />
-          <span>COOKIE POLICY // นโยบายการใช้คุกกี้</span>
+          <span>{{ $t('cookie.badge') }}</span>
         </div>
         <h1 class="font-display font-extrabold text-2xl sm:text-4xl leading-tight">
-          นโยบายการใช้คุกกี้ (Cookie Policy)
+          {{ $t('cookie.title') }}
         </h1>
         <p class="text-sm sm:text-base opacity-75 mt-3 leading-relaxed">
-          เว็บไซต์ของบริษัท ไอเจนโก้ จำกัด มีการใช้คุกกี้ (Cookies) เพื่อพัฒนาประสบการณ์การใช้งานและปรับปรุงประสิทธิภาพการให้บริการเว็บไซต์ของท่าน
+          {{ $t('cookie.intro') }}
         </p>
       </div>
 
@@ -49,10 +50,10 @@ useHead({
         <section class="spatial-glass rounded-2xl p-6 sm:p-8 border border-current/10 space-y-3">
           <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2 text-[#00C864] dark:text-[#00FF88]">
             <Cookie class="w-5 h-5 shrink-0" />
-            <span>1. คุกกี้คืออะไร?</span>
+            <span>{{ $t('cookie.h1') }}</span>
           </h2>
           <p>
-            คุกกี้ (Cookies) คือไฟล์ข้อความขนาดเล็กที่ถูกจัดเก็บไว้ในคอมพิวเตอร์หรืออุปกรณ์สื่อสารของท่านเมื่อท่านเข้าชมเว็บไซต์ คุกกี้จะช่วยให้เว็บไซต์จดจำการตั้งค่า ความชอบส่วนบุคคล (เช่น ภาษา โหมดแสดงผลมืด/สว่าง) และช่วยให้ท่านใช้งานเว็บไซต์ได้อย่างราบรื่น
+            {{ $t('cookie.p1') }}
           </p>
         </section>
 
@@ -60,16 +61,16 @@ useHead({
         <section class="spatial-glass rounded-2xl p-6 sm:p-8 border border-current/10 space-y-3">
           <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2 text-[#00C864] dark:text-[#00FF88]">
             <Settings class="w-5 h-5 shrink-0" />
-            <span>2. ประเภทของคุกกี้ที่เราใช้</span>
+            <span>{{ $t('cookie.h2') }}</span>
           </h2>
           <div class="space-y-3 opacity-90">
             <div class="p-3.5 rounded-xl bg-current/5 border border-current/10">
-              <div class="font-bold text-[#00C864] dark:text-[#00FF88] text-sm">คุกกี้ที่จำเป็นสำหรับการทำงานของเว็บไซต์ (Strictly Necessary Cookies)</div>
-              <p class="text-xs sm:text-sm mt-1 opacity-80">จำเป็นสำหรับการทำงานพื้นฐานของเว็บไซต์ เช่น การเลือกธีมมืด/สว่าง และการนำทางระบบรักษาความปลอดภัย</p>
+              <div class="font-bold text-[#00C864] dark:text-[#00FF88] text-sm">{{ $t('cookie.c1') }}</div>
+              <p class="text-xs sm:text-sm mt-1 opacity-80">{{ $t('cookie.c1d') }}</p>
             </div>
             <div class="p-3.5 rounded-xl bg-current/5 border border-current/10">
-              <div class="font-bold text-[#00C864] dark:text-[#00FF88] text-sm">คุกกี้เพื่อการวิเคราะห์และวัดผล (Analytical & Performance Cookies)</div>
-              <p class="text-xs sm:text-sm mt-1 opacity-80">ช่วยให้เราเข้าใจการโต้ตอบของผู้ใช้งาน การเข้าถึงหน้าบทความข่าวสาร เพื่อนำมาปรับปรุงความเร็วและประสิทธิภาพของเว็บไซต์</p>
+              <div class="font-bold text-[#00C864] dark:text-[#00FF88] text-sm">{{ $t('cookie.c2') }}</div>
+              <p class="text-xs sm:text-sm mt-1 opacity-80">{{ $t('cookie.c2d') }}</p>
             </div>
           </div>
         </section>
@@ -77,13 +78,13 @@ useHead({
         <!-- Section 3 -->
         <section class="spatial-glass rounded-2xl p-6 sm:p-8 border border-current/10 space-y-3">
           <h2 class="text-lg sm:text-xl font-bold text-[#00C864] dark:text-[#00FF88]">
-            3. การจัดการและการตั้งค่าคุกกี้
+            {{ $t('cookie.h3') }}
           </h2>
           <p>
-            ท่านสามารถเลือกเปิดหรือปิดการใช้งานคุกกี้บางประเภทได้ผ่านการตั้งค่าในเบราว์เซอร์ของท่าน ทั้งนี้ การปิดคุกกี้ที่จำเป็นอาจส่งผลต่อการทำงานบางส่วนของเว็บไซต์
+            {{ $t('cookie.p3') }}
           </p>
           <div class="pt-2 text-xs font-mono opacity-80">
-            สอบถามข้อมูลเพิ่มเติม: บริษัท ไอเจนโก้ จำกัด (IGENCO.Co.,Ltd) | อีเมล: sales@igenco.co.th | โทร: 0-2523-3559, 063-5254850
+            {{ $t('cookie.contact') }}
           </div>
         </section>
 

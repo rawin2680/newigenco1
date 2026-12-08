@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 import { ref, computed, watch } from 'vue'
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Box, Cpu, LayoutGrid, Code2, ShoppingBag, Layers } from 'lucide-vue-next'
 import { useStrapiContent } from '~/composables/useStrapiContent'
@@ -8,9 +9,9 @@ import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 useHead({
-  title: 'ผลิตภัณฑ์และโซลูชันทั้งหมด | IGENCO',
+  title: t('productsPage.metaTitle'),
   meta: [
-    { name: 'description', content: 'รวมซอฟต์แวร์และโซลูชันดิจิทัลสำหรับองค์กรทั้งหมดจากบริษัท ไอเจนโก้ จำกัด (IGENCO)' }
+    { name: 'description', content: t('productsPage.metaDesc') }
   ]
 })
 
@@ -118,7 +119,7 @@ const categoryLabels: Record<string, string> = {
   'Service Development': 'Service Development',
   'E-Commerce': 'B2B/B2C E-Commerce'
 }
-const categoryLabel = (cat: string) => categoryLabels[cat] || cat
+const categoryLabel = (cat: string) => (cat === 'ทั้งหมด' ? t('category.all') : categoryLabels[cat] || cat)
 
 const categoryIcon = (cat: string) => {
   if (cat === 'ทั้งหมด') return LayoutGrid
@@ -141,7 +142,7 @@ const categoryIcon = (cat: string) => {
           class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#00C864] dark:text-emerald-200/80 dark:hover:text-[#00FF88] transition-colors"
         >
           <ArrowLeft class="w-4 h-4" />
-          <span>กลับหน้าแรก</span>
+          <span>{{ $t('nav.backHome') }}</span>
         </NuxtLink>
       </div>
 
@@ -152,10 +153,10 @@ const categoryIcon = (cat: string) => {
           <span>PRODUCTS &amp; SOLUTIONS</span>
         </div>
         <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-[#022C22] dark:text-white">
-          ผลิตภัณฑ์และโซลูชันทั้งหมด
+          {{ $t('productsPage.title') }}
         </h1>
         <p class="text-sm sm:text-base text-slate-600 dark:text-emerald-100/75 max-w-2xl">
-          ซอฟต์แวร์และโซลูชันดิจิทัลสำหรับองค์กรครบทั้ง {{ allProducts.length }} ระบบ ดึงข้อมูลล่าสุดจากระบบจัดการเนื้อหา
+          {{ $t('productsPage.intro', { n: allProducts.length }) }}
         </p>
       </div>
 
@@ -270,7 +271,7 @@ const categoryIcon = (cat: string) => {
               :to="product.link"
               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-emerald-50 hover:bg-[#00C864] text-[#00A854] hover:text-white border border-emerald-200 dark:bg-[#00FF88]/12 dark:hover:bg-[#00FF88] dark:text-[#00FF88] dark:hover:text-[#022C22] dark:border-[#00FF88]/30 transition-all"
             >
-              <span>ดูรายละเอียด</span>
+              <span>{{ $t('productsPage.details') }}</span>
               <ArrowRight class="w-3.5 h-3.5" />
             </NuxtLink>
           </div>
@@ -285,7 +286,7 @@ const categoryIcon = (cat: string) => {
         <button
           type="button"
           :disabled="currentPage <= 1"
-          aria-label="หน้าก่อนหน้า"
+          :aria-label="$t('nav.prevPage')"
           class="w-10 h-10 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0a1914] flex items-center justify-center text-[#022C22] dark:text-white hover:border-[#00C864] hover:text-[#00A854] dark:hover:border-[#00FF88] dark:hover:text-[#00FF88] transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
           @click="goToPage(currentPage - 1)"
         >
@@ -312,7 +313,7 @@ const categoryIcon = (cat: string) => {
         <button
           type="button"
           :disabled="currentPage >= totalPages"
-          aria-label="หน้าถัดไป"
+          :aria-label="$t('nav.nextPage')"
           class="w-10 h-10 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0a1914] flex items-center justify-center text-[#022C22] dark:text-white hover:border-[#00C864] hover:text-[#00A854] dark:hover:border-[#00FF88] dark:hover:text-[#00FF88] transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
           @click="goToPage(currentPage + 1)"
         >

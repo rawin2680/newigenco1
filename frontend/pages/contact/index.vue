@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 import { ref, computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
@@ -51,7 +52,7 @@ const isSubmitting = ref(false)
 
 const handleSubmit = async () => {
   if (!form.value.name || !form.value.email || !form.value.projectSummary) {
-    showToast('กรุณากรอกชื่อ อีเมล และเลือกหัวข้อที่สนใจให้ครบถ้วน')
+    showToast(t('footer.fillRequired'))
     return
   }
 
@@ -69,7 +70,7 @@ const handleSubmit = async () => {
   })
   isSubmitting.value = false
 
-  showToast(result.isLive ? 'ส่งข้อความสอบถามและบันทึกลงระบบเรียบร้อยแล้ว ทีมงานจะติดต่อกลับโดยเร็วที่สุด' : 'ส่งข้อความสอบถามเรียบร้อยแล้ว ทีมงาน IGENCO จะติดต่อกลับโดยเร็วที่สุด')
+  showToast(result.isLive ? t('footer.sentLive') : t('footer.sentDemo'))
   form.value = { name: '', email: '', phone: '', projectSummary: '', message: '' }
 }
 
@@ -82,11 +83,11 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
     navigator.clipboard.writeText(text)
     if (type === 'phone') {
       copiedPhone.value = text
-      showToast(`คัดลอกเบอร์โทร ${text} เรียบร้อยแล้ว`)
+      showToast(t('footer.copiedPhone', { text }))
       setTimeout(() => { copiedPhone.value = null }, 2500)
     } else {
       copiedEmail.value = text
-      showToast(`คัดลอกอีเมล ${text} เรียบร้อยแล้ว`)
+      showToast(t('footer.copiedEmail', { text }))
       setTimeout(() => { copiedEmail.value = null }, 2500)
     }
   }
@@ -103,10 +104,10 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
       <nav class="flex items-center gap-2 text-xs font-mono mb-8 opacity-75">
         <NuxtLink to="/" class="hover:text-[#00C864] dark:hover:text-[#00FF88] flex items-center gap-1">
           <ArrowLeft class="w-3.5 h-3.5" />
-          <span>หน้าแรก</span>
+          <span>{{ $t('nav.home') }}</span>
         </NuxtLink>
         <span>/</span>
-        <span class="opacity-60">ติดต่อเรา</span>
+        <span class="opacity-60">{{ $t('nav.contact') }}</span>
         <span>/</span>
         <span class="text-[#00C864] dark:text-[#00FF88] font-bold">{{ content.headingMain }} {{ content.headingHighlight }}</span>
       </nav>
@@ -152,10 +153,10 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
                     <span v-if="phone.label" class="text-xs opacity-60">({{ phone.label }})</span>
                   </div>
                   <div class="flex items-center gap-2">
-                    <a :href="'tel:' + telDigits(phone.number)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#00C864]/15 hover:bg-[#00C864] hover:text-white text-[#00C864] dark:text-[#00FF88] transition-all">โทร</a>
+                    <a :href="'tel:' + telDigits(phone.number)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#00C864]/15 hover:bg-[#00C864] hover:text-white text-[#00C864] dark:text-[#00FF88] transition-all">{{ $t('contactPage.call') }}</a>
                     <button
                       type="button"
-                      :aria-label="'คัดลอกเบอร์โทร ' + phone.number"
+                      :aria-label="$t('contactPage.copyPhone', { n: phone.number })"
                       class="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 opacity-70 hover:opacity-100 transition-all"
                       @click="copyToClipboard(telDigits(phone.number), 'phone')"
                     >
@@ -178,7 +179,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
                 </div>
                 <button
                   type="button"
-                  :aria-label="'คัดลอกอีเมล ' + email.address"
+                  :aria-label="$t('contactPage.copyEmail', { n: email.address })"
                   class="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 opacity-70 hover:opacity-100 transition-all"
                   @click="copyToClipboard(email.address, 'email')"
                 >
@@ -243,19 +244,19 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
             <form class="space-y-4" @submit.prevent="handleSubmit">
               <!-- Name -->
               <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">ชื่อผู้ติดต่อ / หน่วยงาน *</label>
+                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ $t('contactPage.nameLabel') }}</label>
                 <input
                   v-model="form.name"
                   type="text"
                   required
-                  placeholder="ระบุชื่อ - นามสกุล หรือชื่อบริษัท/หน่วยงานของท่าน"
+                  :placeholder="$t('contactPage.namePh')"
                   class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
                 >
               </div>
 
               <!-- Email -->
               <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">อีเมลติดต่อกลับ *</label>
+                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ $t('contactPage.emailLabel') }}</label>
                 <input
                   v-model="form.email"
                   type="email"
@@ -267,18 +268,18 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
 
               <!-- Phone -->
               <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">เบอร์โทรศัพท์ติดต่อ</label>
+                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ $t('contactPage.phoneLabel') }}</label>
                 <input
                   v-model="form.phone"
                   type="tel"
-                  placeholder="08X-XXX-XXXX หรือ 02-XXX-XXXX"
+                  :placeholder="$t('contactPage.phonePh')"
                   class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
                 >
               </div>
 
               <!-- Solution Topic -->
               <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">หัวข้อหรือโซลูชันที่ต้องการปรึกษา *</label>
+                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ $t('contactPage.topicLabel') }}</label>
                 <div class="relative">
                   <select
                     v-model="form.projectSummary"
@@ -286,7 +287,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
                     class="w-full px-4 py-3.5 pr-10 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all appearance-none cursor-pointer text-[#0A1A12] dark:text-[#F8FAFC]"
                   >
                     <option value="" disabled selected class="text-gray-400 dark:text-gray-500 bg-white dark:bg-[#0A1A12]">
-                      -- เลือกหัวข้อหรือโซลูชันที่ต้องการ --
+                      {{ $t('contactPage.topicPh') }}
                     </option>
                     <option
                       v-for="opt in content.topicOptions"
@@ -305,11 +306,11 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
 
               <!-- Message -->
               <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">รายละเอียดเพิ่มเติม (ถ้ามี)</label>
+                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ $t('contactPage.detailLabel') }}</label>
                 <textarea
                   v-model="form.message"
                   rows="4"
-                  placeholder="ระบุความต้องการ จำนวนผู้ใช้งาน รูปแบบหน่วยงาน หรือเวลาที่สะดวกให้ทีมงานติดต่อกลับ..."
+                  :placeholder="$t('contactPage.detailPh')"
                   class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
                 />
               </div>
@@ -320,7 +321,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
                 :disabled="isSubmitting"
                 class="w-full py-4 rounded-xl font-bold text-sm uppercase tracking-wider bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-xl hover:shadow-[0_8px_25px_rgba(0,200,100,0.35)] disabled:opacity-50 hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
               >
-                <span>{{ isSubmitting ? 'กำลังส่งข้อมูล...' : 'ส่งแบบฟอร์มขอรับคำปรึกษา' }}</span>
+                <span>{{ isSubmitting ? $t('footer.sending') : $t('contactPage.submit') }}</span>
                 <Send class="w-4 h-4" />
               </button>
             </form>

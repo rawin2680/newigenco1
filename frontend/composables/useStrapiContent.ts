@@ -14,6 +14,9 @@ export const useStrapiContent = () => {
   const apiBase = import.meta.server ? `http://127.0.0.1:${process.env.NUXT_PORT || 3000}` : ''
   const publicStrapiUrl = ''
   const strapiUrl = apiBase
+  // Current site language: the API returns English/Chinese text when it has it (Thai otherwise)
+  const i18n = useNuxtApp().$i18n
+  const currentLocale = () => String(i18n?.locale?.value || 'th')
 
   // -------------------------------------------------------------
   // MOCK DATA: พร้อมใช้งานทันทีในเฟสแรกโดยไม่ต้องรอเปิด Strapi Backend
@@ -190,7 +193,7 @@ export const useStrapiContent = () => {
         const res = await $fetch<{ data: any[]; meta: { pagination: { pageCount: number } } }>('/api/news-articles', {
           cache: 'no-store',
           timeout: 2500,
-          query: { populate: 'coverImage', sort: 'sortOrder:asc,createdAt:desc,documentId:asc', status: 'published', 'pagination[page]': page, 'pagination[pageSize]': 100 }
+          query: { locale: currentLocale(), populate: 'coverImage', sort: 'sortOrder:asc,createdAt:desc,documentId:asc', status: 'published', 'pagination[page]': page, 'pagination[pageSize]': 100 }
         })
         all.push(...res.data)
         if (page >= res.meta.pagination.pageCount) break
@@ -218,7 +221,8 @@ export const useStrapiContent = () => {
   const getPortfolioCases = async (): Promise<StrapiPortfolioItem[] | null> => {
     try {
       const res = await $fetch<{ data: any[] }>(`${strapiUrl}/api/portfolio-cases?populate=*&sort=id:asc`, {
-        timeout: 2500
+        timeout: 2500,
+        query: { locale: currentLocale() }
       })
       if (res && Array.isArray(res.data) && res.data.length > 0) {
         return res.data.map(item => ({
@@ -269,7 +273,7 @@ export const useStrapiContent = () => {
         const res = await $fetch<{ data: unknown[]; meta: { pagination: { pageCount: number } } }>(
           '/api/products',
           {
-            query: { populate: 'image', sort: 'sortOrder:asc,documentId:asc', status: 'published', 'pagination[page]': page, 'pagination[pageSize]': 100 },
+            query: { locale: currentLocale(), populate: 'image', sort: 'sortOrder:asc,documentId:asc', status: 'published', 'pagination[page]': page, 'pagination[pageSize]': 100 },
             cache: 'no-store',
             timeout: 2500
           }

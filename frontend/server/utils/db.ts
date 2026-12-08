@@ -415,6 +415,12 @@ export const ensureDbReady = async (): Promise<Pool> => {
           ADD COLUMN IF NOT EXISTS created_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL,
           ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW(),
           ADD COLUMN IF NOT EXISTS updated_by_id INTEGER REFERENCES cms_admin_users(id) ON DELETE SET NULL;
+
+        -- Translations (added 2026-12-08): English / Chinese text per row.
+        -- Shape: { "en": { "name": "...", ... }, "zh": { ... } }. Thai stays in the normal columns.
+        ALTER TABLE cms_products ADD COLUMN IF NOT EXISTS translations JSONB;
+        ALTER TABLE cms_news_articles ADD COLUMN IF NOT EXISTS translations JSONB;
+        ALTER TABLE cms_portfolio_cases ADD COLUMN IF NOT EXISTS translations JSONB;
       `)
       await seedFromBackupsIfEmpty(db)
     })().catch((err) => {

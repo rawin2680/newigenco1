@@ -1,9 +1,15 @@
+import { Prisma } from '@prisma/client'
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
 import { requireAdminUser } from '../../../../utils/auth'
 import { getPrisma } from '../../../../utils/prisma'
 import { logActivity } from '../../../../utils/activityLog'
 import { mapInquiryRow, mapNewsRow, mapPortfolioRow, mapProductRow, resolveMediaFieldUrl } from '../../../../utils/mappers'
 import { actorId } from '../../../../utils/audit'
+import { cleanTranslations, type TranslatableEntity } from '../../../../utils/translations'
+
+// undefined = leave as is, DbNull = clear, object = save
+const translationsField = (entity: TranslatableEntity, input: unknown) =>
+  input === undefined ? undefined : (cleanTranslations(entity, input) ?? Prisma.DbNull)
 
 const whereByDocOrId = (idParam: string) =>
   /^\d+$/.test(idParam) ? { OR: [{ documentId: idParam }, { id: Number(idParam) }] } : { documentId: idParam }
@@ -43,6 +49,7 @@ export default defineEventHandler(async (event) => {
         seoDescription: body.seoDescription ?? cur.seoDescription,
         detailRoute: body.detailRoute ?? cur.detailRoute,
         fallbackImageUrl: body.fallbackImageUrl ?? cur.fallbackImageUrl,
+        translations: translationsField('product', body.translations),
         publishedAt: nextPublishedAt,
         updatedAt: new Date()
       }
@@ -87,6 +94,7 @@ export default defineEventHandler(async (event) => {
         seoDescription: body.seoDescription ?? cur.seoDescription,
         blocks: body.blocks !== undefined ? body.blocks : (cur.blocks ?? undefined),
         legacyId: body.legacyId !== undefined ? (body.legacyId == null ? null : Number(body.legacyId)) : cur.legacyId,
+        translations: translationsField('news', body.translations),
         publishedAt: nextPublishedAt,
         updatedAt: new Date()
       }
@@ -125,6 +133,7 @@ export default defineEventHandler(async (event) => {
         tags: body.tags !== undefined ? body.tags : (cur.tags ?? undefined),
         fallbackImageUrl: body.fallbackImageUrl ?? cur.fallbackImageUrl,
         coverImageUrl: resolvedImg !== undefined ? resolvedImg : cur.coverImageUrl,
+        translations: translationsField('portfolio', body.translations),
         updatedAt: new Date()
       }
     })

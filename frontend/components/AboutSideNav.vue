@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 import {
   History,
   FileText,
@@ -22,37 +23,37 @@ const allAboutLinks = [
   {
     to: '/about/history',
     icon: History,
-    title: 'ประวัติความเป็นมา',
+    title: t('nav.history'),
     en: 'Heritage & Journey'
   },
   {
     to: '/about/policy',
     icon: FileText,
-    title: 'นโยบายบริษัท',
+    title: t('nav.policy'),
     en: 'Corporate Policy'
   },
   {
     to: '/about/values',
     icon: Sparkles,
-    title: 'ค่านิยมและวัฒนธรรมองค์กร',
+    title: t('nav.values'),
     en: 'SMART Values'
   },
   {
     to: '/about/organization',
     icon: Network,
-    title: 'แผนผังการบริหาร',
+    title: t('nav.org'),
     en: 'Organization Chart'
   },
   {
     to: '/about/careers',
     icon: Briefcase,
-    title: 'สมัครงาน',
+    title: t('nav.careers'),
     en: 'Careers at IGENCO'
   },
   {
     to: '/about/pdpa',
     icon: ShieldCheck,
-    title: 'การคุ้มครองข้อมูลส่วนบุคคล',
+    title: t('nav.pdpa'),
     en: 'PDPA & Privacy'
   }
 ]
@@ -60,7 +61,7 @@ const allAboutLinks = [
 const otherLinks = computed(() =>
   allAboutLinks.filter(
     item =>
-      item.to !== route.path &&
+      item.to !== stripLocalePrefix(route.path) &&
       isPathVisibleInMenu(navbarConfig.value.items, item.to) &&
       isPathPublished(navbarConfig.value.items, item.to)
   )
@@ -72,12 +73,12 @@ const otherLinks = computed(() =>
     <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-2.5">
       <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88] flex items-center gap-1.5">
         <Sparkles class="w-3.5 h-3.5" />
-        <span>ข้อมูลเกี่ยวกับเรา</span>
+        <span>{{ $t('sidenav.title') }}</span>
       </span>
       <span class="text-[10px] font-mono opacity-50 uppercase">Explore More</span>
     </div>
 
-    <nav class="space-y-1.5" aria-label="เมนูข้อมูลเกี่ยวกับเรา">
+    <nav class="space-y-1.5" :aria-label="$t('sidenav.menu')">
       <NuxtLink
         v-for="item in otherLinks"
         :key="item.to"

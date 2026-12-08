@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// Admin is Thai only: no /en or /zh copy of this page
+defineI18nRoute(false)
 import type { StrapiProductItem } from '~/types/strapi'
 
 // หน้าดูตัวอย่างหน้าสินค้าในหน้าต่างแก้ไข (รับข้อมูลจากหน้าแอดมินผ่าน postMessage เหมือนตัวอย่างข่าว)

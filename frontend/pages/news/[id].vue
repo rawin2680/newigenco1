@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 import { mergePublishedNews, newsPath, useNews } from '~/composables/useNews'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
@@ -24,8 +25,8 @@ const previous = computed(() => index.value > 0 ? catalog.value[index.value - 1]
 const next = computed(() => index.value >= 0 ? catalog.value[index.value + 1] : undefined)
 
 useSeoMeta({
-  title: () => article.value?.seoTitle || (article.value ? article.value.title + ' | IGENCO' : 'ข่าวสารและกิจกรรม | IGENCO'),
-  description: () => article.value?.seoDescription || article.value?.summary || 'ข่าวสารและกิจกรรมล่าสุดของ IGENCO'
+  title: () => article.value?.seoTitle || (article.value ? article.value.title + ' | IGENCO' : t('newsPage.defaultTitle')),
+  description: () => article.value?.seoDescription || article.value?.summary || t('newsPage.defaultDesc')
 })
 </script>
 
@@ -39,8 +40,8 @@ useSeoMeta({
   <div v-else class="min-h-screen">
     <AppHeader />
     <main class="mx-auto max-w-4xl space-y-4 px-5 pb-20 pt-32 text-center">
-      <h1 class="text-3xl font-bold">ไม่พบข่าวนี้</h1>
-      <NuxtLink to="/#news" class="font-semibold underline">กลับไปดูข่าวสารและกิจกรรม</NuxtLink>
+      <h1 class="text-3xl font-bold">{{ $t('newsPage.notFound') }}</h1>
+      <NuxtLink to="/#news" class="font-semibold underline">{{ $t('newsPage.backToNews') }}</NuxtLink>
     </main>
   </div>
 </template>

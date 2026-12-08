@@ -11,13 +11,15 @@ import { productPath } from '~/shared/productBlocks'
 import { mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
 
 const route = useRoute()
+// Path without /en or /zh, so the checks below work in every language
+const basePath = useBasePath()
 const { toggleTheme } = useTheme()
 const { locale, setLocale } = useLocale()
 const isMobileMenuOpen = ref(false)
 const mobileOpenDropdown = ref<string | null>(null)
 const mobileSubDropdown = ref<string | null>(null)
 const isScrolled = ref(false)
-const isHeroTop = computed(() => route.path === '/' && !isScrolled.value)
+const isHeroTop = computed(() => basePath.value === '/' && !isScrolled.value)
 
 const langOptions: { code: SiteLocale; label: string }[] = [
   { code: 'th', label: 'TH' },
@@ -224,7 +226,7 @@ const indexBySection = (sectionId: string) => {
 // Deterministically compute the active tab index based on route path & hash
 const resolveActiveIndex = (): number => {
   if (!route) return 0
-  const path = route.path || '/'
+  const path = basePath.value || '/'
   const hash = route.hash || ''
 
   if (path.startsWith('/contact')) return indexBySection('contact')
@@ -292,7 +294,7 @@ const onTabClick = (idx: number, sectionId: string, href?: string) => {
   activeIndex.value = idx
   closeAllDropdowns()
 
-  if (import.meta.client && route.path === '/' && (!href || href === '/' || href.startsWith('/#'))) {
+  if (import.meta.client && basePath.value === '/' && (!href || href === '/' || href.startsWith('/#'))) {
     isClickScrolling = true
     clearTimeout(clickScrollTimeout)
     clickScrollTimeout = setTimeout(() => {
@@ -310,7 +312,7 @@ const onTabClick = (idx: number, sectionId: string, href?: string) => {
 let scrollRafId: number | null = null
 
 const updateActiveSectionOnScroll = () => {
-  if (!import.meta.client || route.path !== '/' || isClickScrolling) return
+  if (!import.meta.client || basePath.value !== '/' || isClickScrolling) return
 
   const scrollY = window.scrollY
   if (scrollY < 200) {
@@ -338,7 +340,7 @@ const updateActiveSectionOnScroll = () => {
 const onScroll = () => {
   if (typeof window !== 'undefined') {
     isScrolled.value = window.scrollY > 25
-    if (route.path === '/') {
+    if (basePath.value === '/') {
       if (scrollRafId) cancelAnimationFrame(scrollRafId)
       scrollRafId = requestAnimationFrame(updateActiveSectionOnScroll)
     }
@@ -553,7 +555,7 @@ onBeforeUnmount(() => {
         <!-- Sliding Glass Pill Language Switcher -->
         <div
           role="group"
-          aria-label="เลือกภาษา"
+          :aria-label="$t('header.chooseLang')"
           :class="[
             'relative inline-grid grid-cols-3 p-[3px] rounded-full border backdrop-blur-md text-[11px] font-bold transition-colors',
             isHeroTop
@@ -610,7 +612,7 @@ onBeforeUnmount(() => {
       <div class="flex items-center gap-1.5 lg:hidden">
         <div
           role="group"
-          aria-label="เลือกภาษา"
+          :aria-label="$t('header.chooseLang')"
           :class="[
             'relative inline-grid grid-cols-3 p-[2px] rounded-full border backdrop-blur-md text-[10px] font-bold',
             isHeroTop
@@ -686,7 +688,7 @@ onBeforeUnmount(() => {
           <button
             v-if="link.hasDropdown"
             type="button"
-            :aria-label="`เมนูย่อย ${link.name}`"
+            :aria-label="$t('header.submenu', { name: link.name })"
             :aria-expanded="mobileOpenDropdown === link.name"
             class="p-2 opacity-60 hover:opacity-100"
             @click="mobileOpenDropdown === link.name ? mobileOpenDropdown = null : mobileOpenDropdown = link.name"
@@ -748,7 +750,7 @@ onBeforeUnmount(() => {
                   ▸ {{ child.name }}
                 </NuxtLink>
                 <NuxtLink v-if="link.sectionId === 'products'" :to="sub.href" class="block py-1 text-xs font-semibold" @click="closeAllDropdowns">
-                  ดูทั้งหมดในหมวด
+                  {{ $t('header.allInCategory') }}
                 </NuxtLink>
               </div>
             </div>
@@ -762,7 +764,7 @@ onBeforeUnmount(() => {
         class="block w-full py-3 text-center rounded-xl font-bold text-sm uppercase bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] shadow-md mt-4"
         @click="isMobileMenuOpen = false"
       >
-        สอบถาม / ขอคำปรึกษา
+        {{ headerCopy.consult }}
       </NuxtLink>
     </div>
   </header>

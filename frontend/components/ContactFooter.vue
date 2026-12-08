@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 import { ref, computed } from 'vue'
 import {
   Send,
@@ -80,7 +81,7 @@ useLiveRefresh(async () => { await refreshContact() })
 const { showToast } = useTheme()
 
 const solutionOptions = [
-  'ปรึกษาเรื่องทั่วไป',
+  t('footer.generalTopic'),
   'iGenQ',
   'i-FinSoft',
   'i-SmartSoft',
@@ -106,7 +107,7 @@ const isSubmitting = ref(false)
 
 const handleSubmit = async () => {
   if (!form.value.name || !form.value.email || !form.value.projectSummary) {
-    showToast('กรุณากรอกชื่อ อีเมล และเลือกหัวข้อที่สนใจให้ครบถ้วน')
+    showToast(t('footer.fillRequired'))
     return
   }
 
@@ -124,7 +125,7 @@ const handleSubmit = async () => {
   })
   isSubmitting.value = false
 
-  showToast(result.isLive ? 'ส่งข้อความสอบถามและบันทึกลงระบบเรียบร้อยแล้ว ทีมงานจะติดต่อกลับโดยเร็วที่สุด' : 'ส่งข้อความสอบถามเรียบร้อยแล้ว ทีมงาน IGENCO จะติดต่อกลับโดยเร็วที่สุด')
+  showToast(result.isLive ? t('footer.sentLive') : t('footer.sentDemo'))
   form.value = { name: '', email: '', phone: '', projectSummary: '', message: '' }
 }
 
@@ -137,11 +138,11 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
     navigator.clipboard.writeText(text)
     if (type === 'phone') {
       copiedPhone.value = true
-      showToast(`คัดลอกเบอร์โทร ${text} เรียบร้อยแล้ว`)
+      showToast(t('footer.copiedPhone', { text }))
       setTimeout(() => { copiedPhone.value = false }, 2500)
     } else {
       copiedEmail.value = true
-      showToast(`คัดลอกอีเมล ${text} เรียบร้อยแล้ว`)
+      showToast(t('footer.copiedEmail', { text }))
       setTimeout(() => { copiedEmail.value = false }, 2500)
     }
   }
@@ -179,15 +180,15 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
           <!-- Left Column: Title & Key Highlights -->
           <div class="lg:col-span-5 space-y-6 reveal-init reveal-left">
             <SectionHeading
-              eyebrow="CONSULTATION & INQUIRY // ติดต่อเรา"
-              title-prefix="ติดต่อสอบถาม หรือ"
-              title-highlight="ขอคำปรึกษา"
+              :eyebrow="$t('footer.eyebrow')"
+              :title-prefix="$t('footer.titlePrefix')"
+              :title-highlight="$t('footer.titleHighlight')"
               size="lg"
               :icon="ShieldCheck"
             />
             
             <p class="text-sm sm:text-base opacity-85 leading-relaxed">
-              สนใจระบบซอฟต์แวร์ตัวไหน หรือต้องการปรึกษาเพื่อนำโซลูชันไปปรับใช้กับองค์กรของคุณ สามารถกรอกฟอร์มได้ทันทีโดยไม่ต้องลงทะเบียนล่วงหน้า ทีมผู้เชี่ยวชาญ IGENCO จะติดต่อกลับอย่างรวดเร็ว
+              {{ $t('footer.intro') }}
             </p>
 
             <!-- Quick Trust Badges (Unified Spatial Glass) -->
@@ -197,8 +198,8 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   <ShieldCheck class="w-5 h-5" />
                 </div>
                 <div class="text-xs">
-                  <span class="font-bold">มาตรฐานระดับสากล ISO/IEC 29110</span>
-                  <p class="opacity-75">ผ่านการรับรองโดย TÜV NORD (Thailand) Co., Ltd.</p>
+                  <span class="font-bold">{{ $t('footer.isoTitle') }}</span>
+                  <p class="opacity-75">{{ $t('footer.isoBy') }}</p>
                 </div>
               </div>
 
@@ -207,8 +208,8 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   <Clock class="w-5 h-5" />
                 </div>
                 <div class="text-xs">
-                  <span class="font-bold">ตอบกลับรวดเร็วภายใน 24 ชม.</span>
-                  <p class="opacity-75">วันจันทร์ - ศุกร์ เวลา 08:30 - 17:30 น.</p>
+                  <span class="font-bold">{{ $t('footer.fastReply') }}</span>
+                  <p class="opacity-75">{{ $t('footer.hours') }}</p>
                 </div>
               </div>
             </div>
@@ -218,19 +219,19 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
           <form class="lg:col-span-7 space-y-4 reveal-init reveal-right delay-150" @submit.prevent="handleSubmit">
             <!-- 1. ชื่อผู้ติดต่อ / หน่วยงาน * -->
             <div>
-              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">ชื่อผู้ติดต่อ / หน่วยงาน *</label>
+              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ $t('footer.nameLabel') }}</label>
               <input
                 v-model="form.name"
                 type="text"
                 required
-                placeholder="ระบุชื่อ - นามสกุล หรือชื่อองค์กร"
+                :placeholder="$t('footer.namePh')"
                 class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
               >
             </div>
 
             <!-- 2. อีเมลติดต่อกลับ * -->
             <div>
-              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">อีเมลติดต่อกลับ *</label>
+              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ $t('footer.emailLabel') }}</label>
               <input
                 v-model="form.email"
                 type="email"
@@ -242,18 +243,18 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
 
             <!-- 3. เบอร์โทรศัพท์ติดต่อ -->
             <div>
-              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">เบอร์โทรศัพท์ติดต่อ</label>
+              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ $t('footer.phoneLabel') }}</label>
               <input
                 v-model="form.phone"
                 type="tel"
-                placeholder="08X-XXX-XXXX หรือ 02-XXX-XXXX"
+                :placeholder="$t('footer.phonePh')"
                 class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
               >
             </div>
 
             <!-- 4. หัวข้อหรือโซลูชันที่สนใจ * (Dropdown) -->
             <div>
-              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">หัวข้อหรือโซลูชันที่สนใจ *</label>
+              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ $t('footer.topicLabel') }}</label>
               <div class="relative">
                 <select
                   id="projectSummaryInput"
@@ -262,7 +263,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   class="w-full px-4 py-3.5 pr-10 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all appearance-none [-webkit-appearance:none] [-moz-appearance:none] bg-none cursor-pointer text-[#0A1A12] dark:text-[#F8FAFC]"
                 >
                   <option value="" disabled selected class="text-gray-400 dark:text-gray-500 bg-white dark:bg-[#0A1A12]">
-                    -- เลือกหัวข้อที่สนใจ --
+                    {{ $t('footer.topicPh') }}
                   </option>
                   <option
                     v-for="opt in solutionOptions"
@@ -281,11 +282,11 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
 
             <!-- 5. รายละเอียดเพิ่มเติม -->
             <div>
-              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">รายละเอียดเพิ่มเติม</label>
+              <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ $t('footer.detailLabel') }}</label>
               <textarea
                 v-model="form.message"
                 rows="4"
-                placeholder="ระบุขอบเขตงาน จำนวนผู้ใช้งาน หรือฟังก์ชันที่ต้องการให้ระบบรองรับ..."
+                :placeholder="$t('footer.detailPh')"
                 class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
               />
             </div>
@@ -296,7 +297,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               :disabled="isSubmitting"
               class="w-full py-4 rounded-xl font-bold text-sm uppercase tracking-wider bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-xl hover:shadow-[0_8px_25px_rgba(0,200,100,0.35)] disabled:opacity-50 hover:scale-[1.01] active:scale-[0.99]"
             >
-              <span>{{ isSubmitting ? 'กำลังส่งข้อมูล...' : 'ส่งแบบฟอร์มสอบถาม / ขอคำปรึกษา' }}</span>
+              <span>{{ isSubmitting ? $t('footer.sending') : $t('footer.submit') }}</span>
               <Send class="w-4 h-4" />
             </button>
           </form>
@@ -326,7 +327,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
             </NuxtLink>
 
             <p class="text-sm text-slate-300 leading-relaxed max-w-sm">
-              บริษัท ไอเจนโก้ จำกัด (IGENCO.Co.,Ltd) มุ่งมั่นส่งมอบระบบซอฟต์แวร์บริหารจัดการระดับองค์กร โครงสร้างฐานข้อมูลความปลอดภัยสูง และนวัตกรรมดิจิทัลที่ขับเคลื่อนธุรกิจสู่ความสำเร็จ
+              {{ $t('footer.about') }}
             </p>
 
             <!-- ISO Certification Badge Card -->
@@ -344,38 +345,38 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
             <!-- Tax ID -->
             <div class="text-xs font-mono text-slate-400 flex items-center gap-2">
               <FileText class="w-3.5 h-3.5 text-[#00FF88]" />
-              <span>เลขประจำตัวผู้เสียภาษี : 0115553003741</span>
+              <span>{{ $t('footer.taxId') }}</span>
             </div>
           </div>
 
           <!-- Column 2: Navigation Links (Essential links + Expandable More) -->
           <div class="lg:col-span-2 space-y-3">
             <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88] pb-2 border-b border-white/10">
-              NAVIGATION // เมนูหลัก
+              {{ $t('footer.navTitle') }}
             </h3>
             <ul class="space-y-2 text-sm text-slate-300">
               <li>
                 <NuxtLink to="/" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>หน้าแรก</span>
+                  <span>{{ $t('footer.home') }}</span>
                 </NuxtLink>
               </li>
               <li>
                 <NuxtLink to="/products" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>ผลิตภัณฑ์</span>
+                  <span>{{ $t('footer.products') }}</span>
                 </NuxtLink>
               </li>
               <li>
                 <NuxtLink to="/news" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>ข่าวสาร</span>
+                  <span>{{ $t('footer.news') }}</span>
                 </NuxtLink>
               </li>
               <li>
                 <NuxtLink to="/contact" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>ติดต่อเรา</span>
+                  <span>{{ $t('footer.contact') }}</span>
                 </NuxtLink>
               </li>
             </ul>
@@ -386,7 +387,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl !bg-[#06261c] hover:!bg-[#0a3628] border border-white/15 hover:border-[#00FF88]/40 text-xs font-semibold !text-slate-200 transition-all cursor-pointer"
               @click="toggleFooterSection('nav')"
             >
-              <span>เมนูอื่นๆ</span>
+              <span>{{ $t('footer.otherMenu') }}</span>
               <ChevronDown
                 :class="[
                   'w-3.5 h-3.5 text-[#00FF88] shrink-0 transition-transform duration-300',
@@ -401,31 +402,31 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               <li>
                 <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>เกี่ยวกับเรา</span>
+                  <span>{{ $t('footer.aboutUs') }}</span>
                 </NuxtLink>
               </li>
               <li>
                 <NuxtLink to="/#clients" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>กลุ่มผู้ใช้ผลิตภัณฑ์</span>
+                  <span>{{ $t('footer.clients') }}</span>
                 </NuxtLink>
               </li>
               <li>
                 <NuxtLink to="/contact/location" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>ตำแหน่งที่ตั้งสำนักงาน</span>
+                  <span>{{ $t('footer.office') }}</span>
                 </NuxtLink>
               </li>
               <li>
                 <NuxtLink to="/careers" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>สมัครงาน</span>
+                  <span>{{ $t('footer.careers') }}</span>
                 </NuxtLink>
               </li>
               <li>
                 <NuxtLink to="/privacy-policy" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>นโยบายความเป็นส่วนตัว</span>
+                  <span>{{ $t('footer.privacy') }}</span>
                 </NuxtLink>
               </li>
             </ul>
@@ -434,7 +435,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
           <!-- Column 3: Solutions Grouped by Category (Click category to expand sub-items) -->
           <div v-if="solutionGroups.length" class="space-y-3 lg:col-span-3">
             <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88] pb-2 border-b border-white/10">
-              SOLUTIONS // ผลิตภัณฑ์
+              {{ $t('footer.solutionsTitle') }}
             </h3>
             <div class="space-y-2">
               <div
@@ -478,7 +479,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                 to="/products"
                 class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00FF88] text-[#00FF88] hover:text-[#020806] border border-[#00FF88]/30 text-xs font-bold transition-all"
               >
-                <span>ดูผลิตภัณฑ์ทั้งหมด ({{ solutionLinks.length }} ระบบ)</span>
+                <span>{{ $t('footer.allProducts', { n: solutionLinks.length }) }}</span>
                 <ArrowUpRight class="w-3.5 h-3.5" />
               </NuxtLink>
             </div>
@@ -487,7 +488,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
           <!-- Column 4: Contact & Location in Don Mueang (Compact Summary + Expandable Details) -->
           <div :class="solutionLinks.length ? 'lg:col-span-3' : 'lg:col-span-6'" class="space-y-3">
             <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88] pb-2 border-b border-white/10">
-              HEADQUARTERS // ที่ตั้งสำนักงาน
+              {{ $t('footer.hqTitle') }}
             </h3>
 
             <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -505,7 +506,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               </a>
               <button
                 type="button"
-                title="คัดลอกอีเมล"
+                :title="$t('footer.copyEmail')"
                 class="p-1.5 rounded-xl !bg-[#06261c] hover:!bg-[#00FF88] !text-slate-200 hover:!text-[#020806] border border-white/15 transition-all text-xs cursor-pointer"
                 @click="copyToClipboard('sales@igenco.co.th', 'email')"
               >
@@ -520,7 +521,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               class="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl !bg-[#06261c] hover:!bg-[#0a3628] border border-white/15 hover:border-[#00FF88]/40 text-xs font-semibold !text-slate-200 transition-all cursor-pointer"
               @click="toggleFooterSection('hq')"
             >
-              <span>เบอร์โทรทั้งหมด &amp; แผนที่สำนักงาน</span>
+              <span>{{ $t('footer.allPhones') }}</span>
               <ChevronDown
                 :class="[
                   'w-4 h-4 text-[#00FF88] shrink-0 transition-transform duration-300',
@@ -536,7 +537,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   v-for="(phone, i) in contact.phones"
                   :key="phone.number + phone.label"
                   :href="'tel:' + telDigits(phone.number)"
-                  :title="'โทร ' + phone.number + (phone.label ? ' (' + phone.label + ')' : '')"
+                  :title="$t('footer.call') + ' ' + phone.number + (phone.label ? ' (' + phone.label + ')' : '')"
                   class="px-3 py-1.5 rounded-xl bg-[#06261c] hover:bg-[#00FF88] text-slate-200 hover:text-[#020806] border border-white/15 text-xs font-mono font-semibold transition-all"
                   :class="i === 0 && 'flex items-center gap-1.5'"
                 >
@@ -546,7 +547,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
 
                 <button
                   type="button"
-                  title="คัดลอกเบอร์โทรติดต่อทั้งหมด"
+                  :title="$t('footer.copyAllPhones')"
                   class="p-1.5 rounded-xl !bg-[#06261c] hover:!bg-[#00FF88] !text-slate-200 hover:!text-[#020806] border border-white/15 transition-all text-xs cursor-pointer"
                   @click="copyToClipboard(contact.phones.map(phone => phone.number).join(', '), 'phone')"
                 >
@@ -560,7 +561,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#06261c] hover:bg-[#00FF88] text-slate-200 hover:text-[#020806] border border-white/15 text-xs font-semibold transition-all group"
               >
                 <Compass class="w-3.5 h-3.5 text-[#00FF88] group-hover:text-[#020806]" />
-                <span>ดูตำแหน่งที่ตั้งและแผนที่สำนักงาน</span>
+                <span>{{ $t('footer.seeMap') }}</span>
                 <ArrowUpRight class="w-3.5 h-3.5" />
               </NuxtLink>
             </div>
@@ -572,7 +573,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
         <div class="pt-8 pb-14 sm:pb-2 sm:pr-44 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-mono">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-[#00FF88] animate-pulse" />
-            <span>© 2026 บริษัท ไอเจนโก้ จำกัด (IGENCO.Co.,Ltd) — ALL RIGHTS RESERVED</span>
+            <span>{{ $t('footer.copyright') }}</span>
           </div>
 
           <div class="flex items-center gap-4">
@@ -582,7 +583,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               class="!bg-transparent hover:!bg-white/10 !text-slate-300 hover:!text-[#00FF88] px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 font-bold cursor-pointer"
               @click="scrollToTop"
             >
-              <span>กลับขึ้นด้านบน</span>
+              <span>{{ $t('footer.backToTop') }}</span>
               <ArrowUpRight class="w-3.5 h-3.5" />
             </button>
           </div>

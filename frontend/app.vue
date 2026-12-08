@@ -6,6 +6,23 @@ const { toastMessage, isToastVisible } = useTheme()
 const route = useRoute()
 const isPublicPage = computed(() => !/^\/admin(?:\/|$)/.test(route.path))
 
+// <html lang>, hreflang links and og:locale for the current language
+// hreflang links need the site address (NUXT_PUBLIC_I18N_BASE_URL); without it only <html lang> is set
+const i18nHead = useLocaleHead({ seo: Boolean((useRuntimeConfig().public.i18n as { baseUrl?: string } | undefined)?.baseUrl) })
+const { locale: siteLocale, t } = useI18n()
+useHead(() => ({
+  title: t('site.title'),
+  htmlAttrs: { lang: i18nHead.value.htmlAttrs?.lang },
+  link: [
+    ...(i18nHead.value.link || []),
+    // Simplified Chinese font, loaded only on Chinese pages (Google splits it, so only used characters download)
+    ...(siteLocale.value === 'zh'
+      ? [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap' }]
+      : [])
+  ],
+  meta: [...(i18nHead.value.meta || []), { name: 'description', content: t('site.description') }]
+}))
+
 // Top Reading / Scroll Progress Bar
 const scrollProgress = ref(0)
 let scrollRaf: number | null = null

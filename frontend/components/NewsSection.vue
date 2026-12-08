@@ -6,6 +6,7 @@ import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 
 const { newsList: staticNewsList } = useNews()
+const { categoryLabel, dateLabel, readTimeLabel } = useContentLabels()
 const { getNewsArticles } = useStrapiContent()
 const newsStrapiUrl = useRuntimeConfig().public.strapiUrl as string
 
@@ -164,13 +165,13 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 <span class="w-6 h-6 rounded-full bg-white dark:bg-[#0A1220] flex items-center justify-center shadow-sm">
                   <Newspaper class="w-3.5 h-3.5" />
                 </span>
-                อัปเดตล่าสุด
+                {{ $t('news.latest') }}
               </div>
               <h2 class="font-display font-black tracking-tight text-3xl sm:text-4xl lg:text-[2.75rem] text-[#0F1E33] dark:text-white leading-tight">
-                ข่าวสารและกิจกรรม
+                {{ $t('news.title') }}
               </h2>
               <p class="text-sm sm:text-base text-slate-600 dark:text-slate-100/80 leading-relaxed max-w-lg">
-                ติดตามข่าวสาร ความเคลื่อนไหว และกิจกรรมสำคัญของ IGENCO
+                {{ $t('news.subtitle') }}
               </p>
             </div>
 
@@ -209,7 +210,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                     ]"
                   >
                     <CalendarDays class="w-3.5 h-3.5 shrink-0" />
-                    {{ item.date }}
+                    {{ dateLabel(item.date) }}
                   </span>
 
                   <div class="flex-1 min-w-0 space-y-1">
@@ -218,7 +219,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                       class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#EAF1F6] text-[#1D4ED8] dark:bg-[#17253B] dark:text-[#7BA3F5]"
                     >
                       <component :is="newsCategoryIcon(item.category)" class="w-3 h-3" />
-                      {{ item.category }}
+                      {{ categoryLabel(item.category) }}
                     </span>
                     <NuxtLink
                       :to="newsPath(item)"
@@ -238,13 +239,13 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
 
             <!-- Empty State -->
             <div v-else class="py-8 text-sm text-slate-500 dark:text-slate-200/70">
-              ไม่พบข่าวสารในหมวดหมู่นี้
+              {{ $t('news.empty') }}
               <button
                 type="button"
                 class="ml-2 font-bold text-[#047A42] hover:underline cursor-pointer"
                 @click="selectCategory('ทั้งหมด')"
               >
-                ดูทั้งหมด
+                {{ $t('news.seeAll') }}
               </button>
             </div>
 
@@ -254,7 +255,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 to="/news"
                 class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold bg-[#00C864] hover:bg-[#2FD583] text-[#0F1E33] dark:bg-[#2FD583] dark:hover:bg-[#4BE09A] dark:text-[#0F1E33] shadow-[0_10px_25px_rgba(0,200,100,0.28)] active:scale-95 transition-all"
               >
-                <span>ดูข่าวทั้งหมด ({{ activeNewsList.length }})</span>
+                <span>{{ $t('news.viewAll', { n: activeNewsList.length }) }}</span>
                 <ArrowRight class="w-4 h-4" />
               </NuxtLink>
 
@@ -265,7 +266,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 <button
                   type="button"
                   :disabled="currentPage === 1"
-                  aria-label="ข่าวชุดก่อนหน้า"
+                  :aria-label="$t('news.prevSet')"
                   class="w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 text-[#0F1E33] dark:text-white hover:bg-[#00C864] hover:text-[#0F1E33] dark:hover:bg-[#2FD583] dark:hover:text-[#0F1E33]"
                   @click="prevPage"
                 >
@@ -277,7 +278,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 <button
                   type="button"
                   :disabled="currentPage === totalPages"
-                  aria-label="ข่าวชุดถัดไป"
+                  :aria-label="$t('news.nextSet')"
                   class="w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 text-[#0F1E33] dark:text-white hover:bg-[#00C864] hover:text-[#0F1E33] dark:hover:bg-[#2FD583] dark:hover:text-[#0F1E33]"
                   @click="nextPage"
                 >
@@ -323,7 +324,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                     <div class="space-y-1.5 min-w-0">
                       <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#00C864] text-[#0F1E33]">
                         <component :is="newsCategoryIcon(featuredNews.category)" class="w-3 h-3" />
-                        {{ featuredNews.category }}
+                        {{ categoryLabel(featuredNews.category) }}
                       </span>
                       <h3 class="text-lg sm:text-2xl font-extrabold text-white leading-snug line-clamp-2 drop-shadow-sm">
                         {{ featuredNews.title }}
@@ -339,8 +340,8 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 <div v-if="filteredNews.length > 1" class="pointer-events-none absolute inset-x-3 sm:inset-x-4 top-1/2 -translate-y-1/2 flex items-center justify-between z-20">
                   <button
                     type="button"
-                    aria-label="ข่าวก่อนหน้า"
-                    title="ข่าวก่อนหน้า"
+                    :aria-label="$t('news.prev')"
+                    :title="$t('news.prev')"
                     class="pointer-events-auto w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#0F1E33]/75 hover:bg-[#00C864] text-[#0F1E33] hover:text-[#0F1E33] border border-white/30 backdrop-blur-md flex items-center justify-center shadow-lg transition-all active:scale-90 cursor-pointer"
                     @click.prevent.stop="cycleFeaturedNews(-1)"
                   >
@@ -348,8 +349,8 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                   </button>
                   <button
                     type="button"
-                    aria-label="ข่าวถัดไป"
-                    title="ข่าวถัดไป"
+                    :aria-label="$t('news.next')"
+                    :title="$t('news.next')"
                     class="pointer-events-auto w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#0F1E33]/75 hover:bg-[#00C864] text-[#0F1E33] hover:text-[#0F1E33] border border-white/30 backdrop-blur-md flex items-center justify-center shadow-lg transition-all active:scale-90 cursor-pointer"
                     @click.prevent.stop="cycleFeaturedNews(1)"
                   >
@@ -406,10 +407,10 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div class="text-xs font-bold text-[#047A42] dark:text-[#4BE09A]">
-                อัปเดตล่าสุด ({{ activeNewsList.length }} รายการ)
+                {{ $t('news.latestCount', { n: activeNewsList.length }) }}
               </div>
               <h2 class="font-display font-black text-2xl sm:text-3xl text-[#0F1E33] dark:text-white">
-                ข่าวสารและกิจกรรมทั้งหมด
+                {{ $t('news.allTitle') }}
               </h2>
             </div>
             <button
@@ -418,7 +419,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
               @click="showAllGrid = false"
             >
               <LayoutGrid class="w-4 h-4 text-[#047A42] dark:text-[#4BE09A]" />
-              <span>กลับสู่มุมมองไทม์ไลน์</span>
+              <span>{{ $t('news.backTimeline') }}</span>
             </button>
           </div>
 
@@ -438,12 +439,12 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                     loading="lazy"
                   >
                   <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-[#0F1E33]/85 text-white">
-                    {{ item.category }}
+                    {{ categoryLabel(item.category) }}
                   </span>
                 </div>
                 <div class="p-5 space-y-2">
                   <div class="text-xs font-mono text-slate-500 dark:text-slate-200/70">
-                    {{ item.date }} • {{ item.readTime }}
+                    {{ dateLabel(item.date) }} • {{ readTimeLabel(item.readTime) }}
                   </div>
                   <h3 class="text-base sm:text-lg font-extrabold text-[#0F1E33] dark:text-white group-hover:text-[#047A42] dark:group-hover:text-[#4BE09A] transition-colors leading-snug">
                     {{ item.title }}
@@ -454,7 +455,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 </div>
               </div>
               <div class="px-5 pb-5 pt-2 flex items-center gap-1.5 text-xs font-bold text-[#047A42] dark:text-[#4BE09A]">
-                <span>อ่านบทความเต็ม</span>
+                <span>{{ $t('news.readFull') }}</span>
                 <ArrowRight class="w-3.5 h-3.5" />
               </div>
             </NuxtLink>

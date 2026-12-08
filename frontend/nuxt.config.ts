@@ -8,8 +8,31 @@ export default defineNuxtConfig({
   }),
 
   modules: [
-    '@nuxtjs/tailwindcss'
+    '@nuxtjs/tailwindcss',
+    '@nuxtjs/i18n'
   ],
+
+  // 3 languages: Thai stays on the old URLs (/products), English on /en/..., Chinese on /zh/...
+  // UI text lives in i18n/locales/{th,en,zh}.json
+  i18n: {
+    locales: [
+      { code: 'th', language: 'th-TH', name: 'ไทย', file: 'th.json' },
+      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
+      { code: 'zh', language: 'zh-CN', name: '中文', file: 'zh.json' }
+    ],
+    defaultLocale: 'th',
+    strategy: 'prefix_except_default',
+    langDir: 'locales',
+    // Site address for hreflang/canonical links, e.g. https://www.igenco.co.th (set NUXT_PUBLIC_I18N_BASE_URL)
+    baseUrl: process.env.NUXT_PUBLIC_I18N_BASE_URL || '',
+    bundle: { optimizeTranslationDirective: false },
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'igenco_lang',
+      redirectOn: 'root',
+      fallbackLocale: 'th'
+    }
+  },
 
   runtimeConfig: {
     public: {

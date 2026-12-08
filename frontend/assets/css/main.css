@@ -47,6 +47,15 @@ h1, h2, h3, h4, h5, h6, .font-display, .font-sans, .font-mono {
   letter-spacing: -0.015em;
 }
 
+/* Chinese pages (/zh): Inter for Latin letters, then a Simplified Chinese font (Noto Sans SC is loaded in app.vue) */
+html[lang^="zh"],
+html[lang^="zh"] :is(body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, .font-display, .font-sans, .font-mono) {
+  font-family: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
+}
+html[lang^="zh"] :is(h1, h2, h3, h4, h5, h6, .font-display) {
+  letter-spacing: 0;
+}
+
 /* Architectural Grid Pattern — very subtle texture, only on homepage hero */
 .architectural-grid {
   background-color: var(--bg-primary);

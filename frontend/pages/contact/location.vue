@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 import { ref, computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
@@ -32,11 +33,11 @@ import { mergeContactPage, telDigits } from '~/shared/contactPage'
 import { mergeLocationPage } from '~/shared/locationPage'
 
 useHead({
-  title: 'ตำแหน่งที่ตั้งและแผนที่สำนักงาน (Headquarters Location & Map) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: t('location.metaTitle'),
   meta: [
     {
       name: 'description',
-      content: 'แผนที่และตำแหน่งที่ตั้งสำนักงานใหญ่ บริษัท ไอเจนโก้ จำกัด 89/35 อาคารจูเคี่ยวเล้ง ชั้น 3 ถนนวิภาวดีรังสิต แขวงสนามบิน เขตดอนเมือง กรุงเทพมหานคร โทร 0-2523-3559 หรือ 063-525-4850'
+      content: t('location.metaDesc')
     }
   ]
 })
@@ -71,11 +72,11 @@ const copyToClipboard = (text: string, type: 'address' | 'phone') => {
     navigator.clipboard.writeText(text)
     if (type === 'address') {
       copiedAddress.value = true
-      showToast('คัดลอกที่อยู่บริษัทเรียบร้อยแล้ว')
+      showToast(t('location.copiedAddress'))
       setTimeout(() => { copiedAddress.value = false }, 2500)
     } else {
       copiedPhone.value = text
-      showToast(`คัดลอกเบอร์โทร ${text} เรียบร้อยแล้ว`)
+      showToast(t('footer.copiedPhone', { text }))
       setTimeout(() => { copiedPhone.value = null }, 2500)
     }
   }
@@ -138,25 +139,25 @@ const landmarkSteps = [
       <nav class="flex items-center gap-2 text-xs font-mono mb-8 opacity-75">
         <NuxtLink to="/" class="hover:text-[#00C864] dark:hover:text-[#00FF88] flex items-center gap-1">
           <ArrowLeft class="w-3.5 h-3.5" />
-          <span>หน้าแรก</span>
+          <span>{{ $t('nav.home') }}</span>
         </NuxtLink>
         <span>/</span>
-        <NuxtLink to="/contact" class="hover:text-[#00C864] dark:hover:text-[#00FF88]">ติดต่อเรา</NuxtLink>
+        <NuxtLink to="/contact" class="hover:text-[#00C864] dark:hover:text-[#00FF88]">{{ $t('nav.contact') }}</NuxtLink>
         <span>/</span>
-        <span class="text-[#00C864] dark:text-[#00FF88] font-bold">ตำแหน่งที่ตั้งสำนักงาน</span>
+        <span class="text-[#00C864] dark:text-[#00FF88] font-bold">{{ $t('nav.location') }}</span>
       </nav>
 
       <!-- Page Header -->
       <div class="mb-12">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider bg-[#00C864]/10 text-[#00A854] dark:text-[#00FF88] border border-[#00C864]/20 mb-4 font-bold">
           <MapPin class="w-3.5 h-3.5" />
-          <span>HEADQUARTERS & LOCATION // ตำแหน่งที่ตั้งสำนักงาน</span>
+          <span>{{ $t('location.badge') }}</span>
         </div>
         <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-tight uppercase">
-          ตำแหน่งที่ตั้ง <span class="text-[#00C864] dark:text-[#00FF88]">สำนักงานใหญ่</span>
+          {{ $t('location.titleA') }} <span class="text-[#00C864] dark:text-[#00FF88]">{{ $t('location.titleB') }}</span>
         </h1>
         <p class="text-sm sm:text-base opacity-75 mt-3 max-w-3xl leading-relaxed">
-          สำนักงานใหญ่ บริษัท ไอเจนโก้ จำกัด (IGENCO) ตั้งอยู่บนถนนวิภาวดีรังสิต แขวงสนามบิน เขตดอนเมือง กรุงเทพมหานคร ใกล้สนามบินดอนเมือง และสะพานกลับรถเข้าฐานทัพอากาศ
+          {{ $t('location.intro') }}
         </p>
       </div>
 
@@ -175,7 +176,7 @@ const landmarkSteps = [
                 </div>
                 <div>
                   <span class="text-xs font-mono uppercase text-[#00C864] dark:text-[#00FF88] font-bold block">IGENCO HEADQUARTERS</span>
-                  <h2 class="text-lg font-bold">บริษัท ไอเจนโก้ จำกัด</h2>
+                  <h2 class="text-lg font-bold">{{ $t('location.company') }}</h2>
                 </div>
               </div>
             </div>
@@ -194,14 +195,14 @@ const landmarkSteps = [
                 >
                   <Check v-if="copiedAddress" class="w-3.5 h-3.5 text-[#00C864]" />
                   <Copy v-else class="w-3.5 h-3.5" />
-                  <span>{{ copiedAddress ? 'คัดลอกที่อยู่แล้ว' : 'คัดลอกที่อยู่' }}</span>
+                  <span>{{ copiedAddress ? $t('location.addrCopied') : $t('location.copyAddr') }}</span>
                 </button>
               </div>
             </div>
 
             <!-- Phones -->
             <div class="space-y-2.5">
-              <span class="text-xs font-semibold uppercase opacity-70 block">เบอร์โทรศัพท์สำหรับติดต่อสอบถาม</span>
+              <span class="text-xs font-semibold uppercase opacity-70 block">{{ $t('location.phones') }}</span>
               <div class="space-y-2 text-xs">
                 <div v-for="phone in contact.phones" :key="phone.number + phone.label" class="flex items-center justify-between p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.03] border border-current/10">
                   <div class="flex items-center gap-2">
@@ -209,7 +210,7 @@ const landmarkSteps = [
                     <span class="font-mono font-bold">{{ phone.number }}</span>
                     <span v-if="phone.label" class="opacity-60">({{ phone.label }})</span>
                   </div>
-                  <a :href="'tel:' + telDigits(phone.number)" class="px-2 py-0.5 rounded text-xs font-bold text-[#00C864] dark:text-[#00FF88] hover:underline">โทรออก</a>
+                  <a :href="'tel:' + telDigits(phone.number)" class="px-2 py-0.5 rounded text-xs font-bold text-[#00C864] dark:text-[#00FF88] hover:underline">{{ $t('location.dial') }}</a>
                 </div>
               </div>
             </div>
@@ -218,11 +219,11 @@ const landmarkSteps = [
             <div class="space-y-2 pt-2 border-t border-current/10 text-xs">
               <div class="flex items-center gap-2 opacity-80">
                 <Mail class="w-3.5 h-3.5 text-[#00C864] dark:text-[#00FF88]" />
-                <span>อีเมล : {{ contact.emails[0]?.address }}</span>
+                <span>{{ $t('location.email', { v: contact.emails[0]?.address }) }}</span>
               </div>
               <div class="flex items-center gap-2 opacity-80 font-mono">
                 <FileText class="w-3.5 h-3.5 text-[#00C864] dark:text-[#00FF88]" />
-                <span>เลขประจำตัวผู้เสียภาษี : 0115553003741</span>
+                <span>{{ $t('footer.taxId') }}</span>
               </div>
             </div>
 
@@ -236,7 +237,7 @@ const landmarkSteps = [
                 class="w-full py-4 rounded-xl font-bold text-sm tracking-wider bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 transition-all flex items-center justify-center gap-2.5 shadow-xl hover:shadow-[0_8px_30px_rgba(0,200,100,0.35)] hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
               >
                 <Navigation class="w-5 h-5 animate-pulse" />
-                <span>กดนำทาง Google Maps (จากตำแหน่งของคุณ)</span>
+                <span>{{ $t('location.navigate') }}</span>
                 <ExternalLink class="w-4 h-4 opacity-75" />
               </a>
 
@@ -248,7 +249,7 @@ const landmarkSteps = [
                 class="w-full py-3 rounded-xl font-semibold text-xs tracking-wider bg-black/[0.04] dark:bg-white/[0.06] hover:bg-[#00C864]/10 dark:hover:bg-[#00FF88]/15 text-[#022C22] dark:text-[#F1F5F9] transition-all flex items-center justify-center gap-2 border border-current/10 cursor-pointer"
               >
                 <MapPin class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
-                <span>เปิดดูหมุดพิกัด บริษัท ไอเจนโก้ บน Google Maps</span>
+                <span>{{ $t('location.openPin') }}</span>
                 <ExternalLink class="w-3.5 h-3.5 opacity-60" />
               </a>
 
@@ -259,7 +260,7 @@ const landmarkSteps = [
                 class="w-full py-2.5 rounded-xl font-semibold text-xs tracking-wider bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/10 dark:hover:bg-white/10 text-[#022C22] dark:text-[#F1F5F9] transition-all flex items-center justify-center gap-2 border border-current/10 cursor-pointer"
               >
                 <Download class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
-                <span>ดาวน์โหลดภาพแผนที่เส้นทาง (Save Map Image)</span>
+                <span>{{ $t('location.downloadMap') }}</span>
               </a>
             </div>
 
@@ -271,9 +272,9 @@ const landmarkSteps = [
               <Clock class="w-5 h-5" />
             </div>
             <div class="text-xs leading-relaxed">
-              <h3 class="font-bold text-sm mb-0.5">เวลาเปิดทำการสำหรับการนัดหมายเข้าพบ</h3>
-              <p class="opacity-75">วันจันทร์ - วันศุกร์ เวลา 08:30 - 17:30 น.</p>
-              <p class="text-[11px] opacity-60 mt-1">แนะนำให้นัดหมายล่วงหน้าเพื่อเตรียมห้องประชุมและทีมผู้เชี่ยวชาญสาธิตระบบ</p>
+              <h3 class="font-bold text-sm mb-0.5">{{ $t('location.hoursTitle') }}</h3>
+              <p class="opacity-75">{{ $t('location.hours') }}</p>
+              <p class="text-[11px] opacity-60 mt-1">{{ $t('location.hoursNote') }}</p>
             </div>
           </div>
 
@@ -283,8 +284,8 @@ const landmarkSteps = [
             class="group p-5 rounded-2xl spatial-glass border border-[#00C864]/30 hover:border-[#00C864] transition-all flex items-center justify-between hover-lift block"
           >
             <div>
-              <span class="text-xs font-mono uppercase text-[#00C864] dark:text-[#00FF88] font-bold">ต้องการติดต่อสอบถาม?</span>
-              <h4 class="text-sm font-bold mt-0.5 group-hover:text-[#00C864] dark:group-hover:text-[#00FF88] transition-colors">กรอกแบบฟอร์มขอรับคำปรึกษาออนไลน์</h4>
+              <span class="text-xs font-mono uppercase text-[#00C864] dark:text-[#00FF88] font-bold">{{ $t('location.needHelp') }}</span>
+              <h4 class="text-sm font-bold mt-0.5 group-hover:text-[#00C864] dark:group-hover:text-[#00FF88] transition-colors">{{ $t('location.fillForm') }}</h4>
             </div>
             <ArrowRight class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] group-hover:translate-x-1.5 transition-transform" />
           </NuxtLink>
@@ -299,7 +300,7 @@ const landmarkSteps = [
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-current/10">
               <div class="flex items-center gap-2">
                 <Compass class="w-5 h-5 text-[#00C864] dark:text-[#00FF88]" />
-                <span class="text-sm font-bold uppercase tracking-wide">แผนที่แสดงตำแหน่งและเส้นทาง</span>
+                <span class="text-sm font-bold uppercase tracking-wide">{{ $t('location.mapTitle') }}</span>
               </div>
 
               <!-- Tabs: Graphic Map vs Google Maps -->
@@ -315,7 +316,7 @@ const landmarkSteps = [
                   @click="activeMapTab = 'graphic'"
                 >
                   <Map class="w-3.5 h-3.5" />
-                  <span>แผนที่ภาพเส้นทาง (Graphic Map)</span>
+                  <span>{{ $t('location.graphicMap') }}</span>
                 </button>
                 <button
                   type="button"
@@ -328,7 +329,7 @@ const landmarkSteps = [
                   @click="activeMapTab = 'google'"
                 >
                   <Compass class="w-3.5 h-3.5" />
-                  <span>Google Maps พิกัดจริง</span>
+                  <span>{{ $t('location.googleMap') }}</span>
                 </button>
               </div>
             </div>
@@ -341,23 +342,23 @@ const landmarkSteps = [
               >
                 <img
                   :src="mapImagePath"
-                  alt="แผนที่เส้นทางการเดินทาง บริษัท ไอเจนโก้ จำกัด อาคารจูเคี่ยวเล้ง ดอนเมือง"
+                  :alt="$t('location.mapAlt')"
                   class="w-full h-auto object-contain max-h-[500px] mx-auto block hover:scale-[1.02] transition-transform duration-300"
                 />
                 
                 <!-- Zoom Overlay Badge -->
                 <div class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-black/75 text-white backdrop-blur-md text-xs font-mono flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
                   <ZoomIn class="w-3.5 h-3.5 text-[#00FF88]" />
-                  <span>คลิกเพื่อขยายภาพขนาดใหญ่</span>
+                  <span>{{ $t('location.zoomHint') }}</span>
                 </div>
               </div>
 
               <!-- Graphic Map Information Bar -->
               <div class="p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div class="space-y-1">
-                  <div class="font-bold text-[#00C864] dark:text-[#00FF88]">จุดสังเกตสำคัญในแผนที่ภาพ:</div>
+                  <div class="font-bold text-[#00C864] dark:text-[#00FF88]">{{ $t('location.landmarks') }}</div>
                   <p class="opacity-75">
-                    ถนนวิภาวดีรังสิต (ขาออก) $\rightarrow$ ชิดซ้ายขึ้นสะพานกลับรถเข้าฐานทัพอากาศ $\rightarrow$ เข้าสู่อาคารจูเคี่ยวเล้ง ชั้น 3
+                    {{ $t('location.route') }}
                   </p>
                 </div>
                 <div class="shrink-0 flex items-center gap-2">
@@ -367,13 +368,13 @@ const landmarkSteps = [
                     @click="isLightboxOpen = true"
                   >
                     <ZoomIn class="w-3.5 h-3.5" />
-                    <span>ขยายเต็มจอ</span>
+                    <span>{{ $t('location.fullscreen') }}</span>
                   </button>
                   <a
                     :href="mapImagePath"
                     download="igenco-office-map.jpg"
                     class="p-1.5 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-[#00C864] hover:text-white transition-all"
-                    title="ดาวน์โหลดภาพแผนที่"
+                    :title="$t('location.downloadMapShort')"
                   >
                     <Download class="w-4 h-4" />
                   </a>
@@ -385,7 +386,7 @@ const landmarkSteps = [
             <div v-else class="space-y-4">
               <div class="w-full h-[460px] rounded-2xl overflow-hidden border border-current/15 bg-black/5 relative shadow-inner">
                 <iframe
-                  title="แผนที่ตั้ง บริษัท ไอเจนโก้ จำกัด อาคารจูเคี่ยวเล้ง ดอนเมือง"
+                  :title="$t('location.iframeTitle')"
                   src="https://maps.google.com/maps?q=13.9352181,100.6120949&t=&z=16&ie=UTF8&iwloc=&output=embed"
                   width="100%"
                   height="100%"
@@ -398,9 +399,9 @@ const landmarkSteps = [
 
               <div class="p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div class="space-y-1">
-                  <div class="font-bold text-[#00C864] dark:text-[#00FF88]">พิกัดสำนักงานใหญ่ บริษัท ไอเจนโก้ จำกัด:</div>
+                  <div class="font-bold text-[#00C864] dark:text-[#00FF88]">{{ $t('location.coordsTitle') }}</div>
                   <p class="opacity-75 font-mono">
-                    13.9352181, 100.6120949 (อาคารจูเคี่ยวเล้ง ซอยวิภาวดีรังสิต 33)
+                    {{ $t('location.coords') }}
                   </p>
                 </div>
                 <div class="shrink-0 flex items-center gap-2">
@@ -411,7 +412,7 @@ const landmarkSteps = [
                     class="px-3.5 py-2 rounded-xl bg-[#00C864] text-white font-bold transition-all flex items-center gap-1.5 shadow-md hover:opacity-90"
                   >
                     <Navigation class="w-3.5 h-3.5" />
-                    <span>กดนำทางทันที</span>
+                    <span>{{ $t('location.goNow') }}</span>
                   </a>
                   <a
                     :href="googleMapsPinUrl"
@@ -419,7 +420,7 @@ const landmarkSteps = [
                     rel="noopener noreferrer"
                     class="px-3.5 py-2 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 font-semibold transition-all flex items-center gap-1"
                   >
-                    <span>เปิดหมุดพิกัด</span>
+                    <span>{{ $t('location.openPinShort') }}</span>
                     <ExternalLink class="w-3.5 h-3.5" />
                   </a>
                 </div>
@@ -452,7 +453,7 @@ const landmarkSteps = [
         <div class="flex items-center justify-between pb-4 border-b border-gray-200 text-[#022C22]">
           <div class="flex items-center gap-2.5">
             <Map class="w-5 h-5 text-[#00C864]" />
-            <h3 class="font-bold text-sm sm:text-base">แผนที่เส้นทาง บริษัท ไอเจนโก้ จำกัด (อาคารจูเคี่ยวเล้ง ดอนเมือง)</h3>
+            <h3 class="font-bold text-sm sm:text-base">{{ $t('location.modalTitle') }}</h3>
           </div>
           <div class="flex items-center gap-2">
             <a
@@ -461,7 +462,7 @@ const landmarkSteps = [
               class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-[#00C864] hover:text-white text-xs font-bold transition-all flex items-center gap-1.5 text-gray-800"
             >
               <Download class="w-3.5 h-3.5" />
-              <span>ดาวน์โหลด</span>
+              <span>{{ $t('location.download') }}</span>
             </a>
             <button
               type="button"
@@ -478,20 +479,20 @@ const landmarkSteps = [
         <div class="flex-1 overflow-auto flex items-center justify-center py-4 bg-gray-50 rounded-2xl my-2">
           <img
             :src="mapImagePath"
-            alt="แผนที่เส้นทาง บริษัท ไอเจนโก้ จำกัด"
+            :alt="$t('location.modalAlt')"
             class="max-w-full max-h-[75vh] object-contain rounded-xl shadow-sm"
           />
         </div>
 
         <!-- Modal Footer -->
         <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-gray-500 gap-2">
-          <span>เลขที่ 89/35 อาคารจูเคี่ยวเล้ง ชั้น 3 ถนนวิภาวดีรังสิต แขวงสนามบิน เขตดอนเมือง กทม. โทร 063-525-4850</span>
+          <span>{{ $t('location.modalAddr') }}</span>
           <button
             type="button"
             class="px-4 py-1.5 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold self-end sm:self-auto transition-colors"
             @click="isLightboxOpen = false"
           >
-            ปิดหน้าต่าง
+            {{ $t('location.close') }}
           </button>
         </div>
       </div>
