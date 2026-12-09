@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const { t } = useSiteText()
 import { ref, onMounted, onUnmounted } from 'vue'
-import { Handshake } from 'lucide-vue-next'
 
 type LogoItem = {
   id: string
@@ -79,22 +78,8 @@ onUnmounted(() => {
       </div>
 
       <!-- Heading -->
-      <div class="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-10 text-center space-y-4">
-        <div class="inline-flex items-center justify-center gap-3 text-xs font-mono uppercase tracking-[0.22em] text-emerald-200/90">
-          <span class="w-8 h-px bg-[#00C864]/60" />
-          <Handshake class="w-4 h-4 text-[#00FF88]" />
-          <span>{{ t('ourClients') }}</span>
-          <span class="w-8 h-px bg-[#00C864]/60" />
-        </div>
-
-        <h2 class="font-display font-black tracking-tight text-2xl sm:text-4xl lg:text-[2.6rem] text-white leading-snug">
-          {{ t('trustedBy') }}
-          <span class="text-[#00C864] dark:text-[#00FF88]">IGENCO</span>
-        </h2>
-
-        <div class="flex justify-center pt-1">
-          <span class="w-16 h-1 rounded-full bg-gradient-to-r from-[#00C864] to-[#00FF88] shadow-[0_0_14px_rgba(0,255,136,0.5)]" />
-        </div>
+      <div class="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-10">
+        <SectionHeading unified on-dark align="center" :eyebrow="t('ourClients')" :title-prefix="t('trustedBy')" title-highlight="IGENCO" />
       </div>
 
       <!-- Bottom Curved Wave Transition -->

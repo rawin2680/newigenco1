@@ -561,14 +561,14 @@ const inquireProduct = (title: string) => {
       ========================================================== -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div class="lg:col-span-7 space-y-5 showroom-reveal">
-          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#00A854] dark:bg-emerald-950/80 dark:border-[#00FF88]/30 dark:text-[#00FF88] text-[11px] font-mono uppercase tracking-[0.2em]">
-            <span class="w-4 h-[2px] bg-[#00C864] dark:bg-[#00FF88]" />
-            <span>{{ t('products') }}</span>
-          </div>
-
-          <h2 class="font-display font-black tracking-tight leading-[1.15] text-3xl sm:text-5xl lg:text-[3.5rem] text-slate-900 dark:text-white">
-            {{ t('products') }}
-          </h2>
+          <SectionHeading
+            unified
+            size="xl"
+            :eyebrow="t('catalogEyebrow')"
+            :title-prefix="t('catalogTitlePrefix')"
+            :title-highlight="t('catalogTitleHighlight')"
+            :title-separator="t('catalogTitleSeparator')"
+          />
 
           <p class="text-sm sm:text-base text-slate-600 dark:text-emerald-100/80 max-w-xl leading-relaxed">
             {{ t('catalogIntro') }}

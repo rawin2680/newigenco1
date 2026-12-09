@@ -117,13 +117,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
           <!-- Left Column: Header + Vertical Timeline + CTA -->
           <div class="lg:col-span-5 space-y-7">
             <div class="space-y-2.5">
-              <div class="text-xs sm:text-sm font-bold tracking-wide text-[#00C864] dark:text-[#00FF88]">
-                {{ t('latestUpdates') }}
-              </div>
-              <h2 class="flex items-center gap-3 font-display font-black tracking-tight text-3xl sm:text-4xl lg:text-[2.75rem] text-[#022C22] dark:text-white leading-tight">
-                <BrandIcon name="news" class="size-7 shrink-0 text-emerald-700 dark:text-emerald-300" />
-                <span>{{ t('news') }}</span>
-              </h2>
+              <SectionHeading unified :eyebrow="t('latestUpdates')" :title-prefix="t('news')" />
               <p class="text-sm sm:text-base text-slate-600 dark:text-emerald-100/80 leading-relaxed max-w-lg">
                 {{ t('newsIntro') }}
               </p>

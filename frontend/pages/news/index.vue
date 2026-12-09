@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Newspaper } from 'lucide-vue-next'
+import { ArrowLeft} from 'lucide-vue-next'
 import { mergePublishedNews, newsPath, useNews } from '~/composables/useNews'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
@@ -44,13 +44,7 @@ useHead(() => ({
 
       <!-- Page Header -->
       <div class="space-y-3 mb-12">
-        <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-[#00C864] dark:text-[#00FF88]">
-          <Newspaper class="w-4 h-4" />
-          <span>{{ t('news') }}</span>
-        </div>
-        <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-[#022C22] dark:text-white">
-          {{ t('allNews') }}
-        </h1>
+        <SectionHeading as="h1" unified size="xl" align="center" :eyebrow="t('news')" :title-prefix="t('allNews')" />
       </div>
 
       <div v-if="category" class="mb-6 flex flex-wrap items-center gap-3">

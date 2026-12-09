@@ -113,13 +113,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
 
       <!-- Page Header Banner -->
       <div class="mb-12">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider bg-[#00C864]/10 text-[#00A854] dark:text-[#00FF88] border border-[#00C864]/20 mb-4 font-bold">
-          <Headphones class="w-3.5 h-3.5" />
-          <span>{{ content.badge }}</span>
-        </div>
-        <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-tight uppercase">
-          {{ content.headingMain }} <span class="text-[#00C864] dark:text-[#00FF88]">{{ content.headingHighlight }}</span>
-        </h1>
+        <SectionHeading as="h1" unified size="xl" :eyebrow="content.badge" :title-prefix="content.headingMain" :title-highlight="content.headingHighlight" />
         <p class="text-sm sm:text-base opacity-75 mt-3 max-w-3xl leading-relaxed">
           {{ content.intro }}
         </p>

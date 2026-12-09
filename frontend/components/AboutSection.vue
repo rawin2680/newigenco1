@@ -88,16 +88,7 @@ onBeforeUnmount(() => {
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <!-- Left Column: Authentic Company Copy & CTAs -->
         <div class="lg:col-span-6 space-y-6 lg:pb-14">
-          <div class="inline-flex items-center gap-2.5 text-xs font-mono font-bold tracking-[0.16em] uppercase text-slate-500 dark:text-emerald-200/80">
-            <span class="w-1 h-4 rounded-full bg-[#00C864] dark:bg-[#00FF88]" />
-            <span>{{ t('aboutBrand') }}</span>
-            <span class="opacity-40">/</span>
-            <span class="text-[#00A854] dark:text-[#00FF88]">{{ t('aboutUs') }}</span>
-          </div>
-
-          <h2 class="font-display font-black tracking-tight text-3xl sm:text-4xl lg:text-[2.75rem] text-[#022C22] dark:text-white leading-tight">
-            {{ t('companyName') }}
-          </h2>
+          <SectionHeading unified :eyebrow="t('aboutUs')" :title-prefix="t('companyName')" />
 
           <p class="text-base sm:text-lg font-medium text-slate-700 dark:text-emerald-50/90 leading-relaxed">
             {{ t('aboutIntro') }}

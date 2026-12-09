@@ -173,11 +173,11 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
           <!-- Left Column: Title & Key Highlights -->
           <div class="lg:col-span-5 space-y-6 reveal-init reveal-left">
             <SectionHeading
+              unified
               :eyebrow="t('inquiryBadge')"
               :title-prefix="t('inquiryPrefix')"
               :title-highlight="t('inquiryHighlight')"
               size="lg"
-              :icon="ShieldCheck"
             />
             
             <p class="text-sm sm:text-base opacity-85 leading-relaxed">

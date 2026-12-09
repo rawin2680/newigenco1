@@ -144,13 +144,7 @@ const categoryIcon = (cat: string) => {
 
       <!-- Page Header -->
       <div class="space-y-3 mb-10">
-        <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-[#00C864] dark:text-[#00FF88]">
-          <Box class="w-4 h-4" />
-          <span>{{ t('products') }}</span>
-        </div>
-        <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-[#022C22] dark:text-white">
-          {{ t('allProducts') }}
-        </h1>
+        <SectionHeading as="h1" unified size="xl" align="center" :eyebrow="t('catalogEyebrow')" :title-prefix="t('allProducts')" />
         <p class="text-sm sm:text-base text-slate-600 dark:text-emerald-100/75 max-w-2xl">
           {{ t('productSummary').replace('{count}', String(allProducts.length)) }}
         </p>
