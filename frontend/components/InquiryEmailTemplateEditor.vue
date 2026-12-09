@@ -132,7 +132,8 @@ onMounted(load)
     <button type="button" class="text-sm font-bold underline" @click="load">ลองโหลดอีกครั้ง</button>
   </div>
   <div v-else class="grid items-start gap-5 xl:grid-cols-2">
-    <form class="space-y-5 rounded-2xl border border-current/10 bg-white/75 p-5 dark:bg-white/5" @submit.prevent="save">
+    <form class="relative space-y-5 rounded-2xl border border-current/10 bg-white/75 p-5 dark:bg-white/5" :aria-busy="saving || uploadingLogo" @submit.prevent="save">
+      <OperationLoadingOverlay :message="saving ? 'กำลังบันทึกเทมเพลต…' : uploadingLogo ? 'กำลังอัปโหลดโลโก้…' : ''" />
       <p class="text-sm opacity-75">การเปลี่ยนแปลงจะใช้กับอีเมลตอบลูกค้าที่ส่งหลังจากบันทึก</p>
       <fieldset :disabled="saving || uploadingLogo" class="grid gap-4 sm:grid-cols-2">
         <label v-for="field in textFields" :key="field.key" class="block space-y-1">

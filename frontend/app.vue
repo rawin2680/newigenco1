@@ -54,6 +54,7 @@ useHead({
 
 <template>
   <div class="architectural-grid relative min-h-screen" :class="{ 'public-headings': isPublicPage }">
+    <NuxtLoadingIndicator color="linear-gradient(90deg, #008553, #00d877, #a6f7df)" :height="3" :throttle="180" class="!z-[150]" />
     <!-- Top Global Scroll Progress Bar (วิ่งยาวตามระยะการอ่านบทความ) -->
     <div class="fixed top-0 left-0 right-0 h-[3.5px] bg-transparent z-[100] pointer-events-none">
       <div

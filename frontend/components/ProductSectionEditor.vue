@@ -170,7 +170,8 @@ function setEntryFile(event: Event, entry: ProductEntry) {
 </script>
 
 <template>
-  <div ref="editor" class="space-y-4">
+  <div ref="editor" class="relative space-y-4" :aria-busy="uploading">
+    <OperationLoadingOverlay :message="uploading ? 'กำลังอัปโหลดไฟล์…' : ''" />
     <div class="flex flex-wrap items-center gap-2">
       <select v-model="newType" :class="field" class="!w-auto" aria-label="ชนิดส่วนที่จะเพิ่ม">
         <option v-for="(label, type) in productSectionTypes" :key="type" :value="type">{{ label }}</option>

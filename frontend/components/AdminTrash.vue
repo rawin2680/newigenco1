@@ -77,7 +77,8 @@ onMounted(load)
       {{ filter === 'all' ? 'ถังขยะว่าง' : 'ไม่มีรายการประเภทนี้ในถังขยะ' }}
     </div>
     <ul v-else class="space-y-2">
-      <li v-for="item in filteredItems" :key="item.kind + item.documentId" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-current/10 bg-white/60 p-4 dark:bg-white/5">
+      <li v-for="item in filteredItems" :key="item.kind + item.documentId" class="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-current/10 bg-white/60 p-4 dark:bg-white/5" :aria-busy="restoringId === item.documentId">
+        <OperationLoadingOverlay :message="restoringId === item.documentId ? 'กำลังกู้คืนรายการ…' : ''" />
         <div class="min-w-0 space-y-1">
           <p class="text-xs font-semibold opacity-70">{{ item.kind === 'product' ? 'สินค้า' : 'ข่าวสาร' }}</p>
           <p class="break-words font-bold">{{ item.title }}</p>

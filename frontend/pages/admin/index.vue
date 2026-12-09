@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { confirmAdminAction, pendingConfirmation, settleConfirmation } = provideAdminConfirmation()
 import { readContentTranslations, translatedContent, type ContentTranslation } from '~/shared/contentTranslations'
-import { ref, computed, watch, onMounted, onBeforeUnmount, type Ref } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, type Ref } from 'vue'
 import {
   LayoutDashboard,
   Mail,
@@ -125,24 +125,21 @@ const userRoleLabel = computed(() => {
 // =========================================================================
 // 2. COLLECTIONS DATA & FETCHING
 // =========================================================================
-type AdminTab =
-  | 'dashboard'
-  | 'inquiries'
-  | 'news'
-  | 'products'
-  | 'contact'
-  | 'contact-location'
-  | 'navbar'
-  | 'history'
-  | 'about-policy'
-  | 'about-values'
-  | 'about-careers'
-  | 'about-pdpa'
-  | 'email-template'
-  | 'trash'
-  | 'users'
+const adminTabs = [
+  'dashboard', 'inquiries', 'news', 'products', 'contact', 'contact-location',
+  'navbar', 'history', 'about-policy', 'about-values', 'about-careers',
+  'about-pdpa', 'email-template', 'trash', 'users'
+] as const
+type AdminTab = typeof adminTabs[number]
 
-const activeTab = ref<AdminTab>('dashboard')
+const router = useRouter()
+const adminPath = router.currentRoute.value.path
+const activeTab = computed<AdminTab>(() => {
+  const tab = adminTabs.find(candidate => candidate === router.currentRoute.value.query.tab) ?? 'dashboard'
+  if ((tab === 'users' || tab === 'email-template') && currentUser.value?.role !== 'adminsystem') return 'dashboard'
+  return tab
+})
+const adminMain = ref<HTMLElement | null>(null)
 const isLoadingData = ref(false)
 const isAdminSystem = computed(() => currentUser.value?.role === 'adminsystem')
 const canViewActivityLogs = computed(() => isAdminSystem.value || currentUser.value?.role === 'admin')
@@ -479,27 +476,23 @@ const saveInquiryUpdate = async () => {
   }
 }
 
-const deleteTarget = ref<{ uid: string; item: any; refreshFn: () => Promise<void> } | null>(null)
 const deletingEntry = ref(false)
-const deleteGoesToTrash = computed(() => [
-  'api::product.product', 'api::news-article.news-article'
-].includes(deleteTarget.value?.uid || ''))
-
-const deleteEntry = (uid: string, item: any, refreshFn: () => Promise<void>) => {
-  deleteTarget.value = { uid, item, refreshFn }
-}
-
-const confirmDeleteEntry = async () => {
-  if (!deleteTarget.value || deletingEntry.value) return
-  const { uid, item, refreshFn } = deleteTarget.value
-  const goesToTrash = deleteGoesToTrash.value
+const deleteEntry = async (uid: string, item: any, refreshFn: () => Promise<void>) => {
+  if (deletingEntry.value) return
+  const goesToTrash = ['api::product.product', 'api::news-article.news-article'].includes(uid)
+  const name = item.title || item.clientName || item.name
+  if (!await confirmAdminAction({
+    title: goesToTrash ? 'ย้ายลงถังขยะ' : 'ยืนยันการลบข้อมูล',
+    message: goesToTrash ? `ย้าย “${name}” ลงถังขยะหรือไม่? กู้คืนได้ภายใน 30 วัน` : `ต้องการลบ “${name}” หรือไม่?`,
+    confirmLabel: goesToTrash ? 'ย้ายลงถังขยะ' : 'ยืนยันการลบ',
+    destructive: true
+  })) return
   deletingEntry.value = true
   try {
     const docId = item.documentId || item.id
     await $fetch(`/api/admin/collection/${encodeURIComponent(uid)}/${docId}`, {
       method: 'DELETE'
     })
-    deleteTarget.value = null
     showToast(goesToTrash ? 'ย้ายรายการไปถังขยะแล้ว' : 'ลบข้อมูลเรียบร้อยแล้ว')
     notifyContentChanged(uid)
     await refreshFn()
@@ -976,7 +969,7 @@ const saveNews = async (publish: boolean) => {
     }
     showToast(publish ? 'บันทึกและเผยแพร่ข่าวขึ้นหน้าเว็บเรียบร้อยแล้ว!' : 'บันทึกฉบับร่างเรียบร้อยแล้ว')
     if (publish) notifyContentChanged('api::news-article.news-article')
-    newsModalOpen.value = false
+    closeEditor('news')
     newsList.value = await fetchCollection('api::news-article.news-article', ORDERED_SORT)
   } catch (cause: any) {
     const status = cause?.statusCode || cause?.data?.statusCode || cause?.response?.status
@@ -1328,7 +1321,7 @@ const saveProduct = async (publish: boolean) => {
     }
     showToast(publish ? 'บันทึกและเผยแพร่สินค้าขึ้นหน้าเว็บเรียบร้อยแล้ว!' : 'บันทึกฉบับร่างเรียบร้อยแล้ว')
     notifyContentChanged('api::product.product')
-    productModalOpen.value = false
+    closeEditor('product')
     productsList.value = await fetchCollection('api::product.product', ORDERED_SORT)
   } catch (err: any) {
     productSaveError.value = 'บันทึกไม่สำเร็จ: ' + (err?.data?.statusMessage || err?.data?.message || err?.statusMessage || 'เกิดข้อผิดพลาดในการบันทึกสินค้า')
@@ -1356,7 +1349,6 @@ const {
 watch(newsModalOpen, open => { if (!open) stopNewsHistory() })
 watch(productModalOpen, open => { if (!open) stopProductHistory() })
 
-const discardTarget = ref<'news' | 'product' | 'contact' | 'contact-location' | 'navbar' | 'history' | 'about-policy' | 'about-values' | 'about-careers' | 'about-pdpa' | 'email-template' | null>(null)
 const contactEditor = ref<{ isDirty: () => boolean } | null>(null)
 const locationEditor = ref<{ isDirty: () => boolean } | null>(null)
 const navbarEditor = ref<{ isDirty: () => boolean } | null>(null)
@@ -1366,7 +1358,6 @@ const valuesEditor = ref<{ isDirty: () => boolean } | null>(null)
 const careersEditor = ref<{ isDirty: () => boolean } | null>(null)
 const pdpaEditor = ref<{ isDirty: () => boolean } | null>(null)
 const emailTemplateEditor = ref<{ isDirty: () => boolean } | null>(null)
-const pendingTab = ref<AdminTab | null>(null)
 async function refreshRestoredCollection(kind: 'news' | 'product') {
   if (kind === 'news') {
     newsList.value = await fetchCollection('api::news-article.news-article', ORDERED_SORT)
@@ -1376,69 +1367,102 @@ async function refreshRestoredCollection(kind: 'news' | 'product') {
 }
 
 function goTab(tab: AdminTab) {
-  if (activeTab.value === 'email-template' && tab !== 'email-template' && emailTemplateEditor.value?.isDirty()) {
-    pendingTab.value = tab
-    discardTarget.value = 'email-template'
-    return
-  }
-  if (activeTab.value === 'contact' && tab !== 'contact' && contactEditor.value?.isDirty()) {
-    pendingTab.value = tab
-    discardTarget.value = 'contact'
-    return
-  }
-  if (activeTab.value === 'contact-location' && tab !== 'contact-location' && locationEditor.value?.isDirty()) {
-    pendingTab.value = tab
-    discardTarget.value = 'contact-location'
-    return
-  }
-  if (activeTab.value === 'navbar' && tab !== 'navbar' && navbarEditor.value?.isDirty()) {
-    pendingTab.value = tab
-    discardTarget.value = 'navbar'
-    return
-  }
-  if (activeTab.value === 'history' && tab !== 'history' && historyEditor.value?.isDirty()) {
-    pendingTab.value = tab
-    discardTarget.value = 'history'
-    return
-  }
-  if (activeTab.value === 'about-policy' && tab !== 'about-policy' && policyEditor.value?.isDirty()) {
-    pendingTab.value = tab
-    discardTarget.value = 'about-policy'
-    return
-  }
-  if (activeTab.value === 'about-values' && tab !== 'about-values' && valuesEditor.value?.isDirty()) {
-    pendingTab.value = tab
-    discardTarget.value = 'about-values'
-    return
-  }
-  if (activeTab.value === 'about-careers' && tab !== 'about-careers' && careersEditor.value?.isDirty()) {
-    pendingTab.value = tab
-    discardTarget.value = 'about-careers'
-    return
-  }
-  if (activeTab.value === 'about-pdpa' && tab !== 'about-pdpa' && pdpaEditor.value?.isDirty()) {
-    pendingTab.value = tab
-    discardTarget.value = 'about-pdpa'
-    return
-  }
-  if (activeTab.value === 'news' && tab !== 'news' && newsModalOpen.value) {
-    if (newsIsDirty() || newsTranslationsDirty()) {
-      pendingTab.value = tab
-      discardTarget.value = 'news'
-      return
-    }
-    newsModalOpen.value = false
-  }
-  if (activeTab.value === 'products' && tab !== 'products' && productModalOpen.value) {
-    if (productIsDirty() || productTranslationsDirty()) {
-      pendingTab.value = tab
-      discardTarget.value = 'product'
-      return
-    }
-    productModalOpen.value = false
-  }
-  activeTab.value = tab
+  if (tab === activeTab.value) return
+  return router.push({ path: adminPath, query: { tab: tab === 'dashboard' ? undefined : tab } })
 }
+
+function hasUnsavedAdminChanges() {
+  const sectionEditors: Partial<Record<AdminTab, typeof contactEditor>> = {
+    'email-template': emailTemplateEditor,
+    contact: contactEditor,
+    'contact-location': locationEditor,
+    navbar: navbarEditor,
+    history: historyEditor,
+    'about-policy': policyEditor,
+    'about-values': valuesEditor,
+    'about-careers': careersEditor,
+    'about-pdpa': pdpaEditor
+  }
+  return Boolean(sectionEditors[activeTab.value]?.value?.isDirty() ||
+    (newsModalOpen.value && (newsIsDirty() || newsTranslationsDirty())) ||
+    (productModalOpen.value && (productIsDirty() || productTranslationsDirty())))
+}
+
+async function navigateToEditor(tab: 'news' | 'products', item?: { documentId?: string; id: string | number }) {
+  if (tab !== activeTab.value) {
+    await goTab(tab)
+    if (tab !== activeTab.value) return
+  }
+  const route = router.currentRoute.value
+  await router.push({
+    path: route.path,
+    query: { ...route.query, edit: item ? String(item.documentId || item.id) : 'new' },
+    state: { adminEditorFromList: true }
+  })
+}
+
+const adminScroll = new Map<string, { windowTop: number; mainTop: number }>()
+watch(() => router.currentRoute.value.fullPath, async (path, previous) => {
+  if (!import.meta.client || !adminMain.value) return
+  adminScroll.set(previous, { windowTop: window.scrollY, mainTop: adminMain.value.scrollTop })
+  await nextTick()
+  requestAnimationFrame(() => {
+    if (router.currentRoute.value.fullPath !== path) return
+    const position = adminScroll.get(path)
+    window.scrollTo({ top: position?.windowTop ?? 0, behavior: 'instant' })
+    adminMain.value?.scrollTo({ top: position?.mainTop ?? 0, behavior: 'instant' })
+  })
+})
+
+watch(
+  () => [router.currentRoute.value.fullPath, currentUser.value?.role, isCheckingAuth.value, loginLoading.value] as const,
+  () => {
+    if (!currentUser.value || isPendingUser.value || isCheckingAuth.value || loginLoading.value) return
+    const edit = router.currentRoute.value.query.edit
+    const tab = activeTab.value
+    newsModalOpen.value = false
+    productModalOpen.value = false
+    if (typeof edit !== 'string' || (tab !== 'news' && tab !== 'products')) return
+    const items = tab === 'news' ? newsList.value : productsList.value
+    const item = items.find(candidate => String(candidate.documentId || candidate.id) === edit)
+    if (edit !== 'new' && !item) return
+    if (tab === 'news') openNewsModal(item)
+    else openProductModal(item)
+  },
+  { immediate: true }
+)
+
+function confirmDiscardChanges() {
+  return confirmAdminAction({
+    title: 'ออกจากหน้านี้โดยไม่บันทึก?',
+    message: 'การแก้ไขล่าสุดจะหายไปหากออกจากหน้านี้',
+    confirmLabel: 'ออกโดยไม่บันทึก',
+    destructive: true
+  })
+}
+
+function warnBeforeUnload(event: BeforeUnloadEvent) {
+  if (!hasUnsavedAdminChanges()) return
+  event.preventDefault()
+  event.returnValue = ''
+}
+
+let removeAdminNavigationGuard: (() => void) | undefined
+onMounted(() => {
+  removeAdminNavigationGuard = router.beforeEach((to, from) => {
+    if (from.path !== adminPath || !currentUser.value || isPendingUser.value) return true
+    if (to.path === from.path && to.query.tab === from.query.tab && to.query.edit === from.query.edit) return true
+    if (pendingConfirmation.value ||
+      (newsModalOpen.value && editorBusy('news')) ||
+      (productModalOpen.value && editorBusy('product'))) return false
+    return !hasUnsavedAdminChanges() || confirmDiscardChanges()
+  })
+  window.addEventListener('beforeunload', warnBeforeUnload)
+})
+onBeforeUnmount(() => {
+  removeAdminNavigationGuard?.()
+  window.removeEventListener('beforeunload', warnBeforeUnload)
+})
 
 const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
   // โครงเมนูหลัก (เพิ่ม `children: [...]` ในรายการที่ต้องการให้กางเมนูย่อยหรือเปิด Popover ในภายหลัง)
@@ -1575,32 +1599,33 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
 const editorBusy = (editor: 'news' | 'product') => editor === 'news'
   ? newsMediaBusy.value || uploadingImage.value || savingNews.value
   : productMediaBusy.value || uploadingImage.value || savingProduct.value
-function closeEditor(editor: 'news' | 'product' | 'contact' | 'contact-location' | 'navbar' | 'history' | 'about-policy' | 'about-values' | 'about-careers' | 'about-pdpa' | 'email-template') {
+function closeEditor(editor: 'news' | 'product') {
   if (editor === 'news') newsModalOpen.value = false
-  else if (editor === 'product') productModalOpen.value = false
-  if (pendingTab.value) activeTab.value = pendingTab.value
-  pendingTab.value = null
-  discardTarget.value = null
+  else productModalOpen.value = false
+  const route = router.currentRoute.value
+  if (!route.query.edit) return
+  if (window.history.state?.adminEditorFromList) {
+    router.back()
+  } else {
+    void router.replace({ path: route.path, query: { ...route.query, edit: undefined } })
+  }
 }
-function requestCloseEditor(editor: 'news' | 'product') {
-  if (editorBusy(editor)) return
-  const dirty = editor === 'news'
-    ? newsIsDirty() || newsTranslationsDirty()
-    : productIsDirty() || productTranslationsDirty()
-  if (dirty) discardTarget.value = editor
-  else closeEditor(editor)
+
+async function requestCloseEditor(editor: 'news' | 'product') {
+  if (editorBusy(editor) || pendingConfirmation.value) return
+  if (hasUnsavedAdminChanges() && !await confirmDiscardChanges()) return
+  closeEditor(editor)
 }
 
 function onEditorKeydown(event: KeyboardEvent) {
   const editor = productModalOpen.value ? 'product' : newsModalOpen.value ? 'news' : null
-  if (!editor || deleteTarget.value || pendingConfirmation.value) return
+  if (!editor || deletingEntry.value || pendingConfirmation.value) return
   if (event.key === 'Escape') {
     event.preventDefault()
-    if (discardTarget.value) discardTarget.value = null
-    else requestCloseEditor(editor)
+    void requestCloseEditor(editor)
     return
   }
-  if (discardTarget.value || !(event.metaKey || event.ctrlKey) || event.altKey) return
+  if (!(event.metaKey || event.ctrlKey) || event.altKey) return
   const key = event.key.toLowerCase()
   const wantsUndo = key === 'z' && !event.shiftKey
   const wantsRedo = (key === 'z' && event.shiftKey) || (key === 'y' && event.ctrlKey && !event.metaKey)
@@ -1615,16 +1640,11 @@ onMounted(() => window.addEventListener('keydown', onEditorKeydown))
 onBeforeUnmount(() => window.removeEventListener('keydown', onEditorKeydown))
 
 onMounted(() => {
-  if (typeof window !== 'undefined') {
-    const params = new URLSearchParams(window.location.search)
-    const googleError = params.get('googleError')
-    if (googleError) {
-      loginError.value = googleError
-      params.delete('googleError')
-      const nextSearch = params.toString()
-      const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`
-      window.history.replaceState({}, '', nextUrl)
-    }
+  const route = router.currentRoute.value
+  const googleError = route.query.googleError
+  if (typeof googleError === 'string') {
+    loginError.value = googleError
+    void router.replace({ path: route.path, query: { ...route.query, googleError: undefined }, hash: route.hash })
   }
   checkAuth()
 })
@@ -1811,7 +1831,7 @@ onMounted(() => {
       />
 
       <!-- Main Workspace Area -->
-      <main class="min-w-0 flex-1 p-5 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto space-y-8 lg:overflow-y-auto">
+      <main ref="adminMain" class="min-w-0 flex-1 p-5 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto space-y-8 lg:overflow-y-auto">
         
         <!-- Top Action Bar -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-current/10">
@@ -1860,7 +1880,7 @@ onMounted(() => {
               v-if="activeTab === 'news' && !newsModalOpen"
               type="button"
               class="px-4 py-2.5 rounded-xl bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer"
-              @click="openNewsModal()"
+              @click="navigateToEditor('news')"
             >
               <Plus class="w-4 h-4" />
               <span>เพิ่มข่าวใหม่</span>
@@ -1869,7 +1889,7 @@ onMounted(() => {
               v-if="activeTab === 'products' && !productModalOpen"
               type="button"
               class="px-4 py-2.5 rounded-xl bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer"
-              @click="openProductModal()"
+              @click="navigateToEditor('products')"
             >
               <Plus class="w-4 h-4" />
               <span>เพิ่มสินค้าใหม่</span>
@@ -1973,7 +1993,7 @@ onMounted(() => {
                 <button
                   type="button"
                   class="w-full p-4 rounded-2xl bg-[#00C864]/10 hover:bg-[#00C864]/20 border border-[#00C864]/30 text-left flex items-center justify-between transition-all cursor-pointer"
-                  @click="activeTab = 'news'; openNewsModal()"
+                  @click="navigateToEditor('news')"
                 >
                   <div>
                     <div class="text-sm font-bold">+ โพสต์ข่าวสาร / กิจกรรมใหม่</div>
@@ -1984,7 +2004,7 @@ onMounted(() => {
                 <button
                   type="button"
                   class="w-full p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] hover:border-[#00C864]/50 border border-current/10 text-left flex items-center justify-between transition-all cursor-pointer"
-                  @click="activeTab = 'products'; openProductModal()"
+                  @click="navigateToEditor('products')"
                 >
                   <div>
                     <div class="text-sm font-bold">+ เพิ่มสินค้าและบริการใหม่</div>
@@ -2176,7 +2196,8 @@ onMounted(() => {
         ====================================================== -->
         <div v-if="activeTab === 'news'" class="space-y-5">
           <!-- Full-page News Workspace Editor -->
-          <div v-if="newsModalOpen" ref="newsEditorBody" data-news-editor-scroll class="space-y-5">
+          <div v-if="newsModalOpen" ref="newsEditorBody" data-news-editor-scroll class="relative space-y-5" :aria-busy="savingNews || uploadingImage">
+            <OperationLoadingOverlay :message="savingNews ? 'กำลังบันทึกข่าว…' : uploadingImage ? 'กำลังอัปโหลดรูปปกข่าว…' : ''" />
             <!-- Sticky Toolbar -->
             <div class="sticky top-2 z-20 flex flex-wrap items-center gap-2 rounded-2xl spatial-glass border border-current/10 p-3 shadow-sm">
               <button type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:bg-current/5 cursor-pointer" @click="requestCloseEditor('news')">
@@ -2499,7 +2520,7 @@ onMounted(() => {
                   type="button"
                   title="แก้ไขข่าว"
                   class="p-2 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] dark:text-[#00FF88] hover:text-white transition-all cursor-pointer"
-                  @click="openNewsModal(item)"
+                  @click="navigateToEditor('news', item)"
                 >
                   <BrandIcon name="edit" class="w-4 h-4" />
                 </button>
@@ -2722,7 +2743,8 @@ onMounted(() => {
 
         <div v-if="activeTab === 'products'" class="space-y-5">
           <!-- Full-page Product Workspace Editor -->
-          <div v-if="productModalOpen" ref="productEditorBody" data-news-editor-scroll class="space-y-5">
+          <div v-if="productModalOpen" ref="productEditorBody" data-news-editor-scroll class="relative space-y-5" :aria-busy="savingProduct || uploadingImage || loadingProductImage">
+            <OperationLoadingOverlay :message="savingProduct ? 'กำลังบันทึกสินค้า…' : uploadingImage ? 'กำลังอัปโหลดรูปสินค้า…' : loadingProductImage ? 'กำลังเปิดรูปเดิม…' : ''" />
             <!-- Sticky Toolbar -->
             <div class="sticky top-2 z-20 flex flex-wrap items-center gap-2 rounded-2xl spatial-glass border border-current/10 p-3 shadow-sm">
               <button type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:bg-current/5 cursor-pointer" @click="closeProductModal">
@@ -3052,7 +3074,7 @@ onMounted(() => {
                   type="button"
                   title="แก้ไขสินค้า"
                   class="p-2 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] dark:text-[#00FF88] hover:text-white transition-all cursor-pointer"
-                  @click="openProductModal(item)"
+                  @click="navigateToEditor('products', item)"
                 >
                   <BrandIcon name="edit" class="w-4 h-4" />
                 </button>
@@ -3120,7 +3142,8 @@ onMounted(() => {
     ========================================================== -->
     <Teleport to="body">
       <div v-if="selectedInquiry" class="fixed inset-0 z-[100] bg-black/70 backdrop-blur-lg flex items-center justify-center p-4" @click.self="closeInquiryModal">
-        <div class="max-h-[90dvh] max-w-xl w-full overflow-y-auto rounded-3xl bg-white dark:bg-[#03150e] border border-[#00C864]/30 shadow-2xl p-6 sm:p-8 space-y-5">
+        <div class="relative max-h-[90dvh] max-w-xl w-full overflow-y-auto rounded-3xl bg-white dark:bg-[#03150e] border border-[#00C864]/30 shadow-2xl p-6 sm:p-8 space-y-5" :aria-busy="savingInquiry || inquiryReplyBusy">
+          <OperationLoadingOverlay :message="savingInquiry ? 'กำลังบันทึกข้อความติดต่อ…' : inquiryReplyBusy ? 'กำลังส่งอีเมล…' : ''" />
           <div class="flex items-start justify-between gap-4 border-b border-current/10 pb-4">
             <div>
               <span class="text-xs font-mono text-[#00A854] dark:text-[#00FF88] font-bold">CONTACT INQUIRY</span>
@@ -3190,22 +3213,11 @@ onMounted(() => {
     </Teleport>
 
     <!-- =========================================================
-         MODAL 4: DELETE CONFIRMATION
+         DELETE PROGRESS
     ========================================================== -->
     <Teleport to="body">
-      <div v-if="deleteTarget" class="fixed inset-0 z-[120] bg-black/75 backdrop-blur-lg flex items-center justify-center p-4" @click="!deletingEntry && (deleteTarget = null)">
-        <div role="alertdialog" aria-modal="true" aria-labelledby="admin-delete-title" class="max-w-md w-full rounded-3xl bg-white dark:bg-[#03150e] border border-red-500/30 shadow-2xl p-6 space-y-4" @click.stop>
-          <h3 id="admin-delete-title" class="text-base font-extrabold text-red-600 dark:text-red-400">{{ deleteGoesToTrash ? 'ย้ายไปถังขยะ' : 'ยืนยันการลบข้อมูล' }}</h3>
-          <p class="text-sm opacity-80">
-            ต้องการลบรายการ <strong class="font-bold">"{{ deleteTarget.item.title || deleteTarget.item.clientName || deleteTarget.item.name }}"</strong> {{ deleteGoesToTrash ? 'ไปถังขยะใช่หรือไม่? กู้คืนได้ภายใน 30 วัน' : 'ออกจากระบบใช่หรือไม่?' }}
-          </p>
-          <div class="flex items-center justify-end gap-2 pt-2">
-            <button type="button" :disabled="deletingEntry" class="px-4 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold cursor-pointer disabled:opacity-50" @click="deleteTarget = null">ยกเลิก</button>
-            <button type="button" :disabled="deletingEntry" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50" @click="confirmDeleteEntry">
-              {{ deletingEntry ? 'กำลังลบ...' : deleteGoesToTrash ? 'ยืนยันย้ายไปถังขยะ' : 'ยืนยันการลบ' }}
-            </button>
-          </div>
-        </div>
+      <div v-if="deletingEntry" class="fixed inset-x-0 top-20 z-[120] pointer-events-none">
+        <OperationLoadingOverlay :message="'กำลังลบรายการ…'" class="!inset-auto !left-1/2 !top-0 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 !bg-transparent !p-0" />
       </div>
     </Teleport>
 
@@ -3313,24 +3325,6 @@ onMounted(() => {
               </button>
             </div>
           </form>
-        </div>
-      </div>
-    </Teleport>
-
-    <!-- =========================================================
-         MODAL: ยืนยันปิดหน้าต่างแก้ไขที่ยังไม่ได้บันทึก
-    ========================================================== -->
-    <Teleport to="body">
-      <div v-if="discardTarget" class="fixed inset-0 z-[130] bg-black/75 backdrop-blur-lg flex items-center justify-center p-4" @click="discardTarget = null">
-        <div class="max-w-md w-full rounded-3xl bg-white dark:bg-[#03150e] border border-amber-500/30 shadow-2xl p-6 space-y-4" role="alertdialog" aria-modal="true" @click.stop>
-          <h3 class="text-base font-extrabold text-amber-600 dark:text-amber-400">ยังไม่ได้บันทึกการแก้ไข</h3>
-          <p class="text-sm opacity-80">
-            มีการแก้ไข{{ discardTarget === 'news' ? 'ข่าว' : discardTarget === 'product' ? 'สินค้า' : discardTarget === 'history' ? 'หน้าประวัติความเป็นมา' : discardTarget === 'about-policy' ? 'หน้านโยบายบริษัท' : discardTarget === 'about-values' ? 'หน้าค่านิยมและวัฒนธรรมองค์กร' : discardTarget === 'about-careers' ? 'หน้าสมัครงาน' : discardTarget === 'about-pdpa' ? 'หน้าการคุ้มครองข้อมูลส่วนบุคคล' : discardTarget === 'contact-location' ? 'หน้าตำแหน่งที่ตั้ง สำนักงานใหญ่' : discardTarget === 'navbar' ? 'เมนู Navbar' : 'หน้าติดต่อเรา' }}ที่ยังไม่ได้บันทึก ต้องการ{{ discardTarget === 'contact' || discardTarget === 'contact-location' || discardTarget === 'navbar' || discardTarget === 'history' || discardTarget === 'about-policy' || discardTarget === 'about-values' || discardTarget === 'about-careers' || discardTarget === 'about-pdpa' ? 'ออกจากหน้านี้' : 'ปิดหน้าต่าง' }}และทิ้งการแก้ไขทั้งหมดใช่หรือไม่?
-          </p>
-          <div class="flex items-center justify-end gap-2 pt-2">
-            <button type="button" class="px-4 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold cursor-pointer" @click="discardTarget = null; pendingTab = null">กลับไปแก้ไขต่อ</button>
-            <button type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer" @click="closeEditor(discardTarget)">{{ discardTarget === 'contact' || discardTarget === 'contact-location' || discardTarget === 'navbar' || discardTarget === 'history' || discardTarget === 'about-policy' || discardTarget === 'about-values' || discardTarget === 'about-careers' || discardTarget === 'about-pdpa' ? 'ออกโดยไม่บันทึก' : 'ปิดโดยไม่บันทึก' }}</button>
-          </div>
         </div>
       </div>
     </Teleport>

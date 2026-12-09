@@ -159,7 +159,8 @@ async function uploadPhotos(files: File[], block: T) {
 </script>
 
 <template>
-  <div ref="editor" class="space-y-4">
+  <div ref="editor" class="relative space-y-4" :aria-busy="uploading">
+    <OperationLoadingOverlay :message="uploading ? 'กำลังอัปโหลดรูปประกอบ…' : ''" />
     <div class="flex flex-wrap items-center gap-2">
       <button type="button" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 transition-colors cursor-pointer" @click="add('heading')">+ เพิ่มหัวข้อ</button>
       <button type="button" :class="button" class="hover:bg-current/5 transition-colors cursor-pointer" @click="add('paragraph')">+ เพิ่มหัวข้อย่อย</button>
