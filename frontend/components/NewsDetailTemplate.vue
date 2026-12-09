@@ -2,7 +2,7 @@
 import { ChevronRight, House, ArrowRight, UserRound, Link2 } from 'lucide-vue-next'
 import { newsPath, resolveNewsImage, type NewsItem } from '~/composables/useNews'
 import { articleBlocks } from '~/composables/articleBlocks'
-import { safeNewsUrl, selectNewsBlocks } from '~/shared/newsBlocks'
+import { plainFormattedText, safeNewsUrl, selectNewsBlocks } from '~/shared/newsBlocks'
 
 const props = defineProps<{ article: NewsItem; catalog: NewsItem[]; preview?: boolean; product?: boolean; heading?: string }>()
 const route = useRoute()
@@ -39,7 +39,7 @@ const visible = computed(() => {
     visible: true,
     data: {
       title: '', text: '', level: 'h2', url: '', columns: [], rows: [],
-      media: urls.map(url => ({ url, alt: displayHeading.value, caption: '' }))
+      media: urls.map(url => ({ url, alt: plainFormattedText(displayHeading.value), caption: '' }))
     }
   }], [], mediaUrl)
   return [...cover, ...content]
@@ -103,7 +103,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
               <span v-if="article.date.trim()" class="inline-flex items-center gap-1.5"><BrandIcon name="calendar" class="size-4" />{{ article.date }}</span>
               <span v-if="article.author?.name?.trim()" class="inline-flex items-center gap-1.5"><UserRound class="size-4" />{{ t('articleBy') }} {{ article.author.name }}</span>
             </div>
-            <h1 v-if="displayHeading" class="text-[clamp(1.75rem,3.2vw,3rem)] font-extrabold leading-[1.18] text-[var(--detail-accent,#008A45)] dark:text-[var(--detail-accent-dark,#00FF88)]">{{ displayHeading }}</h1>
+            <h1 v-if="displayHeading" class="text-[clamp(1.75rem,3.2vw,3rem)] font-extrabold leading-[1.18] text-[var(--detail-accent,#008A45)] dark:text-[var(--detail-accent-dark,#00FF88)]"><FormattedText :text="displayHeading" /></h1>
           </header>
 
           <NewsBlockArticle v-if="visible.length" :blocks="visible" />

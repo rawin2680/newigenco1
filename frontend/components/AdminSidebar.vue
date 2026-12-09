@@ -166,7 +166,7 @@ onBeforeUnmount(() => {
 
 <template>
   <!-- Mobile Top Bar (< lg) -->
-  <div class="lg:hidden sticky top-0 z-40 px-4 py-3 border-b border-[#00C864]/20 bg-white/85 dark:bg-[#03150e]/90 backdrop-blur-xl flex items-center justify-between">
+  <div class="lg:hidden sticky top-0 z-40 h-[var(--admin-mobile-header-height)] shrink-0 px-4 border-b border-[#00C864]/20 bg-white/85 dark:bg-[#03150e]/90 backdrop-blur-xl flex items-center justify-between">
     <NuxtLink to="/" class="flex items-center gap-2.5">
       <span class="w-2.5 h-2.5 rounded-full bg-[#00C864] dark:bg-[#00FF88] shadow-[0_0_10px_#00C864]" />
       <span class="font-display font-extrabold text-base tracking-wider">

@@ -693,7 +693,7 @@ const inquireProduct = (title: string) => {
                     </div>
                   </div>
                   <p class="text-xs text-slate-600 dark:text-emerald-50/85 line-clamp-2 leading-relaxed">
-                    {{ productText(product).desc }}
+                    <FormattedText :text="productText(product).desc" />
                   </p>
                 </div>
 
@@ -771,7 +771,7 @@ const inquireProduct = (title: string) => {
                     </div>
 
                     <p class="text-xs sm:text-sm text-emerald-50/95 leading-relaxed">
-                      {{ productText(spotlightProduct).desc }}
+                      <FormattedText :text="productText(spotlightProduct).desc" />
                     </p>
 
                     <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -911,7 +911,7 @@ const inquireProduct = (title: string) => {
                     </div>
                   </div>
                   <p class="text-xs text-slate-600 dark:text-emerald-50/85 line-clamp-2 leading-relaxed">
-                    {{ productText(bentoCenterBottom).desc }}
+                    <FormattedText :text="productText(bentoCenterBottom).desc" />
                   </p>
                   <component
                     :is="bentoCenterBottom.link ? NuxtLinkComp : 'button'"
@@ -1001,7 +1001,7 @@ const inquireProduct = (title: string) => {
                     </div>
                   </div>
                   <p class="text-xs text-slate-600 dark:text-emerald-50/85 line-clamp-2 leading-relaxed">
-                    {{ productText(product).desc }}
+                    <FormattedText :text="productText(product).desc" />
                   </p>
                 </div>
 
@@ -1105,14 +1105,14 @@ const inquireProduct = (title: string) => {
                       class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-600 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
                       @click.stop="!product.link && openProductDetail(product)"
                     >
-                      <span>{{ product.tags?.[0] || 'ระบบ' }}</span>
+                      <span><FormattedText :text="product.tags?.[0] || 'ระบบ'" /></span>
                       <ArrowUpRight class="w-3 h-3" />
                     </component>
                   </div>
                 </div>
 
                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 min-h-[2.5rem] leading-relaxed">
-                  {{ productText(product).desc }}
+                  <FormattedText :text="productText(product).desc" />
                 </p>
               </div>
 
@@ -1286,7 +1286,7 @@ const inquireProduct = (title: string) => {
                 ข้อมูลผลิตภัณฑ์และจุดเด่น (PRODUCT OVERVIEW)
               </h4>
               <p class="text-sm sm:text-base opacity-90 leading-relaxed">
-                {{ selectedProduct.detailedDesc }}
+                <FormattedText :text="selectedProduct.detailedDesc" links />
               </p>
             </div>
 
@@ -1306,7 +1306,7 @@ const inquireProduct = (title: string) => {
                   </div>
                   <div class="text-xs sm:text-sm font-semibold flex items-center gap-1.5">
                     <BrandIcon name="check" class="w-3.5 h-3.5 text-[#00C864] dark:text-[#00FF88] flex-shrink-0" />
-                    <span>{{ spec.value }}</span>
+                    <span><FormattedText :text="spec.value" /></span>
                   </div>
                 </div>
               </div>
@@ -1319,7 +1319,7 @@ const inquireProduct = (title: string) => {
                 :key="tag"
                 class="px-3 py-1 rounded-lg text-xs font-mono bg-current/5 border border-current/10"
               >
-                # {{ tag }}
+                # <FormattedText :text="tag" />
               </span>
             </div>
 

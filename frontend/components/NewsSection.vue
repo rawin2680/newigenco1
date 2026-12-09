@@ -384,7 +384,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                     {{ newsText(item).title }}
                   </h3>
                   <p class="text-xs text-slate-600 dark:text-emerald-100/75 line-clamp-2 leading-relaxed">
-                    {{ newsText(item).summary }}
+                    <FormattedText :text="newsText(item).summary" />
                   </p>
                 </div>
               </div>

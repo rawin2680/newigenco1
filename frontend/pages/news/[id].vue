@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { plainFormattedText } from '~/shared/newsBlocks'
 import { mergePublishedNews, newsPath, useNews } from '~/composables/useNews'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
@@ -32,7 +33,7 @@ useSeoMeta({
     : (localizedArticle.value?.title || t('news')) + ' | IGENCO',
   description: () => localizedArticle.value?.summary === article.value?.summary && article.value?.seoDescription
     ? article.value.seoDescription
-    : localizedArticle.value?.summary || t('newsIntro')
+    : plainFormattedText(localizedArticle.value?.summary || t('newsIntro'))
 })
 </script>
 

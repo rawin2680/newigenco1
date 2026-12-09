@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { plainFormattedText } from '~/shared/newsBlocks'
 import type { Component } from 'vue'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
@@ -46,7 +47,7 @@ if (!useLegacyDetail.value && !product.value) {
 
 useSeoMeta({
   title: () => product.value ? (product.value?.seoTitle || product.value!.name + ' | IGENCO') : undefined,
-  description: () => product.value ? (product.value?.seoDescription || product.value?.shortDesc) : undefined
+  description: () => product.value ? (product.value.seoDescription || plainFormattedText(product.value.shortDesc)) : undefined
 })
 </script>
 

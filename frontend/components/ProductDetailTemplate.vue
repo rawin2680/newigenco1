@@ -2,7 +2,7 @@
 import { ArrowLeft, ArrowUpRight, ChevronRight, Download, ExternalLink, Mail, Phone } from 'lucide-vue-next'
 import type { StrapiProductItem } from '~/types/strapi'
 import { resolveNewsImage } from '~/composables/useNews'
-import { safeNewsUrl, youtubeEmbed, type NewsBlock } from '~/shared/newsBlocks'
+import { plainFormattedText, safeNewsUrl, youtubeEmbed, type NewsBlock } from '~/shared/newsBlocks'
 import { lines, normalizeProductSections, paragraphs, visibleProductSections } from '~/shared/productBlocks'
 
 const props = defineProps<{ product: StrapiProductItem; preview?: boolean }>()
@@ -43,7 +43,7 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
           <ChevronRight class="size-3.5" aria-hidden="true" />
           <NuxtLink to="/#products">ผลิตภัณฑ์</NuxtLink>
           <ChevronRight class="size-3.5" aria-hidden="true" />
-          <span aria-current="page">{{ hero?.title || product.name }}</span>
+          <span aria-current="page"><FormattedText :text="hero?.title || product.name" /></span>
         </div>
       </nav>
 
@@ -52,12 +52,12 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
         <div class="min-w-0 space-y-5 lg:col-span-7">
           <div>
             <p class="mb-3 inline-flex rounded-full border border-current/15 px-3 py-1 text-xs font-bold opacity-80">{{ categoryText(product.category) }}</p>
-            <h1 class="font-display text-3xl font-black leading-tight text-[#022C22] dark:text-white sm:text-5xl lg:text-6xl">{{ hero?.title || product.name }}</h1>
-            <p v-if="hero?.subtitle || !hero" class="mt-3 font-display text-lg font-bold text-[var(--product-accent)] sm:text-2xl">{{ hero?.subtitle || product.shortDesc }}</p>
+            <h1 class="font-display text-3xl font-black leading-tight text-[#022C22] dark:text-white sm:text-5xl lg:text-6xl"><FormattedText :text="hero?.title || product.name" /></h1>
+            <p v-if="hero?.subtitle || !hero" class="mt-3 font-display text-lg font-bold text-[var(--product-accent)] sm:text-2xl"><FormattedText :text="hero?.subtitle || product.shortDesc" /></p>
             <p v-if="hero?.label" lang="en" class="mt-1 text-sm text-slate-600 dark:text-slate-300">{{ hero.label }}</p>
           </div>
           <div v-if="hero?.text" class="max-w-2xl space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
-            <p v-for="(paragraph, i) in paragraphs(hero.text)" :key="i">{{ paragraph }}</p>
+            <p v-for="(paragraph, i) in paragraphs(hero.text)" :key="i"><FormattedText :text="paragraph" links /></p>
           </div>
           <div v-if="hero?.buttons.length" class="flex flex-wrap gap-3">
             <a v-for="(button, i) in hero.buttons" :key="i" :href="safeNewsUrl(button.url)"
@@ -79,20 +79,20 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
         <NewsBlockArticle v-if="section.type === 'heading' || section.type === 'paragraph'" :blocks="[textBlock(section)]" />
         <section v-else-if="section.type === 'overview'" id="product-overview" class="grid scroll-mt-28 items-start gap-8" :class="section.data.media.length && 'lg:grid-cols-12'">
           <div class="space-y-4" :class="section.data.media.length && 'lg:col-span-7'">
-            <h2 v-if="section.data.title" class="font-display text-2xl font-black text-[#022C22] dark:text-white sm:text-4xl">{{ section.data.title }}</h2>
-            <p v-for="(paragraph, i) in paragraphs(section.data.text)" :key="i" class="max-w-4xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">{{ paragraph }}</p>
+            <h2 v-if="section.data.title" class="font-display text-2xl font-black text-[#022C22] dark:text-white sm:text-4xl"><FormattedText :text="section.data.title" /></h2>
+            <p v-for="(paragraph, i) in paragraphs(section.data.text)" :key="i" class="max-w-4xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base"><FormattedText :text="paragraph" links /></p>
           </div>
           <figure v-if="section.data.media.length" class="spatial-glass rounded-3xl border border-current/10 p-3 lg:col-span-5">
-            <img :src="mediaUrl(section.data.media[0].url)" :alt="section.data.media[0].alt || section.data.title" class="w-full rounded-2xl object-contain">
-            <figcaption v-if="section.data.media[0].caption" class="mt-2 text-center text-xs opacity-70">{{ section.data.media[0].caption }}</figcaption>
+            <img :src="mediaUrl(section.data.media[0].url)" :alt="section.data.media[0].alt || plainFormattedText(section.data.title)" class="w-full rounded-2xl object-contain">
+            <figcaption v-if="section.data.media[0].caption" class="mt-2 text-center text-xs opacity-70"><FormattedText :text="section.data.media[0].caption" /></figcaption>
           </figure>
         </section>
 
         <section v-else class="scroll-mt-28 space-y-6" :id="'product-' + section.type"
           :class="section.type === 'contact' && 'spatial-glass scroll-mt-28 rounded-3xl border border-current/15 p-6 sm:p-8'">
           <div v-if="section.type !== 'contact' && (section.data.title || section.data.text)" class="space-y-2">
-            <h2 v-if="section.data.title" class="font-display text-2xl font-black text-[#022C22] dark:text-white sm:text-4xl">{{ section.data.title }}</h2>
-            <p v-if="section.data.text" class="max-w-3xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">{{ section.data.text }}</p>
+            <h2 v-if="section.data.title" class="font-display text-2xl font-black text-[#022C22] dark:text-white sm:text-4xl"><FormattedText :text="section.data.title" /></h2>
+            <p v-if="section.data.text" class="max-w-3xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base"><FormattedText :text="section.data.text" links /></p>
           </div>
 
           <!-- โมดูล / ระบบย่อย -->
@@ -102,11 +102,11 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
                 <img v-if="mediaUrl(item.image)" :src="mediaUrl(item.image)" alt="" class="size-10 shrink-0 rounded-xl object-contain">
                 <span v-else class="grid size-10 shrink-0 place-items-center rounded-xl accent-soft font-display text-sm font-black text-[var(--product-accent)]">{{ String(i + 1).padStart(2, '0') }}</span>
                 <div>
-                  <h3 class="font-display text-lg font-bold leading-snug">{{ item.title }}</h3>
-                  <p v-if="item.subtitle" lang="en" class="mt-1 text-xs text-slate-600 dark:text-slate-300">{{ item.subtitle }}</p>
+                  <h3 class="font-display text-lg font-bold leading-snug"><FormattedText :text="item.title" /></h3>
+                  <p v-if="item.subtitle" lang="en" class="mt-1 text-xs text-slate-600 dark:text-slate-300"><FormattedText :text="item.subtitle" /></p>
                 </div>
               </div>
-              <p v-if="item.text" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">{{ item.text }}</p>
+              <p v-if="item.text" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"><FormattedText :text="item.text" links /></p>
             </article>
           </div>
 
@@ -115,11 +115,11 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
             <li v-for="(item, i) in section.data.items" :key="i" class="spatial-glass flex gap-3 rounded-2xl border border-current/10 p-5">
               <BrandIcon name="check" class="mt-0.5 size-5 shrink-0 text-[var(--product-accent)]" aria-hidden="true" />
               <div class="min-w-0 space-y-2">
-                <h3 v-if="item.title" class="font-bold leading-snug">{{ item.title }}</h3>
+                <h3 v-if="item.title" class="font-bold leading-snug"><FormattedText :text="item.title" /></h3>
                 <ul v-if="lines(item.text).length > 1" class="list-disc space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-300">
-                  <li v-for="(line, j) in lines(item.text)" :key="j">{{ line }}</li>
+                  <li v-for="(line, j) in lines(item.text)" :key="j"><FormattedText :text="line" links /></li>
                 </ul>
-                <p v-else-if="item.text" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">{{ item.text }}</p>
+                <p v-else-if="item.text" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"><FormattedText :text="item.text" links /></p>
               </div>
             </li>
           </ul>
@@ -129,17 +129,17 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
             <li v-for="(item, i) in section.data.items" :key="i" class="spatial-glass space-y-3 rounded-2xl border border-current/10 p-5">
               <span class="grid size-9 place-items-center rounded-full bg-[var(--product-accent)] font-display text-sm font-black text-white">{{ i + 1 }}</span>
               <img v-if="mediaUrl(item.image)" :src="mediaUrl(item.image)" alt="" class="w-full rounded-xl object-contain">
-              <h3 class="font-bold leading-snug">{{ item.title }}</h3>
-              <p v-if="item.text" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">{{ item.text }}</p>
+              <h3 class="font-bold leading-snug"><FormattedText :text="item.title" /></h3>
+              <p v-if="item.text" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"><FormattedText :text="item.text" links /></p>
             </li>
           </ol>
 
           <!-- ตัวเลขไฮไลต์ -->
           <div v-else-if="section.type === 'stats'" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div v-for="(item, i) in section.data.items" :key="i" class="spatial-glass rounded-2xl border border-current/10 p-5 text-center">
-              <div class="font-display text-3xl font-black text-[var(--product-accent)]">{{ item.title }}</div>
-              <div v-if="item.subtitle" class="mt-1 text-sm font-bold">{{ item.subtitle }}</div>
-              <div v-if="item.text" class="mt-1 text-xs opacity-70">{{ item.text }}</div>
+              <div class="font-display text-3xl font-black text-[var(--product-accent)]"><FormattedText :text="item.title" /></div>
+              <div v-if="item.subtitle" class="mt-1 text-sm font-bold"><FormattedText :text="item.subtitle" /></div>
+              <div v-if="item.text" class="mt-1 text-xs opacity-70"><FormattedText :text="item.text" links /></div>
             </div>
           </div>
 
@@ -147,12 +147,12 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
           <div v-else-if="section.type === 'compare'" class="grid gap-5 md:grid-cols-2">
             <article v-for="(item, i) in section.data.items" :key="i" class="spatial-glass space-y-4 rounded-3xl border p-5 sm:p-7"
               :class="i === 0 ? 'accent-border' : 'border-current/10'">
-              <span v-if="item.subtitle" class="inline-flex rounded-full accent-soft px-3 py-1 text-xs font-bold text-[var(--product-accent)]">{{ item.subtitle }}</span>
-              <h3 class="font-display text-xl font-black">{{ item.title }}</h3>
+              <span v-if="item.subtitle" class="inline-flex rounded-full accent-soft px-3 py-1 text-xs font-bold text-[var(--product-accent)]"><FormattedText :text="item.subtitle" /></span>
+              <h3 class="font-display text-xl font-black"><FormattedText :text="item.title" /></h3>
               <img v-if="mediaUrl(item.image)" :src="mediaUrl(item.image)" alt="" class="w-full rounded-xl object-contain">
               <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300">
                 <li v-for="(line, j) in lines(item.text)" :key="j" class="flex gap-2">
-                  <BrandIcon name="check" class="mt-0.5 size-4 shrink-0 text-[var(--product-accent)]" aria-hidden="true" />{{ line }}
+                  <BrandIcon name="check" class="mt-0.5 size-4 shrink-0 text-[var(--product-accent)]" aria-hidden="true" /><FormattedText :text="line" links />
                 </li>
               </ul>
             </article>
@@ -173,8 +173,8 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
               class="spatial-glass flex gap-4 rounded-2xl border border-current/10 p-4 accent-hover">
               <img v-if="mediaUrl(item.image)" :src="mediaUrl(item.image)" alt="" class="size-14 shrink-0 rounded-xl bg-white object-contain p-1">
               <div class="min-w-0">
-                <h3 class="font-bold leading-snug">{{ item.title }}</h3>
-                <p v-if="item.text" class="mt-1 text-xs leading-relaxed opacity-75">{{ item.text }}</p>
+                <h3 class="font-bold leading-snug"><FormattedText :text="item.title" /></h3>
+                <p v-if="item.text" class="mt-1 text-xs leading-relaxed opacity-75"><FormattedText :text="item.text" :links="!safeNewsUrl(item.url)" /></p>
               </div>
             </component>
           </div>
@@ -185,8 +185,8 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
               <a :href="safeNewsUrl(item.url)" target="_blank" rel="noopener noreferrer" class="spatial-glass flex items-center gap-3 rounded-2xl border border-current/10 p-4 accent-hover">
                 <Download class="size-5 shrink-0 text-[var(--product-accent)]" aria-hidden="true" />
                 <span class="min-w-0">
-                  <span class="block font-bold">{{ item.title || 'ดาวน์โหลดเอกสาร' }}</span>
-                  <span v-if="item.text" class="block text-xs opacity-70">{{ item.text }}</span>
+                  <span class="block font-bold"><FormattedText :text="item.title || 'ดาวน์โหลดเอกสาร'" /></span>
+                  <span v-if="item.text" class="block text-xs opacity-70"><FormattedText :text="item.text" /></span>
                 </span>
               </a>
             </li>
@@ -195,8 +195,8 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
           <!-- ติดต่อผู้เชี่ยวชาญ -->
           <div v-else-if="section.type === 'contact'" class="flex flex-wrap items-center justify-between gap-5">
             <div class="space-y-2">
-              <h2 class="font-display text-2xl font-black text-[#022C22] dark:text-white">{{ section.data.title || 'ติดต่อสอบถาม' }}</h2>
-              <p v-if="section.data.text" class="text-sm text-slate-700 dark:text-slate-300">{{ section.data.text }}</p>
+              <h2 class="font-display text-2xl font-black text-[#022C22] dark:text-white"><FormattedText :text="section.data.title || 'ติดต่อสอบถาม'" /></h2>
+              <p v-if="section.data.text" class="text-sm text-slate-700 dark:text-slate-300"><FormattedText :text="section.data.text" links /></p>
             </div>
             <div class="flex flex-wrap gap-3">
               <a v-for="(button, i) in section.data.buttons" :key="i" :href="safeNewsUrl(button.url)"

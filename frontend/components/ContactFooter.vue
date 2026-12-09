@@ -483,7 +483,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
 
             <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
               <BrandIcon name="pin" class="w-4 h-4 text-[#00FF88] shrink-0 mt-0.5" />
-              <span>{{ contact.address }}</span>
+              <span><FormattedText :text="contact.address" /></span>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">

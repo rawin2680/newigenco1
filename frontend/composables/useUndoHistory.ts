@@ -3,8 +3,9 @@ import { ref, watch, nextTick, onBeforeUnmount, type Ref } from 'vue'
 // ช่องที่ผู้ใช้พิมพ์ข้อความ: รวมการพิมพ์ต่อเนื่องเป็น 1 ขั้น (debounce)
 // ส่วนการกระทำอื่น (เพิ่ม/ลบ/ย้าย/ซ่อนบล็อก, อัปโหลด/ลบรูป, เลือกจากรายการ) บันทึกเป็นขั้นแยกทันที
 const TYPING_INPUTS = new Set(['text', 'search', 'url', 'tel', 'email', 'number', 'color', ''])
-export function isTypingElement(el: Element | null): el is HTMLInputElement | HTMLTextAreaElement {
+export function isTypingElement(el: Element | null): boolean {
   if (!el) return false
+  if (el instanceof HTMLElement && el.isContentEditable) return true
   if (el.tagName === 'TEXTAREA') return true
   return el.tagName === 'INPUT' && TYPING_INPUTS.has((el as HTMLInputElement).type)
 }

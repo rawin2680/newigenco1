@@ -223,7 +223,7 @@ const categoryIcon = (cat: string) => {
             </h2>
 
             <p class="text-xs sm:text-sm text-slate-600 dark:text-emerald-100/75 line-clamp-2 min-h-[2.5rem] leading-relaxed">
-              {{ productText(product).desc }}
+              <FormattedText :text="productText(product).desc" />
             </p>
           </div>
 

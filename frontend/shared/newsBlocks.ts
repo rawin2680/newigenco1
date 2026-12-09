@@ -44,14 +44,65 @@ export function youtubeEmbed(value: string) {
   return id && /^[\w-]{11}$/.test(id) ? 'https://www.youtube-nocookie.com/embed/' + id : ''
 }
 
-export function inlineNewsText(text: string) {
-  return text.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[[^\]\n]+\]\([^\s)]+\))/g).map(part => {
-    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
-    if (link) return { tag: 'a', text: link[1], href: safeNewsUrl(link[2]) || undefined }
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return { tag: 'strong', text: part.slice(2, -2) }
-    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) return { tag: 'em', text: part.slice(1, -1) }
-    return { tag: 'span', text: part }
+export type InlineText = {
+  tag: 'a' | 'strong' | 'em' | 'span'
+  text: string
+  href?: string
+  style?: { color?: string; backgroundColor?: string; fontWeight?: 'bold'; fontStyle?: 'italic' }
+}
+
+const richTextToken = /\[\[r\|(b?i?)\|([0-9a-f]{6})?\|([0-9a-f]{6})?\|([^|\n\]]*)\|([^\n\]]+)\]\]/g
+
+export function splitRichText(text: string): (string | InlineText)[] {
+  const parts: (string | InlineText)[] = []
+  let offset = 0
+  for (const match of text.matchAll(richTextToken)) {
+    const value = decodeRichTextToken(match[0])
+    if (!value) continue
+    parts.push(text.slice(offset, match.index), value)
+    offset = match.index + match[0].length
+  }
+  parts.push(text.slice(offset))
+  return parts
+}
+
+function decodeRichTextToken(token: string): InlineText | undefined {
+  const match = [...token.matchAll(richTextToken)][0]
+  if (!match || match[0] !== token) return
+  const [, flags, color, background, encodedHref, encodedText] = match
+  try {
+    const href = safeNewsUrl(decodeURIComponent(encodedHref ?? '')) || undefined
+    return {
+      tag: href ? 'a' : flags?.includes('b') ? 'strong' : flags?.includes('i') ? 'em' : 'span',
+      text: decodeURIComponent(encodedText ?? ''),
+      href,
+      style: {
+        color: color ? '#' + color : undefined,
+        backgroundColor: background ? '#' + background : undefined,
+        fontWeight: flags?.includes('b') ? 'bold' : undefined,
+        fontStyle: flags?.includes('i') ? 'italic' : undefined
+      }
+    }
+  } catch {
+    return
+  }
+}
+
+export function inlineNewsText(text: string): InlineText[] {
+  return splitRichText(text).flatMap(segment => {
+    if (typeof segment !== 'string') return [segment]
+    return segment.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[[^\]\n]+\]\([^\s)]+\))/g).map((part): InlineText => {
+      const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
+      if (link) return { tag: 'a', text: link[1]!, href: safeNewsUrl(link[2]) || undefined }
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return { tag: 'strong', text: part.slice(2, -2) }
+      if (part.startsWith('*') && part.endsWith('*') && part.length > 2) return { tag: 'em', text: part.slice(1, -1) }
+      return { tag: 'span', text: part }
+    })
   })
+}
+
+export function plainFormattedText(text?: string | null) {
+  return inlineNewsText(text ?? '').map(part => part.text).join('')
 }
 export function selectNewsBlocks(blocks: NewsBlock[], coverUrls: string[], mediaUrl: (url: string) => string) {
   const imageUrls = new Set(coverUrls)

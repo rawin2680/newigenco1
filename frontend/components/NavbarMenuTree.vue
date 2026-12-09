@@ -17,6 +17,7 @@ const props = withDefaults(
   defineProps<{
     depth?: number
     parentHidden?: boolean
+    productChildren?: boolean
   }>(),
   {
     depth: 0,
@@ -113,13 +114,13 @@ function onDragEnd() {
 </script>
 
 <template>
-  <div class="space-y-2">
+  <div :class="depth === 0 ? 'space-y-3' : 'space-y-2'">
     <div
       v-for="(item, index) in items"
       :key="item.id"
       draggable="true"
       :class="[
-        'rounded-2xl border transition-all',
+        'rounded-xl border transition-colors',
         dropIndex === index && dragIndex !== index ? 'ring-2 ring-[#00C864] border-[#00C864]' : 'border-current/15',
         !item.visible || parentHidden
           ? 'bg-black/[0.025] dark:bg-white/[0.02] opacity-70'
@@ -130,7 +131,14 @@ function onDragEnd() {
       @drop.stop="onDrop($event, index)"
       @dragend.stop="onDragEnd"
     >
-      <div class="flex flex-wrap items-center gap-2 p-3">
+      <div
+        class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5"
+        :class="[
+          depth === 0 ? 'rounded-t-xl bg-emerald-50/80 dark:bg-emerald-950/40' : '',
+          depth === 0 && !(item.children?.length && isExpanded(item)) ? 'rounded-b-xl' : '',
+          item.categoryKey ? 'border-l-2 border-emerald-500/70' : ''
+        ]"
+      >
         <!-- Drag Handle -->
         <span
           class="p-1.5 rounded-lg bg-black/5 dark:bg-white/10 cursor-grab active:cursor-grabbing opacity-65 hover:opacity-100"
@@ -143,7 +151,9 @@ function onDragEnd() {
         <button
           v-if="item.children && item.children.length > 0"
           type="button"
-          class="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+          class="shrink-0 cursor-pointer rounded-lg p-1 text-emerald-800 hover:bg-emerald-700/10 dark:text-emerald-200"
+          :aria-expanded="isExpanded(item)"
+          :aria-label="(isExpanded(item) ? 'ซ่อนเมนูย่อยของ ' : 'แสดงเมนูย่อยของ ') + item.label"
           :title="isExpanded(item) ? 'ซ่อนเมนูย่อย' : 'แสดงเมนูย่อย'"
           @click="toggleExpand(item)"
         >
@@ -169,9 +179,8 @@ function onDragEnd() {
               class="px-2.5 py-1.5 rounded-lg border border-current/20 bg-white dark:bg-black/40 text-xs font-mono"
             >
           </div>
-          <div v-else class="flex flex-wrap items-center gap-2">
-            <span class="text-xs sm:text-sm font-extrabold truncate">{{ item.label || '(ไม่มีชื่อ)' }}</span>
-            <span class="text-[10px] font-mono opacity-55 truncate">{{ item.href }}</span>
+          <div v-else class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="min-w-0 max-w-full break-words" :class="depth === 0 ? 'text-sm font-extrabold text-emerald-950 dark:text-emerald-100' : 'text-xs font-bold sm:text-sm'">{{ item.label || '(ไม่มีชื่อ)' }}</span>
             <span
               v-if="parentHidden"
               class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold"
@@ -196,11 +205,12 @@ function onDragEnd() {
             >
               สินค้าอัตโนมัติ
             </span>
+            <span v-if="item.href" class="block w-full truncate font-mono text-[11px] opacity-65" :title="item.href">{{ item.href }}</span>
           </div>
         </div>
 
         <!-- Controls -->
-        <div class="flex items-center gap-1 shrink-0">
+        <div class="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
           <button
             type="button"
             class="px-2 py-1 rounded-lg border border-current/15 text-[11px] font-bold hover:bg-current/5 cursor-pointer"
@@ -262,6 +272,7 @@ function onDragEnd() {
           </button>
 
           <button
+            v-if="!productChildren"
             type="button"
             class="p-1.5 rounded-lg border border-current/15 hover:bg-[#00C864]/15 hover:text-[#00A854] cursor-pointer"
             title="เพิ่มเมนูย่อย"
@@ -285,13 +296,16 @@ function onDragEnd() {
       <!-- Recursive Nested Children -->
       <div
         v-if="item.children && item.children.length > 0 && isExpanded(item)"
-        class="pl-6 sm:pl-8 pr-3 pb-3 pt-1 border-t border-current/10 bg-black/[0.01] dark:bg-white/[0.01]"
+        class="rounded-b-xl border-t border-current/10 bg-slate-50/80 p-2.5 dark:bg-black/15 sm:p-3"
       >
-        <NavbarMenuTree
-          v-model="item.children"
-          :depth="depth + 1"
-          :parent-hidden="parentHidden || !item.visible"
-        />
+        <div class="ml-1 border-l-2 border-emerald-300 pl-2.5 dark:border-emerald-700 sm:ml-2 sm:pl-3">
+          <NavbarMenuTree
+            v-model="item.children"
+            :depth="depth + 1"
+            :parent-hidden="parentHidden || !item.visible"
+            :product-children="productChildren || Boolean(item.categoryKey)"
+          />
+        </div>
       </div>
     </div>
   </div>

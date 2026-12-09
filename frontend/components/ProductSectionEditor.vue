@@ -192,18 +192,16 @@ function setEntryFile(event: Event, entry: ProductEntry) {
       <p class="text-[11px] opacity-60">{{ config(section).hint }}</p>
 
       <div class="grid gap-3 sm:grid-cols-2">
-        <label v-if="config(section).fields.title" class="block text-xs font-bold sm:col-span-2">{{ config(section).fields.title }}
-          <input v-model="section.data.title" :class="field" class="mt-1" maxlength="300">
-        </label>
-        <label v-if="config(section).fields.subtitle" class="block text-xs font-bold">{{ config(section).fields.subtitle }}
-          <input v-model="section.data.subtitle" :class="field" class="mt-1" maxlength="300">
-        </label>
+        <div v-if="config(section).fields.title" class="block text-xs font-bold sm:col-span-2">{{ config(section).fields.title }}
+          <AdminRichTextEditor v-model="section.data.title" class="mt-1" :rows="1" :maxlength="300" :aria-label="config(section).fields.title" single-line /></div>
+        <div v-if="config(section).fields.subtitle" class="block text-xs font-bold">{{ config(section).fields.subtitle }}
+          <AdminRichTextEditor v-model="section.data.subtitle" class="mt-1" :rows="1" :maxlength="300" :aria-label="config(section).fields.subtitle" single-line /></div>
         <label v-if="config(section).fields.label" class="block text-xs font-bold">{{ config(section).fields.label }}
           <input v-model="section.data.label" :class="field" class="mt-1" maxlength="300">
         </label>
-        <label v-if="config(section).fields.text" class="block text-xs font-bold sm:col-span-2">{{ config(section).fields.text }}
-          <textarea v-model="section.data.text" :class="field" class="mt-1" :rows="section.type === 'hero' || section.type === 'overview' ? 5 : 2" maxlength="20000" />
-        </label>
+        <div v-if="config(section).fields.text" class="block text-xs font-bold sm:col-span-2">{{ config(section).fields.text }}
+          <AdminRichTextEditor v-model="section.data.text" :rows="section.type === 'hero' || section.type === 'overview' ? 5 : 2" :maxlength="20000" :aria-label="config(section).fields.text" links />
+        </div>
         <label v-if="config(section).fields.url" class="block text-xs font-bold sm:col-span-2">{{ config(section).fields.url }}
           <input v-model="section.data.url" :class="field" class="mt-1" maxlength="2000" placeholder="https://www.youtube.com/watch?v=...">
         </label>
@@ -266,9 +264,9 @@ function setEntryFile(event: Event, entry: ProductEntry) {
             </div>
           </div>
           <div class="grid gap-2 sm:grid-cols-2">
-            <input v-if="config(section).entry?.title" v-model="entry.title" :class="field" :placeholder="config(section).entry!.title" maxlength="300">
-            <input v-if="config(section).entry?.subtitle" v-model="entry.subtitle" :class="field" :placeholder="config(section).entry!.subtitle" maxlength="300">
-            <textarea v-if="config(section).entry?.text" v-model="entry.text" :class="field" class="sm:col-span-2" rows="2" :placeholder="config(section).entry!.text" maxlength="5000" />
+            <AdminRichTextEditor v-if="config(section).entry?.title" v-model="entry.title" :aria-label="config(section).entry?.title" :placeholder="config(section).entry?.title" :rows="1" :maxlength="300" single-line />
+            <AdminRichTextEditor v-if="config(section).entry?.subtitle" v-model="entry.subtitle" :aria-label="config(section).entry?.subtitle" :placeholder="config(section).entry?.subtitle" :rows="1" :maxlength="300" single-line />
+            <AdminRichTextEditor v-if="config(section).entry?.text" v-model="entry.text" class="sm:col-span-2" :rows="2" :placeholder="config(section).entry!.text" :maxlength="5000" :aria-label="config(section).entry?.text" :links="section.type !== 'clients' && section.type !== 'downloads'" />
             <div v-if="config(section).entry?.image" class="flex items-center gap-2 sm:col-span-2">
               <img v-if="entry.image" :src="imageSrc(entry.image)" alt="" class="size-10 rounded-lg object-contain">
               <input v-model="entry.image" :class="field" class="flex-1" :placeholder="config(section).entry!.image" maxlength="2000">

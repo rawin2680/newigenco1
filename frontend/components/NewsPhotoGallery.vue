@@ -40,7 +40,7 @@ function move(offset: number) {
               :class="cover ? 'aspect-[2/1] object-cover' : 'aspect-[16/10] object-contain'"
             >
           </a>
-          <figcaption v-if="photo.caption" class="px-4 py-2 text-sm text-center opacity-80">{{ photo.caption }}</figcaption>
+          <figcaption v-if="photo.caption" class="px-4 py-2 text-sm text-center opacity-80"><FormattedText :text="photo.caption" /></figcaption>
         </figure>
       </div>
 

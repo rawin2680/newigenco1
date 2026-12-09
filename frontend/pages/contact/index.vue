@@ -112,7 +112,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
       <div class="mb-12">
         <SectionHeading as="h1" unified size="xl" :eyebrow="content.badge" :title-prefix="content.headingMain" :title-highlight="content.headingHighlight" />
         <p class="text-sm sm:text-base opacity-75 mt-3 max-w-3xl leading-relaxed">
-          {{ content.intro }}
+          <FormattedText :text="content.intro" links />
         </p>
       </div>
 
@@ -184,7 +184,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
               <BrandIcon name="clock" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
               <div class="text-xs leading-relaxed">
                 <span class="font-bold block">{{ content.officeHoursTitle }}</span>
-                <span class="opacity-80">{{ content.officeHours }}</span>
+                <span class="opacity-80"><FormattedText :text="content.officeHours" links /></span>
               </div>
             </div>
           </div>
@@ -227,7 +227,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
                 <span>{{ content.formTitle }}</span>
               </h2>
               <p class="text-xs opacity-75 mt-1">
-                {{ content.formSubtitle }}
+                <FormattedText :text="content.formSubtitle" links />
               </p>
             </div>
 

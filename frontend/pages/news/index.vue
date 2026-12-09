@@ -59,7 +59,7 @@ useHead(() => ({
             <div class="space-y-2 p-5">
               <p class="text-xs opacity-70">{{ newsText(article).date }}</p>
               <h2 class="font-bold">{{ newsText(article).title }}</h2>
-              <p v-if="article.summary" class="text-sm opacity-75 line-clamp-2">{{ newsText(article).summary }}</p>
+              <p v-if="article.summary" class="text-sm opacity-75 line-clamp-2"><FormattedText :text="newsText(article).summary" /></p>
             </div>
           </NuxtLink>
         </li>

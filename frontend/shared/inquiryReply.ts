@@ -1,6 +1,7 @@
 import {
   defaultInquiryEmailTemplate, INQUIRY_LOGO_CONTENT_ID, normalizeInquiryEmailTemplate, readableAccentText, type InquiryEmailTemplate
 } from './inquiryEmailTemplate'
+import { splitRichText } from './newsBlocks'
 
 export const REPLY_SUBJECT = 'ตอบกลับเรื่องที่คุณสอบถามกับ IGENCO'
 export const REPLY_SUBJECT_LIMIT = 200
@@ -20,7 +21,7 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char]!)
 
-const formatInline = (line: string, html: boolean) => line
+const formatLegacyInline = (line: string, html: boolean) => line
   .split(/(\[[^\[\]]+\]\([^\s()]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g)
   .map(part => {
     const link = part.match(/^\[([^\[\]]+)\]\(([^\s()]+)\)$/)
@@ -40,12 +41,28 @@ const formatInline = (line: string, html: boolean) => line
     return html ? escapeHtml(part) : part
   }).join('')
 
+const formatInline = (line: string, html: boolean) => splitRichText(line).map(part => {
+  if (typeof part === 'string') return formatLegacyInline(part, html)
+  const link = safeReplyLink(part.href ?? '')
+  if (!html) return link ? part.text + ' (' + link + ')' : part.text
+  const style = [
+    part.style?.color && 'color:' + part.style.color,
+    part.style?.backgroundColor && 'background-color:' + part.style.backgroundColor,
+    part.style?.fontWeight && 'font-weight:bold',
+    part.style?.fontStyle && 'font-style:italic'
+  ].filter(Boolean).join(';')
+  const text = escapeHtml(part.text)
+  const formatted = style ? '<span style="' + escapeHtml(style) + '">' + text + '</span>' : text
+  return link ? '<a href="' + escapeHtml(link) + '">' + formatted + '</a>' : formatted
+}).join('')
+
 export function inquiryReplyText(message: string, template = defaultInquiryEmailTemplate) {
   const settings = normalizeInquiryEmailTemplate(template)
   const body = message.trim().split(/\r?\n/)
     .map(line => formatInline(line.replace(/^\s*-\s+/, '• '), false)).join('\n')
   const action = settings.actionLabel ? settings.actionLabel + ': ' + settings.actionUrl : ''
-  return [settings.heading, body, action, [settings.signature, settings.contactEmail, settings.websiteUrl].filter(Boolean).join('\n')]
+  const signature = settings.signature.split(/\r?\n/).map(line => formatInline(line, false)).join('\n')
+  return [settings.heading, body, action, [signature, settings.contactEmail, settings.websiteUrl].filter(Boolean).join('\n')]
     .filter(Boolean).join('\n\n')
 }
 
@@ -108,7 +125,7 @@ function buildInquiryEmail(message: string, template: InquiryEmailTemplate, inli
     }
   }
   if (inList) parts.push('</ul>')
-  const signature = settings.signature.split(/\r?\n/).map(escapeHtml).join('<br>')
+  const signature = settings.signature.split(/\r?\n/).map(line => formatInline(line, true)).join('<br>')
   const logoSource = inlineLogo ? 'cid:' + INQUIRY_LOGO_CONTENT_ID : settings.logoUrl
   const logo = logoSource
     ? `<img src="${escapeHtml(logoSource)}" width="96" alt="IGENCO" style="display:block;width:96px;max-width:100%;height:auto;margin:0 0 14px;">`
