@@ -2303,7 +2303,7 @@ onMounted(() => {
 
                   <div>
                     <label class="block text-xs font-bold mb-1">หัวข้อข่าว *</label>
-                    <input v-model="newsForm.title" type="text" placeholder="ระบุหัวข้อข่าว..." class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-base sm:text-lg font-bold text-[#008A45] dark:text-[#00FF88]">
+                    <AdminRichTextEditor v-model="newsForm.title" :rows="1" :maxlength="200" single-line links placeholder="ระบุหัวข้อข่าว..." aria-label="หัวข้อข่าว" />
                   </div>
 
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2882,7 +2882,7 @@ onMounted(() => {
 
                   <div>
                     <label class="block text-xs font-bold mb-1">ชื่อสินค้า / บริการ *</label>
-                    <input v-model="productForm.name" type="text" placeholder="เช่น Smart Queue Pro" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-base sm:text-lg font-bold text-[#008A45] dark:text-[#00FF88]">
+                    <AdminRichTextEditor v-model="productForm.name" :rows="1" :maxlength="200" single-line links placeholder="เช่น Smart Queue Pro" aria-label="ชื่อสินค้า / บริการ" />
                   </div>
 
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2896,7 +2896,7 @@ onMounted(() => {
                     </div>
                     <div>
                       <label class="block text-xs font-bold mb-1">ป้ายบนการ์ด</label>
-                      <input v-model="productForm.badge" type="text" placeholder="ENTERPRISE GRADE" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm">
+                      <AdminRichTextEditor v-model="productForm.badge" :rows="1" :maxlength="100" single-line placeholder="ENTERPRISE GRADE" aria-label="ป้ายบนการ์ด" />
                     </div>
                   </div>
 
