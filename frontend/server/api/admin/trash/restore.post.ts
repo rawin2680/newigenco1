@@ -1,11 +1,11 @@
 import { createError, defineEventHandler, readBody } from 'h3'
 import { TRASH_RETENTION_MS } from '../../../../shared/trash'
 import { logActivity } from '../../../utils/activityLog'
-import { requireAdminSystemUser } from '../../../utils/auth'
+import { requireAdminUser } from '../../../utils/auth'
 import { getPrisma } from '../../../utils/prisma'
 
 export default defineEventHandler(async event => {
-  const actor = requireAdminSystemUser(event)
+  const actor = requireAdminUser(event)
   const body = await readBody<{ kind?: unknown; documentId?: unknown }>(event)
   const kind = body?.kind
   const documentId = typeof body?.documentId === 'string' ? body.documentId.trim() : ''

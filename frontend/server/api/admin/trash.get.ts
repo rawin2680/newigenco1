@@ -1,11 +1,11 @@
 import { defineEventHandler, setHeader } from 'h3'
 import { TRASH_RETENTION_MS } from '../../../shared/trash'
-import { requireAdminSystemUser } from '../../utils/auth'
+import { requireAdminUser } from '../../utils/auth'
 import { getDbPool, purgeExpiredTrash } from '../../utils/db'
 import { getPrisma } from '../../utils/prisma'
 
 export default defineEventHandler(async event => {
-  requireAdminSystemUser(event)
+  requireAdminUser(event)
   setHeader(event, 'Cache-Control', 'no-store')
   const prisma = await getPrisma()
   const now = new Date()

@@ -1491,13 +1491,15 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
       isActive: activeTab.value === 'email-template',
       onSelect: () => goTab('email-template')
     })
-    items.push({
-      id: 'trash',
-      label: 'ถังขยะ',
-      icon: Trash2,
-      isActive: activeTab.value === 'trash',
-      onSelect: () => goTab('trash')
-    })
+  }
+  items.push({
+    id: 'trash',
+    label: 'ถังขยะ',
+    icon: Trash2,
+    isActive: activeTab.value === 'trash',
+    onSelect: () => goTab('trash')
+  })
+  if (isAdminSystem.value) {
     items.push({
       id: 'users',
       label: 'จัดการผู้ดูแลระบบ',
@@ -2494,7 +2496,7 @@ onMounted(() => {
              TAB 4: PRODUCTS MANAGEMENT (Compact List Layout)
         ====================================================== -->
         <InquiryEmailTemplateEditor v-if="activeTab === 'email-template' && isAdminSystem" ref="emailTemplateEditor" />
-        <AdminTrash v-if="activeTab === 'trash' && isAdminSystem" @restored="refreshRestoredCollection" />
+        <AdminTrash v-if="activeTab === 'trash'" @restored="refreshRestoredCollection" />
 
         <ContactPageEditor v-if="activeTab === 'contact'" ref="contactEditor" />
 
