@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam, createError } from 'h3'
-import { requireAdminSystemUser } from '../../../../utils/auth'
+import { requireAdminSystemUser, requireAdminUser } from '../../../../utils/auth'
 import { getPrisma } from '../../../../utils/prisma'
 import { logActivity } from '../../../../utils/activityLog'
 
@@ -7,8 +7,9 @@ const whereByDocOrId = (idParam: string) =>
   /^\d+$/.test(idParam) ? { OR: [{ documentId: idParam }, { id: Number(idParam) }] } : { documentId: idParam }
 
 export default defineEventHandler(async (event) => {
-  const actor = requireAdminSystemUser(event)
   const uid = decodeURIComponent(getRouterParam(event, 'uid') || '')
+  const movesToTrash = uid === 'api::product.product' || uid === 'api::news-article.news-article'
+  const actor = movesToTrash ? requireAdminUser(event) : requireAdminSystemUser(event)
   const idParam = decodeURIComponent(getRouterParam(event, 'id') || '')
   const prisma = await getPrisma()
   const where = whereByDocOrId(idParam)

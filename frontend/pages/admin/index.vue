@@ -145,6 +145,7 @@ type AdminTab =
 const activeTab = ref<AdminTab>('dashboard')
 const isLoadingData = ref(false)
 const isAdminSystem = computed(() => currentUser.value?.role === 'adminsystem')
+const canViewActivityLogs = computed(() => isAdminSystem.value || currentUser.value?.role === 'admin')
 const isPendingUser = computed(() => currentUser.value?.role === 'pending')
 
 const inquiries = ref<any[]>([])
@@ -349,7 +350,7 @@ const fetchCollection = async (uid: string, sort = 'id:desc') => {
 }
 
 const fetchActivityLogs = async () => {
-  if (!isAdminSystem.value) {
+  if (!canViewActivityLogs.value) {
     activityLogsList.value = []
     return
   }
@@ -1934,8 +1935,8 @@ onMounted(() => {
             </div>
           </div>
 
-          <!-- Recent Activity Logs (Prisma -> activity_logs, adminsystem ONLY) -->
-          <div v-if="isAdminSystem" class="p-6 rounded-3xl spatial-glass border border-current/10 space-y-4">
+          <!-- Recent activity for approved administrators -->
+          <div v-if="canViewActivityLogs" class="p-6 rounded-3xl spatial-glass border border-current/10 space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="font-bold text-base flex items-center gap-2">
                 <BrandIcon name="clock" class="w-4 h-4 text-[#00C864]" />
@@ -2435,7 +2436,6 @@ onMounted(() => {
                   <BrandIcon name="edit" class="w-4 h-4" />
                 </button>
                 <button
-                  v-if="isAdminSystem"
                   type="button"
                   title="ลบข่าว"
                   class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all cursor-pointer"
@@ -2983,7 +2983,6 @@ onMounted(() => {
                   <BrandIcon name="edit" class="w-4 h-4" />
                 </button>
                 <button
-                  v-if="isAdminSystem"
                   type="button"
                   title="ลบสินค้า"
                   class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all cursor-pointer"
