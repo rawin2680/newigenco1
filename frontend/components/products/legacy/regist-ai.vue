@@ -7,17 +7,11 @@ import {
   ArrowUpRight,
   Sparkles,
   QrCode,
-  CheckCircle2,
   Maximize2,
   ZoomIn,
   Download,
   FileText,
-  Phone,
-  Mail,
   ExternalLink,
-  ShieldCheck,
-  Users,
-  Building2,
   Calendar,
   Layers,
   ChevronRight,
@@ -596,7 +590,7 @@ const scrollToContact = () => {
           <div class="p-6 sm:p-8 rounded-3xl spatial-glass border border-purple-500/20 shadow-xl space-y-5">
             <div class="flex items-center gap-3">
               <div class="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md">
-                <ShieldCheck class="w-6 h-6" />
+                <BrandIcon name="shield" class="w-6 h-6" />
               </div>
               <div>
                 <h3 class="text-lg sm:text-xl font-bold text-[#022C22] dark:text-white">
@@ -614,7 +608,7 @@ const scrollToContact = () => {
                 :key="idx"
                 class="flex items-start gap-2.5"
               >
-                <CheckCircle2 class="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+                <BrandIcon name="check" class="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
                 <span>{{ feat }}</span>
               </li>
             </ul>
@@ -624,7 +618,7 @@ const scrollToContact = () => {
           <div class="p-6 sm:p-8 rounded-3xl spatial-glass border border-[#00C864]/20 shadow-xl space-y-5">
             <div class="flex items-center gap-3">
               <div class="w-12 h-12 rounded-2xl bg-[#00C864] text-[#022C22] flex items-center justify-center shrink-0 shadow-md">
-                <Users class="w-6 h-6" />
+                <BrandIcon name="people" class="w-6 h-6" />
               </div>
               <div>
                 <h3 class="text-lg sm:text-xl font-bold text-[#022C22] dark:text-white">
@@ -642,7 +636,7 @@ const scrollToContact = () => {
                 :key="idx"
                 class="flex items-start gap-2.5"
               >
-                <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
+                <BrandIcon name="check" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
                 <span>{{ feat }}</span>
               </li>
             </ul>
@@ -652,7 +646,7 @@ const scrollToContact = () => {
         <!-- Target Organizations Grid -->
         <div class="p-8 sm:p-10 rounded-[2.5rem] bg-current/5 border border-current/10 space-y-6">
           <div class="text-xs font-mono font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-2">
-            <Building2 class="w-4 h-4" />
+            <BrandIcon name="office" class="w-4 h-4" />
             <span>SUITABLE FOR // โปรแกรมนี้เหมาะสำหรับใคร</span>
           </div>
 
@@ -691,11 +685,11 @@ const scrollToContact = () => {
             </p>
             <ul class="space-y-2 text-xs sm:text-sm font-medium text-emerald-300">
               <li class="flex items-center gap-2">
-                <CheckCircle2 class="w-4 h-4 text-[#00FF88] shrink-0" />
+                <BrandIcon name="check" class="w-4 h-4 text-[#00FF88] shrink-0" />
                 <span><strong>ค่าจดทะเบียนหรือต่ออายุโดเมน (Domain) ฟรี!</strong> ถึงสิ้นเดือนกันยายน</span>
               </li>
               <li class="flex items-center gap-2">
-                <CheckCircle2 class="w-4 h-4 text-[#00FF88] shrink-0" />
+                <BrandIcon name="check" class="w-4 h-4 text-[#00FF88] shrink-0" />
                 <span><strong>ติดตั้งและพร้อมเปิดใช้งานได้รวดเร็วภายใน 1 สัปดาห์</strong></span>
               </li>
               <li class="text-xs opacity-70">
@@ -810,7 +804,7 @@ const scrollToContact = () => {
             </div>
             <div class="space-y-1">
               <div class="text-xs font-mono font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Phone class="w-3.5 h-3.5" />
+                <BrandIcon name="phone" class="w-3.5 h-3.5" />
                 <span>INTERESTED & CONTACT // สนใจติดต่อสอบถามและนัดสาธิตระบบ</span>
               </div>
               <h3 class="text-xl sm:text-2xl font-display font-black text-[#022C22] dark:text-white">
@@ -828,7 +822,7 @@ const scrollToContact = () => {
             href="tel:025325151"
             class="px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2 shadow-md hover:scale-105 active:scale-95"
           >
-            <Phone class="w-4 h-4" />
+            <BrandIcon name="phone" class="w-4 h-4" />
             <span>โทร. 02-532-5151</span>
           </a>
 
@@ -836,7 +830,7 @@ const scrollToContact = () => {
             href="tel:0817529549"
             class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2 shadow-md hover:scale-105 active:scale-95"
           >
-            <Phone class="w-4 h-4" />
+            <BrandIcon name="phone" class="w-4 h-4" />
             <span>โทร. 081-752-9549</span>
           </a>
 
@@ -844,7 +838,7 @@ const scrollToContact = () => {
             href="mailto:thaweewat@igenco.co.th"
             class="px-5 py-3 rounded-2xl border border-purple-500/40 hover:bg-purple-500/20 text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2 shadow-sm hover:scale-105 active:scale-95"
           >
-            <Mail class="w-4 h-4 text-purple-500" />
+            <BrandIcon name="mail" class="w-4 h-4 text-purple-500" />
             <span>thaweewat@igenco.co.th</span>
           </a>
 

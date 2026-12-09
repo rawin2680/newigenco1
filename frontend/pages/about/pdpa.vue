@@ -103,7 +103,7 @@ const pdpaDocuments = [
 
         <div class="max-w-4xl space-y-4 pt-2">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00FF88]/15 border border-[#00FF88]/30 text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#00FF88]">
-            <ShieldCheck class="w-3.5 h-3.5" />
+            <BrandIcon name="shield" class="w-3.5 h-3.5" />
             <span>PDPA &amp; PRIVACY // การคุ้มครองข้อมูลส่วนบุคคล</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">

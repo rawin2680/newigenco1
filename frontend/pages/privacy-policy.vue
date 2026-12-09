@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
-import { ArrowLeft, ArrowUpRight, Camera, CheckCircle2, ChevronDown, ClipboardList, FileText, Lock, Shield, Users } from 'lucide-vue-next'
+import { ArrowLeft, ArrowUpRight, Camera, ChevronDown, ClipboardList, FileText, Lock, Shield, Users } from 'lucide-vue-next'
 
 const documents: { title: string; english?: string; icon: typeof Shield; href: string }[] = [
   { title: 'นโยบายการคุ้มครองข้อมูลส่วนบุคคล', english: 'Privacy Policy', icon: Shield, href: 'https://igenco.co.th/attactment/pdpa/02-privacyPolicy.pdf' },
@@ -97,15 +97,15 @@ useHead({
           </h2>
           <ul class="space-y-2 opacity-85">
             <li class="flex items-start gap-2">
-              <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-1" />
+              <BrandIcon name="check" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-1" />
               <span>เพื่อตอบสนองต่อคำขอสอบถามข้อมูล บริการให้คำปรึกษา หรือการสาธิตระบบงาน</span>
             </li>
             <li class="flex items-start gap-2">
-              <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-1" />
+              <BrandIcon name="check" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-1" />
               <span>เพื่อพัฒนา ประเมิน และปรับปรุงประสิทธิภาพของผลิตภัณฑ์และบริการภายใต้แบรนด์ IGENCO</span>
             </li>
             <li class="flex items-start gap-2">
-              <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-1" />
+              <BrandIcon name="check" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-1" />
               <span>เพื่อการปฏิบัติตามกฎหมาย กฎระเบียบ หรือคำสั่งของหน่วยงานที่มีอำนาจตามกฎหมาย</span>
             </li>
           </ul>

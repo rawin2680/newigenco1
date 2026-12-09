@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarDays, ChevronRight, House, ArrowRight, UserRound, Link2 } from 'lucide-vue-next'
+import { ChevronRight, House, ArrowRight, UserRound, Link2 } from 'lucide-vue-next'
 import { newsPath, resolveNewsImage, type NewsItem } from '~/composables/useNews'
 import { articleBlocks } from '~/composables/articleBlocks'
 import { safeNewsUrl, selectNewsBlocks } from '~/shared/newsBlocks'
@@ -88,7 +88,10 @@ watch(() => route.path, () => { shareStatus.value = '' })
     <main class="mx-auto max-w-[1320px] px-5 pb-12 pt-24 sm:px-9 lg:px-14">
       <nav :aria-label="t('breadcrumb')" class="mb-7 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
         <NuxtLink to="/" :aria-label="t('home')"><House class="size-4" /></NuxtLink><ChevronRight class="size-3 shrink-0" />
-        <NuxtLink :to="indexPath()" class="shrink-0 font-bold text-current">{{ product ? t('products') : t('news') }}</NuxtLink>
+        <NuxtLink :to="indexPath()" class="inline-flex shrink-0 items-center gap-1.5 font-bold text-current">
+          <BrandIcon :name="product ? 'product' : 'news'" class="size-4 text-emerald-700 dark:text-emerald-300" />
+          {{ product ? t('products') : t('news') }}
+        </NuxtLink>
         <ChevronRight class="size-3 shrink-0" /><span aria-current="page" class="truncate">{{ relatedText(article).title }}</span>
       </nav>
 
@@ -97,7 +100,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
           <header v-if="displayHeading || article.category.trim() || article.date.trim() || article.author?.name?.trim()" class="space-y-3">
             <div v-if="article.category.trim() || article.date.trim() || article.author?.name?.trim()" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-300">
               <span v-if="article.category.trim()" class="rounded-full bg-[var(--detail-accent,#00c864)] px-3 py-1 font-bold text-[var(--detail-badge-text,#052c22)]">{{ categoryText(article.category) }}</span>
-              <span v-if="article.date.trim()" class="inline-flex items-center gap-1.5"><CalendarDays class="size-4" />{{ article.date }}</span>
+              <span v-if="article.date.trim()" class="inline-flex items-center gap-1.5"><BrandIcon name="calendar" class="size-4" />{{ article.date }}</span>
               <span v-if="article.author?.name?.trim()" class="inline-flex items-center gap-1.5"><UserRound class="size-4" />{{ t('articleBy') }} {{ article.author.name }}</span>
             </div>
             <h1 v-if="displayHeading" class="text-[clamp(1.75rem,3.2vw,3rem)] font-extrabold leading-[1.18] text-[var(--detail-accent,#008A45)] dark:text-[var(--detail-accent-dark,#00FF88)]">{{ displayHeading }}</h1>

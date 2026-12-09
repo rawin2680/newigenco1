@@ -4,15 +4,12 @@ import { ref, computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
-  MapPin,
-  Clock,
   Navigation,
   ArrowLeft,
   ArrowRight,
   ExternalLink,
   Copy,
   Check,
-  Building2,
   Train,
   Plane,
   Bus,
@@ -148,7 +145,7 @@ const landmarkSteps = [
       <!-- Page Header -->
       <div class="mb-12">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider bg-[#00C864]/10 text-[#00A854] dark:text-[#00FF88] border border-[#00C864]/20 mb-4 font-bold">
-          <MapPin class="w-3.5 h-3.5" />
+          <BrandIcon name="pin" class="w-3.5 h-3.5" />
           <span>HEADQUARTERS & LOCATION // ตำแหน่งที่ตั้งสำนักงาน</span>
         </div>
         <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-tight uppercase">
@@ -170,7 +167,7 @@ const landmarkSteps = [
             <div class="flex items-start justify-between gap-4">
               <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-2xl bg-[#00C864]/15 dark:bg-[#00FF88]/15 text-[#00C864] dark:text-[#00FF88] flex items-center justify-center shrink-0">
-                  <Building2 class="w-6 h-6" />
+                  <BrandIcon name="office" class="w-6 h-6" />
                 </div>
                 <div>
                   <span class="text-xs font-mono uppercase text-[#00C864] dark:text-[#00FF88] font-bold block">IGENCO HEADQUARTERS</span>
@@ -182,7 +179,7 @@ const landmarkSteps = [
             <!-- Address Text -->
             <div class="p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10 space-y-2">
               <div class="flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed">
-                <MapPin class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-1" />
+                <BrandIcon name="pin" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-1" />
                 <span class="font-medium">{{ companyAddress }}</span>
               </div>
               <div class="pt-2 flex items-center justify-end">
@@ -246,7 +243,7 @@ const landmarkSteps = [
                 rel="noopener noreferrer"
                 class="w-full py-3 rounded-xl font-semibold text-xs tracking-wider bg-black/[0.04] dark:bg-white/[0.06] hover:bg-[#00C864]/10 dark:hover:bg-[#00FF88]/15 text-[#022C22] dark:text-[#F1F5F9] transition-all flex items-center justify-center gap-2 border border-current/10 cursor-pointer"
               >
-                <MapPin class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
+                <BrandIcon name="pin" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
                 <span>เปิดดูหมุดพิกัด บริษัท ไอเจนโก้ บน Google Maps</span>
                 <ExternalLink class="w-3.5 h-3.5 opacity-60" />
               </a>
@@ -267,7 +264,7 @@ const landmarkSteps = [
           <!-- Business Hours Card -->
           <div class="p-6 rounded-3xl spatial-glass border border-current/10 flex items-start gap-4">
             <div class="w-10 h-10 rounded-xl bg-[#00C864]/15 dark:bg-[#00FF88]/15 text-[#00C864] dark:text-[#00FF88] flex items-center justify-center shrink-0">
-              <Clock class="w-5 h-5" />
+              <BrandIcon name="clock" class="w-5 h-5" />
             </div>
             <div class="text-xs leading-relaxed">
               <h3 class="font-bold text-sm mb-0.5">เวลาเปิดทำการสำหรับการนัดหมายเข้าพบ</h3>

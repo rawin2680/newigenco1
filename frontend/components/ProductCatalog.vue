@@ -10,7 +10,6 @@ import {
   Box,
   Info,
   X,
-  CheckCircle2,
   Cpu,
   ShieldCheck,
   Zap,
@@ -1306,7 +1305,7 @@ const inquireProduct = (title: string) => {
                     {{ spec.label }}
                   </div>
                   <div class="text-xs sm:text-sm font-semibold flex items-center gap-1.5">
-                    <CheckCircle2 class="w-3.5 h-3.5 text-[#00C864] dark:text-[#00FF88] flex-shrink-0" />
+                    <BrandIcon name="check" class="w-3.5 h-3.5 text-[#00C864] dark:text-[#00FF88] flex-shrink-0" />
                     <span>{{ spec.value }}</span>
                   </div>
                 </div>

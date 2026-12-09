@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, CheckCircle2, Phone } from 'lucide-vue-next'
+import { ArrowLeft, ArrowUpRight} from 'lucide-vue-next'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 
@@ -93,7 +93,7 @@ useSeoMeta({
         <h2 class="font-display text-2xl font-black">จุดเด่นและคุณสมบัติ</h2>
         <ul class="grid gap-4 md:grid-cols-2">
           <li v-for="feature in product.features" :key="feature.title" class="spatial-glass flex items-start gap-3 rounded-2xl border border-current/10 p-4 sm:p-5">
-            <CheckCircle2 class="mt-0.5 size-5 shrink-0 text-teal-700 dark:text-teal-300" aria-hidden="true" />
+            <BrandIcon name="check" class="mt-0.5 size-5 shrink-0 text-teal-700 dark:text-teal-300" aria-hidden="true" />
             <div class="min-w-0 space-y-1">
               <h3 class="font-display text-base font-bold">{{ feature.title }}</h3>
               <ul class="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
@@ -122,7 +122,7 @@ useSeoMeta({
           <p class="text-sm text-slate-700 dark:text-slate-300">ฝ่ายการตลาดและการขาย · คุณภณิดาพร จูมมณี</p>
         </div>
         <a href="tel:+66962949236" class="inline-flex items-center gap-2 rounded-2xl bg-teal-700 px-5 py-3 text-sm font-bold text-white hover:bg-teal-800">
-          <Phone class="size-4" aria-hidden="true" />
+          <BrandIcon name="phone" class="size-4" aria-hidden="true" />
           โทร 09 6294 9236
         </a>
       </section>

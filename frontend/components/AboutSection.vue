@@ -6,10 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
   ArrowRight,
   Play,
-  ShieldCheck,
-  X,
-  CheckCircle2
-} from 'lucide-vue-next'
+  X} from 'lucide-vue-next'
 
 const sectionRef = ref<HTMLElement | null>(null)
 const yearsCount = ref(14)
@@ -145,7 +142,7 @@ onBeforeUnmount(() => {
               style="background: linear-gradient(to top, rgba(2, 30, 20, 0.72) 0%, rgba(2, 30, 20, 0.15) 35%, transparent 65%);"
             />
             <div class="absolute top-4 right-4 z-10 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 dark:bg-[#021c14]/90 backdrop-blur-md border border-emerald-200/80 dark:border-[#00FF88]/30 shadow-sm text-[11px] font-bold text-[#022C22] dark:text-[#00FF88]">
-              <ShieldCheck class="w-3.5 h-3.5 text-[#00C864] dark:text-[#00FF88]" />
+              <BrandIcon name="shield" class="w-3.5 h-3.5 text-[#00C864] dark:text-[#00FF88]" />
               <span>{{ t('aboutCertified') }}</span>
             </div>
           </div>
@@ -271,15 +268,15 @@ onBeforeUnmount(() => {
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-white/5 border border-emerald-200/70 dark:border-white/10 flex items-start gap-2">
-                  <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
+                  <BrandIcon name="check" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
                   <span class="text-slate-700 dark:text-emerald-100">{{ t('aboutTuv') }}</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-white/5 border border-emerald-200/70 dark:border-white/10 flex items-start gap-2">
-                  <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
+                  <BrandIcon name="check" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
                   <span class="text-slate-700 dark:text-emerald-100">{{ t('aboutDelivery') }}</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-white/5 border border-emerald-200/70 dark:border-white/10 flex items-start gap-2">
-                  <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
+                  <BrandIcon name="check" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
                   <span class="text-slate-700 dark:text-emerald-100">{{ t('aboutBoiThailand') }}</span>
                 </div>
               </div>

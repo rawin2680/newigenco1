@@ -2,14 +2,11 @@
 import { ref, computed } from 'vue'
 import {
   Send,
-  MapPin,
   Check,
   Copy,
   ArrowUpRight,
-  ShieldCheck,
   ChevronRight,
   ChevronDown,
-  Clock,
   Building2,
   FileText,
   Compass
@@ -188,7 +185,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
             <div class="pt-4 space-y-3">
               <div class="flex items-center gap-3.5 p-4 rounded-2xl spatial-glass border border-[#00C864]/25 dark:border-[#00FF88]/25 hover-lift">
                 <div class="w-10 h-10 rounded-xl bg-[#00C864]/15 dark:bg-[#00FF88]/15 flex items-center justify-center shrink-0 text-[#00C864] dark:text-[#00FF88]">
-                  <ShieldCheck class="w-5 h-5" />
+                  <BrandIcon name="shield" class="w-5 h-5" />
                 </div>
                 <div class="text-xs">
                   <span class="font-bold">{{ t('inquiryStandard') }}</span>
@@ -198,7 +195,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
 
               <div class="flex items-center gap-3.5 p-4 rounded-2xl spatial-glass border border-current/10 hover-lift">
                 <div class="w-10 h-10 rounded-xl bg-current/5 flex items-center justify-center shrink-0 text-[#00C864] dark:text-[#00FF88]">
-                  <Clock class="w-5 h-5" />
+                  <BrandIcon name="clock" class="w-5 h-5" />
                 </div>
                 <div class="text-xs">
                   <span class="font-bold">{{ t('inquiryResponse') }}</span>
@@ -326,7 +323,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
             <!-- ISO Certification Badge Card -->
             <div class="p-4 rounded-2xl bg-white/5 border border-[#00FF88]/30 flex items-center gap-3.5 max-w-sm">
               <div class="w-11 h-11 rounded-xl bg-[#00FF88]/20 flex items-center justify-center shrink-0 text-[#00FF88]">
-                <ShieldCheck class="w-6 h-6" />
+                <BrandIcon name="shield" class="w-6 h-6" />
               </div>
               <div class="text-xs">
                 <div class="font-bold text-white">TÜV NORD CERTIFIED</div>
@@ -485,7 +482,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
             </h3>
 
             <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
-              <MapPin class="w-4 h-4 text-[#00FF88] shrink-0 mt-0.5" />
+              <BrandIcon name="pin" class="w-4 h-4 text-[#00FF88] shrink-0 mt-0.5" />
               <span>{{ contact.address }}</span>
             </div>
 

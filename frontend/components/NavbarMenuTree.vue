@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Eye,
   EyeOff,
-  Globe,
   GripVertical,
   Lock,
   Plus,
@@ -257,7 +256,7 @@ function onDragEnd() {
             :title="item.pagePublished !== false ? 'หน้าเว็บเปิดเผยแพร่อยู่ (คลิกเพื่อปิดไม่ให้เข้าผ่าน URL ตรง)' : 'หน้าเว็บยังไม่เผยแพร่ (ป้องกันการเข้า URL โดยตรง — คลิกเพื่อเปิด)'"
             @click="togglePagePublished(item)"
           >
-            <Globe v-if="item.pagePublished !== false" class="w-3.5 h-3.5" />
+            <BrandIcon name="globe" v-if="item.pagePublished !== false" class="w-3.5 h-3.5" />
             <Lock v-else class="w-3.5 h-3.5" />
             <span>{{ item.pagePublished !== false ? 'เปิด URL' : 'ปิด URL' }}</span>
           </button>

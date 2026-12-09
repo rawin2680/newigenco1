@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, ChevronDown, ChevronRight, Phone } from 'lucide-vue-next'
+import { ArrowLeft, ArrowUpRight, ChevronDown, ChevronRight} from 'lucide-vue-next'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 
@@ -129,7 +129,7 @@ useHead({
           <p class="text-sm text-slate-700 dark:text-slate-300">ฝ่ายการตลาดและการขาย · คุณภณิดาพร จูมมณี</p>
         </div>
         <a href="tel:+66962949236" class="inline-flex items-center gap-2 rounded-2xl bg-yellow-400 px-5 py-3 text-sm font-bold text-[#422006] hover:bg-yellow-500">
-          <Phone class="size-4" aria-hidden="true" />
+          <BrandIcon name="phone" class="size-4" aria-hidden="true" />
           โทร 09 6294 9236
         </a>
       </section>

@@ -11,18 +11,15 @@ import {
   Smartphone,
   Tv,
   Volume2,
-  CheckCircle2,
   XCircle,
   Maximize2,
   ZoomIn,
   Download,
   FileText,
   Phone,
-  Mail,
   ExternalLink,
   ShieldCheck,
   Users,
-  Building2,
   Layers,
   ChevronRight,
   X,
@@ -33,9 +30,7 @@ import {
   Store,
   HeartHandshake,
   FileCheck2,
-  Video,
-  Award
-} from 'lucide-vue-next'
+  Video} from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 
 const { showToast } = useTheme()
@@ -276,7 +271,7 @@ const scrollToContact = () => {
               class="px-5 py-3.5 rounded-2xl spatial-glass border border-amber-500/40 hover:border-amber-500 font-bold text-xs sm:text-sm font-mono transition-all flex items-center gap-2 shadow-sm hover:scale-105 active:scale-95 cursor-pointer text-amber-700 dark:text-amber-300"
               @click="openLightbox('/images/products/igenq-cert-chanthaburi.jpg', 'หนังสือรับรองผลงาน ศาลากลางจังหวัดจันทบุรี', 'บริษัท ไอเจนโก้ จำกัด ได้รับจ้างทำเครื่องกดบัตรคิว Touch Screen และระบบจัดการคิวออนไลน์ สัญญาเลขที่ ๔๘/๒๕๖๕')"
             >
-              <Award class="w-4 h-4 text-amber-500" />
+              <BrandIcon name="certificate" class="w-4 h-4 text-amber-500" />
               <span>ดูหนังสือรับรองผลงาน (ศาลากลางจันทบุรี)</span>
               <ZoomIn class="w-3.5 h-3.5 opacity-60" />
             </button>
@@ -464,7 +459,7 @@ const scrollToContact = () => {
                 :key="idx"
                 class="flex items-start gap-2.5"
               >
-                <CheckCircle2 class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <BrandIcon name="check" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <span>{{ item }}</span>
               </li>
             </ul>
@@ -485,7 +480,7 @@ const scrollToContact = () => {
                 :key="idx"
                 class="flex items-start gap-2.5"
               >
-                <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
+                <BrandIcon name="check" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
                 <span>{{ item }}</span>
               </li>
             </ul>
@@ -553,7 +548,7 @@ const scrollToContact = () => {
           <!-- Solution Card (iGenQ Innovation) -->
           <div class="p-6 sm:p-8 rounded-3xl bg-[#00C864]/10 border border-[#00C864]/30 space-y-4">
             <div class="flex items-center gap-2 text-[#00A854] dark:text-[#00FF88] font-bold text-base sm:text-lg">
-              <CheckCircle2 class="w-5 h-5 shrink-0" />
+              <BrandIcon name="check" class="w-5 h-5 shrink-0" />
               <span>ระบบไอเจนคิว (iGenQ) ช่วยท่านได้อย่างไร?</span>
             </div>
 
@@ -642,7 +637,7 @@ const scrollToContact = () => {
       <section class="space-y-6">
         <div class="text-center max-w-2xl mx-auto space-y-2">
           <div class="text-xs font-mono font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center justify-center gap-2">
-            <Building2 class="w-4 h-4" />
+            <BrandIcon name="office" class="w-4 h-4" />
             <span>PORTFOLIO & CLIENT REFERENCES // ผลงานและความไว้วางใจจากลูกค้า</span>
           </div>
           <h2 class="font-display font-black text-2xl sm:text-3xl text-[#022C22] dark:text-white">
@@ -706,7 +701,7 @@ const scrollToContact = () => {
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1.5">
-                <Award class="w-3.5 h-3.5" />
+                <BrandIcon name="certificate" class="w-3.5 h-3.5" />
                 <span>OFFICIAL PERFORMANCE CERTIFICATE // หนังสือรับรองผลงานทางการ</span>
               </span>
               <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#00C864]/20 text-[#00A854] dark:text-[#00FF88] border border-[#00C864]/30">
@@ -761,7 +756,7 @@ const scrollToContact = () => {
             <!-- Authority Badge Card -->
             <div class="p-5 rounded-2xl spatial-glass border border-blue-500/25 space-y-2">
               <div class="text-xs font-mono font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider flex items-center gap-2">
-                <Building2 class="w-4 h-4" />
+                <BrandIcon name="office" class="w-4 h-4" />
                 <span>หน่วยงานผู้ออกหนังสือรับรอง:</span>
               </div>
               <div class="text-lg font-bold text-[#022C22] dark:text-white">
@@ -792,7 +787,7 @@ const scrollToContact = () => {
             <!-- 8 Government Agencies Served -->
             <div class="space-y-3 pt-2">
               <div class="text-xs font-mono font-bold text-blue-600 dark:text-blue-400 uppercase flex items-center gap-2">
-                <CheckCircle2 class="w-4 h-4 text-[#00C864]" />
+                <BrandIcon name="check" class="w-4 h-4 text-[#00C864]" />
                 <span>รองรับการให้บริการ 8 หน่วยงานร่วม ณ ศูนย์บริการร่วมจังหวัดจันทบุรี:</span>
               </div>
 
@@ -835,7 +830,7 @@ const scrollToContact = () => {
             <!-- Official Statement Quote -->
             <div class="p-4 rounded-2xl bg-[#00C864]/10 border border-[#00C864]/30 text-xs sm:text-sm text-[#022C22] dark:text-slate-200 italic space-y-1">
               <div class="font-bold text-[#00A854] dark:text-[#00FF88] not-italic font-mono text-[11px] flex items-center gap-1.5">
-                <ShieldCheck class="w-4 h-4" />
+                <BrandIcon name="shield" class="w-4 h-4" />
                 <span>ข้อความรับรองในหนังสือสำคัญ:</span>
               </div>
               <p>
@@ -895,7 +890,7 @@ const scrollToContact = () => {
           >
             <div class="flex items-center gap-4">
               <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                <Award class="w-6 h-6" />
+                <BrandIcon name="certificate" class="w-6 h-6" />
               </div>
               <div>
                 <div class="text-base font-bold group-hover:text-amber-500 transition-colors">
@@ -971,7 +966,7 @@ const scrollToContact = () => {
             </div>
             <div class="space-y-1">
               <div class="text-xs font-mono font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Phone class="w-3.5 h-3.5" />
+                <BrandIcon name="phone" class="w-3.5 h-3.5" />
                 <span>INTERESTED & CONTACT // สอบถามเพิ่มเติม / สาธิตโปรแกรม iGenQ</span>
               </div>
               <h3 class="text-xl sm:text-2xl font-display font-black text-[#022C22] dark:text-white">
@@ -989,7 +984,7 @@ const scrollToContact = () => {
             href="tel:0817529549"
             class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2 shadow-md hover:scale-105 active:scale-95"
           >
-            <Phone class="w-4 h-4" />
+            <BrandIcon name="phone" class="w-4 h-4" />
             <span>โทร. 081-752-9549</span>
           </a>
 
@@ -997,7 +992,7 @@ const scrollToContact = () => {
             href="tel:025325151"
             class="px-5 py-3 rounded-2xl spatial-glass border border-current/15 hover:bg-current/10 text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2"
           >
-            <Phone class="w-4 h-4 text-blue-500" />
+            <BrandIcon name="phone" class="w-4 h-4 text-blue-500" />
             <span>โทร. 02-532-5151</span>
           </a>
 
@@ -1005,7 +1000,7 @@ const scrollToContact = () => {
             href="tel:025325160"
             class="px-5 py-3 rounded-2xl spatial-glass border border-current/15 hover:bg-current/10 text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2"
           >
-            <Phone class="w-4 h-4 text-blue-500" />
+            <BrandIcon name="phone" class="w-4 h-4 text-blue-500" />
             <span>โทร. 02-532-5160-2</span>
           </a>
 
@@ -1013,7 +1008,7 @@ const scrollToContact = () => {
             href="mailto:thaweewat@igenco.co.th"
             class="px-5 py-3 rounded-2xl border border-blue-500/40 hover:bg-blue-500/20 text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2 shadow-sm hover:scale-105 active:scale-95"
           >
-            <Mail class="w-4 h-4 text-blue-500" />
+            <BrandIcon name="mail" class="w-4 h-4 text-blue-500" />
             <span>thaweewat@igenco.co.th</span>
           </a>
 
@@ -1021,7 +1016,7 @@ const scrollToContact = () => {
             href="mailto:sales@igenco.co.th"
             class="px-5 py-3 rounded-2xl border border-blue-500/40 hover:bg-blue-500/20 text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2 shadow-sm hover:scale-105 active:scale-95"
           >
-            <Mail class="w-4 h-4 text-blue-500" />
+            <BrandIcon name="mail" class="w-4 h-4 text-blue-500" />
             <span>sales@igenco.co.th</span>
           </a>
 

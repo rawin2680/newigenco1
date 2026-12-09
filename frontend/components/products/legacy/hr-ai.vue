@@ -14,11 +14,9 @@ import {
   Download,
   FileText,
   Phone,
-  Mail,
   ExternalLink,
   ShieldCheck,
   Users,
-  Building2,
   Calendar,
   Layers,
   ChevronRight,
@@ -31,7 +29,6 @@ import {
   Smile,
   BarChart3,
   BookOpen,
-  Briefcase,
   GraduationCap,
   Network,
   Share2
@@ -389,7 +386,7 @@ const scrollToContact = () => {
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-current/10 pb-4">
           <div>
             <div class="text-xs font-mono font-bold text-amber-500 uppercase tracking-wider flex items-center gap-2">
-              <Award class="w-4 h-4" />
+              <BrandIcon name="certificate" class="w-4 h-4" />
               <span>NATIONAL RECOGNITION // รางวัลชนะเลิศระดับประเทศ</span>
             </div>
             <h2 class="font-display font-black text-2xl sm:text-4xl text-[#022C22] dark:text-white mt-1">
@@ -497,7 +494,7 @@ const scrollToContact = () => {
         <div class="p-8 sm:p-10 rounded-[2.5rem] spatial-glass border border-[#00C864]/30 shadow-xl space-y-6">
           <div class="flex items-center gap-3">
             <div class="w-12 h-12 rounded-2xl bg-[#00C864] text-[#022C22] flex items-center justify-center shrink-0 shadow-md">
-              <Briefcase class="w-6 h-6" />
+              <BrandIcon name="briefcase" class="w-6 h-6" />
             </div>
             <div>
               <span class="text-xs font-mono font-bold text-[#00A854] dark:text-[#00FF88] uppercase">PILLAR 02</span>
@@ -683,7 +680,7 @@ const scrollToContact = () => {
       <section class="space-y-6">
         <div class="text-center max-w-2xl mx-auto space-y-2">
           <div class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88] flex items-center justify-center gap-2">
-            <Building2 class="w-4 h-4" />
+            <BrandIcon name="office" class="w-4 h-4" />
             <span>TRUSTED BY LEADING ENTERPRISES // ตัวอย่างองค์กรที่ไว้วางใจใช้งาน (Site Reference)</span>
           </div>
           <h2 class="font-display font-black text-2xl sm:text-3xl text-[#022C22] dark:text-white">
@@ -795,7 +792,7 @@ const scrollToContact = () => {
             </div>
             <div class="space-y-1">
               <div class="text-xs font-mono font-bold text-[#00A854] dark:text-[#00FF88] uppercase tracking-wider flex items-center gap-1.5">
-                <Phone class="w-3.5 h-3.5" />
+                <BrandIcon name="phone" class="w-3.5 h-3.5" />
                 <span>INTERESTED & CONTACT // สอบถามเพิ่มเติม / สาธิตโปรแกรม</span>
               </div>
               <h3 class="text-xl sm:text-2xl font-display font-black text-[#022C22] dark:text-white">
@@ -813,7 +810,7 @@ const scrollToContact = () => {
             href="tel:0817529549"
             class="px-5 py-3 rounded-2xl bg-[#00C864] hover:bg-[#00A854] text-[#022C22] dark:bg-[#00FF88] dark:hover:bg-[#00D270] dark:text-[#020806] text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2 shadow-md hover:scale-105 active:scale-95"
           >
-            <Phone class="w-4 h-4" />
+            <BrandIcon name="phone" class="w-4 h-4" />
             <span>โทร. 081-752-9549</span>
           </a>
 
@@ -821,7 +818,7 @@ const scrollToContact = () => {
             href="tel:025325151"
             class="px-5 py-3 rounded-2xl spatial-glass border border-current/15 hover:bg-current/10 text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2"
           >
-            <Phone class="w-4 h-4 text-[#00C864]" />
+            <BrandIcon name="phone" class="w-4 h-4 text-[#00C864]" />
             <span>โทร. 02-532-5151</span>
           </a>
 
@@ -829,7 +826,7 @@ const scrollToContact = () => {
             href="tel:025325160"
             class="px-5 py-3 rounded-2xl spatial-glass border border-current/15 hover:bg-current/10 text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2"
           >
-            <Phone class="w-4 h-4 text-[#00C864]" />
+            <BrandIcon name="phone" class="w-4 h-4 text-[#00C864]" />
             <span>โทร. 02-532-5160-2</span>
           </a>
 
@@ -837,7 +834,7 @@ const scrollToContact = () => {
             href="mailto:thaweewat@igenco.co.th"
             class="px-5 py-3 rounded-2xl border border-[#00C864]/40 hover:bg-[#00C864]/20 text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2 shadow-sm hover:scale-105 active:scale-95"
           >
-            <Mail class="w-4 h-4 text-[#00C864]" />
+            <BrandIcon name="mail" class="w-4 h-4 text-[#00C864]" />
             <span>thaweewat@igenco.co.th</span>
           </a>
 

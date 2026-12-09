@@ -4,7 +4,7 @@ import { parseNewsTimestamp } from '~/shared/newsDate'
 const { t } = useSiteText()
 const { newsText } = useNewsText()
 import { ref, computed, watch, reactive, nextTick } from 'vue'
-import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-vue-next'
+import { ArrowRight, ChevronLeft, ChevronRight} from 'lucide-vue-next'
 import { useNews, mergePublishedNews, newsPath } from '~/composables/useNews'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
@@ -352,7 +352,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-white dark:bg-white/10 border border-emerald-200 dark:border-white/20 text-[#022C22] dark:text-white hover:border-[#00C864] transition-all cursor-pointer self-start"
               @click="showAllGrid = false"
             >
-              <LayoutGrid class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
+              <BrandIcon name="grid" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
               <span>{{ t('returnToTimeline') }}</span>
             </button>
           </div>

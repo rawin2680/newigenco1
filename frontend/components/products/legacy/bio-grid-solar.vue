@@ -10,16 +10,12 @@ import {
   Sun,
   BatteryCharging,
   Leaf,
-  CheckCircle2,
   Maximize2,
   ZoomIn,
   Download,
   FileText,
-  Phone,
-  Mail,
   ExternalLink,
   ShieldCheck,
-  Building2,
   Layers,
   ChevronRight,
   X,
@@ -505,7 +501,7 @@ const scrollToContact = () => {
                 :key="idx"
                 class="flex items-start gap-2.5"
               >
-                <CheckCircle2 class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <BrandIcon name="check" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <span>{{ feat }}</span>
               </li>
             </ul>
@@ -533,7 +529,7 @@ const scrollToContact = () => {
                 :key="idx"
                 class="flex items-start gap-2.5"
               >
-                <CheckCircle2 class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
+                <BrandIcon name="check" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
                 <span>{{ feat }}</span>
               </li>
             </ul>
@@ -543,7 +539,7 @@ const scrollToContact = () => {
         <!-- Target Industries Grid -->
         <div class="p-8 sm:p-10 rounded-[2.5rem] bg-current/5 border border-current/10 space-y-6">
           <div class="text-xs font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-2">
-            <Building2 class="w-4 h-4" />
+            <BrandIcon name="office" class="w-4 h-4" />
             <span>SUITABLE FOR // โซลูชันนี้เหมาะสำหรับกลุ่มอุตสาหกรรมใด</span>
           </div>
 
@@ -582,11 +578,11 @@ const scrollToContact = () => {
             </p>
             <ul class="space-y-2 text-xs sm:text-sm font-medium text-emerald-300">
               <li class="flex items-center gap-2">
-                <CheckCircle2 class="w-4 h-4 text-[#00FF88] shrink-0" />
+                <BrandIcon name="check" class="w-4 h-4 text-[#00FF88] shrink-0" />
                 <span><strong>รับประกันระบบคอนโทรลเลอร์ 5 ปีเต็ม</strong> พร้อมบริการตรวจเช็กและบำรุงรักษารายไตรมาส</span>
               </li>
               <li class="flex items-center gap-2">
-                <CheckCircle2 class="w-4 h-4 text-[#00FF88] shrink-0" />
+                <BrandIcon name="check" class="w-4 h-4 text-[#00FF88] shrink-0" />
                 <span><strong>บริการทีมวิศวกรสำรวจหน้างานและวิเคราะห์ระยะเวลาคืนทุน (Payback Period) ฟรี</strong></span>
               </li>
               <li class="text-xs opacity-70">
@@ -692,7 +688,7 @@ const scrollToContact = () => {
             </div>
             <div class="space-y-1">
               <div class="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Phone class="w-3.5 h-3.5" />
+                <BrandIcon name="phone" class="w-3.5 h-3.5" />
                 <span>INTERESTED & CONTACT // สนใจติดต่อสอบถามและนัดหมายสำรวจหน้างาน</span>
               </div>
               <h3 class="text-xl sm:text-2xl font-display font-black text-[#022C22] dark:text-white">
@@ -710,7 +706,7 @@ const scrollToContact = () => {
             href="tel:025233559"
             class="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-black text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2 shadow-md hover:scale-105 active:scale-95"
           >
-            <Phone class="w-4 h-4" />
+            <BrandIcon name="phone" class="w-4 h-4" />
             <span>โทร. 0-2523-3559 (ชั้น 2)</span>
           </a>
 
@@ -718,7 +714,7 @@ const scrollToContact = () => {
             href="tel:025233560"
             class="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-black text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2 shadow-md hover:scale-105 active:scale-95"
           >
-            <Phone class="w-4 h-4" />
+            <BrandIcon name="phone" class="w-4 h-4" />
             <span>โทร. 0-2523-3560 (ชั้น 3)</span>
           </a>
 
@@ -726,7 +722,7 @@ const scrollToContact = () => {
             href="tel:0635254850"
             class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2 shadow-md hover:scale-105 active:scale-95"
           >
-            <Phone class="w-4 h-4" />
+            <BrandIcon name="phone" class="w-4 h-4" />
             <span>โทร. 063-5254850</span>
           </a>
 
@@ -734,7 +730,7 @@ const scrollToContact = () => {
             href="mailto:sales@igenco.co.th"
             class="px-5 py-3 rounded-2xl border border-amber-500/40 hover:bg-amber-500/20 text-xs sm:text-sm font-bold font-mono transition-all flex items-center gap-2 shadow-sm hover:scale-105 active:scale-95"
           >
-            <Mail class="w-4 h-4 text-amber-500" />
+            <BrandIcon name="mail" class="w-4 h-4 text-amber-500" />
             <span>sales@igenco.co.th</span>
           </a>
         </div>

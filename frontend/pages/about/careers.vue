@@ -11,7 +11,6 @@ import {
   Laptop,
   ShieldCheck,
   Search,
-  LayoutGrid,
   ListTree,
   Mail,
   Phone,
@@ -190,7 +189,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
         <div class="max-w-4xl space-y-4 pt-2">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00FF88]/15 border border-[#00FF88]/30 text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#00FF88]">
-            <Briefcase class="w-3.5 h-3.5" />
+            <BrandIcon name="briefcase" class="w-3.5 h-3.5" />
             <span>CAREERS AT IGENCO // สมัครงานและร่วมงานกับเรา</span>
           </div>
           <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-display font-black tracking-tight text-white leading-[1.15]">
@@ -284,7 +283,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               ]"
               @click="viewMode = 'grid'"
             >
-              <LayoutGrid class="w-3.5 h-3.5" />
+              <BrandIcon name="grid" class="w-3.5 h-3.5" />
               <span>มุมมองการ์ด</span>
             </button>
             <button
@@ -373,7 +372,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               href="mailto:siraprapa@igenco.co.th?subject=สมัครงาน%20IGENCO"
               class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] font-bold text-xs hover:opacity-90 transition-all shadow-sm"
             >
-              <Mail class="w-3.5 h-3.5" />
+              <BrandIcon name="mail" class="w-3.5 h-3.5" />
               <span>siraprapa@igenco.co.th</span>
             </a>
           </div>
@@ -466,7 +465,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 :href="`mailto:siraprapa@igenco.co.th?subject=${encodeURIComponent('สมัครงาน: ' + activeModalSection.title)}`"
                 class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] font-bold text-xs hover:opacity-90 transition-all shadow-sm"
               >
-                <Mail class="w-3.5 h-3.5" />
+                <BrandIcon name="mail" class="w-3.5 h-3.5" />
                 <span>ส่ง E-mail สมัครตำแหน่งนี้</span>
               </a>
             </div>

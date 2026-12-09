@@ -4,8 +4,6 @@ import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
   Send,
-  MapPin,
-  Clock,
   ShieldCheck,
   Check,
   Copy,
@@ -13,7 +11,6 @@ import {
   ArrowLeft,
   ChevronDown,
   Building2,
-  Headphones,
   Award,
   Sparkles
 } from 'lucide-vue-next'
@@ -184,7 +181,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
 
             <!-- Business Hours -->
             <div class="p-3.5 rounded-xl bg-[#00C864]/5 dark:bg-[#00FF88]/5 border border-[#00C864]/20 flex items-start gap-3">
-              <Clock class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
+              <BrandIcon name="clock" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
               <div class="text-xs leading-relaxed">
                 <span class="font-bold block">{{ content.officeHoursTitle }}</span>
                 <span class="opacity-80">{{ content.officeHours }}</span>
@@ -199,7 +196,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
           >
             <div class="flex items-center gap-4">
               <div class="w-12 h-12 rounded-2xl bg-[#00C864]/15 dark:bg-[#00FF88]/15 text-[#00C864] dark:text-[#00FF88] flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                <MapPin class="w-6 h-6" />
+                <BrandIcon name="pin" class="w-6 h-6" />
               </div>
               <div>
                 <span class="text-xs font-mono uppercase text-[#00C864] dark:text-[#00FF88] font-bold block">OFFICE LOCATION</span>

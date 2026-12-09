@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, CheckCircle2, ChevronRight, Download, ExternalLink, Mail, Phone } from 'lucide-vue-next'
+import { ArrowLeft, ArrowUpRight, ChevronRight, Download, ExternalLink, Mail, Phone } from 'lucide-vue-next'
 import type { StrapiProductItem } from '~/types/strapi'
 import { resolveNewsImage } from '~/composables/useNews'
 import { safeNewsUrl, youtubeEmbed, type NewsBlock } from '~/shared/newsBlocks'
@@ -113,7 +113,7 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
           <!-- คุณสมบัติเด่น -->
           <ul v-else-if="section.type === 'features'" class="grid gap-4 md:grid-cols-2">
             <li v-for="(item, i) in section.data.items" :key="i" class="spatial-glass flex gap-3 rounded-2xl border border-current/10 p-5">
-              <CheckCircle2 class="mt-0.5 size-5 shrink-0 text-[var(--product-accent)]" aria-hidden="true" />
+              <BrandIcon name="check" class="mt-0.5 size-5 shrink-0 text-[var(--product-accent)]" aria-hidden="true" />
               <div class="min-w-0 space-y-2">
                 <h3 v-if="item.title" class="font-bold leading-snug">{{ item.title }}</h3>
                 <ul v-if="lines(item.text).length > 1" class="list-disc space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-300">
@@ -152,7 +152,7 @@ const buttonIcon = (url: string) => url.startsWith('tel:') ? Phone : url.startsW
               <img v-if="mediaUrl(item.image)" :src="mediaUrl(item.image)" alt="" class="w-full rounded-xl object-contain">
               <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300">
                 <li v-for="(line, j) in lines(item.text)" :key="j" class="flex gap-2">
-                  <CheckCircle2 class="mt-0.5 size-4 shrink-0 text-[var(--product-accent)]" aria-hidden="true" />{{ line }}
+                  <BrandIcon name="check" class="mt-0.5 size-4 shrink-0 text-[var(--product-accent)]" aria-hidden="true" />{{ line }}
                 </li>
               </ul>
             </article>

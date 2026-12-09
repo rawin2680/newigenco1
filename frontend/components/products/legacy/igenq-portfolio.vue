@@ -7,13 +7,10 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Trophy,
-  Building2,
-  CheckCircle2,
   ZoomIn,
   ChevronRight,
   X,
   Layers,
-  MapPin,
   Monitor,
 } from 'lucide-vue-next'
 const { getPortfolioCases } = useStrapiContent()
@@ -270,14 +267,14 @@ const portfolioList = ref<PortfolioItem[]>([
                 class="h-full min-h-0 w-full"
                 :class="item.coverFit === 'cover' ? 'rounded-lg object-cover' : 'object-contain'"
               >
-              <Building2 v-else class="h-10 w-10 text-blue-700/50 dark:text-blue-300/50" aria-hidden="true" />
+              <BrandIcon name="office" v-else class="h-10 w-10 text-blue-700/50 dark:text-blue-300/50" aria-hidden="true" />
             </div>
 
             <div class="flex flex-1 flex-col gap-3 p-5">
               <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <p class="rounded-md bg-blue-600/10 px-2 py-1 text-xs font-semibold text-blue-800 dark:text-blue-300">{{ item.category }}</p>
                 <span v-if="item.location" class="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300">
-                  <MapPin class="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-300" aria-hidden="true" />
+                  <BrandIcon name="pin" class="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-300" aria-hidden="true" />
                   {{ item.location }}
                 </span>
               </div>
@@ -336,7 +333,7 @@ const portfolioList = ref<PortfolioItem[]>([
                     {{ quickViewItem.category }}
                   </span>
                   <span class="text-xs font-mono opacity-65 flex items-center gap-1">
-                    <MapPin class="w-3.5 h-3.5 text-blue-600" />
+                    <BrandIcon name="pin" class="w-3.5 h-3.5 text-blue-600" />
                     {{ quickViewItem.location }}
                   </span>
                 </div>
@@ -466,7 +463,7 @@ const portfolioList = ref<PortfolioItem[]>([
                     :key="idx"
                     class="flex items-start gap-2"
                   >
-                    <CheckCircle2 class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                    <BrandIcon name="check" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                     <span>{{ res }}</span>
                   </li>
                 </ul>

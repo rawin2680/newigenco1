@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, CheckCircle2 } from 'lucide-vue-next'
+import { ArrowLeft, ArrowUpRight} from 'lucide-vue-next'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 
@@ -69,7 +69,7 @@ useSeoMeta({
         <h2 class="font-display text-2xl font-black">จุดเด่นและคุณสมบัติ</h2>
         <ul class="grid gap-4 md:grid-cols-2">
           <li v-for="(feature, index) in product.features" :key="index" class="spatial-glass flex items-start gap-3 rounded-2xl border border-current/10 p-4 sm:p-5">
-            <CheckCircle2 class="mt-0.5 size-5 shrink-0 text-orange-700 dark:text-orange-300" aria-hidden="true" />
+            <BrandIcon name="check" class="mt-0.5 size-5 shrink-0 text-orange-700 dark:text-orange-300" aria-hidden="true" />
             <span class="min-w-0 break-words text-sm leading-relaxed sm:text-base">{{ feature }}</span>
           </li>
         </ul>

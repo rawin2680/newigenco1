@@ -21,10 +21,8 @@ import {
   Server,
   Layers,
   ChevronDown,
-  CheckCircle2,
   Building2,
   Search,
-  LayoutGrid,
   GitFork,
   X
 } from 'lucide-vue-next'
@@ -520,7 +518,7 @@ function setAllExpanded(open: boolean) {
               ]"
               @click="viewMode = 'grid'"
             >
-              <LayoutGrid class="w-3.5 h-3.5" />
+              <BrandIcon name="grid" class="w-3.5 h-3.5" />
               <span>มุมมองการ์ด</span>
             </button>
           </div>
@@ -564,7 +562,7 @@ function setAllExpanded(open: boolean) {
               >
                 <div class="w-14 h-14 rounded-2xl overflow-hidden bg-emerald-100 dark:bg-[#00FF88]/15 border border-[#00C864]/30 shrink-0 flex items-center justify-center">
                   <img v-if="ceoNode.image" :src="ceoNode.image" :alt="ceoNode.title" class="w-full h-full object-cover">
-                  <Building2 v-else class="w-6 h-6 text-[#00A854]" />
+                  <BrandIcon name="office" v-else class="w-6 h-6 text-[#00A854]" />
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
@@ -783,7 +781,7 @@ function setAllExpanded(open: boolean) {
                   :key="idx"
                   class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
                 >
-                  <CheckCircle2 class="w-3.5 h-3.5 text-[#00A854] dark:text-[#00FF88] shrink-0 mt-0.5" />
+                  <BrandIcon name="check" class="w-3.5 h-3.5 text-[#00A854] dark:text-[#00FF88] shrink-0 mt-0.5" />
                   <span>{{ item }}</span>
                 </li>
               </ul>
