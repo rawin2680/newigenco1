@@ -162,6 +162,27 @@ interface ActivityLog {
 
 const activityLogsList = ref<ActivityLog[]>([])
 const activityLogFilter = ref('all')
+const activityActionFilter = ref('all')
+const activitySearch = ref('')
+const activityFrom = ref('')
+const activityTo = ref('')
+const activityLogLimit = 100
+const activityActionOptions = [
+  { id: 'all', label: 'ทุกการกระทำ', actions: [] },
+  { id: 'create', label: 'เพิ่มใหม่', actions: ['CREATE', 'USER_CREATE'] },
+  { id: 'update', label: 'แก้ไข', actions: ['UPDATE', 'USER_UPDATE'] },
+  { id: 'publish', label: 'เผยแพร่ / ซ่อน', actions: ['PUBLISH', 'UNPUBLISH'] },
+  { id: 'delete', label: 'ลบ', actions: ['DELETE', 'USER_DELETE'] },
+  { id: 'restore', label: 'กู้คืน', actions: ['RESTORE'] },
+  { id: 'auth', label: 'เข้าสู่ระบบ / รหัสผ่าน', actions: ['LOGIN', 'PASSWORD_CHANGE', 'PASSWORD_RESET'] },
+  { id: 'upload', label: 'อัปโหลด', actions: ['UPLOAD'] },
+  { id: 'email', label: 'ส่งอีเมล', actions: ['SEND_EMAIL'] }
+]
+const activityDateRangeInvalid = computed(() =>
+  Boolean(activityFrom.value && activityTo.value && activityFrom.value > activityTo.value))
+const activityTimeFormat = new Intl.DateTimeFormat('th-TH', {
+  dateStyle: 'short', timeStyle: 'medium', timeZone: 'Asia/Bangkok'
+})
 const activityLogCategories = [
   { id: 'auth', label: 'การเข้าสู่ระบบ', icon: KeyRound, entities: ['auth'], tone: 'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200' },
   { id: 'users', label: 'บัญชีและสิทธิ์แอดมิน', icon: Users, entities: ['admin-user'], tone: 'bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-200' },
@@ -195,9 +216,36 @@ const activityLogGroups = computed(() => {
   }
   return groups.filter(group => group.logs.length)
 })
-const visibleActivityLogGroups = computed(() => activityLogFilter.value === 'all'
-  ? activityLogGroups.value
-  : activityLogGroups.value.filter(group => group.id === activityLogFilter.value))
+const visibleActivityLogGroups = computed(() => {
+  if (activityDateRangeInvalid.value) return []
+  const groups = activityLogFilter.value === 'all' ? activityLogGroups.value
+    : activityLogGroups.value.filter(group => group.id === activityLogFilter.value)
+  const query = activitySearch.value.trim().toLowerCase()
+  const start = activityFrom.value ? Date.parse(activityFrom.value + 'T00:00:00+07:00') : -Infinity
+  const end = activityTo.value ? Date.parse(activityTo.value + 'T00:00:00+07:00') + 86_400_000 : Infinity
+  const action = activityActionOptions.find(option => option.id === activityActionFilter.value)
+  return groups.map(group => ({
+    ...group,
+    logs: group.logs.filter(log => {
+      const logAction = log.action === 'USER_UPDATE' && log.summary.startsWith('เปลี่ยนรหัสผ่าน')
+        ? 'PASSWORD_CHANGE' : log.action
+      const time = Date.parse(log.createdAt)
+      return (!action?.actions.length || action.actions.includes(logAction))
+        && time >= start && time < end
+        && (!query || log.summary.toLowerCase().includes(query) || log.actorEmail.toLowerCase().includes(query))
+    })
+  })).filter(group => group.logs.length)
+})
+const visibleActivityLogCount = computed(() =>
+  visibleActivityLogGroups.value.reduce((total, group) => total + group.logs.length, 0))
+
+function clearActivityLogFilters() {
+  activityLogFilter.value = 'all'
+  activityActionFilter.value = 'all'
+  activitySearch.value = ''
+  activityFrom.value = ''
+  activityTo.value = ''
+}
 const activityLogsError = ref(false)
 const pendingUsersList = computed(() => currentUsersList.value.filter(u => u.role === 'pending'))
 const approvedUsersList = computed(() => currentUsersList.value.filter(u => u.role !== 'pending'))
@@ -306,7 +354,7 @@ const fetchActivityLogs = async () => {
     return
   }
   try {
-    const res = await $fetch<{ results: ActivityLog[] }>('/api/admin/activity-logs', { query: { limit: 20 } })
+    const res = await $fetch<{ results: ActivityLog[] }>('/api/admin/activity-logs', { query: { limit: activityLogLimit } })
     activityLogsList.value = res.results
     if (!activityLogGroups.value.some(group => group.id === activityLogFilter.value)) activityLogFilter.value = 'all'
     activityLogsError.value = false
@@ -1903,23 +1951,60 @@ onMounted(() => {
             </div>
             <div class="flex flex-wrap gap-2" role="group" aria-label="กรองประวัติตามหมวด">
               <button
-                v-for="category in [{ id: 'all', label: 'ทั้งหมด', logs: activityLogsList, icon: Menu, tone: 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100' }, ...activityLogGroups]"
+                v-for="category in [{ id: 'all', label: 'ทั้งหมด', logs: activityLogsList, icon: Menu }, ...activityLogGroups]"
                 :key="category.id"
                 type="button"
                 :aria-pressed="activityLogFilter === category.id"
-                class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold hover:border-current/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                :class="[category.tone, activityLogFilter === category.id ? 'border-current ring-1 ring-current' : 'border-transparent']"
+                class="inline-flex min-h-9 items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                :class="activityLogFilter === category.id ? 'bg-[#00C864] text-[#022C22]' : 'bg-black/5 hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15'"
                 @click="activityLogFilter = category.id"
               >
                 <component :is="category.icon" class="size-3.5 shrink-0" aria-hidden="true" />
-                {{ category.label }} <span class="ml-0.5 tabular-nums">{{ category.logs.length }}</span>
+                {{ category.label }} <span class="rounded-full bg-black/10 px-1.5 text-xs tabular-nums dark:bg-white/15">{{ category.logs.length }}</span>
               </button>
+            </div>
+            <div class="space-y-4 rounded-3xl border border-current/20 bg-black/[0.035] p-4 dark:bg-white/5">
+              <div class="flex flex-wrap gap-2" role="group" aria-label="กรองตามการกระทำ">
+                <button
+                  v-for="option in activityActionOptions"
+                  :key="option.id"
+                  type="button"
+                  :aria-pressed="activityActionFilter === option.id"
+                  class="min-h-9 rounded-lg border px-3 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  :class="activityActionFilter === option.id ? 'border-emerald-600 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200' : 'border-current/20 hover:bg-black/5 dark:hover:bg-white/10'"
+                  @click="activityActionFilter = option.id"
+                >{{ option.label }}</button>
+              </div>
+              <div class="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(9rem,13rem)_minmax(9rem,13rem)_auto]">
+                <label class="block text-xs font-semibold sm:col-span-2 xl:col-span-1">
+                  ค้นหา (ข้อความหรืออีเมลผู้ทำ)
+                  <div class="relative mt-1.5">
+                    <Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60" aria-hidden="true" />
+                    <input v-model="activitySearch" type="search" placeholder="เช่น ชื่อสินค้า หรือ อีเมล" class="h-11 w-full rounded-xl border border-current/20 bg-white pl-9 pr-3 text-sm font-normal dark:bg-[#10251d]" />
+                  </div>
+                </label>
+                <label class="block text-xs font-semibold">
+                  ตั้งแต่วันที่
+                  <input v-model="activityFrom" type="date" :aria-invalid="activityDateRangeInvalid" class="mt-1.5 block h-11 w-full min-w-0 rounded-xl border border-current/20 bg-white px-3 text-sm font-normal dark:bg-[#10251d] dark:[color-scheme:dark]" />
+                </label>
+                <label class="block text-xs font-semibold">
+                  ถึงวันที่
+                  <input v-model="activityTo" type="date" :aria-invalid="activityDateRangeInvalid" class="mt-1.5 block h-11 w-full min-w-0 rounded-xl border border-current/20 bg-white px-3 text-sm font-normal dark:bg-[#10251d] dark:[color-scheme:dark]" />
+                </label>
+                <button type="button" class="inline-flex h-11 items-center gap-1.5 px-2 text-sm font-bold text-red-700 hover:underline dark:text-red-300" @click="clearActivityLogFilters">
+                  <X class="size-4" aria-hidden="true" /> ล้างตัวกรอง
+                </button>
+              </div>
+              <p v-if="activityDateRangeInvalid" role="status" class="text-xs text-red-700 dark:text-red-300">วันที่เริ่มต้นต้องอยู่ก่อนหรือเท่ากับวันที่สิ้นสุด</p>
             </div>
             <p v-if="activityLogsError" role="status" class="text-xs text-red-700 dark:text-red-300">
               โหลดประวัติไม่สำเร็จ กรุณากดรีเฟรชประวัติ
             </p>
-            <p v-else-if="!visibleActivityLogGroups.length" class="py-4 text-center text-xs opacity-70">
-              ยังไม่มีประวัติการใช้งานในหมวดนี้
+            <p v-else class="text-xs opacity-75" role="status">
+              แสดง {{ visibleActivityLogCount }} จาก {{ activityLogsList.length }} รายการ<span v-if="activityLogsList.length === activityLogLimit">ล่าสุด</span>
+            </p>
+            <p v-if="!activityLogsError && !activityDateRangeInvalid && !visibleActivityLogGroups.length" class="py-4 text-center text-xs opacity-70">
+              ไม่พบประวัติที่ตรงกับตัวกรอง
             </p>
             <section v-for="group in visibleActivityLogGroups" :key="group.id" class="overflow-hidden rounded-xl border border-current/10">
               <h3 class="flex items-center gap-2 px-3 py-2.5 text-sm font-bold" :class="group.tone">
@@ -1936,7 +2021,7 @@ onMounted(() => {
                   </div>
                   <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 break-all text-[11px] opacity-75">
                     <span>{{ log.actorEmail }}</span>
-                    <time :datetime="log.createdAt">{{ new Date(log.createdAt).toLocaleString('th-TH') }}</time>
+                    <time :datetime="log.createdAt">{{ activityTimeFormat.format(new Date(log.createdAt)) }}</time>
                   </div>
                 </li>
               </ul>
