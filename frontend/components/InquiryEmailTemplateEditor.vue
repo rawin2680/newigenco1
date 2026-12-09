@@ -10,6 +10,7 @@ const baseline = ref(JSON.stringify(form.value))
 const loading = ref(true)
 const saving = ref(false)
 const uploadingLogo = ref(false)
+const pendingLogo = shallowRef<File | null>(null)
 const loaded = ref(false)
 const error = ref('')
 const sample = 'เรียน คุณลูกค้า\n\nขอบคุณที่ติดต่อ IGENCO ทางทีมงานได้รับเรื่องแล้ว และจะติดต่อกลับพร้อมรายละเอียดเพิ่มเติมครับ'
@@ -33,11 +34,16 @@ const colorFields = [
   { key: 'textColor', label: 'สีข้อความ' }
 ] as const
 
-async function uploadLogo(event: Event) {
+function selectLogo(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
-  if (!file || uploadingLogo.value || saving.value) return
+  if (!file || uploadingLogo.value || saving.value || pendingLogo.value) return
+  error.value = ''
+  pendingLogo.value = file
+}
+
+async function uploadLogo(file: File) {
   error.value = ''
   if (!['image/png', 'image/jpeg'].includes(file.type) || !file.size || file.size > INQUIRY_LOGO_MAX_BYTES) {
     error.value = 'เลือกไฟล์โลโก้ PNG หรือ JPG ขนาดไม่เกิน 512 KB'
@@ -57,6 +63,7 @@ async function uploadLogo(event: Event) {
     const path = uploaded[0]?.url || ''
     if (!inquiryLogoMediaId(path)) throw new Error('Missing uploaded logo')
     form.value.logoUrl = path
+    pendingLogo.value = null
     showToast('อัปโหลดโลโก้แล้ว กดบันทึกเทมเพลตเพื่อใช้งาน')
   } catch {
     error.value = 'อัปโหลดโลโก้ไม่สำเร็จ กรุณาตรวจไฟล์แล้วลองอีกครั้ง'
@@ -86,7 +93,7 @@ async function load() {
 }
 
 async function save() {
-  if (saving.value || uploadingLogo.value || !loaded.value || !isDirty()) return
+  if (saving.value || uploadingLogo.value || pendingLogo.value || !loaded.value || !isDirty()) return
   error.value = ''
   const data = { ...form.value }
   if ([data.websiteUrl, data.actionUrl].some(url => url.trim() && !safeTemplateUrl(url.trim())) ||
@@ -146,11 +153,13 @@ onMounted(load)
           <div class="flex flex-wrap items-center gap-3 text-xs">
             <label class="cursor-pointer rounded-xl bg-emerald-500/10 px-3 py-2 font-bold focus-within:ring-2 focus-within:ring-emerald-600">
               {{ uploadingLogo ? 'กำลังอัปโหลด…' : 'อัปโหลดรูปจากเครื่อง' }}
-              <input type="file" accept="image/png,image/jpeg" class="sr-only" @change="uploadLogo">
+              <input type="file" accept="image/png,image/jpeg" class="sr-only" :disabled="!!pendingLogo" @change="selectLogo">
             </label>
             <span class="opacity-75">PNG หรือ JPG ไม่เกิน 512 KB</span>
             <button v-if="form.logoUrl" type="button" class="ml-auto underline" @click="form.logoUrl = ''">เอาโลโก้ออก</button>
           </div>
+          <CoverImageCropper v-if="pendingLogo" :file="pendingLogo" :busy="uploadingLogo" output-type="image/png" :max-width="320"
+            @apply="uploadLogo" @cancel="pendingLogo = null; error = ''" />
         </div>
         <label class="block space-y-1 sm:col-span-2">
           <span class="text-xs font-bold">ลายเซ็นท้ายอีเมล</span>
@@ -177,7 +186,7 @@ onMounted(load)
       <p v-if="error" role="alert" class="text-sm text-red-700 dark:text-red-300">{{ error }}</p>
       <div class="flex flex-wrap items-center justify-between gap-3 border-t border-current/10 pt-4">
         <button type="button" :disabled="saving || uploadingLogo" class="text-xs font-bold underline" @click="form = { ...defaultInquiryEmailTemplate }">ใช้ดีไซน์เริ่มต้น</button>
-        <button type="submit" :disabled="saving || uploadingLogo || !isDirty()" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50">{{ saving ? 'กำลังบันทึก…' : 'บันทึกเทมเพลต' }}</button>
+        <button type="submit" :disabled="saving || uploadingLogo || !!pendingLogo || !isDirty()" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-50">{{ saving ? 'กำลังบันทึก…' : 'บันทึกเทมเพลต' }}</button>
       </div>
     </form>
     <section class="space-y-3 rounded-2xl border border-current/10 bg-white/75 p-4 dark:bg-white/5">

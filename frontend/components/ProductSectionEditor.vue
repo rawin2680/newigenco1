@@ -11,6 +11,9 @@ const sections = defineModel<ProductSection[]>({ required: true })
 const emit = defineEmits<{ busy: [boolean] }>()
 const strapiUrl = useRuntimeConfig().public.strapiUrl as string
 const uploading = ref(false)
+const { current: cropFile, index: cropIndex, files: cropFiles, start: startCrop, next: nextCrop } = useImageCropQueue()
+const cropTarget = shallowRef<ProductSection | ProductEntry | null>(null)
+watch(() => uploading.value || !!cropFile.value, busy => emit('busy', busy))
 const error = ref('')
 const editor = ref<HTMLElement | null>(null)
 const dragged = ref<ProductSection | null>(null)
@@ -110,20 +113,21 @@ function dropSection(event: PointerEvent) {
   }
   endDrag()
 }
-onBeforeUnmount(endDrag)
+onBeforeUnmount(() => {
+  endDrag()
+  emit('busy', false)
+})
 
 // ---- อัปโหลดไฟล์ (ใช้ตัวอัปโหลดเดียวกับข่าว: ตรวจชนิดและขนาดไฟล์ที่เซิร์ฟเวอร์) ----
 async function withUpload(task: () => Promise<number>) {
   if (uploading.value) return
   uploading.value = true
-  emit('busy', true)
   error.value = ''
   try {
     const failed = await task()
     if (failed) error.value = 'อัปโหลดไม่สำเร็จ ' + failed + ' ไฟล์ กรุณาตรวจชนิดและขนาดไฟล์'
   } finally {
     uploading.value = false
-    emit('busy', false)
   }
 }
 function pickedFiles(event: Event) {
@@ -134,16 +138,18 @@ function pickedFiles(event: Event) {
 }
 function addPhotos(event: Event, section: ProductSection, single = false) {
   const files = pickedFiles(event)
-  if (!files.length) return
-  withUpload(() => uploadNewsPhotos(single ? files.slice(0, 1) : files, photo => {
+  if (!files.length || uploading.value || cropFile.value) return
+  cropTarget.value = section
+  startCrop(single ? files.slice(0, 1) : files, selected => void withUpload(() => uploadNewsPhotos(selected, photo => {
     if (single) section.data.media = [{ ...blankMedia(), ...photo }]
     else section.data.media.push({ ...blankMedia(), ...photo })
-  }))
+  })))
 }
 function setEntryImage(event: Event, entry: ProductEntry) {
   const files = pickedFiles(event)
-  if (!files.length) return
-  withUpload(() => uploadNewsPhotos(files.slice(0, 1), photo => { entry.image = photo.url }))
+  if (!files.length || uploading.value || cropFile.value) return
+  cropTarget.value = entry
+  startCrop(files.slice(0, 1), selected => void withUpload(() => uploadNewsPhotos(selected, photo => { entry.image = photo.url })))
 }
 function setEntryFile(event: Event, entry: ProductEntry) {
   const files = pickedFiles(event)
@@ -212,9 +218,13 @@ function setEntryFile(event: Event, entry: ProductEntry) {
           <span class="text-xs font-bold">{{ config(section).fields.media }}</span>
           <label class="inline-flex cursor-pointer rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-bold transition-colors">
             {{ uploading ? 'กำลังอัปโหลด…' : section.type === 'gallery' ? '+ เลือกรูปภาพ (หลายรูป)' : '+ เลือกรูปภาพ' }}
-            <input type="file" :multiple="section.type === 'gallery'" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading" @change="addPhotos($event, section, section.type !== 'gallery')">
+            <input type="file" :multiple="section.type === 'gallery'" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading || !!cropFile" @change="addPhotos($event, section, section.type !== 'gallery')">
           </label>
           <button v-if="section.type !== 'gallery' && !section.data.media.length" type="button" :class="button" @click="section.data.media.push(blankMedia())">หรือใส่ที่อยู่รูป</button>
+        </div>
+        <div v-if="cropFile && cropTarget === section">
+          <p v-if="cropFiles.length > 1" class="text-xs">รูปที่ {{ cropIndex + 1 }} จาก {{ cropFiles.length }}</p>
+          <CoverImageCropper :key="cropIndex" :file="cropFile" :busy="uploading" @apply="nextCrop" @cancel="nextCrop()" />
         </div>
         <div v-for="(photo, i) in section.data.media" :key="i" class="flex flex-wrap items-start gap-2 rounded-xl border border-current/10 p-2">
           <img v-if="photo.url" :src="imageSrc(photo.url)" alt="" class="h-16 w-24 rounded-lg object-cover">
@@ -251,7 +261,7 @@ function setEntryFile(event: Event, entry: ProductEntry) {
             <div class="flex gap-1">
               <button type="button" :class="button" :disabled="i === 0" aria-label="เลื่อนขึ้น" @click="moveInList(section.data.items, i, -1)">↑</button>
               <button type="button" :class="button" :disabled="i === section.data.items.length - 1" aria-label="เลื่อนลง" @click="moveInList(section.data.items, i, 1)">↓</button>
-              <button type="button" :class="button" class="text-red-600" aria-label="ลบรายการ" @click="section.data.items.splice(i, 1)">×</button>
+              <button type="button" :class="button" class="text-red-600" :disabled="!!cropFile || uploading" aria-label="ลบรายการ" @click="section.data.items.splice(i, 1)">×</button>
             </div>
           </div>
           <div class="grid gap-2 sm:grid-cols-2">
@@ -262,9 +272,10 @@ function setEntryFile(event: Event, entry: ProductEntry) {
               <img v-if="entry.image" :src="imageSrc(entry.image)" alt="" class="size-10 rounded-lg object-contain">
               <input v-model="entry.image" :class="field" class="flex-1" :placeholder="config(section).entry!.image" maxlength="2000">
               <label class="inline-flex shrink-0 cursor-pointer rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-bold">อัปโหลด
-                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading" @change="setEntryImage($event, entry)">
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading || !!cropFile" @change="setEntryImage($event, entry)">
               </label>
             </div>
+            <CoverImageCropper v-if="cropFile && cropTarget === entry" class="sm:col-span-2" :file="cropFile" :busy="uploading" @apply="nextCrop" @cancel="nextCrop()" />
             <div v-if="config(section).entry?.url" class="flex items-center gap-2 sm:col-span-2">
               <input v-model="entry.url" :class="field" class="flex-1" :placeholder="config(section).entry!.url" maxlength="2000">
               <label v-if="section.type === 'downloads'" class="inline-flex shrink-0 cursor-pointer rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-bold">อัปโหลดไฟล์
@@ -287,7 +298,7 @@ function setEntryFile(event: Event, entry: ProductEntry) {
         <div class="ml-auto flex items-center gap-1.5">
           <button type="button" :class="button" :disabled="index === 0 || uploading" aria-label="เลื่อนขึ้น" @click="move(section, -1)">↑ ขึ้น</button>
           <button type="button" :class="button" :disabled="index === sections.length - 1 || uploading" aria-label="เลื่อนลง" @click="move(section, 1)">↓ ลง</button>
-          <button type="button" :class="button" :disabled="uploading" class="text-red-600 hover:bg-red-500/10" @click="remove(section)">ลบส่วน</button>
+          <button type="button" :class="button" :disabled="uploading || !!cropFile" class="text-red-600 hover:bg-red-500/10" @click="remove(section)">ลบส่วน</button>
         </div>
       </div>
     </fieldset>

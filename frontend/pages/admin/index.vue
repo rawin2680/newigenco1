@@ -637,11 +637,7 @@ const onDrop = async (uid: string, listRef: Ref<any[]>, visibleList: any[], targ
 // =========================================================================
 const uploadingImage = ref(false)
 const imageUploadError = ref('')
-const uploadImageFile = async (event: Event): Promise<{ id: number; url: string } | null> => {
-  const input = event.target as HTMLInputElement
-  const rawFile = input.files?.[0]
-  if (!rawFile) return null
-
+const uploadSelectedImage = async (rawFile: File): Promise<{ id: number; url: string } | null> => {
   uploadingImage.value = true
   imageUploadError.value = ''
   try {
@@ -673,7 +669,6 @@ const uploadImageFile = async (event: Event): Promise<{ id: number; url: string 
     imageUploadError.value = err?.data?.statusMessage || 'อัปโหลดรูปภาพไม่สำเร็จ กรุณาลองใหม่'
   } finally {
     uploadingImage.value = false
-    input.value = ''
   }
   return null
 }
@@ -756,7 +751,10 @@ const newsForm = ref<any>({
   fallbackImageUrl: ''
 })
 
+const pendingNewsCover = ref<File | null>(null)
+
 const openNewsModal = (item?: any) => {
+  pendingNewsCover.value = null
   newsLanguage.value = 'th'
   newsTranslations.value = readContentTranslations(item?.translations)
   newsTranslationsOriginal.value = JSON.stringify(newsTranslations.value)
@@ -862,6 +860,7 @@ const previewArticle = computed(() => {
 })
 
 function changeNewsStep(step: 'main' | 'detail') {
+  if (newsMediaBusy.value) return
   newsStep.value = step
   previewNews.value = false
   newsEditorBody.value?.scrollTo({ top: 0 })
@@ -883,11 +882,22 @@ async function addNewsCoverPhotos(event: Event) {
   }
 }
 
-const onNewsImageSelect = async (e: Event) => {
-  const uploaded = await uploadImageFile(e)
+const onNewsImageSelect = (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file || uploadingImage.value) return
+  imageUploadError.value = ''
+  pendingNewsCover.value = file
+}
+
+const applyNewsCover = async (file: File) => {
+  if (uploadingImage.value) return
+  const uploaded = await uploadSelectedImage(file)
   if (uploaded) {
     newsForm.value.coverImageId = uploaded.id
     newsForm.value.previewUrl = uploaded.url
+    pendingNewsCover.value = null
   }
 }
 
@@ -902,6 +912,11 @@ type ContentSaveResult = { data?: { documentId: string }; documentId?: string }
 const saveNews = async (publish: boolean) => {
   if (newsMediaBusy.value || savingNews.value || uploadingImage.value) return
   newsSaveError.value = ''
+  if (pendingNewsCover.value) {
+    changeNewsStep('main')
+    newsSaveError.value = 'กรุณาเลือกใช้รูปที่จัดกรอบหรือยกเลิกก่อนบันทึกข่าว'
+    return
+  }
   if (imageUploadError.value) {
     changeNewsStep('main')
     newsSaveError.value = 'กรุณาเลือกรูปปกใหม่ให้แสดงในตัวอย่างก่อนบันทึกข่าว'
@@ -1141,7 +1156,11 @@ const detailHeading = computed({
   }
 })
 
+const pendingProductImage = ref<File | null>(null)
+const loadingProductImage = ref(false)
+
 const openProductModal = (item?: any) => {
+  pendingProductImage.value = null
   productLanguage.value = 'th'
   productTranslations.value = readContentTranslations(item?.translations)
   productTranslationsOriginal.value = JSON.stringify(productTranslations.value)
@@ -1175,6 +1194,7 @@ const openProductModal = (item?: any) => {
 }
 
 function changeProductStep(step: 'main' | 'detail') {
+  if (productMediaBusy.value) return
   productStep.value = step
   previewProductPage.value = false
   productEditorBody.value?.scrollTo({ top: 0 })
@@ -1211,17 +1231,56 @@ const productTranslationPreview = computed(() => translatedContent({
   detailHeading: detailHeading.value, blocks: productForm.value.blocks, features: productFeatures.value
 }, productTranslations.value, productLanguage.value))
 
-const onProductImageSelect = async (e: Event) => {
-  const uploaded = await uploadImageFile(e)
+const onProductImageSelect = (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file || uploadingImage.value || loadingProductImage.value) return
+  imageUploadError.value = ''
+  pendingProductImage.value = file
+}
+
+const editCurrentProductImage = async () => {
+  const form = productForm.value
+  if (!form.previewUrl || uploadingImage.value || loadingProductImage.value) return
+  loadingProductImage.value = true
+  imageUploadError.value = ''
+  try {
+    const response = await fetch(form.previewUrl)
+    if (!response.ok) throw new Error()
+    const blob = await response.blob()
+    if (!blob.type.startsWith('image/')) throw new Error()
+    if (productModalOpen.value && form === productForm.value) {
+      const filename = new URL(form.previewUrl, window.location.origin).pathname.split('/').pop() || 'product-image'
+      pendingProductImage.value = new File([blob], filename, { type: blob.type })
+    }
+  } catch {
+    if (productModalOpen.value && form === productForm.value) {
+      imageUploadError.value = 'เปิดรูปเดิมเพื่อจัดกรอบไม่ได้ กรุณาเลือกไฟล์รูปจากเครื่อง'
+    }
+  } finally {
+    loadingProductImage.value = false
+  }
+}
+
+const applyProductImage = async (file: File) => {
+  if (uploadingImage.value) return
+  const uploaded = await uploadSelectedImage(file)
   if (uploaded) {
     productForm.value.imageId = uploaded.id
     productForm.value.previewUrl = uploaded.url
+    pendingProductImage.value = null
   }
 }
 
 const saveProduct = async (publish: boolean) => {
-  if (savingProduct.value || productMediaBusy.value || uploadingImage.value) return
+  if (savingProduct.value || productMediaBusy.value || uploadingImage.value || loadingProductImage.value) return
   productSaveError.value = ''
+  if (pendingProductImage.value) {
+    changeProductStep('main')
+    productSaveError.value = 'กรุณาเลือกใช้รูปที่จัดกรอบหรือยกเลิกก่อนบันทึกสินค้า'
+    return
+  }
   if (!productForm.value.name.trim() || !productForm.value.shortDesc.trim()) {
     changeProductStep('main')
     productSaveError.value = 'กรุณากรอกชื่อสินค้าและคำอธิบายย่อ'
@@ -2172,9 +2231,16 @@ onMounted(() => {
                       <label class="px-4 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] hover:text-white text-xs font-bold cursor-pointer flex items-center gap-2 transition-all">
                         <Upload class="w-4 h-4" />
                         <span>{{ uploadingImage ? 'กำลังอัปโหลด...' : 'เลือกรูปภาพจากเครื่อง' }}</span>
-                        <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage" @change="onNewsImageSelect">
+                        <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage || !!pendingNewsCover" @change="onNewsImageSelect">
                       </label>
                     </div>
+                    <CoverImageCropper
+                      v-if="pendingNewsCover"
+                      :file="pendingNewsCover"
+                      :busy="uploadingImage"
+                      @apply="applyNewsCover"
+                      @cancel="pendingNewsCover = null; imageUploadError = ''"
+                    />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </div>
 
@@ -2706,7 +2772,7 @@ onMounted(() => {
 
                   <div>
                     <label class="block text-xs font-bold mb-1.5">รูปภาพสินค้า</label>
-                    <div class="flex items-center gap-4">
+                    <div class="flex flex-wrap items-center gap-4">
                       <div class="w-32 h-20 rounded-xl overflow-hidden bg-black/10 border border-current/15 shrink-0 flex items-center justify-center">
                         <img v-if="productForm.previewUrl" :src="productForm.previewUrl" class="w-full h-full object-cover">
                         <ImageIcon v-else class="w-6 h-6 opacity-40" />
@@ -2714,9 +2780,15 @@ onMounted(() => {
                       <label class="px-4 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] hover:text-white text-xs font-bold cursor-pointer flex items-center gap-2 transition-all">
                         <Upload class="w-4 h-4" />
                         <span>{{ uploadingImage ? 'กำลังอัปโหลด...' : 'เลือกรูปภาพจากเครื่อง' }}</span>
-                        <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage" @change="onProductImageSelect">
+                        <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage || loadingProductImage || !!pendingProductImage" @change="onProductImageSelect">
                       </label>
+                      <button v-if="productForm.previewUrl && !pendingProductImage" type="button" class="rounded-xl border border-current/20 px-3 py-2 text-xs font-bold disabled:opacity-60"
+                        :disabled="uploadingImage || loadingProductImage" @click="editCurrentProductImage">
+                        {{ loadingProductImage ? 'กำลังเปิดรูป...' : 'จัดกรอบรูปเดิม' }}
+                      </button>
                     </div>
+                    <CoverImageCropper v-if="pendingProductImage" :file="pendingProductImage" :busy="uploadingImage"
+                      @apply="applyProductImage" @cancel="pendingProductImage = null; imageUploadError = ''" />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </div>
 

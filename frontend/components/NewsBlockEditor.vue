@@ -9,6 +9,9 @@ const blocks = defineModel<T[]>({ required: true })
 const emit = defineEmits<{ busy: [boolean] }>()
 const strapiUrl = useRuntimeConfig().public.strapiUrl as string
 const uploading = ref(false)
+const { current: cropFile, index: cropIndex, files: cropFiles, start: startCrop, next: nextCrop } = useImageCropQueue()
+const cropTarget = shallowRef<T | null>(null)
+watch(() => uploading.value || !!cropFile.value, busy => emit('busy', busy))
 const error = ref('')
 const editor = ref<HTMLElement | null>(null)
 const dragged = shallowRef<T | null>(null)
@@ -118,20 +121,29 @@ function dropBlock(event: PointerEvent) {
   endDrag()
 }
 
-onBeforeUnmount(endDrag)
+onBeforeUnmount(() => {
+  endDrag()
+  emit('busy', false)
+})
 
 function remove(block: T) {
   const index = blocks.value.indexOf(block)
   if (index >= 0) blocks.value.splice(index, 1)
 }
 
-async function addPhotos(event: Event, block: T) {
+function addPhotos(event: Event, block: T) {
   const input = event.target as HTMLInputElement
   const files = Array.from(input.files || [])
   input.value = ''
-  if (!files.length || uploading.value) return
+  if (!files.length || uploading.value || cropFile.value) return
+  cropTarget.value = block
+  startCrop(files, selected => {
+    if (blocks.value.includes(block)) void uploadPhotos(selected, block)
+  })
+}
+
+async function uploadPhotos(files: File[], block: T) {
   uploading.value = true
-  emit('busy', true)
   error.value = ''
   try {
     const failed = await uploadNewsPhotos(files, photo => {
@@ -142,7 +154,6 @@ async function addPhotos(event: Event, block: T) {
     if (failed) error.value = 'อัปโหลดไม่สำเร็จ ' + failed + ' รูป กรุณาตรวจชนิดและขนาดไฟล์'
   } finally {
     uploading.value = false
-    emit('busy', false)
   }
 }
 </script>
@@ -174,11 +185,15 @@ async function addPhotos(event: Event, block: T) {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label class="inline-flex cursor-pointer rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-bold transition-colors">
             {{ uploading ? 'กำลังอัปโหลด…' : '+ เลือกรูปภาพ (เลือกได้หลายรูป)' }}
-            <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading" @change="addPhotos($event, block)">
+            <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading || !!cropFile" @change="addPhotos($event, block)">
           </label>
           <span v-if="block.data.media.filter(m => m.url).length" class="text-xs opacity-60">
             {{ block.data.media.filter(m => m.url).length }} รูป (กด ← → เพื่อสลับลำดับรูป)
           </span>
+        </div>
+        <div v-if="cropFile && cropTarget === block">
+          <p v-if="cropFiles.length > 1" class="text-xs">รูปที่ {{ cropIndex + 1 }} จาก {{ cropFiles.length }}</p>
+          <CoverImageCropper :key="cropIndex" :file="cropFile" :busy="uploading" @apply="nextCrop" @cancel="nextCrop()" />
         </div>
         <div class="flex flex-wrap gap-3">
           <template v-for="(photo, i) in block.data.media" :key="i">
@@ -215,7 +230,7 @@ async function addPhotos(event: Event, block: T) {
         <div class="ml-auto flex items-center gap-1.5">
           <button type="button" :class="button" class="cursor-pointer hover:bg-current/5" :disabled="index === 0 || uploading" aria-label="เลื่อนขึ้น" @click="move(block, -1)">↑ ขึ้น</button>
           <button type="button" :class="button" class="cursor-pointer hover:bg-current/5" :disabled="index === editable.length - 1 || uploading" aria-label="เลื่อนลง" @click="move(block, 1)">↓ ลง</button>
-          <button type="button" :class="button" :disabled="uploading" class="text-red-600 cursor-pointer hover:bg-red-500/10" @click="remove(block)">ลบบล็อก</button>
+          <button type="button" :class="button" :disabled="uploading || (cropFile && cropTarget === block)" class="text-red-600 cursor-pointer hover:bg-red-500/10" @click="remove(block)">ลบบล็อก</button>
         </div>
       </div>
     </fieldset>
