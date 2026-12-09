@@ -203,11 +203,11 @@ onBeforeUnmount(() => {
     @click="isMobileOpen = false"
   />
 
-  <!-- Sidebar Container (Desktop Sticky + Mobile Slide-over Drawer) -->
+  <!-- Viewport-height sidebar and mobile drawer -->
   <aside
     :class="[
       'shrink-0 border-r border-[#00C864]/20 bg-white/85 dark:bg-[#03150e]/90 backdrop-blur-2xl flex flex-col justify-between gap-3 transition-[width,transform] duration-300 ease-out z-50',
-      'fixed inset-y-0 left-0 w-72 p-4 sm:p-5 lg:static lg:min-h-screen lg:h-auto lg:translate-x-0',
+      'fixed inset-y-0 left-0 w-72 p-4 sm:p-5 lg:static lg:h-full lg:translate-x-0',
       isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
       isCollapsed ? 'lg:w-20 lg:px-3' : 'lg:w-72'
     ]"
@@ -280,7 +280,7 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Main Navigation List -->
-      <nav class="space-y-1 overflow-y-auto lg:overflow-visible pr-0.5 flex-1" role="menubar">
+      <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-0.5" role="menubar" @scroll="closePopover(false)">
         <div v-for="item in items" :key="item.id">
           <button
             :ref="el => setTriggerRef(item.id, el)"

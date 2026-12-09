@@ -1740,7 +1740,7 @@ onMounted(() => {
     <!-- =========================================================
          VIEW 2: MODERN ENTERPRISE ADMIN DASHBOARD
     ========================================================== -->
-    <div v-else class="min-h-screen flex flex-col lg:flex-row relative z-10">
+    <div v-else class="min-h-screen flex flex-col lg:h-dvh lg:min-h-0 lg:flex-row lg:overflow-hidden relative z-10">
       
       <!-- Reusable Expandable & Persistent-Popover Sidebar -->
       <AdminSidebar
@@ -1752,7 +1752,7 @@ onMounted(() => {
       />
 
       <!-- Main Workspace Area -->
-      <main class="flex-1 p-5 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto space-y-8">
+      <main class="min-w-0 flex-1 p-5 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto space-y-8 lg:overflow-y-auto">
         
         <!-- Top Action Bar -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-current/10">
