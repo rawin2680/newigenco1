@@ -95,7 +95,7 @@ defineExpose({ isDirty })
 <template>
   <div class="space-y-5">
     <!-- แถบเครื่องมือ -->
-    <div class="sticky top-2 z-20 flex flex-wrap items-center gap-2 rounded-2xl spatial-glass border border-current/10 p-3 shadow-sm">
+    <div class="sticky top-0 z-20 flex flex-wrap items-center gap-2 rounded-2xl bg-white dark:bg-[#061811] border border-emerald-950/10 dark:border-white/12 p-3.5 shadow-sm">
       <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undo"><Undo2 class="w-4 h-4" /></button>
       <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redo"><Redo2 class="w-4 h-4" /></button>
       <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด" :disabled="loading || saving" @click="load"><RefreshCw class="w-4 h-4" :class="loading && 'animate-spin'" /></button>
@@ -122,7 +122,7 @@ defineExpose({ isDirty })
         <NewsBlockEditor v-model="form.blocks" @busy="mediaBusy = $event" />
       </div>
 
-      <div class="xl:col-span-5 xl:sticky xl:top-20 rounded-2xl border border-current/10 bg-white/80 dark:bg-[#071c14]/90 p-5 sm:p-6 space-y-4">
+      <div class="xl:col-span-5 xl:sticky xl:top-24 rounded-2xl border border-current/10 bg-white/80 dark:bg-[#071c14]/90 p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-current/10 pb-3">
           <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างการแสดงผล (Live Preview)</span>
           <span class="text-[10px] font-mono opacity-55">ABOUT / POLICY</span>
