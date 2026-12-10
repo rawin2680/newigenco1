@@ -14,12 +14,15 @@ import {
   Users
 } from 'lucide-vue-next'
 import { mergePdpaPage } from '~/shared/pdpaPage'
+import { localizedPageContent } from '~/shared/contentTranslations'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const { data: fetchedPdpa, refresh: refreshPdpa } = await useAsyncData('pdpa-page-content', () =>
   $fetch<{ data: unknown }>('/api/pdpa-page')
 )
-const pdpaContent = computed(() => mergePdpaPage(fetchedPdpa.value?.data))
+const { locale } = useLocale()
+const pdpaSource = computed(() => mergePdpaPage(fetchedPdpa.value?.data))
+const pdpaContent = computed(() => localizedPageContent(pdpaSource.value, locale.value))
 useLiveRefresh(async () => { await refreshPdpa() })
 
 useHead({

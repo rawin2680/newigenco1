@@ -8,6 +8,7 @@ import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { productPath } from '~/shared/productBlocks'
 import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
 import { mergeCustomPage } from '~/shared/customPage'
+import { localizedPageContent } from '~/shared/contentTranslations'
 
 const CATEGORY_BY_SLUG: Record<string, { name: string; defaultTitle: string; defaultSubtitle: string }> = {
   'enterprise-software': {
@@ -53,8 +54,9 @@ const { data: fetchedPage, refresh: refreshPage } = await useAsyncData(
 )
 
 const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
+const { locale } = useLocale()
 const pageContent = computed(() =>
-  mergeCustomPage(fetchedPage.value?.data, categoryMeta.value?.defaultTitle || slug.value)
+  localizedPageContent(mergeCustomPage(fetchedPage.value?.data, categoryMeta.value?.defaultTitle || slug.value), locale.value)
 )
 
 useLiveRefresh(async () => {

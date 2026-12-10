@@ -1,7 +1,9 @@
 import type { NewsBlock } from './newsBlocks'
+import { readContentTranslations, type ContentTranslation } from './contentTranslations'
 
 export type HistoryPageContent = {
   blocks: NewsBlock[]
+  translations: ContentTranslation[]
 }
 
 export function defaultHistoryBlocks(): NewsBlock[] {
@@ -112,5 +114,5 @@ export function mergeHistoryPage(raw: unknown): HistoryPageContent {
   const blocks = Array.isArray(obj?.blocks) && obj.blocks.length > 0
     ? (obj.blocks as NewsBlock[])
     : defaultHistoryBlocks()
-  return { blocks }
+  return { blocks, translations: readContentTranslations(obj?.translations) }
 }

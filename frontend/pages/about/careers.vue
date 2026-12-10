@@ -21,13 +21,16 @@ import {
   X
 } from 'lucide-vue-next'
 import { mergeCareersPage } from '~/shared/careersPage'
+import { localizedPageContent } from '~/shared/contentTranslations'
 import type { NewsBlock } from '~/shared/newsBlocks'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const { data: fetchedCareers, refresh: refreshCareers } = await useAsyncData('careers-page-content', () =>
   $fetch<{ data: unknown }>('/api/careers-page')
 )
-const careersContent = computed(() => mergeCareersPage(fetchedCareers.value?.data))
+const { locale } = useLocale()
+const careersSource = computed(() => mergeCareersPage(fetchedCareers.value?.data))
+const careersContent = computed(() => localizedPageContent(careersSource.value, locale.value))
 useLiveRefresh(async () => { await refreshCareers() })
 
 useHead({
@@ -82,10 +85,10 @@ const careerSections = computed<CareerSection[]>(() => {
   const result: CareerSection[] = []
   let current: CareerSection | null = null
 
-  for (const block of careersContent.value.blocks) {
+  for (const [index, block] of careersContent.value.blocks.entries()) {
     if (!block.visible) continue
     if (block.type === 'heading' && block.data.title.trim()) {
-      const meta = inferSectionMeta(block.data.title)
+      const meta = inferSectionMeta(careersSource.value.blocks[index]?.data.title ?? block.data.title)
       current = {
         id: block.id,
         title: block.data.title.trim(),
@@ -128,7 +131,8 @@ const careerSections = computed<CareerSection[]>(() => {
 const activeFilter = ref<'all' | 'position' | 'benefit' | 'info'>('all')
 const searchQuery = ref('')
 const viewMode = ref<'grid' | 'list'>('grid')
-const activeModalSection = ref<CareerSection | null>(null)
+const activeModalId = ref<string | null>(null)
+const activeModalSection = computed(() => careerSections.value.find(section => section.id === activeModalId.value))
 
 const filteredSections = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
@@ -145,7 +149,7 @@ const filteredSections = computed(() => {
 
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && activeModalSection.value) {
-    activeModalSection.value = null
+    activeModalId.value = null
   }
 }
 
@@ -320,7 +324,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 :key="sec.id"
                 type="button"
                 class="group rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3.5 p-5 shadow-sm bg-white dark:bg-[#071c14] border-slate-200/90 dark:border-white/10 hover:border-[#00C864] hover:shadow-md hover:-translate-y-0.5"
-                @click="activeModalSection = sec"
+                @click="activeModalId = sec.id"
               >
                 <span
                   class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border mt-0.5"
@@ -408,7 +412,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         class="fixed inset-0 z-[100] bg-black/70 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
         role="dialog"
         aria-modal="true"
-        @click="activeModalSection = null"
+        @click="activeModalId = null"
       >
         <div
           class="w-full max-w-3xl max-h-[88vh] flex flex-col rounded-3xl bg-white dark:bg-[#071c14] border border-[#00C864]/35 shadow-2xl overflow-hidden my-auto"
@@ -437,7 +441,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               type="button"
               class="p-2 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 cursor-pointer transition-colors shrink-0"
               aria-label="ปิดหน้าต่าง"
-              @click="activeModalSection = null"
+              @click="activeModalId = null"
             >
               <X class="w-4 h-4" />
             </button>
@@ -457,7 +461,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               <button
                 type="button"
                 class="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-xs font-bold cursor-pointer hover:bg-black/5 dark:hover:bg-white/10"
-                @click="activeModalSection = null"
+                @click="activeModalId = null"
               >
                 ปิดหน้าต่าง
               </button>

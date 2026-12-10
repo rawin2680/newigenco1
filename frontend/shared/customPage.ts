@@ -1,5 +1,6 @@
 import { blankBlock, type NewsBlock } from './newsBlocks'
 import type { NavbarMenuNode } from './navbarConfig'
+import { readContentTranslations, type ContentTranslation } from './contentTranslations'
 
 export interface CustomPageData {
   title: string
@@ -7,6 +8,7 @@ export interface CustomPageData {
   blocks: NewsBlock[]
   seoTitle: string
   seoDescription: string
+  translations: ContentTranslation[]
 }
 
 export interface CustomPageNavLink {
@@ -66,7 +68,8 @@ export function defaultCustomPage(title = 'หน้าใหม่'): CustomPag
     subtitle: '',
     blocks: [heading, para],
     seoTitle: title,
-    seoDescription: ''
+    seoDescription: '',
+    translations: []
   }
 }
 
@@ -98,6 +101,7 @@ export function mergeCustomPage(raw: unknown, fallbackTitle = 'หน้าใ�
     subtitle,
     blocks: blocks.length ? blocks : base.blocks,
     seoTitle: typeof obj.seoTitle === 'string' && obj.seoTitle.trim() ? obj.seoTitle.trim() : title,
-    seoDescription: typeof obj.seoDescription === 'string' ? obj.seoDescription : ''
+    seoDescription: typeof obj.seoDescription === 'string' ? obj.seoDescription : '',
+    translations: readContentTranslations(obj.translations)
   }
 }

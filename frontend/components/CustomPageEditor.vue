@@ -2,6 +2,7 @@
 const confirmAdminAction = useAdminConfirmation()
 import { Redo2, Undo2, Save, RefreshCw, ExternalLink } from 'lucide-vue-next'
 import { mergeCustomPage, type CustomPageData } from '~/shared/customPage'
+import { localizedPageContent } from '~/shared/contentTranslations'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
@@ -16,6 +17,9 @@ defineEmits<{ back: [] }>()
 
 const { showToast } = useTheme()
 const form = ref<CustomPageData>(mergeCustomPage(null, props.defaultTitle || props.slug))
+const language = ref<'th' | 'en' | 'zh'>('th')
+const translationSource = computed(() => localizedPageContent(form.value, 'th'))
+const preview = computed(() => localizedPageContent(form.value, language.value))
 const loading = ref(true)
 const saving = ref(false)
 const mediaBusy = ref(false)
@@ -107,6 +111,7 @@ defineExpose({ isDirty })
   <div class="space-y-5">
     <AdminEditorHeader notifications section="หน้าเว็บกำหนดเอง" :title="defaultTitle || form.title || slug" :description="`URL: ${props.publicUrl || '/pages/' + slug}`" @back="$emit('back')">
       <template #actions>
+        <ContentLanguagePicker v-model="language" />
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undo"><Undo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redo"><Redo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด" :disabled="loading || saving" @click="load"><RefreshCw class="w-4 h-4" :class="loading && 'animate-spin'" /></button>
@@ -124,7 +129,8 @@ defineExpose({ isDirty })
 
       <fieldset :disabled="loading" class="grid gap-5 xl:grid-cols-12 items-start">
         <div class="xl:col-span-7 space-y-4 min-w-0">
-          <div class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
+          <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" />
+          <div v-show="language === 'th'" class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
             <div class="border-b border-current/10 pb-3">
               <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">ข้อมูลและเนื้อหาหน้าเว็บ ({{ props.publicUrl || `/pages/${slug}` }})</h3>
               <p class="text-[11px] opacity-60 mt-0.5">ตั้งชื่อหน้า คำอธิบาย และเพิ่มหัวข้อ ข้อความ หรือรูปภาพได้ตามต้องการ</p>
@@ -157,13 +163,13 @@ defineExpose({ isDirty })
           </div>
           <div class="space-y-2 border-b border-current/10 pb-3">
             <h4 class="text-xl font-extrabold leading-snug text-[#022C22] dark:text-white">
-              <FormattedText :text="form.title" />
+              <FormattedText :text="preview.title" />
             </h4>
-            <p v-if="form.subtitle" class="text-xs opacity-75">
-              <FormattedText :text="form.subtitle" links />
+            <p v-if="preview.subtitle" class="text-xs opacity-75">
+              <FormattedText :text="preview.subtitle" links />
             </p>
           </div>
-          <NewsBlockArticle :blocks="form.blocks" />
+          <NewsBlockArticle :blocks="preview.blocks" />
         </div>
       </fieldset>
     </div>

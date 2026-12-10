@@ -3,6 +3,7 @@ import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import { ArrowLeft } from 'lucide-vue-next'
 import { mergeCustomPage, normalizeCustomPageSlug } from '~/shared/customPage'
+import { localizedPageContent } from '~/shared/contentTranslations'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const route = useRoute()
@@ -18,7 +19,8 @@ if (error.value) {
   throw createError({ statusCode: 404, statusMessage: 'ไม่พบหน้าที่ต้องการ' })
 }
 
-const pageData = computed(() => mergeCustomPage(fetchedPage.value?.data, slug.value))
+const { locale } = useLocale()
+const pageData = computed(() => localizedPageContent(mergeCustomPage(fetchedPage.value?.data, slug.value), locale.value))
 useLiveRefresh(async () => { await refresh() })
 
 useSeoMeta({
