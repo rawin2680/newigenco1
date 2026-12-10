@@ -134,8 +134,8 @@ function restoreFocus() {
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2"
       :class="['sm:grid-cols-1', 'xl:grid-cols-2', 'xl:grid-cols-3', 'xl:grid-cols-4'][visibleTiles.length - 1]">
       <article v-for="tile in visibleTiles" :key="tile.key" class="flex min-w-0 items-center gap-4 rounded-2xl border p-4 shadow-sm sm:p-5"
-        :class="tile.key === 'all' ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-current/10 bg-white dark:bg-[#061811]'">
-        <span class="grid size-12 shrink-0 place-items-center rounded-xl" :class="tile.key === 'all' ? 'bg-white/15' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200'">
+        :class="tile.key === 'all' ? 'border-[#00C864] bg-[#00C864] text-[#022C22] shadow-sm shadow-[#00C864]/20' : 'border-current/10 bg-white dark:bg-[#061811]'">
+        <span class="grid size-12 shrink-0 place-items-center rounded-xl" :class="tile.key === 'all' ? 'bg-black/10 text-[#022C22]' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200'">
           <component :is="tile.icon" class="size-6" aria-hidden="true" />
         </span>
         <div class="min-w-0">
@@ -241,7 +241,7 @@ function restoreFocus() {
         <template v-for="(number, index) in pageLinks" :key="number">
           <span v-if="index && number - pageLinks[index - 1]! > 1" class="px-1 text-xs" aria-hidden="true">…</span>
           <button type="button" class="activity-icon text-xs font-bold tabular-nums" :aria-current="page === number ? 'page' : undefined"
-            :class="{ 'bg-emerald-700 text-white': page === number }" :disabled="loading" @click="page = number">{{ number }}</button>
+            :class="{ 'bg-[#00C864] text-[#022C22] font-bold': page === number }" :disabled="loading" @click="page = number">{{ number }}</button>
         </template>
         <button type="button" class="activity-icon" :disabled="page >= pages || loading" aria-label="หน้าถัดไป" @click="page++"><ChevronRight class="size-4" /></button>
       </nav>

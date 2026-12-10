@@ -169,6 +169,15 @@ model CmsNavbarConfig {
   @@map("cms_navbar_config")
 }
 
+model CmsCustomPage {
+  slug      String    @id
+  title     String    @default("")
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_custom_pages")
+}
+
 model CmsMediaFile {
   id        Int       @id @default(autoincrement())
   url       String

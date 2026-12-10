@@ -2,12 +2,16 @@
 const confirmAdminAction = useAdminConfirmation()
 import { Redo2, Undo2, Save, RefreshCw, ExternalLink } from 'lucide-vue-next'
 import { mergePdpaPage, type PdpaPageContent } from '~/shared/pdpaPage'
+import { translatedContent } from '~/shared/contentTranslations'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
 
 const { showToast } = useTheme()
 const form = ref<PdpaPageContent>(mergePdpaPage(null))
+const language = ref<'th' | 'en' | 'zh'>('th')
+const translationSource = computed(() => ({ blocks: form.value.blocks }))
+const preview = computed(() => translatedContent(translationSource.value, form.value.translations, language.value))
 const loading = ref(true)
 const saving = ref(false)
 const mediaBusy = ref(false)
@@ -44,7 +48,7 @@ async function save() {
   try {
     await $fetch('/api/admin/pdpa-page', {
       method: 'PUT',
-      body: { data: { blocks: form.value.blocks } }
+      body: { data: form.value }
     })
     savedFromDb.value = true
     showToast('บันทึกหน้าการคุ้มครองข้อมูลส่วนบุคคลเรียบร้อยแล้ว หน้าเว็บจะอัปเดตทันที')
@@ -95,13 +99,14 @@ defineExpose({ isDirty })
 
 <template>
   <div class="space-y-5">
-    <AdminEditorHeader notifications section="เกี่ยวกับเรา" title="การคุ้มครองข้อมูลส่วนบุคคล" @back="$emit('back')">
+    <AdminEditorHeader hide-back notifications section="เกี่ยวกับเรา" title="การคุ้มครองข้อมูลส่วนบุคคล" @back="$emit('back')">
       <template #actions>
+        <ContentLanguagePicker v-model="language" />
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undo"><Undo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redo"><Redo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด" :disabled="loading || saving" @click="load"><RefreshCw class="w-4 h-4" :class="loading && 'animate-spin'" /></button>
         <a href="/about/pdpa" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:bg-current/5"><ExternalLink class="w-3.5 h-3.5" />ดูหน้าเว็บ</a>
-        <button type="button" :disabled="saving || loading || mediaBusy" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#008449] text-white hover:bg-[#006c3c] font-bold text-xs cursor-pointer shadow-md disabled:opacity-50" title="บันทึก (Ctrl/⌘ + S)" @click="save">
+        <button type="button" :disabled="saving || loading || mediaBusy" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00C864] text-[#022C22] hover:bg-[#00b359] font-bold text-xs cursor-pointer shadow-md disabled:opacity-50" title="บันทึก (Ctrl/⌘ + S)" @click="save">
           <Save class="w-4 h-4" />{{ saving ? 'กำลังบันทึก...' : mediaBusy ? 'กำลังอัปโหลดรูป...' : 'บันทึกและเผยแพร่' }}
         </button>
       </template>
@@ -112,7 +117,8 @@ defineExpose({ isDirty })
       <p v-if="saveError" role="alert" class="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2 text-xs font-bold text-red-600 dark:text-red-400">{{ saveError }}</p>
 
       <fieldset :disabled="loading" class="grid gap-5 xl:grid-cols-12 items-start">
-        <div class="xl:col-span-7 space-y-3 rounded-2xl border border-current/10 bg-black/[0.015] dark:bg-white/[0.02] p-4 sm:p-5">
+        <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" class="xl:col-span-7 min-w-0" />
+        <div v-show="language === 'th'" class="xl:col-span-7 space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-current/10">
             <div>
               <h3 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">เนื้อหาหน้าการคุ้มครองข้อมูลส่วนบุคคล (Block Editor)</h3>
@@ -129,7 +135,7 @@ defineExpose({ isDirty })
             <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างการแสดงผล (Live Preview)</span>
             <span class="text-[10px] font-mono opacity-55">ABOUT / PDPA</span>
           </div>
-          <NewsBlockArticle :blocks="form.blocks" />
+          <NewsBlockArticle :blocks="preview.blocks" />
         </div>
       </fieldset>
     </div>

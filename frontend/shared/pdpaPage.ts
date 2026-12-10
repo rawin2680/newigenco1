@@ -1,7 +1,9 @@
 import type { NewsBlock } from './newsBlocks'
+import { readContentTranslations, type ContentTranslation } from './contentTranslations'
 
 export type PdpaPageContent = {
   blocks: NewsBlock[]
+  translations: ContentTranslation[]
 }
 
 export function defaultPdpaBlocks(): NewsBlock[] {
@@ -126,5 +128,5 @@ export function mergePdpaPage(raw: unknown): PdpaPageContent {
   const blocks = Array.isArray(obj?.blocks) && obj.blocks.length > 0
     ? (obj.blocks as NewsBlock[])
     : defaultPdpaBlocks()
-  return { blocks }
+  return { blocks, translations: readContentTranslations(obj?.translations) }
 }

@@ -12,12 +12,15 @@ import {
   Users2
 } from 'lucide-vue-next'
 import { mergeValuesPage } from '~/shared/valuesPage'
+import { localizedPageContent } from '~/shared/contentTranslations'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const { data: fetchedValues, refresh: refreshValues } = await useAsyncData('values-page-content', () =>
   $fetch<{ data: unknown }>('/api/values-page')
 )
-const valuesContent = computed(() => mergeValuesPage(fetchedValues.value?.data))
+const { locale } = useLocale()
+const valuesSource = computed(() => mergeValuesPage(fetchedValues.value?.data))
+const valuesContent = computed(() => localizedPageContent(valuesSource.value, locale.value))
 useLiveRefresh(async () => { await refreshValues() })
 
 useHead({
@@ -143,7 +146,7 @@ const quickHighlights = [
         </div>
 
         <!-- Right Column: Sticky About Us Navigation -->
-        <div class="lg:col-span-5 lg:sticky lg:top-28">
+        <div class="lg:col-span-5 lg:sticky lg:top-32">
           <AboutSideNav />
         </div>
       </div>

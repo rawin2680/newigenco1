@@ -1,5 +1,12 @@
 export type ContentTranslation = { source: string; en: string; zh: string }
 
+export function localizedPageContent<T extends { translations: ContentTranslation[] }>(
+  page: T, language: 'th' | 'en' | 'zh'
+) {
+  const { translations, ...content } = page
+  return translatedContent(content, translations, language)
+}
+
 const textFields = new Set([
   'name', 'title', 'shortDesc', 'fullDetails', 'badge', 'features', 'excerpt', 'content',
   'subtitle', 'text', 'label', 'alt', 'caption', 'columns', 'rows', 'seoTitle', 'seoDescription',

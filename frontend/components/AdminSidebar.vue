@@ -168,7 +168,11 @@ onBeforeUnmount(() => {
   <!-- Mobile Top Bar (< lg) -->
   <div class="lg:hidden sticky top-0 z-40 h-[var(--admin-mobile-header-height)] shrink-0 px-4 border-b border-[#00C864]/20 bg-white/85 dark:bg-[#03150e]/90 backdrop-blur-xl flex items-center justify-between">
     <NuxtLink to="/" class="flex items-center gap-2.5">
-      <span class="w-2.5 h-2.5 rounded-full bg-[#00C864] dark:bg-[#00FF88] shadow-[0_0_10px_#00C864]" />
+      <img
+        src="/images/igenco-logo-3d.png"
+        alt="IGENCO"
+        class="w-7 h-7 object-contain shrink-0 drop-shadow-[0_2px_8px_rgba(0,200,100,0.3)]"
+      >
       <span class="font-display font-extrabold text-base tracking-wider">
         IGENCO<span class="text-[#00C864] dark:text-[#00FF88]">//</span>ADMIN
       </span>
@@ -215,18 +219,22 @@ onBeforeUnmount(() => {
   >
     <div class="space-y-4 min-h-0 flex-1 flex flex-col">
       <!-- Brand + Collapse Toggle -->
-      <div :class="['flex items-center', isCollapsed ? 'lg:justify-center' : 'justify-between']">
+      <div :class="['flex items-center gap-2', isCollapsed ? 'lg:justify-center' : 'justify-between']">
         <NuxtLink
           to="/"
-          :class="['flex items-center gap-2.5 min-w-0', isCollapsed ? 'lg:hidden' : '']"
+          :class="['flex items-center gap-2 min-w-0', isCollapsed ? 'lg:hidden' : '']"
         >
-          <span class="w-3 h-3 rounded-full bg-[#00C864] dark:bg-[#00FF88] shadow-[0_0_12px_#00C864] shrink-0" />
-          <span class="font-display font-extrabold text-lg tracking-wider truncate">
+          <img
+            src="/images/igenco-logo-3d.png"
+            alt="IGENCO"
+            class="w-7 h-7 object-contain shrink-0 drop-shadow-[0_2px_8px_rgba(0,200,100,0.3)]"
+          >
+          <span class="font-display font-extrabold text-sm tracking-wide whitespace-nowrap">
             IGENCO<span class="text-[#00C864] dark:text-[#00FF88]">//</span>ADMIN
           </span>
         </NuxtLink>
 
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button
             v-if="!isCollapsed"
             type="button"
@@ -254,28 +262,6 @@ onBeforeUnmount(() => {
           >
             <X class="w-4 h-4" />
           </button>
-        </div>
-      </div>
-
-      <!-- User Profile Card -->
-      <div
-        :class="[
-          'rounded-2xl bg-[#00C864]/10 border border-[#00C864]/25 flex items-center transition-all duration-200',
-          isCollapsed ? 'lg:justify-center lg:p-2 p-3 gap-3' : 'p-3 gap-3'
-        ]"
-        :title="isCollapsed ? `${currentUser.firstname} ${currentUser.lastname} (${userRoleLabel})` : undefined"
-      >
-        <div class="w-9 h-9 rounded-xl bg-[#00C864] text-[#022C22] font-extrabold flex items-center justify-center shrink-0">
-          {{ (currentUser.firstname || 'A')[0].toUpperCase() }}
-        </div>
-        <div :class="['min-w-0', isCollapsed ? 'lg:hidden' : '']">
-          <div class="text-sm font-bold truncate">
-            {{ currentUser.firstname }} {{ currentUser.lastname }}
-          </div>
-          <div class="text-[11px] font-mono text-[#00A854] dark:text-[#00FF88] font-bold flex items-center gap-1">
-            <BrandIcon name="shield" class="w-3 h-3 shrink-0" />
-            <span class="truncate">{{ userRoleLabel }}</span>
-          </div>
         </div>
       </div>
 

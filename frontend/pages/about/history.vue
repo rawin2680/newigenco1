@@ -18,12 +18,15 @@ import {
   Sparkles
 } from 'lucide-vue-next'
 import { mergeHistoryPage } from '~/shared/historyPage'
+import { localizedPageContent } from '~/shared/contentTranslations'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const { data: fetchedHistory, refresh: refreshHistory } = await useAsyncData('history-page-content', () =>
   $fetch<{ data: unknown }>('/api/history-page')
 )
-const historyContent = computed(() => mergeHistoryPage(fetchedHistory.value?.data))
+const { locale } = useLocale()
+const historySource = computed(() => mergeHistoryPage(fetchedHistory.value?.data))
+const historyContent = computed(() => localizedPageContent(historySource.value, locale.value))
 useLiveRefresh(async () => { await refreshHistory() })
 
 useHead({
@@ -230,7 +233,7 @@ const servicePillars = [
         </div>
 
         <!-- Right Column: Sticky About Us Navigation -->
-        <div class="lg:col-span-5 lg:sticky lg:top-28">
+        <div class="lg:col-span-5 lg:sticky lg:top-32">
           <AboutSideNav />
         </div>
       </div>

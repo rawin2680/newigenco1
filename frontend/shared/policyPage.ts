@@ -1,7 +1,9 @@
 import type { NewsBlock } from './newsBlocks'
+import { readContentTranslations, type ContentTranslation } from './contentTranslations'
 
 export type PolicyPageContent = {
   blocks: NewsBlock[]
+  translations: ContentTranslation[]
 }
 
 export function defaultPolicyBlocks(): NewsBlock[] {
@@ -114,5 +116,5 @@ export function mergePolicyPage(raw: unknown): PolicyPageContent {
   const blocks = Array.isArray(obj?.blocks) && obj.blocks.length > 0
     ? (obj.blocks as NewsBlock[])
     : defaultPolicyBlocks()
-  return { blocks }
+  return { blocks, translations: readContentTranslations(obj?.translations) }
 }

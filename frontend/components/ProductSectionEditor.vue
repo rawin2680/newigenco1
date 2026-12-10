@@ -182,7 +182,7 @@ function setEntryFile(event: Event, entry: ProductEntry) {
     <p v-if="error" role="alert" class="text-sm text-red-600">{{ error }}</p>
 
     <fieldset v-for="(section, index) in sections" :id="'product-section-' + section.id" :key="section.id"
-      class="relative space-y-3 rounded-xl border border-current/15 p-3" :class="{ 'opacity-50': dragged === section, 'opacity-60': !section.visible }"
+      class="relative space-y-3 rounded-2xl border border-emerald-500/30 border-l-4 border-l-emerald-600 bg-emerald-50/40 dark:bg-emerald-950/20 p-4 shadow-2xs" :class="{ 'opacity-50': dragged === section, 'opacity-60': !section.visible }"
       :data-product-section="section.id">
       <legend class="px-1 text-sm font-bold text-emerald-700 dark:text-emerald-300">{{ index + 1 }}. {{ productSectionTypes[section.type] }}</legend>
       <div v-if="target?.section === section" class="pointer-events-none absolute inset-x-0 z-10 flex items-center" :class="target.after ? '-bottom-1' : '-top-1'">

@@ -44,14 +44,24 @@ export function youtubeEmbed(value: string) {
   return id && /^[\w-]{11}$/.test(id) ? 'https://www.youtube-nocookie.com/embed/' + id : ''
 }
 
+export const RICH_TEXT_SIZES = {
+  s1: '0.75em',
+  s2: '0.875em',
+  s4: '1.2em',
+  s5: '1.45em',
+  s6: '1.8em'
+} as const
+
+export type RichTextSizeCode = keyof typeof RICH_TEXT_SIZES
+
 export type InlineText = {
   tag: 'a' | 'strong' | 'em' | 'span'
   text: string
   href?: string
-  style?: { color?: string; backgroundColor?: string; fontWeight?: 'bold'; fontStyle?: 'italic' }
+  style?: { color?: string; backgroundColor?: string; fontWeight?: 'bold'; fontStyle?: 'italic'; fontSize?: string; lineHeight?: string }
 }
 
-const richTextToken = /\[\[r\|(b?i?)\|([0-9a-f]{6})?\|([0-9a-f]{6})?\|([^|\n\]]*)\|([^\n\]]+)\]\]/g
+const richTextToken = /\[\[r\|(b?i?(?:s[1-6])?)\|([0-9a-f]{6})?\|([0-9a-f]{6})?\|([^|\n\]]*)\|([^\n\]]+)\]\]/g
 
 export function splitRichText(text: string): (string | InlineText)[] {
   const parts: (string | InlineText)[] = []
@@ -72,6 +82,7 @@ function decodeRichTextToken(token: string): InlineText | undefined {
   const [, flags, color, background, encodedHref, encodedText] = match
   try {
     const href = safeNewsUrl(decodeURIComponent(encodedHref ?? '')) || undefined
+    const sizeMatch = flags?.match(/s[1-6]/)?.[0] as RichTextSizeCode | undefined
     return {
       tag: href ? 'a' : flags?.includes('b') ? 'strong' : flags?.includes('i') ? 'em' : 'span',
       text: decodeURIComponent(encodedText ?? ''),
@@ -80,7 +91,9 @@ function decodeRichTextToken(token: string): InlineText | undefined {
         color: color ? '#' + color : undefined,
         backgroundColor: background ? '#' + background : undefined,
         fontWeight: flags?.includes('b') ? 'bold' : undefined,
-        fontStyle: flags?.includes('i') ? 'italic' : undefined
+        fontStyle: flags?.includes('i') ? 'italic' : undefined,
+        fontSize: sizeMatch ? RICH_TEXT_SIZES[sizeMatch] : undefined,
+        lineHeight: sizeMatch ? '1.4' : undefined
       }
     }
   } catch {
