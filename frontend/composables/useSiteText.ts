@@ -104,6 +104,13 @@ const messages = {
   announcements: { th: 'ข่าวประชาสัมพันธ์', en: 'Announcements', zh: '公告' },
   companyEvents: { th: 'กิจกรรมองค์กร', en: 'Company events', zh: '企业活动' },
   noNewsInCategory: { th: 'ยังไม่มีข่าวที่เผยแพร่ในหมวดนี้', en: 'No published news in this category.', zh: '该分类暂无已发布的新闻。' },
+  talkToExpert: { th: 'ปรึกษาผู้เชี่ยวชาญ', en: 'Talk to an expert', zh: '咨询专家' },
+  exploreDetails: { th: 'ดูความสามารถของระบบ', en: 'Explore capabilities', zh: '了解系统功能' },
+  onThisPage: { th: 'ในหน้านี้', en: 'On this page', zh: '本页内容' },
+  productOverview: { th: 'ภาพรวม', en: 'Overview', zh: '概览' },
+  productCtaEyebrow: { th: 'เริ่มต้นกับ IGENCO', en: 'Get started with IGENCO', zh: '与 IGENCO 一起开始' },
+  productCtaTitle: { th: 'พร้อมใช้ {name} กับองค์กรของคุณหรือยัง?', en: 'Ready to bring {name} to your organization?', zh: '准备好在您的组织中使用 {name} 了吗？' },
+  productCtaText: { th: 'ทีมผู้เชี่ยวชาญของเราพร้อมให้คำปรึกษา ออกแบบ และวางระบบให้เหมาะกับงานของคุณ', en: 'Our specialists will help you plan, configure, and roll out the system for your team.', zh: '我们的专家团队将为您提供咨询、规划和部署服务，让系统贴合您的业务。' },
   details: { th: 'ดูรายละเอียด', en: 'View details', zh: '查看详情' },
   previous: { th: 'หน้าก่อนหน้า', en: 'Previous page', zh: '上一页' },
   next: { th: 'หน้าถัดไป', en: 'Next page', zh: '下一页' }
