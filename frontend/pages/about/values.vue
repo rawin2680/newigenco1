@@ -143,7 +143,7 @@ const quickHighlights = [
         </div>
 
         <!-- Right Column: Sticky About Us Navigation -->
-        <div class="lg:col-span-5 lg:sticky lg:top-28">
+        <div class="lg:col-span-5 lg:sticky lg:top-32">
           <AboutSideNav />
         </div>
       </div>

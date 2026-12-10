@@ -87,10 +87,12 @@ async function load() {
 }
 
 function addTopMenu() {
+  const id = globalThis.crypto?.randomUUID?.() || 'nav-' + Date.now()
+  const shortId = id.replace(/[^a-z0-9]/gi, '').slice(0, 8) || String(Date.now()).slice(-6)
   form.value.items.push({
-    id: globalThis.crypto?.randomUUID?.() || 'nav-' + Date.now(),
+    id,
     label: 'เมนูใหม่',
-    href: '/',
+    href: `/pages/page-${shortId}`,
     visible: true,
     children: []
   })
@@ -122,6 +124,7 @@ async function save() {
     savedFromDb.value = true
     showToast('บันทึกเมนู Navbar เรียบร้อยแล้ว แถบเมนูหน้าเว็บจะอัปเดตทันที')
     notifyContentChanged('api::navbar-config.navbar-config')
+    emit('saved')
     reset()
   } catch (err: any) {
     saveError.value = 'บันทึกไม่สำเร็จ: ' + (err?.data?.statusMessage || err?.data?.message || err?.statusMessage || 'เกิดข้อผิดพลาด')
@@ -162,20 +165,20 @@ onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', onBeforeUnload)
 })
 
-defineEmits<{ back: [] }>()
+const emit = defineEmits<{ back: []; saved: [] }>()
 defineExpose({ isDirty })
 </script>
 
 <template>
   <div class="space-y-5">
-    <AdminEditorHeader notifications section="การตั้งค่าเว็บไซต์" title="จัดการเมนู Navbar" @back="$emit('back')">
+    <AdminEditorHeader hide-back notifications section="การตั้งค่าเว็บไซต์" title="จัดการเมนู Navbar" @back="$emit('back')">
       <template #actions>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undo"><Undo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redo"><Redo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด" :disabled="loading || saving" @click="load"><RefreshCw class="w-4 h-4" :class="loading && 'animate-spin'" /></button>
         <button type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:bg-current/5 cursor-pointer" @click="resetToDefault"><RotateCcw class="w-3.5 h-3.5" />ค่าเริ่มต้น</button>
         <a href="/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:bg-current/5"><ExternalLink class="w-3.5 h-3.5" />ดูหน้าเว็บ</a>
-        <button type="button" :disabled="saving || loading" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#008449] text-white hover:bg-[#006c3c] font-bold text-xs cursor-pointer shadow-md disabled:opacity-50" title="บันทึก (Ctrl/⌘ + S)" @click="save">
+        <button type="button" :disabled="saving || loading" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00C864] text-[#022C22] hover:bg-[#00b359] font-bold text-xs cursor-pointer shadow-md disabled:opacity-50" title="บันทึก (Ctrl/⌘ + S)" @click="save">
           <Save class="w-4 h-4" />{{ saving ? 'กำลังบันทึก...' : 'บันทึกและเผยแพร่' }}
         </button>
       </template>

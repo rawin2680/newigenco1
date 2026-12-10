@@ -47,14 +47,9 @@ h1, h2, h3, h4, h5, h6, .font-display, .font-sans, .font-mono {
   letter-spacing: -0.015em;
 }
 
-/* Architectural Grid Pattern — very subtle texture, only on homepage hero */
+/* Plain clean primary background (grid lines removed) */
 .architectural-grid {
   background-color: var(--bg-primary);
-  background-size: 72px 72px;
-  background-image: 
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-attachment: fixed;
 }
 
 /* Spatial Glassmorphism */

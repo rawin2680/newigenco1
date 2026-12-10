@@ -1068,31 +1068,20 @@ const inquireProduct = (title: string) => {
 
               <!-- Top: Icon + Full Readable Title + Focus Button -->
               <div class="relative z-10 space-y-2.5">
-                <div class="flex items-start justify-between gap-2.5">
-                  <div class="flex items-start gap-2.5 min-w-0">
-                    <span
-                      class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border mt-0.5"
-                      :style="{
-                        backgroundColor: `${product.accentColor || '#00C864'}18`,
-                        borderColor: `${product.accentColor || '#00C864'}45`
-                      }"
-                    >
-                      <component :is="categoryIcon(product.category)" class="w-4 h-4" :style="{ color: product.accentColor || '#00C864' }" />
-                    </span>
-                    <component
-                      :is="product.link ? NuxtLinkComp : 'button'"
-                      :to="product.link"
-                      type="button"
-                      class="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-[#00C864] dark:text-white dark:group-hover:text-[#00FF88] transition-colors leading-snug text-left"
-                      @click="!product.link && openProductDetail(product)"
-                    >
-                      {{ productText(product).title }}
-                    </component>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span
+                    class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
+                    :style="{
+                      backgroundColor: `${product.accentColor || '#00C864'}18`,
+                      borderColor: `${product.accentColor || '#00C864'}45`
+                    }"
+                  >
+                    <component :is="categoryIcon(product.category)" class="w-4 h-4" :style="{ color: product.accentColor || '#00C864' }" />
+                  </span>
+                  <div class="flex items-center justify-end gap-1.5 min-w-0 flex-1">
                     <span
                       v-if="productOrderLabel(product)"
-                      class="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono font-bold tabular-nums text-[#00A854] dark:text-[#00FF88]"
+                      class="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono font-bold tabular-nums text-[#00A854] dark:text-[#00FF88] shrink-0"
                     >
                       #{{ productOrderLabel(product) }}
                     </span>
@@ -1102,14 +1091,24 @@ const inquireProduct = (title: string) => {
                       type="button"
                       title="เปิดหน้าระบบ"
                       aria-label="เปิดหน้าระบบ"
-                      class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-600 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
+                      class="inline-flex items-center gap-1 max-w-full px-2.5 py-1 rounded-md border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-600 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer truncate"
                       @click.stop="!product.link && openProductDetail(product)"
                     >
-                      <span><FormattedText :text="product.tags?.[0] || 'ระบบ'" /></span>
-                      <ArrowUpRight class="w-3 h-3" />
+                      <span class="truncate"><FormattedText :text="product.tags?.[0] || 'ระบบ'" /></span>
+                      <ArrowUpRight class="w-3 h-3 shrink-0" />
                     </component>
                   </div>
                 </div>
+
+                <component
+                  :is="product.link ? NuxtLinkComp : 'button'"
+                  :to="product.link"
+                  type="button"
+                  class="block w-full text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-[#00C864] dark:text-white dark:group-hover:text-[#00FF88] transition-colors leading-snug text-left break-words"
+                  @click="!product.link && openProductDetail(product)"
+                >
+                  {{ productText(product).title }}
+                </component>
 
                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 min-h-[2.5rem] leading-relaxed">
                   <FormattedText :text="productText(product).desc" />

@@ -21,7 +21,7 @@ const openInquiry = inject<((item: Record<string, unknown>) => void) | null>('ad
     <div class="mx-auto max-w-7xl space-y-3.5">
       <div class="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
         <div class="flex min-w-0 items-start gap-3">
-          <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#008449] text-white" aria-hidden="true">
+          <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#00C864] text-[#022C22] shadow-sm shadow-[#00C864]/20" aria-hidden="true">
             <slot name="icon"><FilePenLine class="size-5" /></slot>
           </div>
           <div class="min-w-0">

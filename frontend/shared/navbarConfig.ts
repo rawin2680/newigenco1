@@ -40,7 +40,7 @@ export function defaultNavbarItems(): NavbarMenuNode[] {
           id: 'prod-cat-enterprise',
           label: 'Enterprise Software',
           labelKey: 'catEnterprise',
-          href: '/?cat=Enterprise%20Software#products',
+          href: '/products/category/enterprise-software',
           categoryKey: 'Enterprise Software',
           visible: true,
           children: []
@@ -185,7 +185,10 @@ function normalizeNode(raw: any): NavbarMenuNode | null {
   if (!raw || typeof raw !== 'object') return null
   const id = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : globalThis.crypto?.randomUUID?.() || String(Math.random())
   const label = typeof raw.label === 'string' ? raw.label : ''
-  const href = typeof raw.href === 'string' ? raw.href : '/'
+  let href = typeof raw.href === 'string' ? raw.href : '/'
+  if (id === 'prod-cat-enterprise' && href === '/?cat=Enterprise%20Software#products') {
+    href = '/products/category/enterprise-software'
+  }
   const children = Array.isArray(raw.children)
     ? raw.children.map(normalizeNode).filter((n: NavbarMenuNode | null): n is NavbarMenuNode => n !== null)
     : []

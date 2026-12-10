@@ -62,10 +62,12 @@ function togglePagePublished(item: NavbarMenuNode) {
 
 function addChild(item: NavbarMenuNode) {
   if (!item.children) item.children = []
+  const id = globalThis.crypto?.randomUUID?.() || 'nav-' + Date.now()
+  const shortId = id.replace(/[^a-z0-9]/gi, '').slice(0, 8) || String(Date.now()).slice(-6)
   const newNode: NavbarMenuNode = {
-    id: globalThis.crypto?.randomUUID?.() || 'nav-' + Date.now(),
+    id,
     label: 'เมนูย่อยใหม่',
-    href: '/',
+    href: `/pages/page-${shortId}`,
     visible: true,
     children: []
   }
@@ -263,12 +265,12 @@ function onDragEnd() {
                 ? 'border-sky-500/35 bg-sky-500/10 text-sky-600 dark:text-sky-400'
                 : 'border-red-500/35 bg-red-500/15 text-red-600 dark:text-red-400'
             ]"
-            :title="item.pagePublished !== false ? 'หน้าเว็บเปิดเผยแพร่อยู่ (คลิกเพื่อปิดไม่ให้เข้าผ่าน URL ตรง)' : 'หน้าเว็บยังไม่เผยแพร่ (ป้องกันการเข้า URL โดยตรง — คลิกเพื่อเปิด)'"
+            :title="item.pagePublished !== false ? 'สถานะ: เผยแพร่หน้าเว็บอยู่ (คลิกเพื่อล็อกไม่ให้เข้าหน้านี้)' : 'สถานะ: ล็อกหน้าเว็บอยู่ (เข้า URL ไม่ได้ — คลิกเพื่อเผยแพร่)'"
             @click="togglePagePublished(item)"
           >
             <BrandIcon name="globe" v-if="item.pagePublished !== false" class="w-3.5 h-3.5" />
             <Lock v-else class="w-3.5 h-3.5" />
-            <span>{{ item.pagePublished !== false ? 'เปิด URL' : 'ปิด URL' }}</span>
+            <span>{{ item.pagePublished !== false ? 'เผยแพร่' : 'ล็อกหน้าเว็บ' }}</span>
           </button>
 
           <button

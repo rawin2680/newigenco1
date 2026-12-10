@@ -44,6 +44,8 @@ import { articleBlocks } from '~/composables/articleBlocks'
 import { compressImageIfNeeded, MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from '~/shared/compressImage'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productDetailHeading, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
+import { extractCustomPageLinks, normalizeCustomPageSlug } from '~/shared/customPage'
+import { mergeNavbarConfig, type NavbarConfigData } from '~/shared/navbarConfig'
 import { originalProductDetailBlocks, productDetailBlocks } from '~/shared/productDetailDefaults'
 import { matchesStaticNews, mergeStrapiNews, resolveNewsImage, useNews } from '~/composables/useNews'
 
@@ -137,7 +139,7 @@ provide('admin:account', {
 // =========================================================================
 const adminTabs = [
   'dashboard', 'activity', 'inquiries', 'news', 'products', 'contact', 'contact-location',
-  'navbar', 'history', 'about-policy', 'about-values', 'about-careers',
+  'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
   'about-pdpa', 'email-template', 'trash', 'users'
 ] as const
 type AdminTab = typeof adminTabs[number]
@@ -274,13 +276,40 @@ const fetchCollection = async (uid: string, sort = 'id:desc') => {
   return res?.results || res?.data || []
 }
 
+const navbarConfigState = ref<NavbarConfigData>(mergeNavbarConfig(null))
+const customPageLinks = computed(() => extractCustomPageLinks(navbarConfigState.value.items))
+const activeCustomPageSlug = computed(() => normalizeCustomPageSlug(String(router.currentRoute.value.query.slug || '')))
+const categoryCustomPages: Record<string, { title: string; url: string }> = {
+  'category-enterprise-software': { title: 'Enterprise Software', url: '/products/category/enterprise-software' },
+  'category-service-development': { title: 'Service Development', url: '/products/category/service-development' },
+  'category-e-commerce': { title: 'B2B/B2C E-Commerce', url: '/products/category/e-commerce' }
+}
+const activeCustomPageTitle = computed(() =>
+  categoryCustomPages[activeCustomPageSlug.value]?.title ||
+  customPageLinks.value.find(item => item.slug === activeCustomPageSlug.value)?.label ||
+  activeCustomPageSlug.value
+)
+const activeCustomPagePublicUrl = computed(() =>
+  categoryCustomPages[activeCustomPageSlug.value]?.url || `/pages/${activeCustomPageSlug.value}`
+)
+
+async function refreshNavbarSidebar() {
+  try {
+    const res = await $fetch<{ data: unknown }>('/api/admin/navbar-config')
+    navbarConfigState.value = mergeNavbarConfig(res?.data)
+  } catch {
+    // ignore sidebar navbar fetch error
+  }
+}
+
 const fetchAllCollections = async () => {
   isLoadingData.value = true
   try {
     const [inq, news, prod] = await Promise.all([
       fetchCollection('api::inquiry.inquiry'),
       fetchCollection('api::news-article.news-article', ORDERED_SORT),
-      fetchCollection('api::product.product', ORDERED_SORT)
+      fetchCollection('api::product.product', ORDERED_SORT),
+      refreshNavbarSidebar()
     ])
     inquiries.value = inq
     newsList.value = news
@@ -1267,6 +1296,7 @@ watch(productModalOpen, open => { if (!open) stopProductHistory() })
 const contactEditor = ref<{ isDirty: () => boolean } | null>(null)
 const locationEditor = ref<{ isDirty: () => boolean } | null>(null)
 const navbarEditor = ref<{ isDirty: () => boolean } | null>(null)
+const customPageEditor = ref<{ isDirty: () => boolean } | null>(null)
 const historyEditor = ref<{ isDirty: () => boolean } | null>(null)
 const policyEditor = ref<{ isDirty: () => boolean } | null>(null)
 const valuesEditor = ref<{ isDirty: () => boolean } | null>(null)
@@ -1287,11 +1317,13 @@ function goTab(tab: AdminTab) {
 }
 
 function returnFromSectionEditor() {
+  if (activeTab.value === 'email-template') {
+    void router.replace({ path: adminPath, query: { tab: 'inquiries' } })
+    return
+  }
   const back = window.history.state?.back
   if (typeof back === 'string' && back.split(/[?#]/, 1)[0] === adminPath) {
     router.back()
-  } else {
-    void router.replace({ path: adminPath, query: { tab: activeTab.value === 'email-template' ? 'inquiries' : undefined } })
   }
 }
 
@@ -1301,6 +1333,7 @@ function hasUnsavedAdminChanges() {
     contact: contactEditor,
     'contact-location': locationEditor,
     navbar: navbarEditor,
+    'custom-page': customPageEditor,
     history: historyEditor,
     'about-policy': policyEditor,
     'about-values': valuesEditor,
@@ -1414,87 +1447,140 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
       isActive: activeTab.value === 'inquiries',
       onSelect: () => goTab('inquiries')
     },
-    {
-      id: 'news',
-      label: 'จัดการข่าวสาร',
-      icon: Newspaper,
-      badge: newsList.value.length,
-      isActive: activeTab.value === 'news',
-      onSelect: () => goTab('news')
-    },
-    {
-      id: 'products',
-      label: 'จัดการสินค้าและบริการ',
-      icon: Box,
-      badge: productsList.value.length,
-      isActive: activeTab.value === 'products',
-      onSelect: () => goTab('products')
-    },
-    {
-      id: 'contact',
-      label: 'หน้าติดต่อเรา',
-      icon: Phone,
-      isActive: activeTab.value === 'contact' || activeTab.value === 'contact-location',
-      children: [
+    ...(() => {
+      const toCustomChild = (cp: { slug: string; label: string }) => ({
+        id: 'custom-page-' + cp.slug,
+        label: cp.label,
+        isActive: activeTab.value === 'custom-page' && activeCustomPageSlug.value === cp.slug,
+        onSelect: () => router.push({ path: adminPath, query: { tab: 'custom-page', slug: cp.slug } })
+      })
+      const bySection = (sec: string) => customPageLinks.value.filter(cp => cp.parentSection === sec)
+      const newsCustom = bySection('news')
+      const productsCustom = bySection('products')
+      const contactCustom = bySection('contact')
+      const aboutCustom = bySection('about')
+      const otherCustom = customPageLinks.value.filter(cp => !['news', 'products', 'contact', 'about'].includes(cp.parentSection))
+
+      return [
         {
-          id: 'contact-location',
-          label: 'ตำแหน่งที่ตั้ง สำนักงานใหญ่',
-          isActive: activeTab.value === 'contact-location',
-          onSelect: () => goTab('contact-location')
+          id: 'news',
+          label: 'ข่าวสาร',
+          icon: Newspaper,
+          badge: newsList.value.length,
+          isActive: activeTab.value === 'news' || (activeTab.value === 'custom-page' && newsCustom.some(c => c.slug === activeCustomPageSlug.value)),
+          ...(newsCustom.length > 0
+            ? {
+                children: [
+                  {
+                    id: 'news-all',
+                    label: 'จัดการข่าวสารทั้งหมด',
+                    isActive: activeTab.value === 'news',
+                    onSelect: () => goTab('news')
+                  },
+                  ...newsCustom.map(toCustomChild)
+                ]
+              }
+            : { onSelect: () => goTab('news') })
         },
         {
-          id: 'contact-inquiry',
-          label: 'ติดต่อสอบถามหรือ ขอคำปรึกษา',
-          isActive: activeTab.value === 'contact',
-          onSelect: () => goTab('contact')
-        }
+          id: 'products',
+          label: 'ผลิตภัณฑ์และบริการ',
+          icon: Box,
+          badge: productsList.value.length,
+          isActive: activeTab.value === 'products' || (activeTab.value === 'custom-page' && productsCustom.some(c => c.slug === activeCustomPageSlug.value)),
+          ...(productsCustom.length > 0
+            ? {
+                children: [
+                  {
+                    id: 'products-all',
+                    label: 'จัดการสินค้าและบริการทั้งหมด',
+                    isActive: activeTab.value === 'products',
+                    onSelect: () => goTab('products')
+                  },
+                  ...productsCustom.map(toCustomChild)
+                ]
+              }
+            : { onSelect: () => goTab('products') })
+        },
+        {
+          id: 'contact',
+          label: 'ติดต่อเรา',
+          icon: Phone,
+          isActive: activeTab.value === 'contact' || activeTab.value === 'contact-location' || (activeTab.value === 'custom-page' && contactCustom.some(c => c.slug === activeCustomPageSlug.value)),
+          children: [
+            {
+              id: 'contact-location',
+              label: 'ตำแหน่งที่ตั้ง สำนักงานใหญ่',
+              isActive: activeTab.value === 'contact-location',
+              onSelect: () => goTab('contact-location')
+            },
+            {
+              id: 'contact-inquiry',
+              label: 'ติดต่อสอบถามหรือ ขอคำปรึกษา',
+              isActive: activeTab.value === 'contact',
+              onSelect: () => goTab('contact')
+            },
+            ...contactCustom.map(toCustomChild)
+          ]
+        },
+        {
+          id: 'about',
+          label: 'เกี่ยวกับเรา',
+          icon: Building2,
+          isActive: activeTab.value === 'history' || activeTab.value === 'about-policy' || activeTab.value === 'about-values' || activeTab.value === 'about-careers' || activeTab.value === 'about-pdpa' || (activeTab.value === 'custom-page' && aboutCustom.some(c => c.slug === activeCustomPageSlug.value)),
+          children: [
+            {
+              id: 'about-history',
+              label: 'ประวัติความเป็นมา',
+              isActive: activeTab.value === 'history',
+              onSelect: () => goTab('history')
+            },
+            {
+              id: 'about-policy',
+              label: 'นโยบายบริษัท',
+              isActive: activeTab.value === 'about-policy',
+              onSelect: () => goTab('about-policy')
+            },
+            {
+              id: 'about-values',
+              label: 'ค่านิยมและวัฒนธรรมองค์กร',
+              isActive: activeTab.value === 'about-values',
+              onSelect: () => goTab('about-values')
+            },
+            {
+              id: 'about-careers',
+              label: 'สมัครงาน',
+              isActive: activeTab.value === 'about-careers',
+              onSelect: () => goTab('about-careers')
+            },
+            {
+              id: 'about-pdpa',
+              label: 'การคุ้มครองข้อมูลส่วนบุคคล',
+              isActive: activeTab.value === 'about-pdpa',
+              onSelect: () => goTab('about-pdpa')
+            },
+            ...aboutCustom.map(toCustomChild)
+          ]
+        },
+        {
+          id: 'navbar',
+          label: 'จัดการเมนู Navbar',
+          icon: Menu,
+          isActive: activeTab.value === 'navbar',
+          onSelect: () => goTab('navbar')
+        },
+        ...(otherCustom.length > 0
+          ? [{
+              id: 'custom-pages',
+              label: 'หน้าเว็บเพิ่มเติม',
+              icon: Sparkles,
+              badge: otherCustom.length,
+              isActive: activeTab.value === 'custom-page' && otherCustom.some(c => c.slug === activeCustomPageSlug.value),
+              children: otherCustom.map(toCustomChild)
+            }]
+          : [])
       ]
-    },
-    {
-      id: 'about',
-      label: 'เกี่ยวกับเรา',
-      icon: Building2,
-      isActive: activeTab.value === 'history' || activeTab.value === 'about-policy' || activeTab.value === 'about-values' || activeTab.value === 'about-careers' || activeTab.value === 'about-pdpa',
-      children: [
-        {
-          id: 'about-history',
-          label: 'ประวัติความเป็นมา',
-          isActive: activeTab.value === 'history',
-          onSelect: () => goTab('history')
-        },
-        {
-          id: 'about-policy',
-          label: 'นโยบายบริษัท',
-          isActive: activeTab.value === 'about-policy',
-          onSelect: () => goTab('about-policy')
-        },
-        {
-          id: 'about-values',
-          label: 'ค่านิยมและวัฒนธรรมองค์กร',
-          isActive: activeTab.value === 'about-values',
-          onSelect: () => goTab('about-values')
-        },
-        {
-          id: 'about-careers',
-          label: 'สมัครงาน',
-          isActive: activeTab.value === 'about-careers',
-          onSelect: () => goTab('about-careers')
-        },
-        {
-          id: 'about-pdpa',
-          label: 'การคุ้มครองข้อมูลส่วนบุคคล',
-          isActive: activeTab.value === 'about-pdpa',
-          onSelect: () => goTab('about-pdpa')
-        }
-      ]
-    },
-    {
-      id: 'navbar',
-      label: 'จัดการเมนู Navbar',
-      icon: Menu,
-      isActive: activeTab.value === 'navbar',
-      onSelect: () => goTab('navbar')
-    }
+    })()
   ]
 
   if (isAdminSystem.value) {
@@ -1813,6 +1899,16 @@ onMounted(() => {
               <Plus class="w-4 h-4" />
               <span>เพิ่มข่าวใหม่</span>
             </button>
+            <a
+              v-if="activeTab === 'products' && !productModalOpen"
+              href="/products"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:bg-current/5"
+            >
+              <ArrowUpRight class="w-3.5 h-3.5" />
+              <span>ดูหน้าเว็บ</span>
+            </a>
             <button
               v-if="activeTab === 'products' && !productModalOpen"
               type="button"
@@ -2049,7 +2145,7 @@ onMounted(() => {
                 </div>
                 <ContentLanguagePicker v-model="newsLanguage" />
                 <button type="button" :disabled="savingNews || newsMediaBusy || uploadingImage" class="px-3.5 py-2 rounded-xl border border-current/15 text-xs font-bold cursor-pointer hover:bg-current/5 disabled:opacity-50" @click="saveNews(false)">บันทึกฉบับร่าง</button>
-                <button type="button" :disabled="savingNews || newsMediaBusy || uploadingImage" class="px-4 py-2 rounded-xl bg-[#008449] hover:bg-[#006c3c] text-white font-bold text-xs cursor-pointer shadow-sm disabled:opacity-50 transition-colors" @click="saveNews(true)">
+                <button type="button" :disabled="savingNews || newsMediaBusy || uploadingImage" class="px-4 py-2 rounded-xl bg-[#00C864] hover:bg-[#00b359] text-[#022C22] font-bold text-xs cursor-pointer shadow-sm disabled:opacity-50 transition-colors" @click="saveNews(true)">
                   {{ savingNews ? 'กำลังบันทึก...' : 'บันทึกและเผยแพร่' }}
                 </button>
               </template>
@@ -2462,7 +2558,16 @@ onMounted(() => {
 
         <LocationPageEditor v-if="activeTab === 'contact-location'" ref="locationEditor" @back="returnFromSectionEditor" />
 
-        <NavbarMenuEditor v-if="activeTab === 'navbar'" ref="navbarEditor" @back="returnFromSectionEditor" />
+        <NavbarMenuEditor v-if="activeTab === 'navbar'" ref="navbarEditor" @back="returnFromSectionEditor" @saved="refreshNavbarSidebar" />
+
+        <CustomPageEditor
+          v-if="activeTab === 'custom-page' && activeCustomPageSlug"
+          ref="customPageEditor"
+          :slug="activeCustomPageSlug"
+          :default-title="activeCustomPageTitle"
+          :public-url="activeCustomPagePublicUrl"
+          @back="goTab('navbar')"
+        />
 
         <HistoryPageEditor v-if="activeTab === 'history'" ref="historyEditor" @back="returnFromSectionEditor" />
 
@@ -2629,7 +2734,7 @@ onMounted(() => {
                   <button type="button" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!productCanRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redoProduct"><Redo2 class="w-4 h-4" /></button>
                 </div>
                 <ContentLanguagePicker v-model="productLanguage" />
-                <button type="button" :disabled="savingProduct || productMediaBusy || uploadingImage" class="px-4 py-2 rounded-xl bg-[#008449] hover:bg-[#006c3c] text-white font-bold text-xs cursor-pointer shadow-sm disabled:opacity-50 transition-colors" @click="saveProduct(productForm.visibleOnSite)">
+                <button type="button" :disabled="savingProduct || productMediaBusy || uploadingImage" class="px-4 py-2 rounded-xl bg-[#00C864] hover:bg-[#00b359] text-[#022C22] font-bold text-xs cursor-pointer shadow-sm disabled:opacity-50 transition-colors" @click="saveProduct(productForm.visibleOnSite)">
                   {{ savingProduct ? 'กำลังบันทึก...' : 'บันทึกสินค้า' }}
                 </button>
               </template>

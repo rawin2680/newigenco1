@@ -746,7 +746,7 @@ function setAllExpanded(open: boolean) {
         </div>
 
         <!-- Right Column: Sticky Inspector + About Side Navigation -->
-        <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+        <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-32">
           <!-- Selected Node Detail Inspector -->
           <div class="p-6 rounded-3xl bg-white dark:bg-[#071c14] border border-[#00C864]/35 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-3">

@@ -352,7 +352,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </div>
 
         <!-- Right Column: Sticky Quick Apply + AboutSideNav -->
-        <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+        <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-32">
           <div class="p-6 rounded-3xl bg-gradient-to-br from-emerald-50/90 to-white dark:from-[#062419] dark:to-[#071c14] border border-[#00C864]/30 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-emerald-900/10 dark:border-white/10 pb-3">
               <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">

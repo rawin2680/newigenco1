@@ -1,7 +1,18 @@
 import type { NewsBlock } from './newsBlocks'
 
 export type LocationPageContent = {
+  badge: string
+  headingMain: string
+  headingHighlight: string
+  intro: string
   blocks: NewsBlock[]
+}
+
+export const defaultLocationHeader = {
+  badge: 'HEADQUARTERS & LOCATION // ตำแหน่งที่ตั้งสำนักงาน',
+  headingMain: 'ตำแหน่งที่ตั้ง',
+  headingHighlight: 'สำนักงานใหญ่',
+  intro: 'สำนักงานใหญ่ บริษัท ไอเจนโก้ จำกัด (IGENCO) ตั้งอยู่บนถนนวิภาวดีรังสิต แขวงสนามบิน เขตดอนเมือง กรุงเทพมหานคร ใกล้สนามบินดอนเมือง และสะพานกลับรถเข้าฐานทัพอากาศ'
 }
 
 export function defaultLocationBlocks(): NewsBlock[] {
@@ -117,5 +128,13 @@ export function mergeLocationPage(raw: unknown): LocationPageContent {
   const blocks = Array.isArray(obj?.blocks) && obj.blocks.length > 0
     ? (obj.blocks as NewsBlock[])
     : defaultLocationBlocks()
-  return { blocks }
+  const str = (key: keyof typeof defaultLocationHeader) =>
+    typeof obj?.[key] === 'string' ? (obj[key] as string) : defaultLocationHeader[key]
+  return {
+    badge: str('badge'),
+    headingMain: str('headingMain'),
+    headingHighlight: str('headingHighlight'),
+    intro: str('intro'),
+    blocks
+  }
 }

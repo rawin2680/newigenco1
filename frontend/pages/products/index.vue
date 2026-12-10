@@ -48,7 +48,7 @@ const allProducts = computed(() => {
   })
   return list.map((sp, idx) => {
     const link = productPath(sp) || ''
-    const theme = productThemes[link] || { accent: '#00C864', glow: 'rgba(0, 200, 100, 0.16)' }
+    const theme = { accent: '#00A854', glow: 'rgba(0, 200, 100, 0.14)' }
     return {
       id: sp.id || (2000 + idx),
       title: sp.name,
@@ -182,7 +182,7 @@ const categoryIcon = (cat: string) => {
       <!-- All Products Grid -->
       <div v-if="paginatedProducts.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <article
-          v-for="product in paginatedProducts"
+          v-for="(product, idx) in paginatedProducts"
           :key="product.link || product.title"
           class="relative overflow-hidden rounded-2xl bg-white/95 dark:bg-[#0a1914] border p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group"
           :style="{ borderColor: `${product.accentColor}40` }"
@@ -208,6 +208,9 @@ const categoryIcon = (cat: string) => {
                 }"
               >
                 {{ categoryText(product.category) }}
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold bg-emerald-50 text-[#008A45] border border-emerald-200 dark:bg-[#00FF88]/12 dark:text-[#00FF88] dark:border-[#00FF88]/30 shrink-0">
+                #{{ String((isAllCategory ? (currentPage - 1) * pageSize : 0) + idx + 1).padStart(2, '0') }}
               </span>
             </div>
 

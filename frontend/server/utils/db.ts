@@ -385,6 +385,13 @@ export const ensureDbReady = async (): Promise<Pool> => {
           updated_at TIMESTAMPTZ DEFAULT NOW()
         );
 
+        CREATE TABLE IF NOT EXISTS cms_custom_pages (
+          slug TEXT PRIMARY KEY,
+          title TEXT NOT NULL DEFAULT '',
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
         CREATE TABLE IF NOT EXISTS cms_media_files (
           id SERIAL PRIMARY KEY,
           url TEXT NOT NULL,
