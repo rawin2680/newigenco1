@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = withDefaults(defineProps<{ file: File; busy: boolean; outputType?: 'image/webp' | 'image/png'; maxWidth?: number }>(), {
+const props = withDefaults(defineProps<{ file: File; busy: boolean; outputType?: 'image/webp' | 'image/png'; maxWidth?: number; square?: boolean }>(), {
   outputType: 'image/webp',
   maxWidth: 1600
 })
@@ -11,7 +11,7 @@ const previewUrl = ref('')
 const x = ref(50)
 const y = ref(50)
 const zoom = ref(1)
-const aspect = ref('16:10')
+const aspect = ref(props.square ? '1:1' : '16:10')
 const imageSize = ref({ width: 0, height: 0 })
 const encoding = ref(false)
 const error = ref('')
@@ -114,11 +114,11 @@ async function applyCrop() {
 
 <template>
   <div class="mt-3 max-w-lg space-y-3 rounded-xl border border-current/15 p-3">
-    <p class="text-xs font-semibold">ลากรูปในกรอบเพื่อเลือกส่วนที่จะแสดงบนการ์ด</p>
+    <p class="text-xs font-semibold">{{ square ? 'ลากหรือซูมเพื่อจัดรูปโปรไฟล์ (1:1)' : 'ลากรูปในกรอบเพื่อเลือกส่วนที่จะแสดงบนการ์ด' }}</p>
     <div class="flex flex-wrap gap-2 text-xs font-semibold">
       <button type="button" class="rounded-lg bg-emerald-700 px-3 py-2 text-white disabled:opacity-60" :disabled="busy || encoding || !imageSize.width" @click="applyCrop">{{ busy ? 'กำลังอัปโหลด…' : 'ใช้รูปที่จัดกรอบ' }}</button>
       <button type="button" class="rounded-lg border border-current/20 px-3 py-2 disabled:opacity-60" :disabled="busy || encoding" @click="resetPosition">คืนตำแหน่ง</button>
-      <button type="button" class="rounded-lg border border-current/20 px-3 py-2 disabled:opacity-60" :disabled="busy || encoding" @click="emit('apply', file)">ใช้รูปเดิม</button>
+      <button v-if="!square" type="button" class="rounded-lg border border-current/20 px-3 py-2 disabled:opacity-60" :disabled="busy || encoding" @click="emit('apply', file)">ใช้รูปเดิม</button>
       <button type="button" class="rounded-lg px-3 py-2 disabled:opacity-60" :disabled="busy || encoding" @click="emit('cancel')">ยกเลิก</button>
     </div>
     <div
@@ -134,7 +134,7 @@ async function applyCrop() {
         @load="onImageLoad" @error="error = 'เปิดรูปตัวอย่างไม่ได้ กรุณาเลือกรูปใหม่'">
     </div>
     <div class="grid gap-2 text-xs sm:grid-cols-2">
-      <label>สัดส่วน
+      <label v-if="!square">สัดส่วน
         <select v-model="aspect" :disabled="busy || encoding" class="ml-2 rounded border border-current/20 px-2 py-1" @change="resetPosition">
           <option v-for="(_, name) in ratios" :key="name" :value="name">{{ name }}</option>
         </select>

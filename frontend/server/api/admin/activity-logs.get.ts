@@ -1,20 +1,146 @@
-import { defineEventHandler, getQuery } from 'h3'
+import { Readable } from 'node:stream'
+import { Prisma } from '@prisma/client'
+import { createError, defineEventHandler, getQuery, sendStream, setHeader } from 'h3'
+import {
+  activityAction, activityActions, activityCategories, activityCategory, activityContentEntities,
+  activityCsvCell, activityHistoryStartsAt, activityTimeFormat, passwordChangePrefix
+} from '../../../shared/activityLogs'
 import { requireAdminUser } from '../../utils/auth'
 import { getPrisma } from '../../utils/prisma'
+import { getAdminProfileContext } from '../../utils/adminProfile'
 
-export default defineEventHandler(async (event) => {
-  requireAdminUser(event)
-  const query = getQuery(event)
-  const limit = Math.min(100, Math.max(1, Number(query.limit || 40)))
+const orderBy = [{ createdAt: 'desc' }, { id: 'desc' }] satisfies Prisma.ActivityLogOrderByWithRelationInput[]
+const select = { id: true, action: true, entity: true, summary: true, actorEmail: true, createdAt: true } as const
+const publicPaths = new Map([
+  ['contact-page', '/contact'], ['location-page', '/contact/location'], ['history-page', '/about/history'],
+  ['careers-page', '/about/careers'], ['policy-page', '/about/policy'], ['values-page', '/about/values'], ['pdpa-page', '/about/pdpa']
+])
 
-  const prisma = await getPrisma()
-  const logs = await prisma.activityLog.findMany({
-    orderBy: { createdAt: 'desc' },
-    take: limit,
-    select: { id: true, action: true, entity: true, summary: true, actorEmail: true, createdAt: true }
-  })
-
-  return {
-    results: logs
+function dateBoundary(value: string | undefined, end = false) {
+  if (!value) return undefined
+  const date = new Date(value + 'T00:00:00+07:00')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(+date) ||
+    new Date(+date + 7 * 3_600_000).toISOString().slice(0, 10) !== value) {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid activity date' })
   }
+  return end ? new Date(+date + 86_400_000) : date
+}
+
+export default defineEventHandler(async event => {
+  requireAdminUser(event)
+  setHeader(event, 'Cache-Control', 'private, no-store')
+  const query = getQuery(event)
+  const param = (key: string) => typeof query[key] === 'string' ? query[key] : undefined
+  const prisma = await getPrisma()
+  const actorId = param('scope') === 'mine' ? (await getAdminProfileContext(event)).user.id : undefined
+  const actorFilter = actorId === undefined ? {} : { actorId }
+
+  if (!param('page') && param('format') !== 'csv') {
+    const limit = Math.min(100, Math.max(1, Number.parseInt(param('limit') ?? '', 10) || 40))
+    return { results: await prisma.activityLog.findMany({ where: actorFilter, orderBy, take: limit, select }) }
+  }
+
+  const page = Math.max(1, Math.min(1_000_000, Number.parseInt(param('page') ?? '', 10) || 1))
+  const requestedSize = Number(param('pageSize'))
+  const pageSize = [10, 20, 50].includes(requestedSize) ? requestedSize : 10
+  const search = param('search')?.trim().slice(0, 200)
+  const category = activityCategories.find(item => item.id === param('category'))
+  const action = activityActions.find(item => item.id === param('action'))
+  const rawAction = param('action')?.match(/^raw:([^\r\n]{1,120})$/)?.[1]
+  const from = dateBoundary(param('from'))
+  const to = dateBoundary(param('to'), true)
+  if (from && to && from >= to) throw createError({ statusCode: 400, statusMessage: 'Invalid activity date range' })
+
+  const startOfHistory = new Date(activityHistoryStartsAt)
+  const filters: Prisma.ActivityLogWhereInput[] = [{ createdAt: { gte: startOfHistory } }]
+  if (search) {
+    const contains = search.replace(/[\\%_]/g, '\\$&')
+    filters.push({ OR: [{ actorEmail: { contains, mode: 'insensitive' } }, { summary: { contains, mode: 'insensitive' } }] })
+  }
+  if (category) filters.push({ entity: category.id === 'other'
+    ? { notIn: activityCategories.flatMap(item => item.entities) } : { in: category.entities } })
+  if (action) {
+    const passwordUpdate: Prisma.ActivityLogWhereInput = { action: 'USER_UPDATE', summary: { startsWith: passwordChangePrefix } }
+    filters.push(action.id === 'auth' ? { OR: [{ action: { in: action.actions } }, passwordUpdate] }
+      : { action: { in: action.actions }, ...(action.id === 'update' ? { NOT: passwordUpdate } : {}) })
+  }
+  if (rawAction) filters.push({ action: rawAction })
+  if (from || to) filters.push({ createdAt: { gte: from, lt: to } })
+  const where = { ...actorFilter, AND: filters }
+
+  if (param('format') === 'csv') {
+    const ceiling = await prisma.activityLog.aggregate({ where, _max: { id: true } })
+    const exportWhere = { ...where, id: { lte: ceiling._max.id ?? 0 } }
+    async function* csv() {
+      yield '\uFEFF' + ['วันที่และเวลา (ไทย)', 'ผู้ดำเนินการ', 'การกระทำ', 'หมวดหมู่', 'รายละเอียดกิจกรรม'].map(activityCsvCell).join(',') + '\r\n'
+      let cursor: number | undefined
+      while (true) {
+        const batch = await prisma.activityLog.findMany({
+          where: exportWhere, orderBy, take: 250, select, ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {})
+        })
+        for (const log of batch) yield [
+          activityTimeFormat.format(log.createdAt), log.actorEmail, activityAction(log.action, log.summary).label,
+          activityCategory(log.entity).label, log.summary
+        ].map(activityCsvCell).join(',') + '\r\n'
+        if (batch.length < 250) return
+        cursor = batch[batch.length - 1]?.id
+      }
+    }
+    setHeader(event, 'Content-Type', 'text/csv; charset=utf-8')
+    setHeader(event, 'Content-Disposition', 'attachment; filename="igenco-activity-logs.csv"')
+    return sendStream(event, Readable.from(csv()))
+  }
+
+  const [logs, total, [overview]] = await prisma.$transaction([
+    prisma.activityLog.findMany({ where, orderBy, skip: (page - 1) * pageSize, take: pageSize, select: { ...select, entityId: true } }),
+    prisma.activityLog.count({ where }),
+    prisma.$queryRaw<Array<{
+      all: number; login: number; content: number; users: number; actionKeys: string[]; entityKeys: string[]
+    }>>`
+      SELECT COUNT(*)::int AS "all",
+        (COUNT(*) FILTER (WHERE action = 'LOGIN'))::int AS login,
+        (COUNT(*) FILTER (WHERE entity IN (${Prisma.join(activityContentEntities)})))::int AS content,
+        (COUNT(*) FILTER (WHERE entity = 'admin-user'))::int AS users,
+        COALESCE(ARRAY_AGG(DISTINCT CASE
+          WHEN action = 'USER_UPDATE' AND starts_with(summary, ${passwordChangePrefix})
+          THEN 'PASSWORD_CHANGE' ELSE action END), ARRAY[]::text[]) AS "actionKeys",
+        COALESCE(ARRAY_AGG(DISTINCT entity), ARRAY[]::text[]) AS "entityKeys"
+      FROM activity_logs
+      WHERE created_at >= ${startOfHistory}
+      ${actorId === undefined ? Prisma.empty : Prisma.sql`AND actor_id = ${actorId}`}
+    `
+  ])
+  const ids = (entity: string) => logs.flatMap(log => log.entity === entity && log.entityId ? [log.entityId] : [])
+  const newsIds = ids('news')
+  const productIds = ids('product')
+  const [news, products] = await Promise.all([
+    newsIds.length ? prisma.cmsNewsArticle.findMany({
+      where: { documentId: { in: newsIds }, deletedAt: null, publishedAt: { not: null } },
+      select: { documentId: true, slug: true }
+    }) : [],
+    productIds.length ? prisma.cmsProduct.findMany({
+      where: { documentId: { in: productIds }, deletedAt: null, publishedAt: { not: null }, slug: { not: null } },
+      select: { documentId: true, slug: true }
+    }) : []
+  ])
+  const links = new Map([
+    ...news.map(row => ['news:' + row.documentId, '/news/' + encodeURIComponent(row.slug || 'doc-' + row.documentId)] as const),
+    ...products.flatMap(row => row.slug ? [['product:' + row.documentId, '/products/' + encodeURIComponent(row.slug)] as const] : [])
+  ])
+  const { actionKeys, entityKeys, ...totals } = overview!
+  const observedCategories = new Set(entityKeys.map(entity => activityCategory(entity).id))
+  const ungroupedActions = actionKeys.flatMap(key => {
+    const action = activityAction(key, '')
+    return action.group === 'other' && key.length <= 120 ? [{ id: 'raw:' + key, label: action.label }] : []
+  })
+  const options = {
+    actions: [
+      ...activityActions.filter(item => item.actions.some(key => actionKeys.includes(key))).map(({ id, label }) => ({ id, label })),
+      ...ungroupedActions
+    ],
+    categories: activityCategories.filter(item => observedCategories.has(item.id)).map(({ id, label }) => ({ id, label }))
+  }
+  return { total, totals, options, results: logs.map(({ entityId, ...log }) => ({
+    ...log, relatedUrl: links.get(log.entity + ':' + entityId) ?? publicPaths.get(log.entity)
+  })) }
 })

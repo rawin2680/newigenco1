@@ -1,5 +1,6 @@
 import { createError, defineEventHandler, getRouterParam, setHeader } from 'h3'
 import { getPrisma } from '../../utils/prisma'
+import { adminAvatarPrefix } from '../../utils/adminProfile'
 
 export default defineEventHandler(async (event) => {
   const rawParam = getRouterParam(event, 'id') || ''
@@ -12,10 +13,10 @@ export default defineEventHandler(async (event) => {
   const prisma = await getPrisma()
   const media = await prisma.cmsMediaFile.findUnique({
     where: { id },
-    select: { data: true, mime: true, name: true }
+    select: { data: true, mime: true, url: true }
   })
 
-  if (!media || !media.data) {
+  if (!media || !media.data || media.url.startsWith(adminAvatarPrefix)) {
     throw createError({ statusCode: 404, statusMessage: 'Media not found' })
   }
 

@@ -3,6 +3,7 @@ const { confirmAdminAction, pendingConfirmation, settleConfirmation } = provideA
 import { readContentTranslations, translatedContent, type ContentTranslation } from '~/shared/contentTranslations'
 import { ref, computed, watch, nextTick, provide, onMounted, onBeforeUnmount, type Ref } from 'vue'
 import {
+  Activity,
   LayoutDashboard,
   Mail,
   Newspaper,
@@ -122,11 +123,20 @@ const userRoleLabel = computed(() => {
   return 'Administrator'
 })
 
+provide('admin:account', {
+  user: computed(() => currentUser.value),
+  logout: handleLogout,
+  updateUser: (user: { firstname: string | null; lastname: string | null }) => {
+    if (currentUser.value) Object.assign(currentUser.value, user)
+  },
+  openActivity: () => router.push({ path: adminPath, query: { tab: 'activity', scope: 'mine' } }),
+})
+
 // =========================================================================
 // 2. COLLECTIONS DATA & FETCHING
 // =========================================================================
 const adminTabs = [
-  'dashboard', 'inquiries', 'news', 'products', 'contact', 'contact-location',
+  'dashboard', 'activity', 'inquiries', 'news', 'products', 'contact', 'contact-location',
   'navbar', 'history', 'about-policy', 'about-values', 'about-careers',
   'about-pdpa', 'email-template', 'trash', 'users'
 ] as const
@@ -137,18 +147,21 @@ const adminPath = router.currentRoute.value.path
 const activeTab = computed<AdminTab>(() => {
   const tab = adminTabs.find(candidate => candidate === router.currentRoute.value.query.tab) ?? 'dashboard'
   if ((tab === 'users' || tab === 'email-template') && currentUser.value?.role !== 'adminsystem') return 'dashboard'
+  if (tab === 'activity' && !canViewActivityLogs.value) return 'dashboard'
   return tab
 })
 const adminMain = ref<HTMLElement | null>(null)
 const overviewTitles: Partial<Record<AdminTab, string>> = {
   dashboard: 'ภาพรวมระบบจัดการเว็บไซต์',
+  activity: 'ประวัติการใช้งาน',
   inquiries: 'ข้อความติดต่อลูกค้า',
   news: 'จัดการข่าวสารและกิจกรรม',
   products: 'จัดการสินค้าและบริการ',
   trash: 'ถังขยะ',
   users: 'จัดการบัญชีผู้ดูแลระบบ'
 }
-const overviewTitle = computed(() => overviewTitles[activeTab.value] ?? '')
+const isMyActivity = computed(() => activeTab.value === 'activity' && router.currentRoute.value.query.scope === 'mine')
+const overviewTitle = computed(() => isMyActivity.value ? 'กิจกรรมของฉัน' : overviewTitles[activeTab.value] ?? '')
 const adminListContent = 'mx-auto w-full max-w-7xl px-5 py-6 sm:px-8 lg:px-10'
 const isLoadingData = ref(false)
 const isAdminSystem = computed(() => currentUser.value?.role === 'adminsystem')
@@ -159,102 +172,7 @@ const inquiries = ref<any[]>([])
 const newsList = ref<any[]>([])
 const productsList = ref<any[]>([])
 const currentUsersList = ref<any[]>([])
-interface ActivityLog {
-  id: number
-  action: string
-  entity: string
-  summary: string
-  actorEmail: string
-  createdAt: string
-}
-
-const activityLogsList = ref<ActivityLog[]>([])
-const activityLogFilter = ref('all')
-const activityActionFilter = ref('all')
-const activitySearch = ref('')
-const activityFrom = ref('')
-const activityTo = ref('')
-const activityLogLimit = 100
-const activityActionOptions = [
-  { id: 'all', label: 'ทุกการกระทำ', actions: [] },
-  { id: 'create', label: 'เพิ่มใหม่', actions: ['CREATE', 'USER_CREATE'] },
-  { id: 'update', label: 'แก้ไข', actions: ['UPDATE', 'USER_UPDATE'] },
-  { id: 'publish', label: 'เผยแพร่ / ซ่อน', actions: ['PUBLISH', 'UNPUBLISH'] },
-  { id: 'delete', label: 'ลบ', actions: ['DELETE', 'USER_DELETE'] },
-  { id: 'restore', label: 'กู้คืน', actions: ['RESTORE'] },
-  { id: 'auth', label: 'เข้าสู่ระบบ / รหัสผ่าน', actions: ['LOGIN', 'PASSWORD_CHANGE', 'PASSWORD_RESET'] },
-  { id: 'upload', label: 'อัปโหลด', actions: ['UPLOAD'] },
-  { id: 'email', label: 'ส่งอีเมล', actions: ['SEND_EMAIL'] }
-]
-const activityDateRangeInvalid = computed(() =>
-  Boolean(activityFrom.value && activityTo.value && activityFrom.value > activityTo.value))
-const activityTimeFormat = new Intl.DateTimeFormat('th-TH', {
-  dateStyle: 'short', timeStyle: 'medium', timeZone: 'Asia/Bangkok'
-})
-const activityLogCategories = [
-  { id: 'auth', label: 'การเข้าสู่ระบบ', icon: KeyRound, entities: ['auth'], tone: 'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200' },
-  { id: 'users', label: 'บัญชีและสิทธิ์แอดมิน', icon: Users, entities: ['admin-user'], tone: 'bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-200' },
-  { id: 'news', label: 'ข่าวสาร', icon: Newspaper, entities: ['news'], tone: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200' },
-  { id: 'products', label: 'สินค้าและบริการ', icon: Box, entities: ['product'], tone: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200' },
-  { id: 'inquiries', label: 'ข้อความติดต่อลูกค้า', icon: Mail, entities: ['inquiry', 'inquiry-email-template'], tone: 'bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200' },
-  { id: 'website', label: 'เนื้อหาเว็บไซต์', icon: LayoutDashboard, entities: ['portfolio', 'navbar-config', 'contact-page', 'location-page', 'history-page', 'careers-page', 'policy-page', 'values-page', 'pdpa-page'], tone: 'bg-indigo-100 text-indigo-900 dark:bg-indigo-950 dark:text-indigo-200' },
-  { id: 'media', label: 'ไฟล์และรูปภาพ', icon: ImageIcon, entities: ['media'], tone: 'bg-teal-100 text-teal-900 dark:bg-teal-950 dark:text-teal-200' },
-  { id: 'other', label: 'อื่น ๆ', icon: Menu, entities: [], tone: 'bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-200' }
-]
-const activityLogActions: Record<string, string> = {
-  LOGIN: 'เข้าสู่ระบบ',
-  USER_CREATE: 'เพิ่มบัญชี',
-  USER_UPDATE: 'แก้ไขบัญชี',
-  USER_DELETE: 'ลบบัญชี',
-  CREATE: 'เพิ่มรายการ',
-  UPDATE: 'แก้ไขรายการ',
-  DELETE: 'ลบรายการ',
-  PUBLISH: 'เผยแพร่',
-  UNPUBLISH: 'ซ่อน',
-  RESTORE: 'กู้คืน',
-  UPLOAD: 'อัปโหลด',
-  SEND_EMAIL: 'ส่งอีเมล'
-}
-const activityLogGroups = computed(() => {
-  const groups = activityLogCategories.map(category => ({ ...category, logs: [] as ActivityLog[] }))
-  const other = groups[groups.length - 1]!
-  for (const log of activityLogsList.value) {
-    const group = groups.find(category => category.entities.includes(log.entity)) ?? other
-    group.logs.push(log)
-  }
-  return groups.filter(group => group.logs.length)
-})
-const visibleActivityLogGroups = computed(() => {
-  if (activityDateRangeInvalid.value) return []
-  const groups = activityLogFilter.value === 'all' ? activityLogGroups.value
-    : activityLogGroups.value.filter(group => group.id === activityLogFilter.value)
-  const query = activitySearch.value.trim().toLowerCase()
-  const start = activityFrom.value ? Date.parse(activityFrom.value + 'T00:00:00+07:00') : -Infinity
-  const end = activityTo.value ? Date.parse(activityTo.value + 'T00:00:00+07:00') + 86_400_000 : Infinity
-  const action = activityActionOptions.find(option => option.id === activityActionFilter.value)
-  return groups.map(group => ({
-    ...group,
-    logs: group.logs.filter(log => {
-      const logAction = log.action === 'USER_UPDATE' && log.summary.startsWith('เปลี่ยนรหัสผ่าน')
-        ? 'PASSWORD_CHANGE' : log.action
-      const time = Date.parse(log.createdAt)
-      return (!action?.actions.length || action.actions.includes(logAction))
-        && time >= start && time < end
-        && (!query || log.summary.toLowerCase().includes(query) || log.actorEmail.toLowerCase().includes(query))
-    })
-  })).filter(group => group.logs.length)
-})
-const visibleActivityLogCount = computed(() =>
-  visibleActivityLogGroups.value.reduce((total, group) => total + group.logs.length, 0))
-
-function clearActivityLogFilters() {
-  activityLogFilter.value = 'all'
-  activityActionFilter.value = 'all'
-  activitySearch.value = ''
-  activityFrom.value = ''
-  activityTo.value = ''
-}
-const activityLogsError = ref(false)
+const activityPage = ref<{ refresh: () => Promise<void> } | null>(null)
 const pendingUsersList = computed(() => currentUsersList.value.filter(u => u.role === 'pending'))
 const approvedUsersList = computed(() => currentUsersList.value.filter(u => u.role !== 'pending'))
 
@@ -356,21 +274,6 @@ const fetchCollection = async (uid: string, sort = 'id:desc') => {
   return res?.results || res?.data || []
 }
 
-const fetchActivityLogs = async () => {
-  if (!canViewActivityLogs.value) {
-    activityLogsList.value = []
-    return
-  }
-  try {
-    const res = await $fetch<{ results: ActivityLog[] }>('/api/admin/activity-logs', { query: { limit: activityLogLimit } })
-    activityLogsList.value = res.results
-    if (!activityLogGroups.value.some(group => group.id === activityLogFilter.value)) activityLogFilter.value = 'all'
-    activityLogsError.value = false
-  } catch {
-    activityLogsError.value = true
-  }
-}
-
 const fetchAllCollections = async () => {
   isLoadingData.value = true
   try {
@@ -382,7 +285,7 @@ const fetchAllCollections = async () => {
     inquiries.value = inq
     newsList.value = news
     productsList.value = prod
-    await Promise.all([fetchAdminUsers(), fetchActivityLogs()])
+    await fetchAdminUsers()
   } catch (err: any) {
     showToast('โหลดข้อมูลบางส่วนไม่สำเร็จ กรุณาลองรีเฟรชอีกครั้ง')
   } finally {
@@ -1379,7 +1282,7 @@ async function refreshRestoredCollection(kind: 'news' | 'product') {
 }
 
 function goTab(tab: AdminTab) {
-  if (tab === activeTab.value) return
+  if (tab === activeTab.value && !isMyActivity.value) return
   return router.push({ path: adminPath, query: { tab: tab === 'dashboard' ? undefined : tab } })
 }
 
@@ -1495,6 +1398,13 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
       isActive: activeTab.value === 'dashboard',
       onSelect: () => goTab('dashboard')
     },
+    ...(canViewActivityLogs.value ? [{
+      id: 'activity',
+      label: 'ประวัติการใช้งาน',
+      icon: Activity,
+      isActive: activeTab.value === 'activity',
+      onSelect: () => goTab('activity')
+    }] : []),
     {
       id: 'inquiries',
       label: 'ข้อความติดต่อลูกค้า',
@@ -1864,26 +1774,31 @@ onMounted(() => {
           v-if="overviewTitle && !newsModalOpen && !productModalOpen"
           section="ระบบจัดการเว็บไซต์"
           :title="overviewTitle"
+          :description="isMyActivity ? 'แสดงกิจกรรมของบัญชีที่กำลังเข้าสู่ระบบ' : activeTab === 'activity' ? 'ติดตามการเปลี่ยนแปลงและกิจกรรมของผู้ดูแลระบบ' : undefined"
           hide-back
         >
           <template #icon>
             <LayoutDashboard v-if="activeTab === 'dashboard'" class="size-5" />
+            <Activity v-else-if="activeTab === 'activity'" class="size-5" />
             <Mail v-else-if="activeTab === 'inquiries'" class="size-5" />
             <Newspaper v-else-if="activeTab === 'news'" class="size-5" />
             <Box v-else-if="activeTab === 'products'" class="size-5" />
             <Trash2 v-else-if="activeTab === 'trash'" class="size-5" />
             <Users v-else class="size-5" />
           </template>
-          <template #actions>
+          <template #notifications>
             <AdminNotificationBell
               ref="notificationBell"
-              class="order-last ml-auto sm:ml-0"
+              class="!static sm:!relative"
               @open-inquiry="openInquiryModal($event, false)"
             />
+          </template>
+          <template #actions>
+            <NuxtLink v-if="isMyActivity" :to="{ path: adminPath, query: { tab: 'activity' } }" class="rounded-xl border border-current/15 px-3 py-2.5 text-xs font-bold hover:bg-current/5">ประวัติทั้งหมด</NuxtLink>
             <button
               type="button"
               class="px-4 py-2.5 rounded-xl spatial-glass border border-current/15 hover:border-[#00C864] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-              @click="activeTab === 'trash' ? trashEditor?.load() : fetchAllCollections(); notificationBell?.refresh()"
+              @click="activeTab === 'activity' ? activityPage?.refresh() : activeTab === 'trash' ? trashEditor?.load() : fetchAllCollections(); notificationBell?.refresh()"
             >
               <RefreshCw :class="['w-3.5 h-3.5 text-[#00C864]', isLoadingData ? 'animate-spin' : '']" />
               <span>รีเฟรชข้อมูล</span>
@@ -2029,100 +1944,13 @@ onMounted(() => {
             </div>
           </div>
 
-          <!-- Recent activity for approved administrators -->
-          <div v-if="canViewActivityLogs" class="p-6 rounded-3xl spatial-glass border border-current/10 space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="font-bold text-base flex items-center gap-2">
-                <BrandIcon name="clock" class="w-4 h-4 text-[#00C864]" />
-                <span>ประวัติการใช้งานล่าสุด</span>
-              </h2>
-              <button
-                type="button"
-                class="text-xs font-bold text-[#00A854] dark:text-[#00FF88] hover:underline cursor-pointer"
-                @click="fetchActivityLogs"
-              >
-                รีเฟรชประวัติ
-              </button>
-            </div>
-            <div class="flex flex-wrap gap-2" role="group" aria-label="กรองประวัติตามหมวด">
-              <button
-                v-for="category in [{ id: 'all', label: 'ทั้งหมด', logs: activityLogsList, icon: Menu }, ...activityLogGroups]"
-                :key="category.id"
-                type="button"
-                :aria-pressed="activityLogFilter === category.id"
-                class="inline-flex min-h-9 items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                :class="activityLogFilter === category.id ? 'bg-[#00C864] text-[#022C22]' : 'bg-black/5 hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15'"
-                @click="activityLogFilter = category.id"
-              >
-                <component :is="category.icon" class="size-3.5 shrink-0" aria-hidden="true" />
-                {{ category.label }} <span class="rounded-full bg-black/10 px-1.5 text-xs tabular-nums dark:bg-white/15">{{ category.logs.length }}</span>
-              </button>
-            </div>
-            <div class="space-y-4 rounded-3xl border border-current/20 bg-black/[0.035] p-4 dark:bg-white/5">
-              <div class="flex flex-wrap gap-2" role="group" aria-label="กรองตามการกระทำ">
-                <button
-                  v-for="option in activityActionOptions"
-                  :key="option.id"
-                  type="button"
-                  :aria-pressed="activityActionFilter === option.id"
-                  class="min-h-9 rounded-lg border px-3 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                  :class="activityActionFilter === option.id ? 'border-emerald-600 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200' : 'border-current/20 hover:bg-black/5 dark:hover:bg-white/10'"
-                  @click="activityActionFilter = option.id"
-                >{{ option.label }}</button>
-              </div>
-              <div class="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(9rem,13rem)_minmax(9rem,13rem)_auto]">
-                <label class="block text-xs font-semibold sm:col-span-2 xl:col-span-1">
-                  ค้นหา (ข้อความหรืออีเมลผู้ทำ)
-                  <div class="relative mt-1.5">
-                    <Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60" aria-hidden="true" />
-                    <input v-model="activitySearch" type="search" placeholder="เช่น ชื่อสินค้า หรือ อีเมล" class="h-11 w-full rounded-xl border border-current/20 bg-white pl-9 pr-3 text-sm font-normal dark:bg-[#10251d]" />
-                  </div>
-                </label>
-                <label class="block text-xs font-semibold">
-                  ตั้งแต่วันที่
-                  <input v-model="activityFrom" type="date" :aria-invalid="activityDateRangeInvalid" class="mt-1.5 block h-11 w-full min-w-0 rounded-xl border border-current/20 bg-white px-3 text-sm font-normal dark:bg-[#10251d] dark:[color-scheme:dark]" />
-                </label>
-                <label class="block text-xs font-semibold">
-                  ถึงวันที่
-                  <input v-model="activityTo" type="date" :aria-invalid="activityDateRangeInvalid" class="mt-1.5 block h-11 w-full min-w-0 rounded-xl border border-current/20 bg-white px-3 text-sm font-normal dark:bg-[#10251d] dark:[color-scheme:dark]" />
-                </label>
-                <button type="button" class="inline-flex h-11 items-center gap-1.5 px-2 text-sm font-bold text-red-700 hover:underline dark:text-red-300" @click="clearActivityLogFilters">
-                  <X class="size-4" aria-hidden="true" /> ล้างตัวกรอง
-                </button>
-              </div>
-              <p v-if="activityDateRangeInvalid" role="status" class="text-xs text-red-700 dark:text-red-300">วันที่เริ่มต้นต้องอยู่ก่อนหรือเท่ากับวันที่สิ้นสุด</p>
-            </div>
-            <p v-if="activityLogsError" role="status" class="text-xs text-red-700 dark:text-red-300">
-              โหลดประวัติไม่สำเร็จ กรุณากดรีเฟรชประวัติ
-            </p>
-            <p v-else class="text-xs opacity-75" role="status">
-              แสดง {{ visibleActivityLogCount }} จาก {{ activityLogsList.length }} รายการ<span v-if="activityLogsList.length === activityLogLimit">ล่าสุด</span>
-            </p>
-            <p v-if="!activityLogsError && !activityDateRangeInvalid && !visibleActivityLogGroups.length" class="py-4 text-center text-xs opacity-70">
-              ไม่พบประวัติที่ตรงกับตัวกรอง
-            </p>
-            <section v-for="group in visibleActivityLogGroups" :key="group.id" class="overflow-hidden rounded-xl border border-current/10">
-              <h3 class="flex items-center gap-2 px-3 py-2.5 text-sm font-bold" :class="group.tone">
-                <component :is="group.icon" class="size-4 shrink-0" aria-hidden="true" />
-                {{ group.label }}
-              </h3>
-              <ul class="divide-y divide-current/10">
-                <li v-for="log in group.logs" :key="log.id" class="px-3 py-2.5 text-sm">
-                  <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                    <span class="rounded-md border border-current/15 px-2 py-0.5 text-xs font-semibold">
-                      {{ activityLogActions[log.action] || log.action }}
-                    </span>
-                    <span class="min-w-0 break-words font-medium">{{ log.summary }}</span>
-                  </div>
-                  <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 break-all text-[11px] opacity-75">
-                    <span>{{ log.actorEmail }}</span>
-                    <time :datetime="log.createdAt">{{ activityTimeFormat.format(new Date(log.createdAt)) }}</time>
-                  </div>
-                </li>
-              </ul>
-            </section>
-          </div>
+          <button v-if="canViewActivityLogs" type="button" class="inline-flex items-center gap-2 rounded-xl border border-current/15 bg-white px-4 py-3 text-sm font-bold hover:border-emerald-600 dark:bg-[#061811]" @click="goTab('activity')">
+            <Activity class="size-4 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+            ดูประวัติการใช้งาน
+          </button>
         </div>
+
+        <AdminActivityLogs v-if="activeTab === 'activity' && canViewActivityLogs" :key="String(isMyActivity)" :mine="isMyActivity" ref="activityPage" :class="adminListContent" />
 
         <!-- =====================================================
              TAB 2: INQUIRIES INBOX
@@ -2212,7 +2040,7 @@ onMounted(() => {
           <div v-if="newsModalOpen" class="relative flex-1 min-h-0 flex flex-col" :aria-busy="savingNews || uploadingImage">
             <OperationLoadingOverlay :message="savingNews ? 'กำลังบันทึกข่าว…' : uploadingImage ? 'กำลังอัปโหลดรูปปกข่าว…' : ''" />
 
-            <AdminEditorHeader split-scroll section="ข่าวสาร" :title="newsForm.documentId ? 'แก้ไขข่าวสาร' : 'เพิ่มข่าวสารใหม่'" back-label="กลับหน้ารายการ" @back="requestCloseEditor('news')">
+            <AdminEditorHeader notifications split-scroll section="ข่าวสาร" :title="newsForm.documentId ? 'แก้ไขข่าวสาร' : 'เพิ่มข่าวสารใหม่'" back-label="กลับหน้ารายการ" @back="requestCloseEditor('news')">
               <template #icon><Newspaper class="size-5" /></template>
               <template #actions>
                 <div class="inline-flex items-center gap-1 rounded-xl border border-current/10 bg-black/[0.03] dark:bg-white/5 p-1">
@@ -2793,7 +2621,7 @@ onMounted(() => {
           <div v-if="productModalOpen" class="relative flex-1 min-h-0 flex flex-col" :aria-busy="savingProduct || uploadingImage || loadingProductImage">
             <OperationLoadingOverlay :message="savingProduct ? 'กำลังบันทึกสินค้า…' : uploadingImage ? 'กำลังอัปโหลดรูปสินค้า…' : loadingProductImage ? 'กำลังเปิดรูปเดิม…' : ''" />
 
-            <AdminEditorHeader split-scroll section="สินค้าและบริการ" :title="productForm.documentId ? 'แก้ไขสินค้าและบริการ' : 'เพิ่มสินค้าและบริการใหม่'" back-label="กลับหน้ารายการ" @back="closeProductModal">
+            <AdminEditorHeader notifications split-scroll section="สินค้าและบริการ" :title="productForm.documentId ? 'แก้ไขสินค้าและบริการ' : 'เพิ่มสินค้าและบริการใหม่'" back-label="กลับหน้ารายการ" @back="closeProductModal">
               <template #icon><Box class="size-5" /></template>
               <template #actions>
                 <div class="inline-flex items-center gap-1 rounded-xl border border-current/10 bg-black/[0.03] dark:bg-white/5 p-1">
