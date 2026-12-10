@@ -99,7 +99,7 @@ defineExpose({ isDirty })
 
 <template>
   <div class="space-y-5">
-    <AdminEditorHeader hide-back notifications section="เกี่ยวกับเรา" title="การคุ้มครองข้อมูลส่วนบุคคล" @back="$emit('back')">
+    <AdminEditorHeader notifications section="เกี่ยวกับเรา" title="การคุ้มครองข้อมูลส่วนบุคคล" back-label="กลับหน้ารายการ" @back="$emit('back')">
       <template #actions>
         <ContentLanguagePicker v-model="language" />
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undo"><Undo2 class="w-4 h-4" /></button>

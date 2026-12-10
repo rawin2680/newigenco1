@@ -16,6 +16,9 @@ import {
   Upload,
   RefreshCw,
   Phone,
+  MapPin,
+  MessageSquare,
+  FileText,
   X,
   Contrast,
   Sparkles,
@@ -45,6 +48,7 @@ import { compressImageIfNeeded, MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } f
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productDetailHeading, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
 import { extractCustomPageLinks, normalizeCustomPageSlug } from '~/shared/customPage'
+import { directoryPages, readContactDirectory } from '~/shared/contactPageDirectory'
 import { mergeNavbarConfig, type NavbarConfigData } from '~/shared/navbarConfig'
 import { originalProductDetailBlocks, productDetailBlocks } from '~/shared/productDetailDefaults'
 import { matchesStaticNews, mergeStrapiNews, resolveNewsImage, useNews } from '~/composables/useNews'
@@ -138,7 +142,7 @@ provide('admin:account', {
 // 2. COLLECTIONS DATA & FETCHING
 // =========================================================================
 const adminTabs = [
-  'dashboard', 'activity', 'inquiries', 'news', 'products', 'contact', 'contact-location',
+  'dashboard', 'activity', 'inquiries', 'news', 'products', 'contact-pages', 'about-pages', 'contact', 'contact-location',
   'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
   'about-pdpa', 'email-template', 'trash', 'users'
 ] as const
@@ -159,12 +163,17 @@ const overviewTitles: Partial<Record<AdminTab, string>> = {
   inquiries: 'ข้อความติดต่อลูกค้า',
   news: 'จัดการข่าวสารและกิจกรรม',
   products: 'จัดการสินค้าและบริการ',
+  'contact-pages': 'จัดการหน้าติดต่อเรา',
+  'about-pages': 'จัดการหน้าเกี่ยวกับเรา',
   trash: 'ถังขยะ',
   users: 'จัดการบัญชีผู้ดูแลระบบ'
 }
 const isMyActivity = computed(() => activeTab.value === 'activity' && router.currentRoute.value.query.scope === 'mine')
 const overviewTitle = computed(() => isMyActivity.value ? 'กิจกรรมของฉัน' : overviewTitles[activeTab.value] ?? '')
 const adminListContent = 'mx-auto w-full max-w-7xl px-5 py-6 sm:px-8 lg:px-10'
+const adminCatalogRow = 'relative p-3.5 sm:p-4 rounded-2xl spatial-glass border border-current/10 hover:border-[#00C864]/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4'
+const adminCatalogThumbnail = 'w-20 h-14 sm:w-24 sm:h-16 rounded-xl overflow-hidden bg-black/10 border border-current/10 shrink-0'
+const adminCatalogNumber = 'grid size-8 shrink-0 place-items-center rounded-lg bg-emerald-500/10 text-sm font-bold tabular-nums text-emerald-800 dark:text-emerald-300'
 const isLoadingData = ref(false)
 const isAdminSystem = computed(() => currentUser.value?.role === 'adminsystem')
 const canViewActivityLogs = computed(() => isAdminSystem.value || currentUser.value?.role === 'admin')
@@ -277,8 +286,123 @@ const fetchCollection = async (uid: string, sort = 'id:desc') => {
 }
 
 const navbarConfigState = ref<NavbarConfigData>(mergeNavbarConfig(null))
+const contactDirectoryState = ref(readContactDirectory(null))
 const customPageLinks = computed(() => extractCustomPageLinks(navbarConfigState.value.items))
 const activeCustomPageSlug = computed(() => normalizeCustomPageSlug(String(router.currentRoute.value.query.slug || '')))
+const directoryConfig = computed(() => ({ ...navbarConfigState.value, contactDirectory: contactDirectoryState.value }))
+const contactDirectoryRows = computed(() => directoryPages(directoryConfig.value, 'contact'))
+const aboutDirectoryRows = computed(() => directoryPages(directoryConfig.value, 'about'))
+const isDirectoryList = computed(() => activeTab.value === 'about-pages' || activeTab.value === 'contact-pages')
+const directorySection = computed(() => activeTab.value === 'about-pages' ? 'about' : 'contact')
+const directoryLabel = computed(() => directorySection.value === 'about' ? 'เกี่ยวกับเรา' : 'ติดต่อเรา')
+const contactPages = computed(() => (directorySection.value === 'about' ? aboutDirectoryRows.value : contactDirectoryRows.value).filter(page => !page.deletedAt))
+const matchesDirectoryEditor = (page: typeof contactDirectoryRows.value[number]) => page.tab === activeTab.value &&
+  (page.tab !== 'custom-page' || page.slug === activeCustomPageSlug.value)
+const editorDirectoryTab = computed(() => aboutDirectoryRows.value.some(matchesDirectoryEditor) ? 'about-pages'
+  : contactDirectoryRows.value.some(matchesDirectoryEditor) ? 'contact-pages' : null)
+const contactPageSearch = ref('')
+const contactFilter = ref<'all' | 'published' | 'draft'>('all')
+const contactPageNumber = ref(1)
+const contactPageSize = ref(10)
+const contactPending = ref(false)
+const contactError = ref('')
+const draggedContactHref = ref('')
+const newContactDialog = ref<HTMLDialogElement>()
+const newContactTitle = ref('')
+const newContactSlug = ref('')
+const filteredContactPages = computed(() => {
+  const search = contactPageSearch.value.trim().toLowerCase()
+  return contactPages.value.filter(page => (contactFilter.value === 'all' || page.published === (contactFilter.value === 'published')) &&
+    [page.title, page.description, page.href].some(value => value.toLowerCase().includes(search)))
+})
+const contactPageCount = computed(() => Math.max(1, Math.ceil(filteredContactPages.value.length / contactPageSize.value)))
+const visibleContactPages = computed(() => filteredContactPages.value.slice((contactPageNumber.value - 1) * contactPageSize.value, contactPageNumber.value * contactPageSize.value))
+watch([contactPageSearch, contactFilter, contactPageSize], () => { contactPageNumber.value = 1 })
+watch(contactPageCount, count => { contactPageNumber.value = Math.min(contactPageNumber.value, count) })
+watch(() => activeTab.value, (tab, previous) => {
+  if (tab !== previous) contactError.value = ''
+  if ((tab === 'about-pages' && previous === 'contact-pages') || (tab === 'contact-pages' && previous === 'about-pages')) {
+    contactPageSearch.value = ''
+    contactFilter.value = 'all'
+    contactPageNumber.value = 1
+  }
+})
+
+async function changeContactPage(body: Record<string, unknown>) {
+  if (contactPending.value) return
+  contactPending.value = true
+  contactError.value = ''
+  try {
+    const result = await $fetch<{ slug?: string }>('/api/admin/contact-directory', { method: 'PUT', body: { section: directorySection.value, ...body } })
+    await refreshNavbarSidebar()
+    notifyContentChanged('api::navbar-config.navbar-config')
+    showToast('บันทึกรายการหน้า' + directoryLabel.value + 'แล้ว')
+    return result
+  } catch (error) {
+    contactError.value = (error as { data?: { message?: string } }).data?.message || 'บันทึกรายการไม่สำเร็จ กรุณาลองใหม่'
+  } finally {
+    contactPending.value = false
+  }
+}
+
+async function createContactPage() {
+  if (contactPending.value || pendingConfirmation.value) return
+  // Close the native dialog so the shared confirmation can receive focus.
+  newContactDialog.value?.close()
+  const confirmed = await confirmAdminAction({
+    title: 'ยืนยันการสร้างหน้าใหม่',
+    message: `สร้างหน้า “${newContactTitle.value.trim()}” เป็นฉบับร่างใช่หรือไม่?`,
+    confirmLabel: 'ยืนยันการสร้าง'
+  })
+  if (!confirmed) {
+    newContactDialog.value?.showModal()
+    return
+  }
+  newContactDialog.value?.showModal()
+  const result = await changeContactPage({ action: 'create', title: newContactTitle.value, slug: newContactSlug.value })
+  if (result?.slug) {
+    newContactDialog.value?.close()
+    await router.push({ path: adminPath, query: { tab: 'custom-page', slug: result.slug } })
+  }
+}
+
+async function reorderContactPage(from: string, to: string) {
+  if (contactPending.value || pendingConfirmation.value) return
+  const order = contactPages.value.map(page => page.href)
+  const source = order.indexOf(from)
+  const target = order.indexOf(to)
+  if (source < 0 || target < 0 || source === target) return
+  const page = contactPages.value[source]
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการเปลี่ยนลำดับ',
+    message: `ย้าย “${page?.title}” ไปที่ลำดับ ${target + 1} ใช่หรือไม่?`,
+    confirmLabel: 'ยืนยันการย้าย'
+  })) return
+  order.splice(source, 1)
+  order.splice(target, 0, from)
+  await changeContactPage({ action: 'reorder', order })
+}
+
+async function toggleContactPageVisibility(page: typeof contactPages.value[number]) {
+  if (contactPending.value) return
+  const publish = !page.published
+  if (!await confirmAdminAction({
+    title: publish ? 'ยืนยันการเผยแพร่' : 'ยืนยันการซ่อนจากหน้าเว็บ',
+    message: publish ? `แสดงหน้า “${page.title}” บนเว็บไซต์ใช่หรือไม่?` : `ซ่อนหน้า “${page.title}” จากเว็บไซต์ใช่หรือไม่?`,
+    confirmLabel: publish ? 'ยืนยันการเผยแพร่' : 'ยืนยันการซ่อน'
+  })) return
+  await changeContactPage({ action: 'visibility', href: page.href, published: publish })
+}
+
+async function deleteContactPage(page: typeof contactPages.value[number]) {
+  if (contactPending.value || !await confirmAdminAction({
+    title: 'ย้ายหน้า' + directoryLabel.value + 'ลงถังขยะ',
+    message: `ย้าย “${page.title}” ลงถังขยะใช่หรือไม่? หน้านี้จะถูกซ่อนจากเว็บและกู้คืนได้ภายใน 30 วัน`,
+    confirmLabel: 'ยืนยันการลบ',
+    destructive: true
+  })) return
+  await changeContactPage({ action: 'delete', href: page.href })
+}
 const categoryCustomPages: Record<string, { title: string; url: string }> = {
   'category-enterprise-software': { title: 'Enterprise Software', url: '/products/category/enterprise-software' },
   'category-service-development': { title: 'Service Development', url: '/products/category/service-development' },
@@ -297,6 +421,7 @@ async function refreshNavbarSidebar() {
   try {
     const res = await $fetch<{ data: unknown }>('/api/admin/navbar-config')
     navbarConfigState.value = mergeNavbarConfig(res?.data)
+    contactDirectoryState.value = readContactDirectory(res?.data)
   } catch {
     // ignore sidebar navbar fetch error
   }
@@ -1303,7 +1428,12 @@ const valuesEditor = ref<{ isDirty: () => boolean } | null>(null)
 const careersEditor = ref<{ isDirty: () => boolean } | null>(null)
 const pdpaEditor = ref<{ isDirty: () => boolean } | null>(null)
 const emailTemplateEditor = ref<{ isDirty: () => boolean } | null>(null)
-async function refreshRestoredCollection(kind: 'news' | 'product') {
+async function refreshRestoredCollection(kind: 'news' | 'product' | 'contact-page' | 'about-page') {
+  if (kind === 'contact-page' || kind === 'about-page') {
+    await refreshNavbarSidebar()
+    notifyContentChanged('api::navbar-config.navbar-config')
+    return
+  }
   if (kind === 'news') {
     newsList.value = await fetchCollection('api::news-article.news-article', ORDERED_SORT)
   } else {
@@ -1317,6 +1447,12 @@ function goTab(tab: AdminTab) {
 }
 
 function returnFromSectionEditor() {
+  if (editorDirectoryTab.value) {
+    const back = window.history.state?.back
+    if (typeof back === 'string' && router.resolve(back).query.tab === editorDirectoryTab.value) router.back()
+    else void router.replace({ path: adminPath, query: { tab: editorDirectoryTab.value } })
+    return
+  }
   if (activeTab.value === 'email-template') {
     void router.replace({ path: adminPath, query: { tab: 'inquiries' } })
     return
@@ -1457,8 +1593,6 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
       const bySection = (sec: string) => customPageLinks.value.filter(cp => cp.parentSection === sec)
       const newsCustom = bySection('news')
       const productsCustom = bySection('products')
-      const contactCustom = bySection('contact')
-      const aboutCustom = bySection('about')
       const otherCustom = customPageLinks.value.filter(cp => !['news', 'products', 'contact', 'about'].includes(cp.parentSection))
 
       return [
@@ -1506,61 +1640,17 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
           id: 'contact',
           label: 'ติดต่อเรา',
           icon: Phone,
-          isActive: activeTab.value === 'contact' || activeTab.value === 'contact-location' || (activeTab.value === 'custom-page' && contactCustom.some(c => c.slug === activeCustomPageSlug.value)),
-          children: [
-            {
-              id: 'contact-location',
-              label: 'ตำแหน่งที่ตั้ง สำนักงานใหญ่',
-              isActive: activeTab.value === 'contact-location',
-              onSelect: () => goTab('contact-location')
-            },
-            {
-              id: 'contact-inquiry',
-              label: 'ติดต่อสอบถามหรือ ขอคำปรึกษา',
-              isActive: activeTab.value === 'contact',
-              onSelect: () => goTab('contact')
-            },
-            ...contactCustom.map(toCustomChild)
-          ]
+          badge: contactDirectoryRows.value.filter(page => !page.deletedAt).length,
+          isActive: activeTab.value === 'contact-pages' || editorDirectoryTab.value === 'contact-pages',
+          onSelect: () => goTab('contact-pages')
         },
         {
           id: 'about',
           label: 'เกี่ยวกับเรา',
           icon: Building2,
-          isActive: activeTab.value === 'history' || activeTab.value === 'about-policy' || activeTab.value === 'about-values' || activeTab.value === 'about-careers' || activeTab.value === 'about-pdpa' || (activeTab.value === 'custom-page' && aboutCustom.some(c => c.slug === activeCustomPageSlug.value)),
-          children: [
-            {
-              id: 'about-history',
-              label: 'ประวัติความเป็นมา',
-              isActive: activeTab.value === 'history',
-              onSelect: () => goTab('history')
-            },
-            {
-              id: 'about-policy',
-              label: 'นโยบายบริษัท',
-              isActive: activeTab.value === 'about-policy',
-              onSelect: () => goTab('about-policy')
-            },
-            {
-              id: 'about-values',
-              label: 'ค่านิยมและวัฒนธรรมองค์กร',
-              isActive: activeTab.value === 'about-values',
-              onSelect: () => goTab('about-values')
-            },
-            {
-              id: 'about-careers',
-              label: 'สมัครงาน',
-              isActive: activeTab.value === 'about-careers',
-              onSelect: () => goTab('about-careers')
-            },
-            {
-              id: 'about-pdpa',
-              label: 'การคุ้มครองข้อมูลส่วนบุคคล',
-              isActive: activeTab.value === 'about-pdpa',
-              onSelect: () => goTab('about-pdpa')
-            },
-            ...aboutCustom.map(toCustomChild)
-          ]
+          badge: aboutDirectoryRows.value.filter(page => !page.deletedAt).length,
+          isActive: activeTab.value === 'about-pages' || editorDirectoryTab.value === 'about-pages',
+          onSelect: () => goTab('about-pages')
         },
         {
           id: 'navbar',
@@ -1869,6 +1959,8 @@ onMounted(() => {
             <Mail v-else-if="activeTab === 'inquiries'" class="size-5" />
             <Newspaper v-else-if="activeTab === 'news'" class="size-5" />
             <Box v-else-if="activeTab === 'products'" class="size-5" />
+            <Phone v-else-if="activeTab === 'contact-pages'" class="size-5" />
+            <Building2 v-else-if="activeTab === 'about-pages'" class="size-5" />
             <Trash2 v-else-if="activeTab === 'trash'" class="size-5" />
             <Users v-else class="size-5" />
           </template>
@@ -1900,8 +1992,8 @@ onMounted(() => {
               <span>เพิ่มข่าวใหม่</span>
             </button>
             <a
-              v-if="activeTab === 'products' && !productModalOpen"
-              href="/products"
+              v-if="isDirectoryList || (activeTab === 'products' && !productModalOpen)"
+              :href="activeTab === 'about-pages' ? '/#about' : activeTab === 'contact-pages' ? '/contact' : '/products'"
               target="_blank"
               rel="noopener"
               class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:bg-current/5"
@@ -1917,6 +2009,9 @@ onMounted(() => {
             >
               <Plus class="w-4 h-4" />
               <span>เพิ่มสินค้าใหม่</span>
+            </button>
+            <button v-if="isDirectoryList" type="button" :disabled="contactPending" class="flex items-center gap-1.5 rounded-xl bg-[#00C864] px-4 py-2.5 text-xs font-bold text-[#022C22] shadow-md disabled:opacity-50" @click="newContactTitle = ''; newContactSlug = ''; contactError = ''; newContactDialog?.showModal()">
+              <Plus class="size-4" />เพิ่มหน้าใหม่
             </button>
             <button
               v-if="activeTab === 'users' && isAdminSystem"
@@ -2554,6 +2649,86 @@ onMounted(() => {
         <InquiryEmailTemplateEditor v-if="activeTab === 'email-template' && isAdminSystem" ref="emailTemplateEditor" @back="returnFromSectionEditor" />
         <AdminTrash v-if="activeTab === 'trash'" :class="adminListContent" ref="trashEditor" @restored="refreshRestoredCollection" />
 
+        <div v-if="isDirectoryList" :class="[adminListContent, 'space-y-5']">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div role="group" :aria-label="'กรองหน้า' + directoryLabel" class="flex flex-wrap items-center gap-1.5">
+              <button v-for="option in [{ id: 'all', label: 'ทั้งหมด' }, { id: 'published', label: 'แสดงบนเว็บ' }, { id: 'draft', label: 'ซ่อนจากเว็บ' }] as const" :key="option.id" type="button"
+                :aria-pressed="contactFilter === option.id" class="rounded-xl px-3.5 py-1.5 text-xs font-bold"
+                :class="contactFilter === option.id ? 'bg-[#00C864] text-[#022C22]' : 'spatial-glass border border-current/10 opacity-75 hover:opacity-100'"
+                @click="contactFilter = option.id">{{ option.label }}</button>
+            </div>
+            <label class="relative block w-full lg:w-72">
+              <span class="sr-only">ค้นหาหน้า{{ directoryLabel }}</span>
+              <Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#00C864]" aria-hidden="true" />
+              <input v-model="contactPageSearch" type="search" placeholder="ค้นหาชื่อหน้าหรือ URL..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]">
+            </label>
+          </div>
+          <p v-if="contactError" role="alert" class="rounded-xl bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">{{ contactError }}</p>
+          <p v-if="contactPending" role="status" class="text-xs">กำลังบันทึกการเปลี่ยนแปลง…</p>
+          <p v-if="!filteredContactPages.length" class="rounded-2xl spatial-glass border border-current/10 p-10 text-center text-sm font-bold opacity-75" role="status">ไม่พบหน้าที่ตรงกับคำค้น</p>
+          <ul v-else class="space-y-3">
+            <li v-for="(page, index) in visibleContactPages" :key="page.href" :class="[adminCatalogRow, { 'opacity-50': draggedContactHref === page.href }]"
+              @dragover.prevent @drop.prevent="reorderContactPage(draggedContactHref, page.href); draggedContactHref = ''">
+              <div class="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
+                <span :draggable="!contactPending" title="ลากเพื่อจัดลำดับ" class="hidden cursor-grab touch-none opacity-50 sm:inline-flex"
+                  @dragstart="draggedContactHref = page.href; $event.dataTransfer?.setData('text/plain', page.href)" @dragend="draggedContactHref = ''">
+                  <GripVertical class="size-4" aria-hidden="true" />
+                </span>
+                <span :class="adminCatalogNumber" :aria-label="'ลำดับ ' + (contactPages.indexOf(page) + 1)">{{ contactPages.indexOf(page) + 1 }}</span>
+                <div :class="[adminCatalogThumbnail, 'grid place-items-center text-emerald-800 dark:text-emerald-200']">
+                  <component :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
+                </div>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <h2 class="break-words text-sm font-bold sm:text-base">{{ page.title }}</h2>
+                  <p class="flex flex-wrap items-center gap-x-2 text-xs">
+                    <span class="opacity-75">{{ page.published ? 'แสดงบนเว็บ' : 'ซ่อนจากเว็บ' }}</span>
+                    <a v-if="page.published" :href="page.href" target="_blank" rel="noopener" class="break-all font-semibold text-[#00A854] hover:underline dark:text-[#00FF88]">{{ page.href }}</a>
+                    <span v-else class="break-all opacity-75">{{ page.href }}</span>
+                  </p>
+                  <p class="text-xs opacity-75">{{ page.description }}</p>
+                </div>
+              </div>
+              <div class="flex shrink-0 items-center justify-end gap-2">
+                <button type="button" :disabled="contactPending || index === 0 && contactPageNumber === 1" aria-label="เลื่อนขึ้น" title="เลื่อนขึ้น" class="rounded-xl p-2 hover:bg-current/10 disabled:opacity-30"
+                  @click="reorderContactPage(page.href, filteredContactPages[(contactPageNumber - 1) * contactPageSize + index - 1]?.href ?? '')"><ArrowUp class="size-4" /></button>
+                <button type="button" :disabled="contactPending || (contactPageNumber - 1) * contactPageSize + index >= filteredContactPages.length - 1" aria-label="เลื่อนลง" title="เลื่อนลง" class="rounded-xl p-2 hover:bg-current/10 disabled:opacity-30"
+                  @click="reorderContactPage(page.href, filteredContactPages[(contactPageNumber - 1) * contactPageSize + index + 1]?.href ?? '')"><ArrowDown class="size-4" /></button>
+                <button type="button" :disabled="contactPending" :title="page.published ? 'ซ่อนจากเว็บ' : 'แสดงบนเว็บ'" :aria-label="(page.published ? 'ซ่อนจากเว็บ ' : 'แสดงบนเว็บ ') + page.title" class="rounded-xl p-2 text-emerald-700 transition-colors hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 dark:text-emerald-300"
+                  @click="toggleContactPageVisibility(page)">
+                  <BrandIcon :name="page.published ? 'eye' : 'eye-off'" class="size-4" aria-hidden="true" />
+                </button>
+                <NuxtLink :to="{ path: adminPath, query: { tab: page.tab, slug: page.slug || undefined } }" title="แก้ไข" :aria-label="'แก้ไข ' + page.title" class="rounded-xl bg-[#00C864]/15 p-2 text-[#00A854] transition-colors hover:bg-[#00C864] hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-[#00FF88]">
+                  <BrandIcon name="edit" class="size-4" aria-hidden="true" />
+                </NuxtLink>
+                <button type="button" :disabled="contactPending" title="ย้ายลงถังขยะ" :aria-label="'ย้ายลงถังขยะ ' + page.title" class="rounded-xl bg-red-500/10 p-2 text-red-600 hover:bg-red-500 hover:text-white disabled:opacity-50" @click="deleteContactPage(page)">
+                  <BrandIcon name="trash" class="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            </li>
+          </ul>
+          <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span>แสดง {{ visibleContactPages.length }} จากทั้งหมด {{ filteredContactPages.length }} รายการ</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <label>แสดงต่อหน้า <select v-model.number="contactPageSize" class="rounded-lg border border-current/15 bg-transparent px-2 py-1"><option :value="10">10</option><option :value="20">20</option><option :value="50">50</option></select></label>
+              <button type="button" :disabled="contactPageNumber <= 1" class="rounded-lg border border-current/15 px-2 py-1 disabled:opacity-40" @click="contactPageNumber--">ก่อนหน้า</button>
+              <span>{{ contactPageNumber }} / {{ contactPageCount }}</span>
+              <button type="button" :disabled="contactPageNumber >= contactPageCount" class="rounded-lg border border-current/15 px-2 py-1 disabled:opacity-40" @click="contactPageNumber++">ถัดไป</button>
+            </div>
+          </div>
+          <dialog ref="newContactDialog" aria-labelledby="new-contact-page-title" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-[#022C22] shadow-xl backdrop:bg-black/50 dark:bg-[#061811] dark:text-white" @cancel="contactPending && $event.preventDefault()">
+            <form class="space-y-4" @submit.prevent="createContactPage">
+              <h2 id="new-contact-page-title" class="text-lg font-extrabold">เพิ่มหน้า{{ directoryLabel }}</h2>
+              <label class="block text-sm font-bold">ชื่อหน้า<input v-model="newContactTitle" required maxlength="200" class="mt-1 w-full rounded-xl border border-current/20 bg-transparent p-2"></label>
+              <label class="block text-sm font-bold">ส่วนท้าย URL (อักษรอังกฤษพิมพ์เล็ก ตัวเลข หรือขีดกลาง)<input v-model="newContactSlug" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" :placeholder="directorySection === 'about' ? 'about-team' : 'contact-team'" class="mt-1 w-full rounded-xl border border-current/20 bg-transparent p-2"></label>
+              <p v-if="contactError" role="alert" class="text-sm text-red-700 dark:text-red-300">{{ contactError }}</p>
+              <div class="flex justify-end gap-2">
+                <button type="button" :disabled="contactPending" class="rounded-xl px-3 py-2 text-xs font-bold" @click="newContactDialog?.close()">ยกเลิก</button>
+                <button type="submit" :disabled="contactPending" class="rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{{ contactPending ? 'กำลังสร้าง…' : 'สร้างฉบับร่าง' }}</button>
+              </div>
+            </form>
+          </dialog>
+        </div>
+
         <ContactPageEditor v-if="activeTab === 'contact'" ref="contactEditor" @back="returnFromSectionEditor" />
 
         <LocationPageEditor v-if="activeTab === 'contact-location'" ref="locationEditor" @back="returnFromSectionEditor" />
@@ -2566,7 +2741,7 @@ onMounted(() => {
           :slug="activeCustomPageSlug"
           :default-title="activeCustomPageTitle"
           :public-url="activeCustomPagePublicUrl"
-          @back="goTab('navbar')"
+          @back="editorDirectoryTab ? returnFromSectionEditor() : goTab('navbar')"
         />
 
         <HistoryPageEditor v-if="activeTab === 'history'" ref="historyEditor" @back="returnFromSectionEditor" />
@@ -3011,11 +3186,10 @@ onMounted(() => {
               v-for="item in paginatedProductsList"
               :key="item.id"
               :data-reorder-row="item.id"
-              class="relative p-3.5 sm:p-4 rounded-2xl spatial-glass border border-current/10 hover:border-[#00C864]/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              :class="{
+              :class="[adminCatalogRow, {
                 'opacity-40': draggedItem?.id === item.id,
                 'ring-2 ring-[#00C864] bg-[#00C864]/10': dragOverId === item.id && draggedItem?.id !== item.id
-              }"
+              }]"
             >
               <div
                 v-if="dragOverId === item.id && dropSide"
@@ -3042,10 +3216,10 @@ onMounted(() => {
                 >
                   <GripVertical class="w-4 h-4" />
                 </div>
-                <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-emerald-500/10 text-sm font-bold tabular-nums text-emerald-800 dark:text-emerald-300" :aria-label="`ลำดับ ${productsList.indexOf(item) + 1}`">
+                <span :class="adminCatalogNumber" :aria-label="`ลำดับ ${productsList.indexOf(item) + 1}`">
                   {{ productsList.indexOf(item) + 1 }}
                 </span>
-                <div class="w-20 h-14 sm:w-24 sm:h-16 rounded-xl overflow-hidden bg-black/10 border border-current/10 shrink-0">
+                <div :class="adminCatalogThumbnail">
                   <img
                     :src="resolveImage(item.image, item.fallbackImageUrl)"
                     :alt="item.name"

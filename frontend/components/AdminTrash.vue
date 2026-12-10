@@ -13,8 +13,11 @@ const restoringId = ref('')
 const filters = [
   { value: 'all', label: 'ทั้งหมด' },
   { value: 'news', label: 'ข่าวสาร' },
-  { value: 'product', label: 'สินค้า' }
+  { value: 'product', label: 'สินค้า' },
+  { value: 'contact-page', label: 'หน้าติดต่อเรา' },
+  { value: 'about-page', label: 'หน้าเกี่ยวกับเรา' }
 ] as const
+const labels = { product: 'สินค้า', news: 'ข่าวสาร', 'contact-page': 'หน้าติดต่อเรา', 'about-page': 'หน้าเกี่ยวกับเรา' }
 const filteredItems = computed(() => items.value.filter(item => filter.value === 'all' || item.kind === filter.value))
 const dateFormat = new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' })
 
@@ -61,7 +64,7 @@ onMounted(load)
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-current/10 pb-4">
         <div class="space-y-1">
           <h2 class="text-base font-extrabold">รายการที่ลบล่าสุด</h2>
-          <p class="text-sm opacity-75">กู้คืนสินค้าและข่าวเป็นฉบับร่างได้ภายใน {{ TRASH_RETENTION_DAYS }} วัน</p>
+          <p class="text-sm opacity-75">กู้คืนรายการเป็นฉบับร่างได้ภายใน {{ TRASH_RETENTION_DAYS }} วัน</p>
         </div>
         <div role="group" aria-label="กรองถังขยะ" class="flex flex-wrap gap-2">
           <button
@@ -87,7 +90,7 @@ onMounted(load)
         <li v-for="item in filteredItems" :key="item.kind + item.documentId" class="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-current/10 bg-white/60 p-4 dark:bg-white/5" :aria-busy="restoringId === item.documentId">
           <OperationLoadingOverlay :message="restoringId === item.documentId ? 'กำลังกู้คืนรายการ…' : ''" />
           <div class="min-w-0 space-y-1">
-            <p class="text-xs font-semibold opacity-70">{{ item.kind === 'product' ? 'สินค้า' : 'ข่าวสาร' }}</p>
+            <p class="text-xs font-semibold opacity-70">{{ labels[item.kind] }}</p>
             <p class="break-words font-bold">{{ item.title }}</p>
             <p class="text-xs opacity-75">ลบเมื่อ {{ dateFormat.format(new Date(item.deletedAt)) }} · กู้คืนได้ถึง {{ dateFormat.format(new Date(item.expiresAt)) }}</p>
           </div>
