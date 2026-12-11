@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import {
-  ChevronDown,
   Contrast,
   ExternalLink,
   LogOut,
@@ -47,6 +46,14 @@ const setTriggerRef = (id: string, el: any) => {
 }
 
 const hasChildren = (item: AdminMenuItem) => Array.isArray(item.children) && item.children.length > 0
+// เมนูที่มีหน้าย่อย (เช่น ติดต่อเรา เกี่ยวกับเรา) แสดงจำนวนหน้าย่อยเป็นตัวเลขแทนลูกศร แบบเดียวกับผลิตภัณฑ์และข่าวสาร
+const leafCount = (item: AdminMenuItem): number => hasChildren(item)
+  ? (item.children || []).reduce((sum, child) => sum + leafCount(child), 0)
+  : 1
+const badgeOf = (item: AdminMenuItem) => {
+  if (item.badge !== undefined && item.badge !== null && item.badge !== '') return item.badge
+  return hasChildren(item) ? leafCount(item) : undefined
+}
 
 const isItemHighlighted = (item: AdminMenuItem): boolean => {
   if (item.isActive) return true
@@ -274,7 +281,7 @@ onBeforeUnmount(() => {
             role="menuitem"
             :aria-expanded="hasChildren(item) ? Boolean(isCollapsed ? activePopoverItem?.id === item.id : expandedIds[item.id]) : undefined"
             :aria-haspopup="hasChildren(item) ? 'menu' : undefined"
-            :aria-label="isCollapsed && item.badge ? `${item.label} (${item.badge})` : undefined"
+            :aria-label="isCollapsed && badgeOf(item) ? `${item.label} (${badgeOf(item)})` : undefined"
             :title="isCollapsed ? item.label : undefined"
             :class="[
               'relative w-full rounded-xl text-xs sm:text-sm font-bold flex items-center transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C864]',
@@ -292,20 +299,20 @@ onBeforeUnmount(() => {
 
             <!-- Collapsed count -->
             <span
-              v-if="isCollapsed && item.badge !== undefined && item.badge !== null && item.badge !== '' && item.badge !== 0"
+              v-if="isCollapsed && badgeOf(item) !== undefined && badgeOf(item) !== 0"
               :class="[
                 'hidden lg:inline-flex pointer-events-none absolute right-0.5 top-0.5 h-[17px] min-w-[17px] whitespace-nowrap rounded-full px-1 items-center justify-center text-[10px] font-bold leading-none tabular-nums',
                 item.badgeTone === 'warning' ? 'bg-amber-100 text-amber-950 dark:bg-amber-900 dark:text-amber-50' : 'bg-[#022C22] text-white dark:bg-emerald-100 dark:text-emerald-950'
               ]"
               aria-hidden="true"
             >
-              {{ item.badge }}
+              {{ badgeOf(item) }}
             </span>
 
-            <!-- Expanded Badge + Chevron -->
+            <!-- Expanded Badge (เมนูที่มีหน้าย่อยแสดงจำนวนหน้าย่อยแทนลูกศร) -->
             <span :class="['flex items-center gap-1.5 shrink-0', isCollapsed ? 'lg:hidden' : '']">
               <span
-                v-if="item.badge !== undefined && item.badge !== null && item.badge !== ''"
+                v-if="badgeOf(item) !== undefined"
                 :class="[
                   'px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums',
                   item.badgeTone === 'warning'
@@ -315,15 +322,8 @@ onBeforeUnmount(() => {
                       : 'opacity-65'
                 ]"
               >
-                {{ item.badge }}
+                {{ badgeOf(item) }}
               </span>
-              <ChevronDown
-                v-if="hasChildren(item)"
-                :class="[
-                  'w-4 h-4 shrink-0 transition-transform duration-250',
-                  expandedIds[item.id] ? 'rotate-180' : ''
-                ]"
-              />
             </span>
           </button>
 

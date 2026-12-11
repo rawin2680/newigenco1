@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ChevronDown } from 'lucide-vue-next'
 
 export interface AdminMenuItem {
   id: string
@@ -32,6 +31,14 @@ const emit = defineEmits<{
 const openNestedIds = ref<Record<string, boolean>>({})
 
 const hasChildren = (item: AdminMenuItem) => Array.isArray(item.children) && item.children.length > 0
+// กลุ่มที่มีหน้าย่อย แสดงจำนวนหน้าย่อยเป็นตัวเลขแทนลูกศร
+const leafCount = (item: AdminMenuItem): number => hasChildren(item)
+  ? (item.children || []).reduce((sum, child) => sum + leafCount(child), 0)
+  : 1
+const badgeOf = (item: AdminMenuItem) => {
+  if (item.badge !== undefined && item.badge !== null && item.badge !== '') return item.badge
+  return hasChildren(item) ? leafCount(item) : undefined
+}
 
 const handleClick = (item: AdminMenuItem) => {
   if (hasChildren(item)) {
@@ -77,7 +84,7 @@ const handleClick = (item: AdminMenuItem) => {
 
         <span class="flex items-center gap-1.5 shrink-0">
           <span
-            v-if="item.badge !== undefined && item.badge !== null && item.badge !== ''"
+            v-if="badgeOf(item) !== undefined"
             :class="[
               'px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold tabular-nums',
               item.badgeTone === 'warning'
@@ -85,15 +92,8 @@ const handleClick = (item: AdminMenuItem) => {
                 : 'bg-black/5 dark:bg-white/10 text-current opacity-75'
             ]"
           >
-            {{ item.badge }}
+            {{ badgeOf(item) }}
           </span>
-          <ChevronDown
-            v-if="hasChildren(item)"
-            :class="[
-              'w-3.5 h-3.5 opacity-60 transition-transform duration-200',
-              openNestedIds[item.id] ? 'rotate-180' : ''
-            ]"
-          />
         </span>
       </button>
 
