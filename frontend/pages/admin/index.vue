@@ -2175,8 +2175,9 @@ onMounted(() => {
                 v-model="inquirySearch"
                 type="text"
                 placeholder="ค้นหาชื่อ, อีเมล, เบอร์โทร..."
-                class="w-full pl-9 pr-4 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
+                class="w-full pl-9 pr-11 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
               >
+              <VoiceInputButton search lang="th-TH" @transcript="inquirySearch = $event" />
             </div>
           </div>
 
@@ -2458,8 +2459,9 @@ onMounted(() => {
                 v-model="newsSearch"
                 type="text"
                 placeholder="ค้นหาชื่อข่าว, หมวดหมู่, วันที่..."
-                class="w-full pl-9 pr-4 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
+                class="w-full pl-9 pr-11 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
               >
+              <VoiceInputButton search lang="th-TH" @transcript="newsSearch = $event" />
             </div>
           </div>
 
@@ -2657,11 +2659,11 @@ onMounted(() => {
                 :class="contactFilter === option.id ? 'bg-[#00C864] text-[#022C22]' : 'spatial-glass border border-current/10 opacity-75 hover:opacity-100'"
                 @click="contactFilter = option.id">{{ option.label }}</button>
             </div>
-            <label class="relative block w-full lg:w-72">
-              <span class="sr-only">ค้นหาหน้า{{ directoryLabel }}</span>
+            <div class="relative block w-full lg:w-72">
               <Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#00C864]" aria-hidden="true" />
-              <input v-model="contactPageSearch" type="search" placeholder="ค้นหาชื่อหน้าหรือ URL..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]">
-            </label>
+              <input v-model="contactPageSearch" type="search" :aria-label="'ค้นหาหน้า' + directoryLabel" placeholder="ค้นหาชื่อหน้าหรือ URL..." class="w-full pl-9 pr-11 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]">
+              <VoiceInputButton search lang="th-TH" @transcript="contactPageSearch = $event" />
+            </div>
           </div>
           <p v-if="contactError" role="alert" class="rounded-xl bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">{{ contactError }}</p>
           <p v-if="contactPending" role="status" class="text-xs">กำลังบันทึกการเปลี่ยนแปลง…</p>
@@ -3160,8 +3162,9 @@ onMounted(() => {
                 v-model="productSearch"
                 type="text"
                 placeholder="ค้นหาชื่อสินค้า, หมวดหมู่, รายละเอียด..."
-                class="w-full pl-9 pr-4 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
+                class="w-full pl-9 pr-11 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
               >
+              <VoiceInputButton search lang="th-TH" @transcript="productSearch = $event" />
             </div>
           </div>
 

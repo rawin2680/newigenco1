@@ -89,6 +89,12 @@ function format(command: typeof tools[number]['command']) {
   updatePreview()
 }
 
+function insertTranscript(text: string) {
+  focusEditor()
+  document.execCommand('insertText', false, text)
+  updatePreview()
+}
+
 function rememberColorSelection() {
   const selection = selectionInside()
   if (selection) colorSelection = selection.collapsed ? undefined : selection.cloneRange()
@@ -158,7 +164,7 @@ function insertLink() {
 <template>
   <div class="space-y-2">
     <span :id="editorId" class="text-xs font-bold">ข้อความสำหรับลองดูตัวอย่าง</span>
-    <div class="overflow-hidden rounded-xl border border-current/15 focus-within:ring-2 focus-within:ring-emerald-600/50">
+    <div class="rounded-xl border border-current/15 focus-within:ring-2 focus-within:ring-emerald-600/50">
       <div role="group" aria-label="จัดรูปแบบข้อความตัวอย่าง" class="flex flex-wrap gap-1 border-b border-current/10 px-2 py-1.5">
         <button
           v-for="tool in tools"
@@ -181,6 +187,7 @@ function insertLink() {
           <Highlighter class="size-4" aria-hidden="true" />
           <input v-model="highlightColor" type="color" aria-label="สีไฮไลต์ของข้อความที่เลือก" class="size-5 cursor-pointer" @change="applyColor($event, 'hiliteColor')">
         </label>
+        <VoiceInputButton lang="th-TH" @transcript="insertTranscript" />
       </div>
       <div
         ref="editor"

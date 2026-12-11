@@ -151,11 +151,11 @@ function restoreFocus() {
 
     <div class="space-y-2">
       <div class="grid grid-cols-2 items-end gap-3 lg:grid-cols-4 xl:flex">
-        <label class="relative col-span-2 min-w-0 xl:flex-1">
-          <span class="sr-only">ค้นหากิจกรรม</span>
+        <div class="relative col-span-2 min-w-0 xl:flex-1">
           <Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60" aria-hidden="true" />
-          <input v-model="query" type="search" maxlength="200" placeholder="ค้นหาผู้ใช้หรือรายละเอียด…" class="activity-control w-full pl-9" />
-        </label>
+          <input v-model="query" type="search" aria-label="ค้นหากิจกรรม" maxlength="200" placeholder="ค้นหาผู้ใช้หรือรายละเอียด…" class="activity-control w-full pl-9 pr-11" />
+          <VoiceInputButton search lang="th-TH" @transcript="query = $event.slice(0, 200)" />
+        </div>
         <label class="min-w-0">
           <span class="sr-only">ประเภทกิจกรรม</span>
           <select v-model="action" class="activity-control w-full">

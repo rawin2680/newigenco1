@@ -310,10 +310,19 @@ function pasteText(event: ClipboardEvent) {
   if (props.singleLine) text = text.replace(/[\r\n]+/g, ' ')
   if (text) document.execCommand('insertText', false, text.slice(0, props.maxlength))
 }
+
+function insertTranscript(text: string) {
+  if (!focusSelection() || !editor.value) return
+  if (!selection || !editor.value.contains(selection.commonAncestorContainer)) {
+    window.getSelection()?.collapse(editor.value, editor.value.childNodes.length)
+  }
+  document.execCommand('insertText', false, props.singleLine ? text.replace(/\s+/g, ' ') : text)
+  saveInput()
+}
 </script>
 
 <template>
-  <div :class="$attrs.class" class="overflow-hidden rounded-xl border border-current/15 bg-white dark:bg-black/30 focus-within:ring-2 focus-within:ring-emerald-600/40">
+  <div :class="$attrs.class" class="rounded-xl border border-current/15 bg-white dark:bg-black/30 focus-within:ring-2 focus-within:ring-emerald-600/40">
     <div role="group" aria-label="จัดรูปแบบข้อความ" class="flex flex-wrap items-center gap-1 border-b border-current/10 px-2 py-1">
       <button type="button" :disabled="props.disabled" aria-label="ตัวหนา" title="ตัวหนา" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('bold')"><Bold class="size-4" /></button>
       <button type="button" :disabled="props.disabled" aria-label="ตัวเอียง" title="ตัวเอียง" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('italic')"><Italic class="size-4" /></button>
@@ -332,6 +341,7 @@ function pasteText(event: ClipboardEvent) {
         <Highlighter class="size-4" aria-hidden="true" />
         <input v-model="highlightColor" type="color" :disabled="props.disabled" aria-label="สีไฮไลต์" class="size-5 cursor-pointer" @change="format('hiliteColor', highlightColor)">
       </label>
+      <VoiceInputButton :lang="typeof $attrs.lang === 'string' ? $attrs.lang : 'th-TH'" :disabled="props.disabled" @transcript="insertTranscript" />
     </div>
     <div v-if="editingLink" class="flex flex-wrap items-center gap-2 border-b border-current/10 p-2">
       <input v-model="linkUrl" aria-label="URL ของลิงก์" placeholder="https://example.com" class="min-w-0 flex-1 rounded-md border border-current/15 bg-transparent px-2 py-1.5 text-sm" @keydown.enter.prevent="insertLink">
