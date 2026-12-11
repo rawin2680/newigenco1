@@ -203,16 +203,19 @@ async function uploadPhotos(files: File[], block: T) {
             <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading || !!cropFile" @change="addPhotos($event, block)">
           </label>
           <span v-if="block.data.media.filter(m => m.url).length" class="text-xs opacity-60">
-            {{ block.data.media.filter(m => m.url).length }} รูป (กด ← → เพื่อสลับลำดับรูป)
+            {{ block.data.media.filter(m => m.url).length }} รูป · เลื่อนแนวนอนเพื่อดูรูปถัดไป
           </span>
         </div>
         <div v-if="cropFile && cropTarget === block">
           <p v-if="cropFiles.length > 1" class="text-xs">รูปที่ {{ cropIndex + 1 }} จาก {{ cropFiles.length }}</p>
           <CoverImageCropper :key="cropIndex" :file="cropFile" :busy="uploading" @apply="nextCrop" @cancel="nextCrop()" />
         </div>
-        <div class="flex flex-wrap gap-3">
+        <div v-if="block.data.media.some(photo => photo.url)"
+          role="region" aria-label="รายการรูปภาพและคำบรรยาย" tabindex="0"
+          class="flex min-w-0 max-w-full snap-x snap-proximity gap-3 overflow-x-auto pb-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600">
           <template v-for="(photo, i) in block.data.media" :key="i">
-            <div v-if="photo.url" class="relative rounded-xl border border-current/10 p-2 bg-white/95 dark:bg-[#041810]/80 space-y-1 shadow-2xs">
+            <div v-if="photo.url" class="relative min-w-0 shrink-0 snap-start rounded-xl border border-current/10 p-2 bg-white/95 dark:bg-[#041810]/80 space-y-2 shadow-2xs"
+              style="flex-basis: min(100%, max(12rem, calc((100% - 0.75rem) / 2)))">
               <div class="relative">
                 <img :src="resolveNewsImage(photo.url, strapiUrl)" alt="" class="h-20 w-28 rounded-lg object-cover">
                 <button type="button" :disabled="uploading" :aria-label="'ลบรูป ' + (i + 1)" class="absolute -right-1 -top-1 rounded-full bg-black/80 w-5 h-5 flex items-center justify-center text-xs text-white hover:bg-red-600 transition-colors cursor-pointer" @click="block.data.media.splice(i, 1)">×</button>
@@ -222,7 +225,7 @@ async function uploadPhotos(files: File[], block: T) {
                 <span class="text-[10px] opacity-60">{{ i + 1 }}</span>
                 <button type="button" class="px-1.5 py-0.5 rounded border border-current/15 text-[11px] font-bold disabled:opacity-30 cursor-pointer" :disabled="i === block.data.media.length - 1 || uploading" aria-label="เลื่อนรูปไปทางขวา" @click="movePhoto(block, i, 1)">→</button>
               </div>
-              <div class="block w-36 space-y-1 px-0.5 pb-0.5 text-xs font-semibold">
+              <div class="min-w-0 space-y-1 text-xs font-semibold">
                 <span>คำบรรยายใต้ภาพ {{ i + 1 }}</span>
                 <AdminRichTextEditor
                   v-model="photo.caption"

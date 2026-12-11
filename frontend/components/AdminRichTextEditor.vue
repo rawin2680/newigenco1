@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Bold, Highlighter, Italic, Link2, List, Type } from 'lucide-vue-next'
+import { Bold, Highlighter, Italic, Link2, List, SlidersHorizontal, Type } from 'lucide-vue-next'
+import { useId } from 'vue'
 import { inlineNewsText, RICH_TEXT_SIZES, safeNewsUrl, type InlineText, type RichTextSizeCode } from '~/shared/newsBlocks'
 
 defineOptions({ inheritAttrs: false })
@@ -13,6 +14,9 @@ const props = withDefaults(defineProps<{
 }>(), { rows: 3, maxlength: 20000 })
 const model = defineModel<string>({ default: '' })
 const editor = ref<HTMLDivElement>()
+const toolsButton = ref<HTMLButtonElement>()
+const toolsId = useId()
+const toolsOpen = ref(false)
 const editingLink = ref(false)
 const linkUrl = ref('')
 const textColor = ref('#087653')
@@ -34,6 +38,19 @@ const sizeCodeByValue = new Map<string, RichTextSizeCode>(
 )
 let selection: Range | undefined
 let lastValue: string | undefined
+
+function toggleTools() {
+  if (!toolsOpen.value) rememberSelection()
+  toolsOpen.value = !toolsOpen.value
+  if (!toolsOpen.value) editingLink.value = false
+}
+
+function closeToolsOnEscape(event: KeyboardEvent) {
+  if (!toolsOpen.value) return
+  event.stopPropagation()
+  toggleTools()
+  toolsButton.value?.focus()
+}
 
 function hexColor(value: string) {
   if (/^#[0-9a-f]{6}$/i.test(value)) return value.slice(1).toLowerCase()
@@ -322,51 +339,70 @@ function insertTranscript(text: string) {
 </script>
 
 <template>
-  <div :class="$attrs.class" class="rounded-xl border border-current/15 bg-white dark:bg-black/30 focus-within:ring-2 focus-within:ring-emerald-600/40">
-    <div role="group" aria-label="จัดรูปแบบข้อความ" class="flex flex-wrap items-center gap-1 border-b border-current/10 px-2 py-1">
-      <button type="button" :disabled="props.disabled" aria-label="ตัวหนา" title="ตัวหนา" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('bold')"><Bold class="size-4" /></button>
-      <button type="button" :disabled="props.disabled" aria-label="ตัวเอียง" title="ตัวเอียง" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('italic')"><Italic class="size-4" /></button>
-      <div class="inline-flex items-center rounded-lg border border-current/10 bg-black/[0.02] dark:bg-white/5 px-1">
-        <button type="button" :disabled="props.disabled" aria-label="ลดขนาดตัวอักษร" title="ลดขนาดตัวอักษร (คลุมข้อความก่อนกด)" class="rounded-md px-1.5 py-1 text-xs font-extrabold hover:bg-current/10 cursor-pointer" @mousedown.prevent @click="changeFontSize(-1)">A-</button>
-        <span class="min-w-[2.75rem] text-center text-[11px] font-mono font-bold opacity-75" title="ขนาดตัวอักษรปัจจุบัน">{{ sizeLabels[activeSize] }}</span>
-        <button type="button" :disabled="props.disabled" aria-label="เพิ่มขนาดตัวอักษร" title="เพิ่มขนาดตัวอักษร (คลุมข้อความก่อนกด)" class="rounded-md px-1.5 py-1 text-xs font-extrabold hover:bg-current/10 cursor-pointer" @mousedown.prevent @click="changeFontSize(1)">A+</button>
+  <div :class="$attrs.class" class="rounded-xl border border-current/15 bg-white dark:bg-black/30 focus-within:ring-2 focus-within:ring-emerald-600/40" @keydown.esc="closeToolsOnEscape">
+    <div class="flex flex-wrap items-start gap-1 px-2 pb-1.5 pt-1.5">
+  <div
+        ref="editor"
+        v-bind="{ ...$attrs, class: undefined, placeholder: undefined, required: undefined }"
+        :contenteditable="!props.disabled"
+        :aria-disabled="props.disabled"
+        :aria-required="$attrs.required !== undefined"
+        :data-placeholder="$attrs.placeholder"
+        :style="{ minHeight: (rows * 1.5 + 1.25) + 'rem' }"
+        role="textbox"
+        :aria-multiline="!singleLine"
+        class="min-w-0 grow basis-36 max-h-80 overflow-y-auto whitespace-pre-wrap break-words px-1.5 py-2 text-sm leading-relaxed font-normal outline-none empty:before:pointer-events-none empty:before:text-current/40 empty:before:content-[attr(data-placeholder)] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5"
+        @input="saveInput"
+        @beforeinput="(disabled() || (singleLine && ['insertParagraph', 'insertLineBreak'].includes(($event as InputEvent).inputType))) && $event.preventDefault()"
+        @mouseup="rememberSelection"
+        @keyup="rememberSelection"
+        @paste.prevent="pasteText"
+        @drop.prevent
+        @click.prevent
+      />
+      <button
+        ref="toolsButton"
+        type="button"
+        :aria-expanded="toolsOpen"
+        :aria-controls="toolsId"
+        :disabled="props.disabled"
+        class="ml-auto inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-lg border border-current/15 px-2.5 text-xs font-bold hover:bg-emerald-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50"
+        @mousedown.prevent
+        @click="toggleTools"
+      >
+        <SlidersHorizontal class="size-4" aria-hidden="true" />
+        เครื่องมือ
+      </button>
+    </div>
+    <div :id="toolsId" class="overflow-hidden rounded-b-xl" :hidden="!toolsOpen">
+      <div v-if="toolsOpen" class="border-t border-current/10">
+    <div role="group" aria-label="จัดรูปแบบข้อความ" class="flex flex-wrap items-center gap-1 bg-slate-50 px-2 py-1 dark:bg-white/5">
+          <button type="button" :disabled="props.disabled" aria-label="ตัวหนา" title="ตัวหนา" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('bold')"><Bold class="size-4" /></button>
+          <button type="button" :disabled="props.disabled" aria-label="ตัวเอียง" title="ตัวเอียง" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('italic')"><Italic class="size-4" /></button>
+          <div class="inline-flex items-center rounded-lg border border-current/10 bg-black/[0.02] dark:bg-white/5 px-1">
+            <button type="button" :disabled="props.disabled" aria-label="ลดขนาดตัวอักษร" title="ลดขนาดตัวอักษร (คลุมข้อความก่อนกด)" class="rounded-md px-1.5 py-1 text-xs font-extrabold hover:bg-current/10 cursor-pointer" @mousedown.prevent @click="changeFontSize(-1)">A-</button>
+            <span class="min-w-[2.75rem] text-center text-[11px] font-mono font-bold opacity-75" title="ขนาดตัวอักษรปัจจุบัน">{{ sizeLabels[activeSize] }}</span>
+            <button type="button" :disabled="props.disabled" aria-label="เพิ่มขนาดตัวอักษร" title="เพิ่มขนาดตัวอักษร (คลุมข้อความก่อนกด)" class="rounded-md px-1.5 py-1 text-xs font-extrabold hover:bg-current/10 cursor-pointer" @mousedown.prevent @click="changeFontSize(1)">A+</button>
+          </div>
+          <button v-if="list" type="button" :disabled="props.disabled" aria-label="รายการหัวข้อย่อย" title="รายการหัวข้อย่อย" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('insertUnorderedList')"><List class="size-4" /></button>
+          <button v-if="links" type="button" :disabled="props.disabled" aria-label="แทรกลิงก์" title="แทรกลิงก์" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="rememberSelection(); editingLink = !editingLink; linkUrl = ''"><Link2 class="size-4" /></button>
+          <label class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 hover:bg-current/10" title="สีตัวอักษร" @pointerdown="rememberSelection">
+            <Type class="size-4" aria-hidden="true" />
+            <input v-model="textColor" type="color" :disabled="props.disabled" aria-label="สีตัวอักษร" class="size-5 cursor-pointer" @change="format('foreColor', textColor)">
+          </label>
+          <label class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 hover:bg-current/10" title="สีไฮไลต์" @pointerdown="rememberSelection">
+            <Highlighter class="size-4" aria-hidden="true" />
+            <input v-model="highlightColor" type="color" :disabled="props.disabled" aria-label="สีไฮไลต์" class="size-5 cursor-pointer" @change="format('hiliteColor', highlightColor)">
+          </label>
+          <VoiceInputButton show-label class="ml-auto" :lang="typeof $attrs.lang === 'string' ? $attrs.lang : 'th-TH'" :disabled="props.disabled" @transcript="insertTranscript" />
+        </div>
+        <div v-if="editingLink" class="flex flex-wrap items-center gap-2 border-b border-current/10 p-2">
+          <input v-model="linkUrl" aria-label="URL ของลิงก์" placeholder="https://example.com" class="min-w-0 flex-1 rounded-md border border-current/15 bg-transparent px-2 py-1.5 text-sm" @keydown.enter.prevent="insertLink">
+          <button type="button" :disabled="!safeNewsUrl(linkUrl)" class="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40" @click="insertLink">แทรก</button>
+          <button type="button" class="p-1.5 text-xs font-bold" @click="editingLink = false">ยกเลิก</button>
+        </div>
       </div>
-      <button v-if="list" type="button" :disabled="props.disabled" aria-label="รายการหัวข้อย่อย" title="รายการหัวข้อย่อย" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('insertUnorderedList')"><List class="size-4" /></button>
-      <button v-if="links" type="button" :disabled="props.disabled" aria-label="แทรกลิงก์" title="แทรกลิงก์" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="rememberSelection(); editingLink = !editingLink; linkUrl = ''"><Link2 class="size-4" /></button>
-      <label class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 hover:bg-current/10" title="สีตัวอักษร" @pointerdown="rememberSelection">
-        <Type class="size-4" aria-hidden="true" />
-        <input v-model="textColor" type="color" :disabled="props.disabled" aria-label="สีตัวอักษร" class="size-5 cursor-pointer" @change="format('foreColor', textColor)">
-      </label>
-      <label class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 hover:bg-current/10" title="สีไฮไลต์" @pointerdown="rememberSelection">
-        <Highlighter class="size-4" aria-hidden="true" />
-        <input v-model="highlightColor" type="color" :disabled="props.disabled" aria-label="สีไฮไลต์" class="size-5 cursor-pointer" @change="format('hiliteColor', highlightColor)">
-      </label>
-      <VoiceInputButton :lang="typeof $attrs.lang === 'string' ? $attrs.lang : 'th-TH'" :disabled="props.disabled" @transcript="insertTranscript" />
     </div>
-    <div v-if="editingLink" class="flex flex-wrap items-center gap-2 border-b border-current/10 p-2">
-      <input v-model="linkUrl" aria-label="URL ของลิงก์" placeholder="https://example.com" class="min-w-0 flex-1 rounded-md border border-current/15 bg-transparent px-2 py-1.5 text-sm" @keydown.enter.prevent="insertLink">
-      <button type="button" :disabled="!safeNewsUrl(linkUrl)" class="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40" @click="insertLink">แทรก</button>
-      <button type="button" class="p-1.5 text-xs font-bold" @click="editingLink = false">ยกเลิก</button>
-    </div>
-    <div
-      ref="editor"
-      v-bind="{ ...$attrs, class: undefined, placeholder: undefined, required: undefined }"
-      :contenteditable="!props.disabled"
-      :aria-disabled="props.disabled"
-      :aria-required="$attrs.required !== undefined"
-      :data-placeholder="$attrs.placeholder"
-      :style="{ minHeight: (rows * 1.5 + 1.25) + 'rem' }"
-      role="textbox"
-      :aria-multiline="!singleLine"
-      class="max-h-80 overflow-y-auto whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-relaxed font-normal outline-none empty:before:pointer-events-none empty:before:text-current/40 empty:before:content-[attr(data-placeholder)] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5"
-      @input="saveInput"
-      @beforeinput="(disabled() || (singleLine && ['insertParagraph', 'insertLineBreak'].includes(($event as InputEvent).inputType))) && $event.preventDefault()"
-      @mouseup="rememberSelection"
-      @keyup="rememberSelection"
-      @paste.prevent="pasteText"
-      @drop.prevent
-      @click.prevent
-    />
-    <p v-if="limitReached" role="status" class="border-t border-current/10 px-3 py-1.5 text-xs text-red-700 dark:text-red-300">ข้อความและรูปแบบเกินขนาดที่ช่องนี้รองรับ</p>
+<p v-if="limitReached" role="status" class="border-t border-current/10 px-3 py-1.5 text-xs text-red-700 dark:text-red-300">ข้อความและรูปแบบเกินขนาดที่ช่องนี้รองรับ</p>
   </div>
 </template>

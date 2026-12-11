@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, House, ArrowRight, UserRound, Link2 } from 'lucide-vue-next'
+import { ChevronRight, House, ArrowRight, UserRound, Link2, CalendarCheck, QrCode, ListOrdered } from 'lucide-vue-next'
 import { newsPath, resolveNewsImage, type NewsItem } from '~/composables/useNews'
 import { articleBlocks } from '~/composables/articleBlocks'
 import { plainFormattedText, safeNewsUrl, selectNewsBlocks } from '~/shared/newsBlocks'
@@ -7,6 +7,14 @@ import { plainFormattedText, safeNewsUrl, selectNewsBlocks } from '~/shared/news
 const props = defineProps<{ article: NewsItem; catalog: NewsItem[]; preview?: boolean; product?: boolean; heading?: string }>()
 const route = useRoute()
 const { t, categoryText } = useSiteText()
+const { locale } = useLocale()
+const isRegist = computed(() => props.product && props.article.slug === 'regist-ai')
+const registCopy = {
+  th: { summary: 'จัดการงานอบรม สัมมนา และกิจกรรม ตั้งแต่เปิดรับสมัครออนไลน์ เช็กอินด้วย QR Code ไปจนถึงจัดคิวด้วย i-Queue', details: 'ดูรายละเอียดระบบ', steps: ['ลงทะเบียนออนไลน์', 'เช็กอินด้วย QR Code', 'จัดคิวด้วย i-Queue'] },
+  en: { summary: 'Manage training, seminars, and events from online registration and QR check-in to queue management with i-Queue.', details: 'Explore the system', steps: ['Online registration', 'QR check-in', 'Queue management with i-Queue'] },
+  zh: { summary: '管理培训、研讨会及活动的在线报名、二维码签到和 i-Queue 排队流程。', details: '查看系统详情', steps: ['在线报名', '二维码签到', '使用 i-Queue 管理排队'] }
+}
+const workflowIcons = [CalendarCheck, QrCode, ListOrdered]
 const { newsText } = useNewsText()
 const productText = useProductText()
 const relatedText = (item: NewsItem) => props.preview ? item : props.product
@@ -83,7 +91,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#fbfcfc] text-[#082e2b] dark:bg-[#071710] dark:text-[#edf8f2]" @click.capture="preview && $event.preventDefault()">
+  <div class="min-h-screen bg-[#fbfcfc] text-[#082e2b] dark:bg-[#071710] dark:text-[#edf8f2]" :class="{ 'regist-page': isRegist }" @click.capture="preview && $event.preventDefault()">
     <AppHeader />
     <main class="mx-auto max-w-[1320px] px-5 pb-12 pt-24 sm:px-9 lg:px-14">
       <nav :aria-label="t('breadcrumb')" class="mb-7 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
@@ -95,9 +103,27 @@ watch(() => route.path, () => { shareStatus.value = '' })
         <ChevronRight class="size-3 shrink-0" /><span aria-current="page" class="truncate">{{ relatedText(article).title }}</span>
       </nav>
 
+      <header v-if="isRegist" class="regist-hero mb-8 grid items-center gap-9 rounded-[1.75rem] px-6 py-9 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14 lg:p-14">
+        <div class="relative min-w-0">
+          <p v-if="article.category.trim()" class="mb-4 text-sm font-bold text-[#dfceff]">{{ categoryText(article.category) }}</p>
+          <h1 class="break-words text-[clamp(1.85rem,4vw,3.5rem)] font-extrabold leading-[1.23] text-white"><FormattedText :text="displayHeading || relatedText(article).title" /></h1>
+          <p class="mt-5 max-w-[48ch] text-base leading-relaxed text-[#e5dcf7] sm:text-lg">{{ registCopy[locale].summary }}</p>
+          <a v-if="visible.length" href="#regist-details" class="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#e8dbff] px-5 py-2 text-sm font-bold text-[#261741] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+            {{ registCopy[locale].details }} <ArrowRight class="size-4" aria-hidden="true" />
+          </a>
+        </div>
+        <ol class="regist-workflow relative space-y-3 rounded-[1.4rem] border border-white/20 p-3 sm:p-5">
+          <li v-for="(step, index) in registCopy[locale].steps" :key="step" class="relative flex min-h-16 items-center gap-3 rounded-xl border border-white/15 bg-[#24173f] p-3 text-sm font-bold text-white sm:gap-4 sm:text-base">
+            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-[#433066] text-[#eedfff]"><component :is="workflowIcons[index]" class="size-5" aria-hidden="true" /></span>
+            <span class="flex-1">{{ step }}</span>
+            <span class="pr-1 text-xs tabular-nums text-[#ddc8ff]" aria-hidden="true">0{{ index + 1 }}</span>
+          </li>
+        </ol>
+      </header>
+
       <div class="grid gap-8 lg:gap-12" :class="counts.length || latest.length ? 'lg:grid-cols-[minmax(0,1fr)_minmax(245px,0.43fr)]' : 'mx-auto max-w-4xl'">
-        <article class="no-heading-bar min-w-0 space-y-7 break-words">
-          <header v-if="displayHeading || article.category.trim() || article.date.trim() || article.author?.name?.trim()" class="space-y-3">
+        <article :id="isRegist ? 'regist-details' : undefined" :tabindex="isRegist ? -1 : undefined" class="no-heading-bar min-w-0 space-y-7 break-words" :class="{ 'regist-article scroll-mt-28 rounded-[1.5rem] border p-4 sm:p-8': isRegist }">
+          <header v-if="!isRegist && (displayHeading || article.category.trim() || article.date.trim() || article.author?.name?.trim())" class="space-y-3">
             <div v-if="article.category.trim() || article.date.trim() || article.author?.name?.trim()" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-300">
               <span v-if="article.category.trim()" class="rounded-full bg-[var(--detail-accent,#00c864)] px-3 py-1 font-bold text-[var(--detail-badge-text,#052c22)]">{{ categoryText(article.category) }}</span>
               <span v-if="article.date.trim()" class="inline-flex items-center gap-1.5"><BrandIcon name="calendar" class="size-4" />{{ article.date }}</span>
@@ -148,3 +174,56 @@ watch(() => route.path, () => { shareStatus.value = '' })
     </footer>
   </div>
 </template>
+
+<style scoped>
+.regist-page {
+  background: #f7f5fc;
+  color: #251b38;
+}
+
+.regist-hero {
+  background:
+    radial-gradient(ellipse at 93% 15%, #6843a2, transparent 55%),
+    linear-gradient(125deg, #201439, #352057);
+  box-shadow: 0 18px 42px -28px #352057;
+}
+
+.regist-workflow {
+  background-color: #342451;
+  background-image: radial-gradient(#786297 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.regist-article {
+  background: white;
+  border-color: #e7e0f1;
+}
+
+.regist-article :deep(h2) {
+  border-left: 0;
+  padding-left: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e7e0f1;
+  color: #43266b;
+}
+
+.regist-article :deep(h2 + div),
+.regist-article :deep(p.whitespace-pre-wrap) {
+  overflow-wrap: anywhere;
+}
+
+:global(.dark) .regist-page {
+  background: #140f20;
+  color: #f3edf9;
+}
+
+:global(.dark) .regist-article {
+  background: #1e172d;
+  border-color: #3c2d51;
+}
+
+:global(.dark) .regist-article :deep(h2) {
+  border-color: #3c2d51;
+  color: #dec8ff;
+}
+</style>

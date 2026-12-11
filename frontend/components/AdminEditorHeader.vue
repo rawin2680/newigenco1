@@ -26,8 +26,8 @@ const openInquiry = inject<((item: Record<string, unknown>) => void) | null>('ad
           </div>
           <div class="min-w-0">
             <p class="text-[11px] font-medium opacity-70">{{ section }}</p>
-            <h1 class="text-base font-extrabold leading-tight sm:text-lg">{{ title }}</h1>
-            <p v-if="description" class="mt-0.5 text-[11px] opacity-70">{{ description }}</p>
+            <h1 class="break-words text-lg font-extrabold leading-tight sm:text-xl">{{ title }}</h1>
+            <p v-if="description" class="mt-1 text-xs leading-relaxed opacity-75">{{ description }}</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 lg:justify-end">
@@ -35,7 +35,7 @@ const openInquiry = inject<((item: Record<string, unknown>) => void) | null>('ad
             <ArrowLeft class="size-3.5" aria-hidden="true" />{{ backLabel ?? 'กลับ' }}
           </button>
           <slot name="actions" />
-          <div class="relative ml-auto flex shrink-0 items-center gap-2">
+          <div class="relative ml-auto flex shrink-0 items-center gap-2 border-l border-current/10 pl-2">
             <slot name="notifications">
               <AdminNotificationBell v-if="notifications && openInquiry" class="!static sm:!relative" @open-inquiry="openInquiry" />
             </slot>

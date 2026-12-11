@@ -6,18 +6,32 @@ import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
 
+import { editablePageHeading } from '~/shared/newsBlocks'
+
 const { showToast } = useTheme()
 const form = ref<LocationPageContent>(mergeLocationPage(null))
+const heading = computed({
+  get: () => form.value.heading ?? editablePageHeading(form.value.headingMain, form.value.headingHighlight),
+  set: (value: string) => { form.value.heading = value }
+})
 const loading = ref(true)
 const saving = ref(false)
 const mediaBusy = ref(false)
 const loadError = ref('')
 const saveError = ref('')
 const savedFromDb = ref(false)
+const previewFields = {
+  badge: 'ป้ายเล็กด้านบน',
+  heading: 'หัวข้อ',
+  intro: 'คำอธิบายใต้หัวข้อ'
+} as const
+const activePreviewField = ref<keyof typeof previewFields>()
+const previewHighlight = 'rounded-sm bg-emerald-500/15 ring-2 ring-emerald-600 ring-offset-2 dark:ring-emerald-400 dark:ring-offset-[#071c14]'
 const { canUndo, canRedo, undo, redo, reset, isDirty } = useUndoHistory(form)
 
 async function load() {
   loading.value = true
+  activePreviewField.value = undefined
   loadError.value = ''
   try {
     const res = await $fetch<{ data: unknown }>('/api/admin/location-page')
@@ -118,27 +132,21 @@ defineExpose({ isDirty })
               <h3 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">ส่วนหัวเรื่องหน้าตำแหน่งที่ตั้ง</h3>
               <p class="text-[11px] opacity-60 mt-0.5">ป้ายด้านบน หัวข้อใหญ่ และคำอธิบายที่แสดงด้านบนสุดของหน้า /contact/location</p>
             </div>
-            <div class="block text-xs font-bold">
+            <div class="block text-xs font-bold" @focusin="activePreviewField = 'badge'">
               <span class="mb-1 block">ป้ายเล็กด้านบน</span>
               <AdminRichTextEditor v-model="form.badge" :rows="1" :maxlength="300" single-line links aria-label="ป้ายเล็กด้านบน" />
             </div>
-            <div class="grid gap-3 sm:grid-cols-2">
-              <div class="block text-xs font-bold">
-                <span class="mb-1 block">หัวข้อ (ส่วนแรก)</span>
-                <AdminRichTextEditor v-model="form.headingMain" :rows="1" :maxlength="300" single-line links aria-label="หัวข้อ (ส่วนแรก)" />
+            <div class="block text-xs font-bold" @focusin="activePreviewField = 'heading'">
+                <span class="mb-1 block">หัวข้อ</span>
+                <AdminRichTextEditor v-model="heading" :rows="1" :maxlength="4000" single-line links aria-label="หัวข้อ" />
               </div>
-              <div class="block text-xs font-bold">
-                <span class="mb-1 block">หัวข้อ (ส่วนสีเขียว)</span>
-                <AdminRichTextEditor v-model="form.headingHighlight" :rows="1" :maxlength="300" single-line links aria-label="หัวข้อ (ส่วนสีเขียว)" />
-              </div>
-            </div>
-            <div class="block text-xs font-bold">
+            <div class="block text-xs font-bold" @focusin="activePreviewField = 'intro'">
               <span class="mb-1 block">คำอธิบายใต้หัวข้อ</span>
               <AdminRichTextEditor v-model="form.intro" :rows="2" :maxlength="1000" links aria-label="คำอธิบายใต้หัวข้อ" />
             </div>
           </div>
 
-          <div class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
+          <div class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm" @focusin="activePreviewField = undefined">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-current/10">
             <div>
               <h3 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">เนื้อหาหน้าตำแหน่งที่ตั้ง สำนักงานใหญ่ (Block Editor)</h3>
@@ -156,16 +164,20 @@ defineExpose({ isDirty })
             <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างการแสดงผล (Live Preview)</span>
             <span class="text-[10px] font-mono opacity-55">CONTACT / LOCATION</span>
           </div>
+          <p v-if="activePreviewField" class="text-xs font-bold text-emerald-900 dark:text-emerald-200">
+            กำลังดูตัวอย่าง · {{ previewFields[activePreviewField] }}
+          </p>
           <div class="rounded-2xl border border-current/10 bg-emerald-950/[0.02] dark:bg-white/[0.03] p-4 space-y-2">
-            <span v-if="form.badge" class="inline-block rounded-full bg-[#00C864]/15 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#008A45] dark:text-[#00FF88]">
-              <FormattedText :text="form.badge" links />
+            <span v-if="form.badge || activePreviewField === 'badge'" class="inline-block rounded-full bg-[#00C864]/15 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#008A45] dark:text-[#00FF88]"
+              :class="activePreviewField === 'badge' && previewHighlight">
+              <FormattedText v-if="form.badge" :text="form.badge" links />
+              <span v-else>ยังไม่ได้กรอกป้าย</span>
             </span>
-            <h4 class="text-lg font-extrabold leading-snug">
-              <FormattedText :text="form.headingMain" links />
-              <span class="text-[#00A854] dark:text-[#00FF88] ml-1"><FormattedText :text="form.headingHighlight" links /></span>
+            <h4 class="text-lg font-extrabold leading-snug" :class="activePreviewField === 'heading' && 'rounded-sm bg-emerald-500/15 ring-2 ring-emerald-600 dark:ring-emerald-400'">
+              <FormattedText :text="heading || (activePreviewField === 'heading' ? 'ยังไม่ได้กรอกหัวข้อ' : '')" links />
             </h4>
-            <p v-if="form.intro" class="text-xs opacity-75 leading-relaxed">
-              <FormattedText :text="form.intro" links />
+            <p v-if="form.intro || activePreviewField === 'intro'" class="text-xs leading-relaxed" :class="activePreviewField === 'intro' ? previewHighlight : 'opacity-75'">
+              <FormattedText :text="form.intro || 'ยังไม่ได้กรอกคำอธิบาย'" links />
             </p>
           </div>
           <NewsBlockArticle :blocks="form.blocks" />
