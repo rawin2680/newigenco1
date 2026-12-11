@@ -54,9 +54,9 @@ onMounted(async () => {
     C[k + 2] = gz
   }
   // สี: ขาว / เหลือง / สีหลักของสินค้า
-  const accent = new THREE.Color(props.accent).lerp(new THREE.Color('#ffffff'), 0.5)
-  const yellow = new THREE.Color('#ffc933')
-  const white = new THREE.Color('#f4f1ff')
+  const accent = new THREE.Color(props.accent)
+  const yellow = new THREE.Color('#f59e0b')
+  const white = new THREE.Color('#1e2a4a')
   const colors = new Float32Array(COUNT * 3)
   const seeds = new Float32Array(COUNT * 2)
   for (let i = 0; i < COUNT; i++) {
@@ -146,7 +146,7 @@ onMounted(async () => {
       x: wide ? (inHero ? 2.15 : 0) : 0,
       scale: wide ? (inHero ? 1.1 : 1) : (inHero ? 0.62 : 0.8),
       y: wide ? 0 : (inHero ? 1.35 : 0),
-      alpha: window.scrollY < window.innerHeight * 0.5 ? 1 : 0.42
+      alpha: window.scrollY < window.innerHeight * 0.5 ? 0.85 : 0.35
     }
   }
 

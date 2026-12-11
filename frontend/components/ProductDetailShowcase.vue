@@ -79,30 +79,30 @@ onBeforeUnmount(() => ctx?.revert())
 </script>
 
 <template>
-  <div ref="root" class="pm-page no-heading-bar bg-[#05070d] text-white" :style="{ '--pm': accent }" @click.capture="preview && $event.preventDefault()">
+  <div ref="root" class="pm-page no-heading-bar bg-[#f6f8fb] text-[#0b1424]" :style="{ '--pm': accent }" @click.capture="preview && $event.preventDefault()">
     <ProductParticleField :accent="accent" />
     <AppHeader />
 
     <!-- 1) ฮีโร่เต็มจอ -->
     <section class="pm-hero relative z-10 flex min-h-[100svh] items-end overflow-hidden pb-24 lg:items-center lg:pb-0">
       <div class="pm-hero-copy relative mx-auto w-full max-w-[1320px] px-5 pt-28 sm:px-10 lg:px-14">
-        <p class="pm-fade mb-5 text-xs font-bold uppercase tracking-[0.18em] text-[#ffc933]">{{ categoryText(product.category || '') }}</p>
+        <p class="pm-fade mb-5 text-xs font-bold uppercase tracking-[0.18em] text-[#b7791f]">{{ categoryText(product.category || '') }}</p>
         <h1 class="font-black leading-[0.95] tracking-tighter">
-          <span class="block overflow-hidden pb-[0.08em]"><span class="pm-rise block text-[clamp(2.8rem,9.5vw,8.5rem)] text-white">{{ nameParts.brand }}</span></span>
-          <span v-if="nameParts.descriptor" class="block overflow-hidden"><span class="pm-rise mt-4 block max-w-[28ch] text-[clamp(1.1rem,2.4vw,2rem)] font-bold leading-snug text-white/80">{{ nameParts.descriptor }}</span></span>
+          <span class="block overflow-hidden pb-[0.08em]"><span class="pm-rise block text-[clamp(2.8rem,9.5vw,8.5rem)] text-[#0b1424]">{{ nameParts.brand }}</span></span>
+          <span v-if="nameParts.descriptor" class="block overflow-hidden"><span class="pm-rise mt-4 block max-w-[28ch] text-[clamp(1.1rem,2.4vw,2rem)] font-bold leading-snug text-slate-700">{{ nameParts.descriptor }}</span></span>
         </h1>
-        <p v-if="lead" class="pm-fade mt-6 max-w-xl text-base text-white/70 sm:text-lg">{{ lead }}</p>
+        <p v-if="lead" class="pm-fade mt-6 max-w-xl text-base text-slate-600 sm:text-lg">{{ lead }}</p>
         <div class="pm-fade mt-9 flex flex-wrap gap-3">
           <NuxtLink to="/contact" class="pm-btn">{{ t('talkToExpert') }}<ArrowRight class="size-4" /></NuxtLink>
         </div>
       </div>
-      <div class="pm-fade pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-xs tracking-[0.25em] text-white/50">
+      <div class="pm-fade pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-xs tracking-[0.25em] text-slate-500">
         <span class="uppercase">{{ t('scrollHint') }}</span><ArrowDown class="size-4 animate-bounce" />
       </div>
     </section>
 
     <!-- 2) แถบข้อความวิ่ง -->
-    <div class="pm-marquee relative z-10 overflow-hidden border-y border-white/10 py-6" aria-hidden="true">
+    <div class="pm-marquee relative z-10 overflow-hidden border-y border-slate-900/10 py-6" aria-hidden="true">
       <div class="pm-marquee-track flex w-max gap-10 whitespace-nowrap text-[clamp(2rem,6vw,5rem)] font-black uppercase leading-none tracking-tight">
         <template v-for="n in 3" :key="n"><span v-for="(word, i) in marquee" :key="n + '-' + i" class="pm-outline">{{ word }}<b class="mx-8 text-[var(--pm)]">✦</b></span></template>
       </div>
@@ -110,8 +110,8 @@ onBeforeUnmount(() => ctx?.revert())
 
     <!-- 3) ฉากปักหมุด: ภาพขยายเต็มจอ -->
     <section v-if="logo || chapters[0]?.image" class="pm-pin relative z-10 h-screen overflow-hidden">
-      <div class="pm-pin-frame absolute inset-0 grid place-items-center overflow-hidden bg-gradient-to-br from-[color-mix(in_srgb,var(--pm)_40%,#05070d)] to-[#05070d]">
-        <img :src="chapters[0]?.image || logo" alt="" class="max-h-[48vh] max-w-[80%] -translate-y-[10vh] object-contain drop-shadow-[0_30px_80px_rgba(0,0,0,0.5)]">
+      <div class="pm-pin-frame absolute inset-0 grid place-items-center overflow-hidden bg-gradient-to-br from-[color-mix(in_srgb,var(--pm)_28%,#fff)] to-[#f6f8fb]">
+        <img :src="chapters[0]?.image || logo" alt="" class="max-h-[48vh] max-w-[80%] -translate-y-[10vh] object-contain drop-shadow-[0_30px_60px_rgba(15,23,42,0.25)]">
       </div>
       <p class="pm-pin-text pointer-events-none absolute inset-x-0 bottom-[9%] px-6 text-center text-[clamp(1.6rem,4.5vw,3.6rem)] font-black leading-tight tracking-tight">{{ nameParts.descriptor || lead }}</p>
     </section>
@@ -123,7 +123,7 @@ onBeforeUnmount(() => ctx?.revert())
           <span class="pm-ch-num pm-outline pointer-events-none absolute -top-10 left-0 select-none text-[clamp(7rem,18vw,15rem)] font-black leading-none opacity-70" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
           <h2 class="pm-ch-title relative pt-24 text-[clamp(1.9rem,4.2vw,3.6rem)] font-black leading-[1.08] tracking-tight">{{ chapter.title }}</h2>
         </div>
-        <div v-if="chapter.image" class="overflow-hidden rounded-[28px]"><img :src="chapter.image" alt="" loading="lazy" class="pm-ch-img w-full bg-white/5 object-contain"></div>
+        <div v-if="chapter.image" class="overflow-hidden rounded-[28px]"><img :src="chapter.image" alt="" loading="lazy" class="pm-ch-img w-full bg-white object-contain shadow-[0_30px_70px_-30px_rgba(15,23,42,0.35)]"></div>
       </article>
     </section>
 
@@ -136,9 +136,9 @@ onBeforeUnmount(() => ctx?.revert())
       <NuxtLink to="/contact" class="pm-btn mt-10 !px-8 !py-4 text-lg">{{ t('talkToExpert') }}<ArrowRight class="size-5" /></NuxtLink>
     </section>
 
-    <footer class="relative z-10 border-t border-white/10 bg-[#03050a]">
-      <div class="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs text-white/70 sm:px-10 lg:px-14">
-        <NuxtLink to="/" class="text-lg font-extrabold text-white">IGENCO</NuxtLink>
+    <footer class="relative z-10 border-t border-slate-900/10 bg-white">
+      <div class="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs text-slate-600 sm:px-10 lg:px-14">
+        <NuxtLink to="/" class="text-lg font-extrabold text-[#0b1424]">IGENCO</NuxtLink>
         <span>© IGENCO Co., Ltd.</span>
       </div>
     </footer>
@@ -147,9 +147,9 @@ onBeforeUnmount(() => ctx?.revert())
 
 <style>
 .pm-page { --pm-light: color-mix(in srgb, var(--pm) 45%, white); overflow-x: clip; }
-.pm-aura { position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 70% at 78% 40%, color-mix(in srgb, var(--pm) 38%, transparent), transparent 70%), radial-gradient(40% 50% at 10% 90%, color-mix(in srgb, #00c864 12%, transparent), transparent 70%); }
+.pm-aura { position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 70% at 78% 40%, color-mix(in srgb, var(--pm) 20%, transparent), transparent 70%), radial-gradient(40% 50% at 10% 90%, color-mix(in srgb, #00c864 12%, transparent), transparent 70%); }
 .pm-gradient { background: linear-gradient(100deg, #0b1424 10%, var(--pm) 60%, #00a85a); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.pm-outline { color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.28); paint-order: stroke fill; }
+.pm-outline { color: transparent; -webkit-text-stroke: 1px rgb(15 23 42 / 0.28); paint-order: stroke fill; }
 .pm-dot { width: .5rem; height: .5rem; border-radius: 9999px; background: #3ddc8e; box-shadow: 0 0 12px #3ddc8e; }
 .pm-btn { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .85rem 1.5rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--pm), color-mix(in srgb, var(--pm) 50%, #00c864)); box-shadow: 0 14px 40px -12px var(--pm), inset 0 1px 0 rgb(255 255 255 / .25); transition: transform .25s; }
 .pm-btn:hover { transform: translateY(-3px) scale(1.03); }
