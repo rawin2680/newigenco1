@@ -38,7 +38,7 @@ useSeoMeta({
 </script>
 
 <template>
-  <NewsDetailTemplate
+  <NewsArticleShowcase
     v-if="article && localizedArticle"
     :article="localizedArticle"
     :catalog="catalog"
@@ -47,7 +47,7 @@ useSeoMeta({
       <NuxtLink v-if="previous" :to="newsPath(previous)">← {{ newsText(previous).title }}</NuxtLink>
       <NuxtLink v-if="next" :to="newsPath(next)" class="ml-auto">{{ newsText(next).title }} →</NuxtLink>
     </template>
-  </NewsDetailTemplate>
+  </NewsArticleShowcase>
   <div v-else class="min-h-screen">
     <AppHeader />
     <main class="mx-auto max-w-4xl space-y-4 px-5 pb-20 pt-32 text-center">
