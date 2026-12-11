@@ -72,6 +72,6 @@ const quickHighlights = [
     :next="{ to: '/about/organization', label: 'ดูแผนผังและโครงสร้างการบริหารงานต่อไป' }"
     :prev="{ to: '/about/policy', label: 'ย้อนกลับไปนโยบายบริษัท' }"
   >
-    <AboutChapters :blocks="valuesContent.blocks" :label="t('companyCulture')" />
+    <AboutChapters :blocks="valuesContent.blocks" :label="t('companyCulture')" overview="ค่านิยมและวัฒนธรรมองค์กร · เลื่อนดู" />
   </AboutLayout>
 </template>

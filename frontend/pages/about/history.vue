@@ -159,7 +159,7 @@ const servicePillars = [
     :next="{ to: '/about/policy', label: 'อ่านนโยบายและวิสัยทัศน์องค์กรต่อไป' }"
     :prev="{ to: '/#about', label: 'ภาพรวมเกี่ยวกับเรา' }"
   >
-    <AboutChapters :blocks="historyContent.blocks" :label="t('companyHistory')" />
+    <AboutChapters :blocks="historyContent.blocks" :label="t('companyHistory')" overview="เส้นทางของ IGENCO · เลื่อนดูแต่ละช่วง" />
 
     <section class="border-t border-slate-900/10 py-12 lg:py-16">
       <div class="ab-card space-y-6 !p-8 sm:!p-12">
@@ -176,18 +176,7 @@ const servicePillars = [
         <div class="text-xs font-bold tracking-[0.18em] text-[#00a854]">ACCREDITATIONS · การรับรองและการขึ้นทะเบียนภาครัฐ</div>
         <h2 class="text-[clamp(1.6rem,3vw,2.4rem)] font-black tracking-tight">มาตรฐานวิศวกรรมและการรับรองระดับชาติ</h2>
       </div>
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-        <div v-for="acc in accreditations" :key="acc.title" class="ab-card space-y-4">
-          <div aria-hidden="true" class="absolute inset-x-0 top-0 h-1" :style="{ backgroundColor: acc.color }" />
-          <div class="flex size-11 items-center justify-center rounded-2xl border" :style="{ backgroundColor: `${acc.color}15`, borderColor: `${acc.color}35`, color: acc.color }"><component :is="acc.icon" class="size-5" /></div>
-          <div class="space-y-1.5">
-            <h3 class="text-base font-bold sm:text-lg">{{ acc.title }}</h3>
-            <div class="text-xs font-bold" :style="{ color: acc.color }">{{ acc.code }}</div>
-            <div class="text-xs text-slate-500">{{ acc.sub }}</div>
-          </div>
-          <p class="border-t border-slate-100 pt-3 text-sm leading-relaxed text-slate-600">{{ acc.desc }}</p>
-        </div>
-      </div>
+      <CardStrip :items="accreditations.map(a => ({ key: a.title, title: a.title, icon: a.icon, accent: a.color, tag: a.code, desc: a.sub + ' · ' + a.desc }))" label="การรับรองและการขึ้นทะเบียน" :height="330" />
     </section>
 
     <section class="space-y-8 border-t border-slate-900/10 py-12 lg:py-16">
@@ -195,13 +184,7 @@ const servicePillars = [
         <div class="text-xs font-bold tracking-[0.18em] text-[#00a854]">NATIONAL ALLIANCES · พันธมิตรและองค์กรสนับสนุน</div>
         <h2 class="text-[clamp(1.6rem,3vw,2.4rem)] font-black tracking-tight">ร่วมมือกับหน่วยงานหลักที่สนับสนุนการพัฒนาซอฟต์แวร์ไทย</h2>
       </div>
-      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div v-for="al in alliances" :key="al.name" class="ab-card space-y-3 !p-6">
-          <div class="ab-mono inline-flex rounded-lg border border-[#00a854]/30 bg-[#00a854]/10 px-2.5 py-1 text-[11px] font-extrabold text-[#00a854]">{{ al.badge }}</div>
-          <div class="space-y-1"><div class="text-base font-bold">{{ al.name }}</div><div class="text-xs font-semibold text-[#00a854]">{{ al.fullName }}</div></div>
-          <p class="text-xs leading-relaxed text-slate-600">{{ al.desc }}</p>
-        </div>
-      </div>
+      <CardStrip :items="alliances.map(a => ({ key: a.name, title: a.name, value: a.badge, tag: a.badge, desc: a.fullName + ' · ' + a.desc }))" label="พันธมิตรและองค์กรสนับสนุน" :height="300" />
     </section>
   </AboutLayout>
 </template>

@@ -95,6 +95,10 @@ const policyPillars = [
     :next="{ to: '/about/values', label: 'อ่านค่านิยมและวัฒนธรรมองค์กร (SMART) ต่อไป' }"
     :prev="{ to: '/about/history', label: 'ย้อนกลับไปประวัติความเป็นมา' }"
   >
+    <section class="pb-6">
+      <p class="mb-2 text-center text-xs font-bold tracking-[0.18em] text-[#00a854]">หลักการสำคัญของนโยบาย · เลื่อนดู</p>
+      <CardStrip :items="policyPillars.map(x => ({ key: x.title, title: x.th, icon: x.icon, tag: 'POLICY', desc: x.desc }))" label="หลักการสำคัญของนโยบาย" :height="320" />
+    </section>
     <AboutChapters :blocks="policyContent.blocks" :label="t('companyPolicy')" />
   </AboutLayout>
 </template>

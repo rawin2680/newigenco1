@@ -20,10 +20,8 @@ import ContactFooter from '~/components/ContactFooter.vue'
     <KineticBand />
 
     <!-- 4. แคตตาล็อกสินค้าและผลิตภัณฑ์ (Product Catalog) -->
-    <ProductCatalog />
-
-    <!-- 5. ข่าวสารและกิจกรรมล่าสุด (News & Updates) -->
-    <NewsSection />
+    <!-- 5. ผลิตภัณฑ์และข่าวสาร แบบแถบการ์ด 3D เลื่อนได้ -->
+    <HomeCardStrips />
 
     <!-- 6. เกี่ยวกับเรา: บริษัท ไอเจนโก้ จำกัด (About IGENCO) -->
     <AboutSection />
