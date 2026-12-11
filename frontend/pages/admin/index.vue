@@ -32,7 +32,8 @@ import {
   KeyRound,
   Building2,
   Trash2,
-  Menu
+  Menu,
+  ExternalLink
 } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import AdminSidebar from '~/components/AdminSidebar.vue'
@@ -47,6 +48,7 @@ import { blankProductSection, normalizeProductSections, productDetailHeading, pr
 import { extractCustomPageLinks, normalizeCustomPageSlug } from '~/shared/customPage'
 import { mergeNavbarConfig, type NavbarConfigData } from '~/shared/navbarConfig'
 import { originalProductDetailBlocks, productDetailBlocks } from '~/shared/productDetailDefaults'
+import { productAccent } from '~/shared/productAccents'
 import { matchesStaticNews, mergeStrapiNews, resolveNewsImage, useNews } from '~/composables/useNews'
 
 useHead({
@@ -796,6 +798,14 @@ const previewArticle = computed(() => {
   }, original, 0, strapiUrl, true)
 })
 
+// ตัวอย่างหน้าข่าวตามภาษาที่กำลังแก้ (หัวข้อ/เนื้อหาย่อ/ชื่อบนหน้ารายละเอียด)
+const previewArticleLocalized = computed(() => ({
+  ...previewArticle.value,
+  title: newsTranslationPreview.value.title || previewArticle.value.title,
+  summary: newsTranslationPreview.value.excerpt || previewArticle.value.summary,
+  detailHeading: newsTranslationPreview.value.detailHeading || previewArticle.value.detailHeading
+}))
+
 function changeNewsStep(step: 'main' | 'detail') {
   if (newsMediaBusy.value) return
   newsStep.value = step
@@ -1139,22 +1149,23 @@ function changeProductStep(step: 'main' | 'detail') {
 
 const closeProductModal = () => requestCloseEditor('product')
 
-// ข้อมูลสำหรับหน้าตัวอย่าง (รูปแบบเดียวกับที่หน้าเว็บได้รับจาก Strapi)
+// ข้อมูลสำหรับหน้าตัวอย่าง (รูปแบบเดียวกับที่หน้าเว็บได้รับจาก Strapi) ใช้ข้อความตามภาษาที่กำลังแก้
 const previewProduct = computed(() => {
   const form = productForm.value
+  const text = productTranslationPreview.value
   return {
     id: 0,
     documentId: form.documentId || undefined,
-    name: form.name || 'ชื่อสินค้า',
-    slug: form.slug,
+    name: text.name || form.name || 'ชื่อสินค้า',
+    slug: form.slug || productSlugFromName(form.name),
     category: form.category,
     badge: form.badge,
-    shortDesc: form.shortDesc,
+    shortDesc: text.shortDesc,
     fullDetails: form.fullDetails,
-    features: [],
+    features: text.features,
     image: form.previewUrl || form.fallbackImageUrl || '',
     detailRoute: form.detailRoute,
-    blocks: form.blocks
+    blocks: text.blocks
   }
 })
 
@@ -2197,13 +2208,14 @@ onMounted(() => {
                       <Newspaper class="w-4 h-4" />
                     </div>
                     <div>
-                      <h4 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">ข้อมูลการ์ดข่าวหน้าแรก</h4>
-                      <p class="text-[11px] opacity-60 mt-0.5">รูปภาพ หมวดหมู่ วันที่ เวลาอ่าน หัวข้อ และเนื้อหาย่อที่แสดงบนการ์ดหน้าแรก</p>
+                      <h4 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">ข้อมูลการ์ดข่าว</h4>
+                      <p class="text-[11px] opacity-60 mt-0.5">ข้อมูลชุดนี้ขึ้นที่การ์ดข่าวในหน้าแรก หน้ารวมข่าว /news และส่วนบนสุดของหน้าข่าว ดูป้าย <span class="font-bold text-[#007a3d] dark:text-[#5dffa8]">แสดงที่</span> ใต้ชื่อแต่ละช่อง</p>
                     </div>
                   </div>
 
                   <div class="pt-1">
-                    <label class="block text-xs font-bold mb-1.5">รูปภาพการ์ดข่าว</label>
+                    <label class="block text-xs font-bold mb-1">รูปภาพการ์ดข่าว <span class="apc-ref">A</span></label>
+                    <AdminFieldWhere :places="['รูปบนการ์ดข่าว', 'รูปปกใหญ่ในหน้าข่าว']" />
                     <div class="flex flex-wrap items-center gap-4">
                       <div class="w-32 h-20 rounded-xl overflow-hidden bg-black/10 border border-current/15 shrink-0 flex items-center justify-center">
                         <img v-if="newsForm.previewUrl" :src="newsForm.previewUrl" class="w-full h-full object-cover" @error="onNewsCoverPreviewError">
@@ -2226,13 +2238,15 @@ onMounted(() => {
                   </div>
 
                   <div>
-                    <label class="block text-xs font-bold mb-1">หัวข้อข่าว *</label>
+                    <label class="block text-xs font-bold mb-1">หัวข้อข่าว * <span class="apc-ref">D</span></label>
+                    <AdminFieldWhere :places="['ชื่อบนการ์ด', 'หัวข้อใหญ่หน้าข่าว (ถ้าไม่ได้ตั้งชื่อแยกในส่วนที่ 2)', 'แท็บเบราว์เซอร์']" />
                     <AdminRichTextEditor v-model="newsForm.title" :rows="1" :maxlength="200" single-line links placeholder="ระบุหัวข้อข่าว..." aria-label="หัวข้อข่าว" />
                   </div>
 
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label class="block text-xs font-bold mb-1">หมวดหมู่</label>
+                      <label class="block text-xs font-bold mb-1">หมวดหมู่ <span class="apc-ref">C</span></label>
+                      <AdminFieldWhere :places="['บนการ์ด', 'ป้ายเหนือหัวข้อหน้าข่าว']" />
                       <select v-model="newsForm.category" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm">
                         <option value="ข่าวประชาสัมพันธ์">ข่าวประชาสัมพันธ์</option>
                         <option value="Enterprise Software">Enterprise Software</option>
@@ -2241,27 +2255,32 @@ onMounted(() => {
                       </select>
                     </div>
                     <div>
-                      <label class="block text-xs font-bold mb-1">วันที่แสดงผล</label>
+                      <label class="block text-xs font-bold mb-1">วันที่แสดงผล <span class="apc-ref">B</span></label>
+                      <AdminFieldWhere :places="['ป้ายวันที่บนการ์ด', 'เหนือหัวข้อหน้าข่าว']" />
                       <input v-model="newsForm.dateText" type="text" placeholder="เช่น 25 พฤศจิกายน 2569" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm">
                     </div>
                     <div>
                       <label class="block text-xs font-bold mb-1">เวลาในการอ่าน</label>
+                      <AdminFieldWhere warn="หน้าเว็บแบบใหม่ยังไม่แสดงช่องนี้" />
                       <input v-model="newsForm.readTime" type="text" placeholder="3 นาทีในการอ่าน" :class="detailInputCls">
                     </div>
                   </div>
 
                   <div>
-                    <label class="block text-xs font-bold mb-1">เนื้อหาย่อ (แสดงบนการ์ดหน้าแรก) *</label>
+                    <label class="block text-xs font-bold mb-1">เนื้อหาย่อ * <span class="apc-ref">E</span></label>
+                    <AdminFieldWhere :places="['ใต้ชื่อบนการ์ด (3 บรรทัดแรก)', 'ย่อหน้านำใต้หัวข้อหน้าข่าว', 'คำอธิบายบน Google (ถ้าไม่ได้ตั้ง SEO)']" />
                     <AdminRichTextEditor v-model="newsForm.excerpt" :rows="2" placeholder="สรุปสั้นๆ 1-2 บรรทัด..." aria-label="เนื้อหาย่อข่าว" />
                   </div>
 
                   <label class="block text-xs font-bold">
                     <span class="mb-1 block">ชื่อผู้เขียน (ไม่บังคับ)</span>
+                    <AdminFieldWhere :places="['ข้าง ๆ วันที่ ด้านบนหน้าข่าว']" />
                     <input v-model="newsForm.authorName" :class="detailInputCls" maxlength="150" placeholder="ระบุชื่อผู้เขียนข่าว">
                   </label>
 
                   <details class="space-y-3 border-t border-current/10 pt-3">
                     <summary class="cursor-pointer text-xs font-bold opacity-75">ตั้งค่า URL และ SEO (ไม่บังคับ)</summary>
+                    <AdminFieldWhere :places="['ที่อยู่ลิงก์ของหน้า /news/…', 'ผลค้นหา Google', 'แท็บเบราว์เซอร์']" />
                     <label class="block text-xs font-bold">Slug<input v-model="newsForm.slug" :class="detailInputCls" maxlength="100" placeholder="เช่น company-news"></label>
                     <label class="block text-xs font-bold">หัวข้อ SEO<input v-model="newsForm.seoTitle" :class="detailInputCls" maxlength="120"></label>
                     <label class="block text-xs font-bold">คำอธิบาย SEO<textarea v-model="newsForm.seoDescription" :class="detailInputCls" maxlength="320" rows="2" /></label>
@@ -2279,14 +2298,16 @@ onMounted(() => {
                     </div>
                     <div>
                       <h4 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">เนื้อหาในหน้ารายละเอียด</h4>
-                      <p class="text-[11px] opacity-60 mt-0.5">จัดการหัวข้อ หัวข้อย่อย รูปภาพ และกด ↑ ขึ้น / ↓ ลง หรือลากเพื่อสลับลำดับ</p>
+                      <p class="text-[11px] opacity-60 mt-0.5">ส่วนนี้คือเนื้อหาในหน้าข่าว กด ↑ ขึ้น / ↓ ลง หรือลากเพื่อสลับลำดับ ดูหน้าตาจริงได้ที่ตัวอย่างด้านขวา</p>
                     </div>
                   </div>
 
                   <div class="block space-y-1.5 text-xs font-bold">
-                    <span>ชื่อบนหน้ารายละเอียดข่าว</span>
-                    <AdminRichTextEditor v-model="newsForm.originalDetail.detailHeading" :rows="1" :maxlength="200" single-line aria-label="ชื่อบนหน้ารายละเอียด" placeholder="ตั้งชื่อแยกจากการ์ดข่าว" />
+                    <span>ชื่อบนหน้ารายละเอียดข่าว (ไม่บังคับ)</span>
+                    <AdminFieldWhere :places="['หัวข้อใหญ่สุดบนหน้าข่าว']" />
+                    <AdminRichTextEditor v-model="newsForm.originalDetail.detailHeading" :rows="1" :maxlength="200" single-line aria-label="ชื่อบนหน้ารายละเอียด" placeholder="เว้นว่างเพื่อใช้หัวข้อข่าวจากส่วนที่ 1" />
                   </div>
+                  <AdminBlockGuide />
 
                   <section class="space-y-3">
                     <NewsBlockEditor v-model="newsForm.blocks" @busy="newsMediaBusy = $event" />
@@ -2299,37 +2320,20 @@ onMounted(() => {
                 <div class="rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 space-y-4 shadow-sm">
                   <div class="flex items-center justify-between border-b border-current/10 pb-3">
                     <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
-                      {{ newsStep === 'main' ? 'ตัวอย่างการ์ดข่าว (Live Preview)' : 'ตัวอย่างเนื้อหาข่าว (Live Preview)' }}
+                      {{ newsStep === 'main' ? 'ตัวอย่างการ์ดข่าว (Live Preview)' : 'ตัวอย่างหน้าข่าว (Live Preview)' }}
                     </span>
                     <span class="text-[10px] font-mono opacity-55">{{ newsStep === 'main' ? 'NEWS CARD' : 'NEWS DETAIL' }}</span>
                   </div>
 
-                  <!-- Step 1 Preview: Card -->
-                  <div v-if="newsStep === 'main'" class="rounded-2xl overflow-hidden border border-current/10 bg-white dark:bg-[#041810] shadow-sm">
-                    <div class="aspect-[16/9] bg-black/10 flex items-center justify-center overflow-hidden">
-                      <img v-if="newsForm.previewUrl" :src="newsForm.previewUrl" class="w-full h-full object-cover">
-                      <ImageIcon v-else class="w-8 h-8 opacity-30" />
-                    </div>
-                    <div class="p-4 space-y-2">
-                      <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                        <span class="px-2 py-0.5 rounded-full bg-[#00C864]/15 text-[#00A854] dark:text-[#00FF88] font-bold">{{ newsForm.category || 'ข่าวประชาสัมพันธ์' }}</span>
-                        <span v-if="newsForm.dateText" class="opacity-60">{{ newsForm.dateText }}</span>
-                        <span v-if="newsForm.readTime" class="opacity-60">· {{ newsForm.readTime }}</span>
-                      </div>
-                      <h4 class="text-base font-extrabold leading-snug">{{ newsTranslationPreview.title || 'หัวข้อข่าวสาร...' }}</h4>
-                      <p class="text-xs opacity-75 leading-relaxed line-clamp-3"><FormattedText :text="newsTranslationPreview.excerpt || 'เนื้อหาย่อที่แสดงบนการ์ดหน้าแรก...'" /></p>
-                    </div>
-                  </div>
+                  <!-- Step 1 Preview: การ์ดแบบเดียวกับหน้า /news และหน้าแรก -->
+                  <AdminNewsCardPreview v-if="newsStep === 'main'"
+                    :title="newsTranslationPreview.title" :desc="newsTranslationPreview.excerpt"
+                    :category="newsForm.category" :date="newsForm.dateText" :image="newsForm.previewUrl || newsForm.fallbackImageUrl" />
 
-                  <!-- Step 2 Preview: Detail Blocks Only -->
-                  <div v-else class="space-y-4">
-                    <div v-if="newsForm.originalDetail.detailHeading || newsForm.title" class="space-y-1 border-b border-current/10 pb-3">
-                      <h4 class="text-xl font-extrabold leading-snug text-[#022C22] dark:text-white">
-                        {{ newsTranslationPreview.detailHeading || newsTranslationPreview.title }}
-                      </h4>
-                      <p v-if="newsForm.authorName" class="text-xs opacity-60">โดย {{ newsForm.authorName }}</p>
-                    </div>
-                    <NewsBlockArticle :blocks="newsTranslationPreview.blocks" />
+                  <!-- Step 2 Preview: หน้าข่าวจริง (ย่อส่วน) -->
+                  <div v-else class="space-y-2">
+                    <NewsBlockPreview :article="previewArticleLocalized" fit :height="1400" />
+                    <p class="text-[11px] opacity-60">ตัวอย่างนี้ใช้หน้าเดียวกับเว็บจริง เลื่อนดูในกรอบได้ ยังไม่บันทึกจนกว่าจะกดบันทึก</p>
                   </div>
                 </div>
               </div>
@@ -2786,13 +2790,14 @@ onMounted(() => {
                       <Box class="w-4 h-4" />
                     </div>
                     <div>
-                      <h4 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">ข้อมูลการ์ดสินค้าในแคตตาล็อก</h4>
-                      <p class="text-[11px] opacity-60 mt-0.5">รูปภาพ ชื่อ หมวดหมู่ ป้าย คำอธิบายย่อ และจุดเด่นที่แสดงบนการ์ดและหน้าต่างดูรายละเอียดในหน้าแรก</p>
+                      <h4 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">ข้อมูลการ์ดสินค้า</h4>
+                      <p class="text-[11px] opacity-60 mt-0.5">ข้อมูลชุดนี้ขึ้นที่การ์ดเลื่อนในหน้าแรก หน้ารวมสินค้า /products และส่วนบนสุดของหน้ารายละเอียด ดูป้าย <span class="font-bold text-[#007a3d] dark:text-[#5dffa8]">แสดงที่</span> ใต้ชื่อแต่ละช่อง</p>
                     </div>
                   </div>
 
                   <div>
-                    <label class="block text-xs font-bold mb-1.5">รูปภาพสินค้า</label>
+                    <label class="block text-xs font-bold mb-1">รูปภาพสินค้า <span class="apc-ref">A</span></label>
+                    <AdminFieldWhere :places="['รูปบนการ์ด', 'รูปใหญ่กลางหน้ารายละเอียด']" />
                     <div class="flex flex-wrap items-center gap-4">
                       <div class="w-32 h-20 rounded-xl overflow-hidden bg-black/10 border border-current/15 shrink-0 flex items-center justify-center">
                         <img v-if="productForm.previewUrl" :src="productForm.previewUrl" class="w-full h-full object-cover">
@@ -2814,13 +2819,16 @@ onMounted(() => {
                   </div>
 
                   <div>
-                    <label class="block text-xs font-bold mb-1">ชื่อสินค้า / บริการ *</label>
+                    <label class="block text-xs font-bold mb-1">ชื่อสินค้า / บริการ * <span class="apc-ref">C</span></label>
+                    <AdminFieldWhere :places="['ชื่อใต้การ์ด', 'หัวข้อใหญ่หน้ารายละเอียด (ถ้าไม่ได้ตั้งชื่อแยกในส่วนที่ 2)', 'แท็บเบราว์เซอร์']" />
                     <AdminRichTextEditor v-model="productForm.name" :rows="1" :maxlength="200" single-line links placeholder="เช่น Smart Queue Pro" aria-label="ชื่อสินค้า / บริการ" />
+                    <p class="mt-1 text-[11px] opacity-60">เคล็ดลับ: ข้อความในวงเล็บ เช่น "Regist.ai (ระบบลงทะเบียน)" จะแยกเป็นบรรทัดรองตัวเล็กใต้ชื่อในหน้ารายละเอียด</p>
                   </div>
 
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label class="block text-xs font-bold mb-1">หมวดหมู่</label>
+                      <label class="block text-xs font-bold mb-1">หมวดหมู่ <span class="apc-ref">B</span></label>
+                      <AdminFieldWhere :places="['ป้ายสีบนการ์ด', 'ตัวเล็กเหนือชื่อหน้ารายละเอียด', 'ปุ่มกรองหน้า /products']" />
                       <select v-model="productForm.category" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm">
                         <option value="Enterprise Software">Enterprise Software</option>
                         <option value="Service Development">Service Development</option>
@@ -2829,27 +2837,32 @@ onMounted(() => {
                     </div>
                     <div>
                       <label class="block text-xs font-bold mb-1">ป้ายบนการ์ด</label>
+                      <AdminFieldWhere warn="หน้าเว็บแบบใหม่ยังไม่แสดงช่องนี้" />
                       <AdminRichTextEditor v-model="productForm.badge" :rows="1" :maxlength="100" single-line placeholder="ENTERPRISE GRADE" aria-label="ป้ายบนการ์ด" />
                     </div>
                   </div>
 
                   <div>
-                    <label class="block text-xs font-bold mb-1">คำอธิบายย่อ (แสดงบนการ์ดแคตตาล็อก) *</label>
+                    <label class="block text-xs font-bold mb-1">คำอธิบายย่อ * <span class="apc-ref">D</span></label>
+                    <AdminFieldWhere :places="['ใต้ชื่อการ์ด (2 บรรทัดแรก)', 'ใต้ชื่อในหน้ารายละเอียด', 'คำอธิบายบน Google (ถ้าไม่ได้ตั้ง SEO)']" />
                     <AdminRichTextEditor v-model="productForm.shortDesc" :rows="2" aria-label="คำอธิบายย่อสินค้า" />
                   </div>
 
                   <div>
-                    <label class="block text-xs font-bold mb-1">รายละเอียดเต็ม (สำหรับหน้าต่างดูรายละเอียด)</label>
+                    <label class="block text-xs font-bold mb-1">รายละเอียดเต็ม (สำรอง)</label>
+                    <AdminFieldWhere warn="หน้าเว็บแบบใหม่ไม่ใช้ช่องนี้ ให้ใส่เนื้อหาในส่วนที่ 2 แทน" />
                     <AdminRichTextEditor v-model="productForm.fullDetails" :rows="3" aria-label="รายละเอียดสินค้า" links />
                   </div>
 
                   <div>
                     <label class="block text-xs font-bold mb-1">จุดเด่น / คุณสมบัติ (บรรทัดละ 1 ข้อ)</label>
+                    <AdminFieldWhere :places="['แถบตัวหนังสือวิ่งในหน้ารายละเอียด (ใช้ 3 ข้อแรก)']" />
                     <AdminRichTextEditor v-model="productForm.featuresText" :rows="3" placeholder="รองรับการใช้งานผ่านเว็บเบราว์เซอร์&#10;เชื่อมต่อฐานข้อมูลองค์กรได้" aria-label="จุดเด่นสินค้า" />
                   </div>
 
                   <details class="space-y-3 border-t border-current/10 pt-3">
                     <summary class="cursor-pointer text-xs font-bold opacity-75">ตั้งค่า URL และ SEO (ไม่บังคับ)</summary>
+                    <AdminFieldWhere :places="['ที่อยู่ลิงก์ของหน้า', 'ผลค้นหา Google', 'แท็บเบราว์เซอร์']" />
                     <label class="block text-xs font-bold">Slug (ที่อยู่หน้า /products/…)
                       <input v-model="productForm.slug" :class="detailInputCls" maxlength="100" :placeholder="productSlugFromName(productForm.name) || 'เช่น smart-queue'">
                     </label>
@@ -2873,7 +2886,7 @@ onMounted(() => {
                     </div>
                     <div>
                       <h4 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">เนื้อหาในหน้ารายละเอียดสินค้า</h4>
-                      <p class="mt-0.5 text-[11px] opacity-60">เพิ่มหัวข้อ หัวข้อย่อย หรือรูปหลายใบ แล้วลากเพื่อจัดลำดับเหมือนหน้าข่าว</p>
+                      <p class="mt-0.5 text-[11px] opacity-60">ส่วนนี้คือเนื้อหาในหน้า /products/{{ productForm.slug || productSlugFromName(productForm.name) || '…' }} ดูหน้าตาจริงได้ที่ตัวอย่างด้านขวา</p>
                     </div>
                   </div>
                   <div v-if="restorableProductBlocks" class="flex flex-wrap items-center gap-3">
@@ -2881,9 +2894,11 @@ onMounted(() => {
                     <p class="text-xs opacity-75">นำหัวข้อ ข้อความ และรูปเดิมมาใส่ในฟอร์ม ตรวจแก้ก่อนบันทึกและเผยแพร่ได้</p>
                   </div>
                   <div class="block space-y-1.5 text-xs font-bold">
-                    <span>ชื่อบนหน้ารายละเอียดสินค้า</span>
-                    <AdminRichTextEditor v-model="detailHeading" :rows="1" :maxlength="200" single-line aria-label="ชื่อบนหน้ารายละเอียด" placeholder="ตั้งชื่อแยกจากการ์ดแคตตาล็อก" />
+                    <span>ชื่อบนหน้ารายละเอียดสินค้า (ไม่บังคับ)</span>
+                    <AdminFieldWhere :places="['หัวข้อใหญ่สุดบนหน้ารายละเอียด']" />
+                    <AdminRichTextEditor v-model="detailHeading" :rows="1" :maxlength="200" single-line aria-label="ชื่อบนหน้ารายละเอียด" placeholder="เว้นว่างเพื่อใช้ชื่อสินค้าจากส่วนที่ 1" />
                   </div>
+                  <AdminBlockGuide first-photo-note />
                   <NewsBlockEditor v-model="productForm.blocks" :create-block="type => blankProductSection(type === 'image' ? 'gallery' : type)" @busy="productMediaBusy = $event" />
                 </div>
               </div>
@@ -2901,57 +2916,31 @@ onMounted(() => {
                       เผยแพร่บนเว็บไซต์
                     </label>
                   </div>
-                  <div v-if="productLanguage === 'th'" class="grid grid-cols-2 gap-2.5">
-                    <div>
-                      <label class="block text-xs font-bold mb-1">หมวดหมู่</label>
-                      <select v-model="productForm.category" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-xs">
-                        <option value="Enterprise Software">Enterprise Software</option>
-                        <option value="Service Development">Service Development</option>
-                        <option value="E-Commerce">E-Commerce</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold mb-1">ป้ายบนการ์ด</label>
-                      <input v-model="productForm.badge" type="text" placeholder="ENTERPRISE GRADE" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-xs">
-                    </div>
-                  </div>
+                  <a v-if="productForm.documentId && productForm.visibleOnSite" :href="'/products/' + (productForm.slug || productSlugFromName(productForm.name))" target="_blank" rel="noopener"
+                    class="flex items-center justify-center gap-2 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">
+                    <ExternalLink class="w-3.5 h-3.5" /> เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด)
+                  </a>
+                  <p v-else class="text-[11px] opacity-60">หลังบันทึกและเผยแพร่แล้ว จะมีปุ่มเปิดดูหน้าจริงตรงนี้</p>
                 </div>
 
                 <div class="rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 space-y-4 shadow-sm">
                   <div class="flex items-center justify-between border-b border-current/10 pb-3">
                     <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
-                      {{ productStep === 'main' ? 'ตัวอย่างการ์ดสินค้า (Live Preview)' : 'ตัวอย่างเนื้อหาสินค้า (Live Preview)' }}
+                      {{ productStep === 'main' ? 'ตัวอย่างการ์ดสินค้า (Live Preview)' : 'ตัวอย่างหน้ารายละเอียด (Live Preview)' }}
                     </span>
                     <span class="text-[10px] font-mono opacity-55">{{ productStep === 'main' ? 'PRODUCT CARD' : 'PRODUCT DETAIL' }}</span>
                   </div>
 
-                  <!-- Step 1 Preview: Card -->
-                  <div v-if="productStep === 'main'" class="rounded-2xl overflow-hidden border border-current/10 bg-white dark:bg-[#041810] shadow-sm">
-                    <div class="aspect-[16/9] bg-black/10 flex items-center justify-center overflow-hidden">
-                      <img v-if="productForm.previewUrl" :src="productForm.previewUrl" class="w-full h-full object-cover">
-                      <ImageIcon v-else class="w-8 h-8 opacity-30" />
-                    </div>
-                    <div class="p-4 space-y-2.5">
-                      <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                        <span class="px-2 py-0.5 rounded-full bg-[#00C864]/15 text-[#00A854] dark:text-[#00FF88] font-bold">{{ productForm.category || 'Enterprise Software' }}</span>
-                        <span v-if="productForm.badge" class="px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 font-bold opacity-80">{{ productTranslationPreview.badge }}</span>
-                      </div>
-                      <h4 class="text-base font-extrabold leading-snug">{{ productTranslationPreview.name || 'ชื่อสินค้า / บริการ...' }}</h4>
-                      <p class="text-xs opacity-75 leading-relaxed"><FormattedText :text="productTranslationPreview.shortDesc || 'คำอธิบายย่อที่แสดงบนการ์ดแคตตาล็อก...'" /></p>
-                      <ul v-if="productForm.featuresText.trim()" class="pt-2 border-t border-current/10 space-y-1 text-xs opacity-80 list-disc pl-4">
-                        <li v-for="(feat, i) in productTranslationPreview.features.slice(0, 5)" :key="i"><FormattedText :text="feat.trim()" /></li>
-                      </ul>
-                    </div>
-                  </div>
+                  <!-- Step 1 Preview: การ์ดแบบเดียวกับหน้า /products และหน้าแรก -->
+                  <AdminProductCardPreview v-if="productStep === 'main'"
+                    :name="productTranslationPreview.name" :desc="productTranslationPreview.shortDesc"
+                    :category="productForm.category" :image="productForm.previewUrl || productForm.fallbackImageUrl"
+                    :accent="productAccent(productForm.slug || productSlugFromName(productForm.name))" />
 
-                  <!-- Step 2 Preview: Detail Blocks Only -->
-                  <div v-else class="space-y-4">
-                    <div v-if="detailHeading || productForm.name" class="border-b border-current/10 pb-3">
-                      <h4 class="text-xl font-extrabold leading-snug text-[#022C22] dark:text-white">
-                        {{ productTranslationPreview.detailHeading || productTranslationPreview.name }}
-                      </h4>
-                    </div>
-                    <NewsBlockArticle :blocks="(productTranslationPreview.blocks as any)" />
+                  <!-- Step 2 Preview: หน้ารายละเอียดจริง (ย่อส่วน) -->
+                  <div v-else class="space-y-2">
+                    <ProductBlockPreview :product="(previewProduct as any)" fit :height="1400" />
+                    <p class="text-[11px] opacity-60">ตัวอย่างนี้ใช้หน้าเดียวกับเว็บจริง เลื่อนดูในกรอบได้ ยังไม่บันทึกจนกว่าจะกดบันทึก</p>
                   </div>
                 </div>
               </div>
@@ -3370,6 +3359,7 @@ onMounted(() => {
 </template>
 
 <style>
+.apc-ref { display: inline-grid; place-items: center; width: 1.05rem; height: 1.05rem; margin-left: .2rem; border-radius: 9999px; background: #facc15; color: #422006; font-size: .6rem; font-weight: 900; vertical-align: middle; }
 .admin-shell .spatial-glass,
 .admin-shell [class*="border-current/10"],
 .admin-shell [class*="border-current/15"] {

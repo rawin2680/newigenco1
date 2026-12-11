@@ -122,11 +122,13 @@ defineExpose({ isDirty })
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-current/10">
             <div>
               <h3 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">เนื้อหาหน้าประวัติความเป็นมา (Block Editor)</h3>
-              <p class="text-[11px] opacity-60 mt-0.5">เพิ่มหัวข้อ หัวข้อย่อย หรือรูปภาพ และลากหรือกดลูกศรเพื่อจัดลำดับบน-ล่างได้ตามต้องการ</p>
+              <p class="text-[11px] opacity-60 mt-0.5">ทั้งหมดนี้คือเนื้อหาหลักของหน้า /about/history ดูหน้าตาจริงได้ที่ตัวอย่างด้านขวา</p>
             </div>
             <span class="text-[11px] font-mono opacity-60">{{ form.blocks.length }} บล็อก</span>
           </div>
 
+          <AdminBlockGuide />
+          <AdminFieldWhere warn="ตัวเลขเด่น 4 กล่องบนสุด, แถบ “การรับรองและการขึ้นทะเบียน” และแถบ “พันธมิตร” ยังเขียนไว้ในโค้ด แก้จากที่นี่ไม่ได้" />
           <NewsBlockEditor v-model="form.blocks" @busy="mediaBusy = $event" />
         </div>
 
@@ -135,7 +137,9 @@ defineExpose({ isDirty })
             <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างการแสดงผล (Live Preview)</span>
             <span class="text-[10px] font-mono opacity-55">ABOUT / HISTORY</span>
           </div>
-          <NewsBlockArticle :blocks="preview.blocks" />
+          <AdminSitePreviewFrame src="/admin/about-preview" title="พรีวิวหน้าประวัติความเป็นมา" message-type="igenco-about-preview"
+            :payload="{ blocks: preview.blocks, label: 'ประวัติความเป็นมา' }" fit :height="1600" />
+          <a href="/about/history" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
         </div>
       </fieldset>
     </div>

@@ -116,6 +116,7 @@ defineExpose({ isDirty })
           <div class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
             <div class="pb-2 border-b border-current/10">
               <h3 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">ส่วนหัวเรื่องหน้าตำแหน่งที่ตั้ง</h3>
+              <AdminFieldWhere class="mt-1" :places="['ส่วนบนสุดของหน้า /contact/location']" />
               <p class="text-[11px] opacity-60 mt-0.5">ป้ายด้านบน หัวข้อใหญ่ และคำอธิบายที่แสดงด้านบนสุดของหน้า /contact/location</p>
             </div>
             <div class="block text-xs font-bold">
@@ -142,11 +143,19 @@ defineExpose({ isDirty })
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-current/10">
             <div>
               <h3 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">เนื้อหาหน้าตำแหน่งที่ตั้ง สำนักงานใหญ่ (Block Editor)</h3>
+              <AdminFieldWhere class="mt-1" :places="['กล่องเนื้อหาเต็มความกว้าง ใต้แผนที่และกล่องข้อมูล']" />
               <p class="text-[11px] opacity-60 mt-0.5">เพิ่มหัวข้อ หัวข้อย่อย หรือรูปภาพ และลากหรือกดลูกศรเพื่อจัดลำดับบน-ล่างได้ตามต้องการ</p>
             </div>
             <span class="text-[11px] font-mono opacity-60">{{ form.blocks.length }} บล็อก</span>
           </div>
 
+          <div class="rounded-xl border border-current/10 bg-black/[0.03] dark:bg-white/[0.04] p-3 text-[11.5px] leading-relaxed">
+            <p class="font-bold">ส่วนอื่นของหน้านี้แก้ที่ไหน</p>
+            <ul class="mt-1 list-disc space-y-0.5 pl-4 opacity-80">
+              <li>ที่อยู่ แผนที่ เบอร์โทร อีเมล เวลาทำการ: แก้ที่เมนู <b>ติดต่อเรา</b></li>
+              <li>กล่อง "เส้นทางขับรถทีละขั้น", "การเดินทางสาธารณะและที่จอดรถ" และ "การเชื่อมต่อการเดินทาง" ที่มีป้าย <b>ตัวอย่าง</b> ยังเขียนไว้ในโค้ด แก้จากหลังบ้านไม่ได้</li>
+            </ul>
+          </div>
           <NewsBlockEditor v-model="form.blocks" @busy="mediaBusy = $event" />
           </div>
         </div>
@@ -169,6 +178,7 @@ defineExpose({ isDirty })
             </p>
           </div>
           <NewsBlockArticle :blocks="form.blocks" />
+          <a href="/contact/location" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
         </div>
       </fieldset>
     </div>

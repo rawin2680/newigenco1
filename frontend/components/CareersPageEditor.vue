@@ -122,7 +122,7 @@ defineExpose({ isDirty })
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-current/10">
             <div>
               <h3 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">เนื้อหาหน้าสมัครงาน (Block Editor)</h3>
-              <p class="text-[11px] opacity-60 mt-0.5">เพิ่มหัวข้อ หัวข้อย่อย หรือรูปภาพ และลากหรือกดลูกศรเพื่อจัดลำดับบน-ล่างได้ตามต้องการ</p>
+              <p class="text-[11px] opacity-60 mt-0.5">เนื้อหาหน้า /about/careers: แต่ละ "หัวข้อ" จะกลายเป็นการ์ด 1 ใบ กดการ์ดแล้วจะเปิดหน้าต่างแสดงข้อความและรูปที่อยู่ใต้หัวข้อนั้น</p>
             </div>
             <span class="text-[11px] font-mono opacity-60">{{ form.blocks.length }} บล็อก</span>
           </div>
@@ -136,6 +136,7 @@ defineExpose({ isDirty })
             <span class="text-[10px] font-mono opacity-55">ABOUT / CAREERS</span>
           </div>
           <NewsBlockArticle :blocks="preview.blocks" />
+          <a href="/about/careers" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
         </div>
       </fieldset>
     </div>

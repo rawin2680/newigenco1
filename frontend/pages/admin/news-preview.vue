@@ -23,5 +23,6 @@ onBeforeUnmount(() => window.removeEventListener('message', receive))
 </script>
 
 <template>
-  <NewsDetailTemplate v-if="article" :article="article" :catalog="catalog" preview />
+  <!-- ใช้หน้าตาเดียวกับหน้าข่าวจริงแบบใหม่ (/news/[id]) -->
+  <NewsArticleShowcase v-if="article" :article="article" :catalog="catalog" />
 </template>

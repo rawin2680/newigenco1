@@ -176,6 +176,7 @@ defineExpose({ isDirty })
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">1</span>
                 <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">หัวเรื่องหน้าติดต่อเรา</h3>
+                <AdminFieldWhere class="mt-1" :places="['ส่วนบนสุดของหน้า /contact (ป้าย หัวข้อ 2 บรรทัด คำแนะนำ)']" />
               </div>
               <div class="block text-xs font-bold"><span class="mb-1 block">ป้ายเล็กด้านบน</span><AdminRichTextEditor v-model="form.badge" :rows="1" :maxlength="500" single-line links aria-label="ป้ายเล็กด้านบน" /></div>
               <div class="grid gap-3 sm:grid-cols-2">
@@ -189,6 +190,7 @@ defineExpose({ isDirty })
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">2</span>
                 <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">เวลาทำการ</h3>
+                <AdminFieldWhere class="mt-1" :places="['กล่องช่องทางติดต่อหน้า /contact', 'หน้าตำแหน่งที่ตั้ง']" />
               </div>
               <div class="block text-xs font-bold"><span class="mb-1 block">หัวข้อ</span><AdminRichTextEditor v-model="form.officeHoursTitle" :rows="1" :maxlength="500" single-line links aria-label="หัวข้อเวลาทำการ" /></div>
               <div class="block text-xs font-bold"><span class="mb-1 block">รายละเอียด</span><AdminRichTextEditor v-model="form.officeHours" :rows="2" :maxlength="2000" aria-label="รายละเอียดเวลาทำการ" links /></div>
@@ -200,6 +202,7 @@ defineExpose({ isDirty })
                   <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">3</span>
                   <div>
                     <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">มาตรฐานและการรับรอง (กล่องใต้แผนที่)</h3>
+                <AdminFieldWhere class="mt-1" :places="['กล่องรายการมีเครื่องหมายถูก คอลัมน์ซ้ายหน้า /contact']" />
                     <p class="text-[11px] opacity-60">บรรทัดละ 1 ข้อ ใช้ **ข้อความ** เพื่อทำตัวหนา</p>
                   </div>
                 </div>
@@ -222,6 +225,7 @@ defineExpose({ isDirty })
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">1</span>
                 <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">ช่องทางการติดต่อโดยตรง</h3>
+                <AdminFieldWhere class="mt-1" :places="['กล่องช่องทางติดต่อหน้า /contact', 'หน้าตำแหน่งที่ตั้ง', 'ส่วนท้ายเว็บทุกหน้า (เบอร์โทร)']" />
               </div>
               <div class="block text-xs font-bold"><span class="mb-1 block">หัวข้อกล่อง</span><AdminRichTextEditor v-model="form.channelsTitle" :rows="1" :maxlength="500" single-line links aria-label="หัวข้อกล่องช่องทางติดต่อ" /></div>
               <div class="space-y-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.03] p-3.5 border border-current/10">
@@ -256,6 +260,7 @@ defineExpose({ isDirty })
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">2</span>
                 <div>
                   <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">ตำแหน่งที่ตั้งสำนักงาน</h3>
+                <AdminFieldWhere class="mt-1" :places="['ปุ่มแผนที่หน้า /contact', 'หน้าตำแหน่งที่ตั้ง (ที่อยู่ + แผนที่)', 'ส่วนท้ายเว็บทุกหน้า (ที่อยู่)']" />
                   <p class="text-[11px] opacity-60">ที่อยู่และลิงก์แผนที่ใช้ร่วมกับหน้า "ตำแหน่งที่ตั้ง" และส่วนท้ายเว็บ</p>
                 </div>
               </div>
@@ -275,6 +280,7 @@ defineExpose({ isDirty })
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">1</span>
                 <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">แบบฟอร์มขอรับคำปรึกษา</h3>
+                <AdminFieldWhere class="mt-1" :places="['ฟอร์มคอลัมน์ขวาหน้า /contact (หัวข้อ คำอธิบาย ตัวเลือกหัวข้อเรื่อง)']" />
               </div>
               <div class="block text-xs font-bold"><span class="mb-1 block">หัวข้อแบบฟอร์ม</span><AdminRichTextEditor v-model="form.formTitle" :rows="1" :maxlength="500" single-line links aria-label="หัวข้อแบบฟอร์ม" /></div>
               <div class="block text-xs font-bold"><span class="mb-1 block">คำอธิบาย</span><AdminRichTextEditor v-model="form.formSubtitle" :rows="2" :maxlength="2000" aria-label="คำอธิบายแบบฟอร์ม" links /></div>
@@ -295,6 +301,7 @@ defineExpose({ isDirty })
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">2</span>
                 <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">SEO (ชื่อหน้าและคำอธิบายบน Google)</h3>
+                <AdminFieldWhere class="mt-1" :places="['ผลค้นหา Google', 'แท็บเบราว์เซอร์']" />
               </div>
               <label class="block text-xs font-bold">หัวข้อ SEO<input v-model="form.seoTitle" :class="field" class="mt-1" maxlength="120"></label>
               <label class="block text-xs font-bold">คำอธิบาย SEO<textarea v-model="form.seoDescription" :class="field" class="mt-1" rows="2" maxlength="320" /></label>
@@ -308,6 +315,7 @@ defineExpose({ isDirty })
             <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างหน้าติดต่อเรา (Live Preview)</span>
             <span class="text-[10px] font-mono opacity-55">/contact</span>
           </div>
+          <a href="/contact" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
 
           <!-- Header Preview -->
           <div class="rounded-2xl border border-current/10 bg-emerald-950/[0.02] dark:bg-white/[0.03] p-4 space-y-2">
