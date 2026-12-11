@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends NewsBlock | ProductSection">
-import { blankBlock, blankMedia, plainFormattedText, type NewsBlock } from '~/shared/newsBlocks'
+import { blankBlock, blankMedia, type NewsBlock } from '~/shared/newsBlocks'
 import type { ProductSection } from '~/shared/productBlocks'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { resolveNewsImage } from '~/composables/useNews'
@@ -26,83 +26,9 @@ const editable = computed(() => blocks.value.filter(block => Object.hasOwn(types
 const field = 'w-full rounded-xl border border-current/15 bg-white dark:bg-[#041810] px-3.5 py-2.5 text-sm shadow-2xs focus:outline-none focus:border-[#00A854]'
 const button = 'rounded-lg border border-current/15 bg-white dark:bg-white/5 px-3 py-2 text-xs font-bold disabled:opacity-40'
 
-// แบ่งบล็อกเป็น "บท" แบบเดียวกับหน้าเว็บใหม่: หัวข้อแต่ละอัน = บท 01, 02, … บล็อกก่อนหัวข้อแรก = ส่วนนำ
-type Chapter = { key: string; number: number; heading: T | null; children: T[]; title: string }
-const chapters = computed<Chapter[]>(() => {
-  const list: Chapter[] = []
-  let current: Chapter | null = null
-  for (const block of editable.value) {
-    if (block.type === 'heading') {
-      current = { key: block.id, number: 0, heading: block, children: [], title: plainFormattedText(block.data.title).replace(/^\s*\d+\s*[·.:\-–)]\s*/, '').trim() }
-      list.push(current)
-    } else {
-      if (!current) {
-        current = { key: 'intro', number: 0, heading: null, children: [], title: 'ส่วนนำ (ก่อนหัวข้อแรก)' }
-        list.push(current)
-      }
-      current.children.push(block)
-    }
-  }
-  list.forEach((chapter, i) => { chapter.number = i + 1 })
-  return list
-})
-const pad = (n: number) => String(n).padStart(2, '0')
-// บทที่กำลังแก้ ('all' = แสดงทุกบล็อก)
-const active = ref<string>('all')
-const activeChapter = computed(() => chapters.value.find(chapter => chapter.key === active.value) || null)
-let picked = false
-watch(chapters, list => {
-  // เปิดฟอร์มครั้งแรกให้เริ่มที่บทแรก (ถ้ามีมากกว่า 1 บท) จะได้ไม่ต้องเลื่อนยาว
-  if (!picked && list.length) {
-    picked = true
-    if (list.length > 1) active.value = list[0]!.key
-  }
-  if (active.value !== 'all' && !list.some(chapter => chapter.key === active.value)) active.value = list[0]?.key || 'all'
-}, { immediate: true })
-const shown = computed(() => activeChapter.value
-  ? [...(activeChapter.value.heading ? [activeChapter.value.heading] : []), ...activeChapter.value.children]
-  : editable.value)
-const chapterOf = (block: T) => chapters.value.find(chapter => chapter.heading === block || chapter.children.includes(block))
-// movable chapters: ส่วนนำอยู่บนสุดเสมอ เลื่อนได้เฉพาะบทที่มีหัวข้อ
-const headed = computed(() => chapters.value.filter(chapter => chapter.heading))
-
-// วางบล็อกที่แก้ได้กลับลงช่องเดิมในรายการ (บล็อกชนิดอื่น เช่น ส่วนหัวสินค้า อยู่ตำแหน่งเดิม)
-function applyOrder(list: Chapter[]) {
-  const ordered = list.flatMap(chapter => [...(chapter.heading ? [chapter.heading] : []), ...chapter.children])
-  const slots = blocks.value.map((block, i) => Object.hasOwn(types, block.type) ? i : -1).filter(i => i >= 0)
-  const next = [...blocks.value]
-  slots.forEach((slot, i) => { next[slot] = ordered[i]! })
-  blocks.value.splice(0, blocks.value.length, ...next)
-}
-// ย้ายทั้งบท (หัวข้อ + เนื้อหาใต้หัวข้อ) ไปเป็นบทที่ position (นับเฉพาะบทที่มีหัวข้อ เริ่ม 1)
-function moveChapter(chapter: Chapter, position: number) {
-  const intro = chapters.value.filter(item => !item.heading)
-  const list = headed.value.filter(item => item !== chapter)
-  list.splice(position - 1, 0, chapter)
-  applyOrder([...intro, ...list])
-}
-// ย้ายบล็อกภายในบทเดียวกันไปเป็นลำดับที่ position (เริ่ม 1)
-function moveInChapter(block: T, position: number) {
-  const chapter = chapterOf(block)
-  if (!chapter) return
-  const children = chapter.children.filter(item => item !== block)
-  children.splice(position - 1, 0, block)
-  applyOrder(chapters.value.map(item => item === chapter ? { ...item, children } : item))
-}
-function addToActive(type: EditableType) {
-  const chapter = activeChapter.value
-  if (type === 'heading' || !chapter) return add(type)
-  if (chapter.heading) return add(type, chapter.heading)
-  // ส่วนนำ: ต่อท้ายบล็อกสุดท้ายของส่วนนำ
-  const block = props.createBlock ? props.createBlock(type) : blankBlock(type) as T
-  const last = chapter.children[chapter.children.length - 1]
-  blocks.value.splice(last ? blocks.value.indexOf(last) + 1 : 0, 0, block)
-}
-
 function add(type: EditableType, parent?: T) {
   const block = props.createBlock ? props.createBlock(type) : blankBlock(type) as T
   let position = blocks.value.length
-  if (type === 'heading' && active.value !== 'all') nextTick(() => { active.value = block.id })
   if (parent) {
     const start = blocks.value.indexOf(parent)
     const next = blocks.value.findIndex((item, index) => index > start && item.visible && item.type === 'heading')
@@ -112,6 +38,15 @@ function add(type: EditableType, parent?: T) {
   if (type !== 'gallery') {
     nextTick(() => document.getElementById('news-edit-' + block.id)?.focus())
   }
+}
+
+function move(block: T, direction: number) {
+  const neighbor = editable.value[editable.value.indexOf(block) + direction]
+  if (!neighbor) return
+  const from = blocks.value.indexOf(block)
+  const to = blocks.value.indexOf(neighbor)
+  blocks.value.splice(from, 1)
+  blocks.value.splice(to, 0, block)
 }
 
 function movePhoto(block: T, index: number, direction: -1 | 1) {
@@ -226,31 +161,14 @@ async function uploadPhotos(files: File[], block: T) {
 <template>
   <div ref="editor" class="relative space-y-4" :aria-busy="uploading">
     <OperationLoadingOverlay :message="uploading ? 'กำลังอัปโหลดรูปประกอบ…' : ''" />
-    <nav v-if="chapters.length" class="space-y-2 rounded-2xl border border-current/10 bg-black/[0.02] dark:bg-white/[0.03] p-3" aria-label="เลือกบทที่ต้องการแก้">
-      <p class="text-[11px] font-bold opacity-70">เลือกบทที่ต้องการแก้ (เลขตรงกับ 01, 02, … บนหน้าเว็บ)</p>
-      <div class="flex flex-wrap gap-1.5">
-        <button v-for="chapter in chapters" :key="chapter.key" type="button" :aria-pressed="active === chapter.key"
-          class="inline-flex max-w-[16rem] items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer"
-          :class="active === chapter.key ? 'border-transparent bg-[#00A854] text-white shadow-sm' : 'border-current/15 bg-white dark:bg-white/5 hover:border-[#00A854]'"
-          @click="active = chapter.key">
-          <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-mono text-[11px] font-extrabold"
-            :class="active === chapter.key ? 'bg-white/25 text-white' : 'bg-emerald-500/15 text-[#00A854] dark:text-[#00FF88]'">{{ pad(chapter.number) }}</span>
-          <span class="truncate">{{ chapter.title || 'หัวข้อยังว่าง' }}</span>
-        </button>
-        <button type="button" :aria-pressed="active === 'all'"
-          class="rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer"
-          :class="active === 'all' ? 'border-transparent bg-slate-700 text-white' : 'border-current/15 border-dashed opacity-75 hover:opacity-100'"
-          @click="active = 'all'">ดูทั้งหมด ({{ chapters.length }} บท)</button>
-      </div>
-    </nav>
     <div class="flex flex-wrap items-center gap-2">
-      <button type="button" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 transition-colors cursor-pointer" @click="add('heading')">+ เพิ่มหัวข้อ (บทใหม่)</button>
-      <button type="button" :class="button" class="hover:bg-current/5 transition-colors cursor-pointer" @click="addToActive('paragraph')">+ เพิ่มหัวข้อย่อย{{ activeChapter ? ' ในบท ' + pad(activeChapter.number) : '' }}</button>
-      <button type="button" :class="button" class="hover:bg-current/5 transition-colors cursor-pointer" @click="addToActive('gallery')">+ เพิ่มรูปภาพ{{ activeChapter ? ' ในบท ' + pad(activeChapter.number) : ' (หลายรูป)' }}</button>
+      <button type="button" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 transition-colors cursor-pointer" @click="add('heading')">+ เพิ่มหัวข้อ</button>
+      <button type="button" :class="button" class="hover:bg-current/5 transition-colors cursor-pointer" @click="add('paragraph')">+ เพิ่มหัวข้อย่อย</button>
+      <button type="button" :class="button" class="hover:bg-current/5 transition-colors cursor-pointer" @click="add('gallery')">+ เพิ่มรูปภาพ (หลายรูป)</button>
     </div>
-    <p v-if="!editable.length" class="text-sm opacity-75">กดปุ่มด้านบนเพื่อเพิ่มหัวข้อ หัวข้อย่อย หรือรูปภาพ แล้วเลือกเลขลำดับเพื่อสลับตำแหน่งได้ทันที</p>
+    <p v-if="!editable.length" class="text-sm opacity-75">กดปุ่มด้านบนเพื่อเพิ่มหัวข้อ หัวข้อย่อย หรือรูปภาพ แล้วกดปุ่ม ↑ ↓ เพื่อสลับลำดับได้ทันที</p>
     <p v-if="error" role="alert" class="text-sm text-red-600">{{ error }}</p>
-    <fieldset v-for="block in shown" :key="block.id" class="relative space-y-3 rounded-2xl border p-4 shadow-2xs transition-colors"
+    <fieldset v-for="(block, index) in editable" :key="block.id" class="relative space-y-3 rounded-2xl border p-4 shadow-2xs transition-colors"
       :class="[
         block.type === 'heading'
           ? 'border-emerald-500/30 border-l-4 border-l-emerald-600 bg-emerald-50/75 dark:bg-emerald-950/35'
@@ -267,7 +185,7 @@ async function uploadPhotos(files: File[], block: T) {
           : block.type === 'paragraph'
             ? 'bg-slate-700 text-white dark:bg-slate-600'
             : 'bg-sky-600 text-white'"
-      ><template v-if="block.type === 'heading'">บทที่ {{ pad(chapterOf(block)?.number || 0) }} · </template>{{ types[block.type as EditableType] }}<template v-if="block.type !== 'heading' && active === 'all'"> · บท {{ pad(chapterOf(block)?.number || 0) }}</template></legend>
+      >{{ types[block.type as EditableType] }}</legend>
       <div v-if="target?.block === block" class="pointer-events-none absolute inset-x-0 z-10 flex items-center"
         :class="target.after ? '-bottom-1' : '-top-1'">
         <span class="h-0.5 flex-1 bg-emerald-600"></span>
@@ -323,20 +241,8 @@ async function uploadPhotos(files: File[], block: T) {
           @pointercancel="endDrag" @lostpointercapture="endDrag">⠿ ลากย้าย</span>
         <button v-if="block.type === 'heading'" type="button" :class="button" class="text-emerald-700 dark:text-emerald-300 cursor-pointer" @click="add('paragraph', block)">+ เพิ่มหัวข้อย่อย</button>
         <div class="ml-auto flex items-center gap-1.5">
-          <label v-if="block.type === 'heading'" class="inline-flex items-center gap-1.5 text-xs font-bold">
-            <span class="opacity-70">ลำดับบท</span>
-            <select :value="headed.indexOf(chapterOf(block)!) + 1" :disabled="headed.length < 2 || uploading" :class="button" class="cursor-pointer"
-              aria-label="ย้ายบทนี้ไปเป็นบทที่" @change="moveChapter(chapterOf(block)!, Number(($event.target as HTMLSelectElement).value))">
-              <option v-for="n in headed.length" :key="n" :value="n">{{ pad(n + chapters.length - headed.length) }}</option>
-            </select>
-          </label>
-          <label v-else class="inline-flex items-center gap-1.5 text-xs font-bold">
-            <span class="opacity-70">ลำดับในบท</span>
-            <select :value="(chapterOf(block)?.children.indexOf(block) ?? 0) + 1" :disabled="(chapterOf(block)?.children.length || 0) < 2 || uploading" :class="button" class="cursor-pointer"
-              aria-label="ย้ายบล็อกนี้ไปเป็นลำดับที่" @change="moveInChapter(block, Number(($event.target as HTMLSelectElement).value))">
-              <option v-for="n in chapterOf(block)?.children.length || 1" :key="n" :value="n">{{ n }}</option>
-            </select>
-          </label>
+          <button type="button" :class="button" class="cursor-pointer hover:bg-current/5" :disabled="index === 0 || uploading" aria-label="เลื่อนขึ้น" @click="move(block, -1)">↑ ขึ้น</button>
+          <button type="button" :class="button" class="cursor-pointer hover:bg-current/5" :disabled="index === editable.length - 1 || uploading" aria-label="เลื่อนลง" @click="move(block, 1)">↓ ลง</button>
           <button type="button" :class="button" :disabled="uploading || (cropFile && cropTarget === block)" class="text-red-600 cursor-pointer hover:bg-red-500/10" @click="remove(block)">ลบบล็อก</button>
         </div>
       </div>
