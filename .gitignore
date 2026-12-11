@@ -1,34 +1,40 @@
-# Nuxt
+# Root node / nuxt / build
+node_modules
 .nuxt
 .output
-.data
 dist
-.nitro
-.cache
+.data
 
-# deps
-node_modules
+# Frontend & Backend build
+frontend/.nuxt
+frontend/.output
+frontend/dist
+frontend/node_modules
+backend/node_modules
+backend/dist
+backend/build
+backend/.cache
 
-# env
+# Environment
 .env
 .env.*
 !.env.example
 
-# editor / os
+# OS / Editor
 .DS_Store
-.idea
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+
+# Strapi local state, uploads and temp files
+backend/.strapi
+backend/.tmp
+backend/.strapi-updater.json
+backend/public/uploads/*
+!backend/public/uploads/.gitkeep
+
+# Logs, database dumps/backups, local docker overrides
 *.log
-npm-debug.log*
-.eslintcache
-
-# claude
-.claude/autoharness/
-.claude/skills/*
-
-# cms (Strapi)
-cms/.env
-cms/.tmp
-cms/dist
-cms/node_modules
-cms/public/uploads/*
-!cms/public/uploads/.gitkeep
+*.dump
+*backup*.sql
+docker-compose.override*.yml
