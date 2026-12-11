@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// สมองอนุภาคสามเหลี่ยม 3D (three.js) เปลี่ยนรูปตามการเลื่อนหน้า: สมอง → วงแหวน → คลื่น
+// อนุภาคสามเหลี่ยม 3D (three.js) ประกอบเป็นโลโก้ IGENCO แล้วเปลี่ยนรูปตามการเลื่อนหน้า: โลโก้ → วงแหวน → คลื่น
 // ใช้ Points + shader เดียว (เบา) ขยับหนีเมาส์ได้ และวาดภาพนิ่งเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว
 const props = defineProps<{ accent: string }>()
 const host = ref<HTMLElement | null>(null)
@@ -12,6 +12,31 @@ onMounted(async () => {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const mobile = window.innerWidth < 768
   const COUNT = mobile ? 3000 : 6500
+  let shape = 'logo'
+  // โลโก้ IGENCO: สุ่มพิกเซลจากไฟล์โลโก้จริง (รูปโปร่งใส) แล้วใช้เป็นตำแหน่งและสีของอนุภาค
+  type LogoPt = { x: number; y: number; lum: number; r: number; g: number; b: number }
+  const loadLogo = () => new Promise<LogoPt[] | null>((resolve) => {
+    const img = new Image()
+    img.onload = () => {
+      const w = 183, h = Math.round(183 * img.naturalHeight / img.naturalWidth)
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h
+      const c = cv.getContext('2d', { willReadFrequently: true })
+      if (!c) return resolve(null)
+      c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, w, h)
+      const d = c.getImageData(0, 0, w, h).data
+      const pts: LogoPt[] = []
+      for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+        const o = (py * w + px) * 4
+        if (d[o + 3]! > 150) pts.push({ x: px / w - 0.5, y: 0.5 - py / h, lum: (d[o]! * 0.3 + d[o + 1]! * 0.59 + d[o + 2]! * 0.11) / 255, r: d[o]! / 255, g: d[o + 1]! / 255, b: d[o + 2]! / 255 })
+      }
+      resolve(pts.length > 200 ? pts : null)
+    }
+    img.onerror = () => resolve(null)
+    img.src = '/images/igenco-logo-3d.png'
+  })
+  const logoPts = shape === 'logo' ? await loadLogo() : null
+  if (!logoPts) shape = 'blob'
+  const logoCol = new Float32Array(COUNT * 3)
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' })
   const dpr = Math.min(window.devicePixelRatio || 1, 1.75)
@@ -35,11 +60,21 @@ onMounted(async () => {
     let x = Math.sin(v) * Math.cos(u)
     let y = Math.cos(v)
     let z = Math.sin(v) * Math.sin(u)
+    const x0 = x, y0 = y, z0 = z
     const fold = 1 + 0.07 * Math.sin(x * 9 + z * 5) * Math.cos(y * 7 + x * 3) + 0.04 * gauss()
     x = x * 1.15 * fold + side * 0.12
     y = y * fold * (y < -0.4 ? 0.8 : 1)
     z = z * 1.5 * fold
     A[k] = x * 1.25; A[k + 1] = y * 1.25; A[k + 2] = z * 1.25
+    if (shape === 'logo' && logoPts) {
+      let p = logoPts[Math.floor(rand() * logoPts.length)]!
+      for (let t = 0; t < 6 && rand() > Math.min(1, Math.max(0.04, (p.lum - 0.08) / 0.26)); t++) p = logoPts[Math.floor(rand() * logoPts.length)]!
+      A[k] = (p.x + (rand() - 0.5) * 0.0035) * 3.7
+      A[k + 1] = (p.y + (rand() - 0.5) * 0.0035) * 3.7
+      A[k + 2] = (p.lum - 0.4) * 0.3 + gauss() * 0.015
+      const sh = 0.9 + rand() * 0.2
+      const bo = 0.75 + p.lum * 0.6; logoCol[k] = Math.min(1, p.r * sh * bo); logoCol[k + 1] = Math.min(1, p.g * sh * bo); logoCol[k + 2] = Math.min(1, p.b * sh * bo)
+    }
     const a = rand() * Math.PI * 2
     const b = rand() * Math.PI * 2
     const R = 1.7
@@ -62,7 +97,8 @@ onMounted(async () => {
   for (let i = 0; i < COUNT; i++) {
     const r = rand()
     const c = r < 0.46 ? white : r < 0.78 ? yellow : accent
-    colors.set([c.r, c.g, c.b], i * 3)
+    if (shape === 'logo') colors.set([logoCol[i * 3]!, logoCol[i * 3 + 1]!, logoCol[i * 3 + 2]!], i * 3)
+    else colors.set([c.r, c.g, c.b], i * 3)
     seeds[i * 2] = rand() * Math.PI * 2
     seeds[i * 2 + 1] = 0.6 + rand() * 0.9
   }
@@ -79,7 +115,7 @@ onMounted(async () => {
     uniforms: {
       uMorph: { value: 0 },
       uTime: { value: 0 },
-      uSize: { value: (mobile ? 13 : 19) * dpr },
+      uSize: { value: (mobile ? 13 : 19) * dpr * (shape === 'brain' ? 0.62 : shape === 'logo' ? 0.42 : 0.5) },
       uMouse: { value: new THREE.Vector2(9999, 9999) },
       uAlpha: { value: 1 }
     },
@@ -148,7 +184,7 @@ onMounted(async () => {
     return {
       morph,
       x: wide ? (inHero ? 2.15 : 0) : 0,
-      scale: wide ? (inHero ? 1.1 : 1) : (inHero ? 0.62 : 0.8),
+      scale: wide ? (inHero ? (shape === 'logo' ? 1 : shape === 'brain' ? 1.1 : 0.85) : 1) : (inHero ? 0.62 : 0.8),
       y: wide ? 0 : (inHero ? 1.35 : 0),
       alpha: reading ? 0.06 : window.scrollY < window.innerHeight * 0.5 ? 0.85 : 0.35
     }
@@ -172,8 +208,8 @@ onMounted(async () => {
     group.position.x = state.x
     group.position.y = state.y
     group.scale.setScalar(state.scale)
-    group.rotation.y = reduce ? -0.5 : time * 0.12 + window.scrollY * 0.0012 - 0.5
-    group.rotation.x = reduce ? 0.1 : 0.1 + Math.sin(time * 0.2) * 0.05
+    group.rotation.y = shape === 'logo' ? (reduce ? -0.25 : Math.sin(time * 0.35) * 0.12 + window.scrollY * 0.0005) : reduce ? -0.5 : time * 0.12 + window.scrollY * 0.0012 - 0.5
+    group.rotation.x = (shape === 'galaxy' ? 0.85 : 0.1) + (reduce ? 0 : Math.sin(time * 0.2) * 0.05)
     const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z
     const mx = mouse.x === 9999 ? 9999 : mouse.x * halfH * camera.aspect
     const my = mouse.y === 9999 ? 9999 : mouse.y * halfH
