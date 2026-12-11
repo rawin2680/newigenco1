@@ -1,34 +1,21 @@
 <script setup lang="ts">
-const { t } = useSiteText()
 import { ref, computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
-import {
-  Navigation,
-  ArrowLeft,
-  ArrowRight,
-  ExternalLink,
-  Copy,
-  Check,
-  Train,
-  Plane,
-  Bus,
-  Car,
-  Compass,
-  FileText,
-  Map,
-  Download,
-  ZoomIn,
-  X
-} from 'lucide-vue-next'
+import { House, ChevronRight, Copy, Check, Navigation, ExternalLink } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { mergeContactPage, telDigits } from '~/shared/contactPage'
 import { mergeLocationPage } from '~/shared/locationPage'
 
+const { t } = useSiteText()
+const { locale } = useLocale()
+
 useHead({
-  title: 'ตำแหน่งที่ตั้งและแผนที่สำนักงาน (Headquarters Location & Map) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: () => locale.value === 'th'
+    ? 'ตำแหน่งที่ตั้งและแผนที่สำนักงาน (Headquarters Location & Map) - บริษัท ไอเจนโก้ จำกัด (IGENCO)'
+    : `${t('locCrumb')} | IGENCO`,
   meta: [
     {
       name: 'description',
@@ -41,188 +28,114 @@ const { showToast } = useTheme()
 
 // ที่อยู่ ลิงก์แผนที่ เบอร์โทร และอีเมล ใช้ข้อมูลเดียวกับหน้าติดต่อเรา (แก้ได้จากแอดมิน แท็บ "หน้าติดต่อเรา")
 const { getContactPage } = useStrapiContent()
+const contactText = useContactText()
 const { data: fetchedContact, refresh: refreshContact } = await useAsyncData('contact-page-content', getContactPage)
 const { data: fetchedLocation, refresh: refreshLocation } = await useAsyncData('location-page-content', () =>
   $fetch<{ data: unknown }>('/api/location-page')
 )
-const contact = computed(() => fetchedContact.value || mergeContactPage(null))
+const contact = computed(() => contactText(fetchedContact.value || mergeContactPage(null)))
 const locationContent = computed(() => mergeLocationPage(fetchedLocation.value?.data))
 useLiveRefresh(async () => {
   await Promise.all([refreshContact(), refreshLocation()])
 })
 const companyAddress = computed(() => contact.value.address)
-// ลิงก์หมุดพิกัดบริษัท ไอเจนโก้ จำกัด บน Google Maps (จากที่ผู้ใช้ระบุ)
 const googleMapsPinUrl = computed(() => contact.value.mapUrl)
-// ลิงก์นำทางอัตโนมัติจากตำแหน่งปัจจุบันของผู้ใช้มายังบริษัท ไอเจนโก้ จำกัด (Turn-by-Turn Navigation)
 const googleMapsDirectionsUrl = computed(() => contact.value.directionsUrl)
-const mapImagePath = '/images/contact/igenco-office-map.jpg'
 
 const copiedAddress = ref(false)
-const copiedPhone = ref<string | null>(null)
-const activeMapTab = ref<'graphic' | 'google'>('graphic')
-const isLightboxOpen = ref(false)
-
-const copyToClipboard = (text: string, type: 'address' | 'phone') => {
-  if (import.meta.client) {
-    navigator.clipboard.writeText(text)
-    if (type === 'address') {
-      copiedAddress.value = true
-      showToast('คัดลอกที่อยู่บริษัทเรียบร้อยแล้ว')
-      setTimeout(() => { copiedAddress.value = false }, 2500)
-    } else {
-      copiedPhone.value = text
-      showToast(`คัดลอกเบอร์โทร ${text} เรียบร้อยแล้ว`)
-      setTimeout(() => { copiedPhone.value = null }, 2500)
-    }
-  }
+const copyAddress = () => {
+  if (!import.meta.client) return
+  navigator.clipboard.writeText(companyAddress.value)
+  copiedAddress.value = true
+  showToast(t('locCopied'))
+  setTimeout(() => { copiedAddress.value = false }, 2500)
 }
-
-const transitGuides = [
-  {
-    icon: Train,
-    title: 'รถไฟฟ้าสายสีแดง (SRT Red Line)',
-    desc: 'ลงสถานีดอนเมือง (Don Mueang Station) ต่อรถสาธารณะตามแนวถนนวิภาวดีรังสิตเพียง 5 นาที'
-  },
-  {
-    icon: Plane,
-    title: 'ใกล้สนามบินนานาชาติดอนเมือง',
-    desc: 'เดินทางสะดวก อยู่ใกล้ท่าอากาศยานดอนเมือง เหมาะสำหรับการประสานงานและการเดินทางจากต่างจังหวัด'
-  },
-  {
-    icon: Bus,
-    title: 'รถโดยสารประจำทาง (ขสมก.)',
-    desc: 'สาย 29, 59, 95ก, 504, 510, 555 หรือรถตู้สายรังสิต-จตุจักร วิ่งผ่านหน้าอาคาร'
-  },
-  {
-    icon: Car,
-    title: 'รถยนต์ส่วนบุคคล',
-    desc: 'เดินทางบนถนนวิภาวดีรังสิต (ฝั่งขาออก มุ่งหน้าดอนเมือง/รังสิต) มีลานจอดรถรองรับผู้มาติดต่อภายในอาคาร'
-  }
-]
-
-const landmarkSteps = [
-  {
-    step: '01',
-    title: 'เดินทางบนถนนวิภาวดีรังสิต (ขาออก)',
-    desc: 'มุ่งหน้าไปทางสนามบินดอนเมือง / รังสิต สังเกตป้ายบอกทางสะพานกลับรถเข้าฐานทัพอากาศ'
-  },
-  {
-    step: '02',
-    title: 'ชิดซ้ายขึ้นสะพานกลับรถ',
-    desc: 'ชิดซ้ายขึ้นสะพานกลับรถเข้าฐานทัพอากาศ (Air Force Base U-Turn Bridge)'
-  },
-  {
-    step: '03',
-    title: 'ผ่านประตูทางเข้าฐานทัพอากาศ / จุดกลับรถ',
-    desc: 'เลี้ยวตามแนวเส้นทางลูกศร เข้าสู่แนวกลุ่มอาคารสำนักงาน'
-  },
-  {
-    step: '04',
-    title: 'ถึงอาคารจูเคี่ยวเล้ง ชั้น 3',
-    desc: 'อาคารเลขที่ 89/35 ชั้น 3 สังเกตป้ายบริษัท ไอเจนโก้ จำกัด มีที่จอดรถสำหรับผู้มาติดต่อ'
-  }
-]
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#FBFDFB] dark:bg-[#030906] text-[#0F172A] dark:text-[#F1F5F9] transition-colors selection:bg-[#00C864] selection:text-[#022C22]">
+  <div class="lc-page no-heading-bar relative min-h-screen overflow-x-clip bg-[#f6f8fb] text-[#0b1424]">
+    <ProductParticleField accent="#00a854" />
     <AppHeader />
 
-    <main class="pt-28 pb-24 max-w-[1360px] mx-auto px-5 sm:px-10 lg:px-16">
-      
-      <!-- Breadcrumb Navigation -->
-      <nav class="flex items-center gap-2 text-xs font-mono mb-8 opacity-75">
-        <NuxtLink to="/" class="hover:text-[#00C864] dark:hover:text-[#00FF88] flex items-center gap-1">
-          <ArrowLeft class="w-3.5 h-3.5" />
-          <span>หน้าแรก</span>
-        </NuxtLink>
-        <span>/</span>
-        <NuxtLink to="/contact" class="hover:text-[#00C864] dark:hover:text-[#00FF88]">ติดต่อเรา</NuxtLink>
-        <span>/</span>
-        <span class="text-[#00C864] dark:text-[#00FF88] font-bold">ตำแหน่งที่ตั้งสำนักงาน</span>
+    <header class="relative z-10 mx-auto w-full max-w-[1180px] px-5 pb-10 pt-28 sm:px-10 lg:px-14">
+      <nav aria-label="breadcrumb" class="mb-8 flex items-center gap-2 text-xs text-slate-600">
+        <NuxtLink to="/" aria-label="Home"><House class="size-4" /></NuxtLink><ChevronRight class="size-3 shrink-0" />
+        <NuxtLink to="/contact" class="font-bold">{{ t('contactUs') }}</NuxtLink><ChevronRight class="size-3 shrink-0" />
+        <span aria-current="page">{{ t('locCrumb') }}</span>
       </nav>
+      <span v-if="locationContent.badge" class="lc-rise lc-tag"><FormattedText :text="locationContent.badge" links /></span>
+      <h1 class="lc-rise mt-5 text-[clamp(2.1rem,4.6vw,3.9rem)] font-black leading-[1.1] tracking-tight lg:max-w-[60%]" style="animation-delay:.08s">
+        <FormattedText :text="locationContent.headingMain" links /><template v-if="locationContent.headingHighlight"><br><span class="text-[#00a854]"><FormattedText :text="locationContent.headingHighlight" links /></span></template>
+      </h1>
+      <p v-if="locationContent.intro" class="lc-rise mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:max-w-[50%]" style="animation-delay:.16s">
+        <FormattedText :text="locationContent.intro" links />
+      </p>
+    </header>
 
-      <!-- Page Header -->
-      <div class="mb-12">
-        <div v-if="locationContent.badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider bg-[#00C864]/10 text-[#00A854] dark:text-[#00FF88] border border-[#00C864]/20 mb-4 font-bold">
-          <BrandIcon name="pin" class="w-3.5 h-3.5" />
-          <span><FormattedText :text="locationContent.badge" links /></span>
-        </div>
-        <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-tight uppercase">
-          <FormattedText :text="locationContent.headingMain" links />
-          <span v-if="locationContent.headingHighlight" class="text-[#00C864] dark:text-[#00FF88] ml-2"><FormattedText :text="locationContent.headingHighlight" links /></span>
-        </h1>
-        <p v-if="locationContent.intro" class="text-sm sm:text-base opacity-75 mt-3 max-w-3xl leading-relaxed">
-          <FormattedText :text="locationContent.intro" links />
-        </p>
-      </div>
-
-      <!-- Dynamic Location Content (Editable via /admin Block Editor) -->
-      <div class="mb-12 rounded-3xl bg-white dark:bg-[#071c14] border border-slate-200/90 dark:border-white/10 p-6 sm:p-10 shadow-sm">
-        <NewsBlockArticle :blocks="locationContent.blocks" />
-      </div>
-
-    </main>
-
-    <!-- Lightbox Modal for Fullscreen Graphic Map -->
-    <div
-      v-if="isLightboxOpen"
-      class="fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8 animate-in fade-in duration-200"
-      @click="isLightboxOpen = false"
-    >
-      <div
-        class="relative max-w-5xl w-full max-h-[92vh] bg-white rounded-3xl overflow-hidden shadow-2xl p-4 sm:p-6 flex flex-col"
-        @click.stop
-      >
-        <!-- Modal Top Bar -->
-        <div class="flex items-center justify-between pb-4 border-b border-gray-200 text-[#022C22]">
-          <div class="flex items-center gap-2.5">
-            <Map class="w-5 h-5 text-[#00C864]" />
-            <h3 class="font-bold text-sm sm:text-base">แผนที่เส้นทาง บริษัท ไอเจนโก้ จำกัด (อาคารจูเคี่ยวเล้ง ดอนเมือง)</h3>
-          </div>
-          <div class="flex items-center gap-2">
-            <a
-              :href="mapImagePath"
-              download="igenco-office-map.jpg"
-              class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-[#00C864] hover:text-white text-xs font-bold transition-all flex items-center gap-1.5 text-gray-800"
-            >
-              <Download class="w-3.5 h-3.5" />
-              <span>ดาวน์โหลด</span>
-            </a>
-            <button
-              type="button"
-              class="p-2 rounded-xl bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-500 transition-colors"
-              aria-label="Close Modal"
-              @click="isLightboxOpen = false"
-            >
-              <X class="w-5 h-5" />
+    <main class="relative z-10 mx-auto max-w-[1180px] space-y-6 px-5 pb-20 pt-4 sm:px-10 lg:px-14">
+      <div class="grid items-stretch gap-6 lg:grid-cols-12">
+        <!-- ที่อยู่ + ปุ่มนำทาง -->
+        <section class="lc-card lg:col-span-7">
+          <span class="lc-num">01</span>
+          <div class="lc-card-h">{{ t('locAddress') }}</div>
+          <p class="text-lg font-bold leading-relaxed sm:text-xl">{{ companyAddress }}</p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a v-if="googleMapsDirectionsUrl" :href="googleMapsDirectionsUrl" target="_blank" rel="noopener" class="lc-btn lc-btn--solid"><Navigation class="size-4" />{{ t('locNavigate') }}</a>
+            <a v-if="googleMapsPinUrl" :href="googleMapsPinUrl" target="_blank" rel="noopener" class="lc-btn"><ExternalLink class="size-4" />{{ t('locOpenMap') }}</a>
+            <button type="button" class="lc-btn" @click="copyAddress">
+              <Check v-if="copiedAddress" class="size-4 text-[#00a854]" /><Copy v-else class="size-4" />{{ t('locCopyAddress') }}
             </button>
           </div>
-        </div>
+        </section>
 
-        <!-- Modal Image -->
-        <div class="flex-1 overflow-auto flex items-center justify-center py-4 bg-gray-50 rounded-2xl my-2">
-          <img
-            :src="mapImagePath"
-            alt="แผนที่เส้นทาง บริษัท ไอเจนโก้ จำกัด"
-            class="max-w-full max-h-[75vh] object-contain rounded-xl shadow-sm"
-          />
-        </div>
-
-        <!-- Modal Footer -->
-        <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-gray-500 gap-2">
-          <span>เลขที่ 89/35 อาคารจูเคี่ยวเล้ง ชั้น 3 ถนนวิภาวดีรังสิต แขวงสนามบิน เขตดอนเมือง กทม. โทร 063-525-4850</span>
-          <button
-            type="button"
-            class="px-4 py-1.5 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold self-end sm:self-auto transition-colors"
-            @click="isLightboxOpen = false"
-          >
-            ปิดหน้าต่าง
-          </button>
-        </div>
+        <!-- เบอร์โทร + เวลาทำการ -->
+        <section class="lc-card lg:col-span-5">
+          <span class="lc-num">02</span>
+          <div class="lc-card-h">{{ contact.phonesLabel }}</div>
+          <div v-for="phone in contact.phones" :key="phone.number + phone.label" class="lc-line">
+            <div class="flex min-w-0 items-center gap-2">
+              <span class="lc-mono font-bold">{{ phone.number }}</span>
+              <span v-if="phone.label" class="text-xs text-slate-500">({{ phone.label }})</span>
+            </div>
+            <a :href="'tel:' + telDigits(phone.number)" class="lc-call">{{ t('locCall') }}</a>
+          </div>
+          <div class="mt-4 flex items-start gap-3 rounded-2xl bg-[#00a854]/[0.07] p-4">
+            <BrandIcon name="clock" class="mt-0.5 size-4 shrink-0 text-[#00a854]" />
+            <div class="text-xs leading-relaxed">
+              <b class="block">{{ contact.officeHoursTitle }}</b>
+              <span class="text-slate-600"><FormattedText :text="contact.officeHours" links /></span>
+            </div>
+          </div>
+        </section>
       </div>
-    </div>
 
-    <ContactFooter />
+      <!-- เนื้อหาหน้า (แก้ได้จากแอดมิน บล็อกเอดิเตอร์) -->
+      <section class="lc-card lc-body">
+        <NewsBlockArticle :blocks="locationContent.blocks" />
+      </section>
+    </main>
+
+    <div class="relative z-10"><ContactFooter /></div>
   </div>
 </template>
+
+<style>
+@media (max-width: 1023px) { .lc-page canvas { opacity: .3; } }
+.lc-rise { animation: lc-rise .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes lc-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lc-rise { animation: none; } }
+.lc-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.lc-tag { display: inline-block; border-radius: 9999px; border: 1px solid rgb(0 168 84 / .3); background: rgb(0 168 84 / .08); padding: .3rem .85rem; font-size: .75rem; font-weight: 800; letter-spacing: .04em; color: #00a854; }
+.lc-card { position: relative; border-radius: 1.8rem; border: 1px solid rgb(15 23 42 / .08); background: rgb(255 255 255 / .96); padding: 1.8rem; box-shadow: 0 24px 50px -38px rgb(0 168 84 / .7); }
+@media (min-width: 640px) { .lc-card { padding: 2.2rem; } .lc-body { padding: 2.8rem; } }
+.lc-card-h { margin-bottom: .8rem; font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #0b1424; }
+.lc-num { display: block; margin-bottom: .6rem; font-size: clamp(2.6rem, 4.4vw, 3.8rem); font-weight: 900; line-height: .9; letter-spacing: -.04em; color: #00a854; font-variant-numeric: tabular-nums; }
+.lc-num::after { content: ""; display: block; width: 2.6rem; height: .28rem; margin-top: .7rem; border-radius: 9999px; background: linear-gradient(90deg, #00a854, #00c864); }
+.lc-line { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .5rem; padding: .7rem .9rem; border-radius: 1rem; border: 1px solid rgb(15 23 42 / .08); background: #f6f8fb; }
+.lc-call { border-radius: .6rem; background: rgb(0 168 84 / .12); padding: .25rem .7rem; font-size: .75rem; font-weight: 800; color: #00a854; transition: background .2s, color .2s; }
+.lc-call:hover { background: #00a854; color: #fff; }
+.lc-btn { display: inline-flex; align-items: center; gap: .5rem; border-radius: 1rem; border: 1px solid rgb(15 23 42 / .12); background: #fff; padding: .8rem 1.2rem; font-size: .88rem; font-weight: 800; color: #0b1424; cursor: pointer; transition: transform .2s, border-color .2s, color .2s; }
+.lc-btn:hover { transform: translateY(-2px); border-color: #00a854; color: #00a854; }
+.lc-btn--solid { background: #00a854; border-color: #00a854; color: #fff; box-shadow: 0 18px 36px -18px rgb(0 168 84 / .8); }
+.lc-btn--solid:hover { color: #fff; opacity: .93; }
+</style>
