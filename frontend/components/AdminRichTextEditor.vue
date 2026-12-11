@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bold, Highlighter, Italic, Link2, List, Type } from 'lucide-vue-next'
+import { Bold, ChevronDown, Highlighter, Italic, Link2, List, Mic, MicOff, Type } from 'lucide-vue-next'
 import { inlineNewsText, RICH_TEXT_SIZES, safeNewsUrl, type InlineText, type RichTextSizeCode } from '~/shared/newsBlocks'
 
 defineOptions({ inheritAttrs: false })
@@ -32,6 +32,62 @@ const activeSize = ref<SizeStep>('normal')
 const sizeCodeByValue = new Map<string, RichTextSizeCode>(
   Object.entries(RICH_TEXT_SIZES).map(([k, v]) => [v, k as RichTextSizeCode])
 )
+// แถบเครื่องมือพับเก็บได้ (จำค่าไว้ทุกช่องในเครื่องนี้) และพิมพ์ด้วยเสียง (Web Speech API ของเบราว์เซอร์)
+const TOOLBAR_KEY = 'igenco-admin-rte-toolbar-open'
+const toolbarOpen = ref(false)
+const voiceSupported = ref(false)
+const listening = ref(false)
+const voiceError = ref('')
+let recognition: any
+onMounted(() => {
+  try { toolbarOpen.value = localStorage.getItem(TOOLBAR_KEY) === '1' } catch { /* ignore */ }
+  voiceSupported.value = Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)
+})
+function toggleToolbar() {
+  toolbarOpen.value = !toolbarOpen.value
+  try { localStorage.setItem(TOOLBAR_KEY, toolbarOpen.value ? '1' : '0') } catch { /* ignore */ }
+}
+function stopVoice() {
+  try { recognition?.stop() } catch { /* ignore */ }
+  listening.value = false
+}
+function toggleVoice() {
+  if (listening.value) return stopVoice()
+  if (!focusSelection()) return
+  voiceError.value = ''
+  const Ctor = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+  if (!Ctor) return
+  recognition = new Ctor()
+  recognition.lang = 'th-TH'
+  recognition.continuous = true
+  recognition.interimResults = false
+  recognition.onresult = (event: any) => {
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (!event.results[i].isFinal) continue
+      let text = String(event.results[i][0]?.transcript ?? '').trim()
+      if (!text) continue
+      if (props.singleLine) text = text.replace(/[\r\n]+/g, ' ')
+      if (!focusSelection()) continue
+      document.execCommand('insertText', false, text.slice(0, props.maxlength))
+      saveInput()
+    }
+  }
+  recognition.onerror = (event: any) => {
+    voiceError.value = event?.error === 'not-allowed' || event?.error === 'service-not-allowed'
+      ? 'ยังไม่ได้อนุญาตให้ใช้ไมโครโฟน กดไอคอนกุญแจข้างช่องที่อยู่เว็บเพื่ออนุญาต'
+      : event?.error === 'no-speech' ? '' : 'พิมพ์ด้วยเสียงไม่สำเร็จ ลองใหม่อีกครั้ง'
+    listening.value = false
+  }
+  recognition.onend = () => { listening.value = false }
+  try {
+    recognition.start()
+    listening.value = true
+  } catch {
+    listening.value = false
+  }
+}
+onBeforeUnmount(stopVoice)
+
 let selection: Range | undefined
 let lastValue: string | undefined
 
@@ -314,7 +370,18 @@ function pasteText(event: ClipboardEvent) {
 
 <template>
   <div :class="$attrs.class" class="overflow-hidden rounded-xl border border-current/15 bg-white dark:bg-black/30 focus-within:ring-2 focus-within:ring-emerald-600/40">
-    <div role="group" aria-label="จัดรูปแบบข้อความ" class="flex flex-wrap items-center gap-1 border-b border-current/10 px-2 py-1">
+    <div class="flex flex-wrap items-center gap-1 border-b border-current/10 px-2 py-1">
+      <button type="button" :aria-expanded="toolbarOpen" class="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold hover:bg-current/10 cursor-pointer" @mousedown.prevent @click="toggleToolbar">
+        <ChevronDown class="size-4 transition-transform" :class="toolbarOpen ? 'rotate-180' : ''" aria-hidden="true" />
+        {{ toolbarOpen ? 'ซ่อนเครื่องมือ' : 'เครื่องมือจัดรูปแบบ' }}
+      </button>
+      <button v-if="voiceSupported" type="button" :disabled="props.disabled" :aria-pressed="listening" :aria-label="listening ? 'หยุดพิมพ์ด้วยเสียง' : 'พิมพ์ด้วยเสียง'" :title="listening ? 'กำลังฟัง… กดเพื่อหยุด' : 'พิมพ์ด้วยเสียง (ภาษาไทย)'"
+        class="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold cursor-pointer transition-colors"
+        :class="listening ? 'bg-red-500 text-white animate-pulse' : 'hover:bg-current/10'" @mousedown.prevent @click="toggleVoice">
+        <component :is="listening ? MicOff : Mic" class="size-4" aria-hidden="true" />{{ listening ? 'กำลังฟัง… กดหยุด' : 'พิมพ์ด้วยเสียง' }}
+      </button>
+    </div>
+    <div v-show="toolbarOpen" role="group" aria-label="จัดรูปแบบข้อความ" class="flex flex-wrap items-center gap-1 border-b border-current/10 px-2 py-1">
       <button type="button" :disabled="props.disabled" aria-label="ตัวหนา" title="ตัวหนา" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('bold')"><Bold class="size-4" /></button>
       <button type="button" :disabled="props.disabled" aria-label="ตัวเอียง" title="ตัวเอียง" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('italic')"><Italic class="size-4" /></button>
       <div class="inline-flex items-center rounded-lg border border-current/10 bg-black/[0.02] dark:bg-white/5 px-1">
@@ -357,6 +424,7 @@ function pasteText(event: ClipboardEvent) {
       @drop.prevent
       @click.prevent
     />
+    <p v-if="voiceError" role="alert" class="border-t border-current/10 px-3 py-1.5 text-xs text-red-700 dark:text-red-300">{{ voiceError }}</p>
     <p v-if="limitReached" role="status" class="border-t border-current/10 px-3 py-1.5 text-xs text-red-700 dark:text-red-300">ข้อความและรูปแบบเกินขนาดที่ช่องนี้รองรับ</p>
   </div>
 </template>
