@@ -3,7 +3,7 @@ import AppHeader from '~/components/AppHeader.vue'
 import HeroSection from '~/components/HeroSection.vue'
 import AboutSection from '~/components/AboutSection.vue'
 import KineticBand from '~/components/KineticBand.vue'
-import ProductCatalog from '~/components/ProductCatalog.vue'
+import HomeProducts from '~/components/HomeProducts.vue'
 import NewsSection from '~/components/NewsSection.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 </script>
@@ -20,7 +20,7 @@ import ContactFooter from '~/components/ContactFooter.vue'
     <KineticBand />
 
     <!-- 4. แคตตาล็อกสินค้าและผลิตภัณฑ์ (Product Catalog) -->
-    <ProductCatalog />
+    <HomeProducts />
 
     <!-- 5. ข่าวสารและกิจกรรมล่าสุด (News & Updates) -->
     <NewsSection />
