@@ -68,7 +68,7 @@ onMounted(async () => {
     }
     gsap.utils.toArray<HTMLElement>('.pm-chapter').forEach((el) => {
       gsap.from(el.querySelector('.pm-ch-title'), { clipPath: 'inset(0 100% 0 0)', x: -40, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 75%' } })
-      gsap.fromTo(el.querySelector('.pm-ch-num'), { yPercent: 25 }, { yPercent: -25, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })
+      gsap.fromTo(el.querySelector('.pm-ch-num'), { yPercent: 12 }, { yPercent: -12, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })
       const img = el.querySelector('.pm-ch-img')
       if (img) gsap.fromTo(img, { clipPath: 'inset(18% 12% 18% 12% round 28px)', scale: 1.15 }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 85%', end: 'center 45%', scrub: true } })
     })
@@ -120,8 +120,8 @@ onBeforeUnmount(() => ctx?.revert())
     <section class="relative z-10 mx-auto max-w-[1320px] px-5 py-24 sm:px-10 lg:px-14">
       <article v-for="(chapter, index) in chapters" :id="chapter.id" :key="chapter.id" class="pm-chapter relative grid items-center gap-8 py-14 lg:gap-16" :class="chapter.image ? ['lg:grid-cols-2', index % 2 ? 'lg:[&>*:first-child]:order-2' : ''] : ''">
         <div class="relative">
-          <span class="pm-ch-num pm-outline pointer-events-none absolute -top-10 left-0 select-none text-[clamp(7rem,18vw,15rem)] font-black leading-none opacity-70" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
-          <h2 class="pm-ch-title relative pt-24 text-[clamp(1.9rem,4.2vw,3.6rem)] font-black leading-[1.08] tracking-tight">{{ chapter.title }}</h2>
+          <span class="pm-ch-num pm-num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+          <h2 class="pm-ch-title relative mt-5 text-[clamp(1.9rem,4.2vw,3.6rem)] font-black leading-[1.08] tracking-tight">{{ chapter.title }}</h2>
         </div>
         <div v-if="chapter.image" class="overflow-hidden rounded-[28px]"><img :src="chapter.image" alt="" loading="lazy" class="pm-ch-img w-full bg-white object-contain shadow-[0_30px_70px_-30px_rgba(15,23,42,0.35)]"></div>
       </article>
@@ -149,6 +149,8 @@ onBeforeUnmount(() => ctx?.revert())
 .pm-page { --pm-light: color-mix(in srgb, var(--pm) 45%, white); overflow-x: clip; }
 .pm-aura { position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 70% at 78% 40%, color-mix(in srgb, var(--pm) 20%, transparent), transparent 70%), radial-gradient(40% 50% at 10% 90%, color-mix(in srgb, #00c864 12%, transparent), transparent 70%); }
 .pm-gradient { background: linear-gradient(100deg, #0b1424 10%, var(--pm) 60%, #00a85a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pm-num { position: relative; display: inline-block; padding-bottom: .9rem; font-size: clamp(4.5rem, 10vw, 8.5rem); font-weight: 900; line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--pm); background: linear-gradient(135deg, #0b1424 0%, var(--pm) 70%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; user-select: none; }
+.pm-num::after { content: ""; position: absolute; left: .08em; bottom: 0; width: 3.2rem; height: .35rem; border-radius: 9999px; background: linear-gradient(90deg, var(--pm), #00c864); }
 .pm-outline { color: transparent; -webkit-text-stroke: 1px rgb(15 23 42 / 0.28); paint-order: stroke fill; }
 .pm-dot { width: .5rem; height: .5rem; border-radius: 9999px; background: #3ddc8e; box-shadow: 0 0 12px #3ddc8e; }
 .pm-btn { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .85rem 1.5rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--pm), color-mix(in srgb, var(--pm) 50%, #00c864)); box-shadow: 0 14px 40px -12px var(--pm), inset 0 1px 0 rgb(255 255 255 / .25); transition: transform .25s; }
