@@ -52,7 +52,7 @@ import { compressImageIfNeeded, MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } f
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productDetailHeading, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
 import { extractCustomPageLinks, normalizeCustomPageSlug } from '~/shared/customPage'
-import { isPathPublished, mergeNavbarConfig, type NavbarConfigData } from '~/shared/navbarConfig'
+import { isPathPublished, mergeNavbarConfig, type NavbarConfigData, type NavbarMenuNode } from '~/shared/navbarConfig'
 import { originalProductDetailBlocks, productDetailBlocks } from '~/shared/productDetailDefaults'
 import { productAccent } from '~/shared/productAccents'
 import { matchesStaticNews, mergeStrapiNews, resolveNewsImage, useNews } from '~/composables/useNews'
@@ -290,27 +290,138 @@ const navbarConfigState = ref<NavbarConfigData>(mergeNavbarConfig(null))
 const customPageLinks = computed(() => extractCustomPageLinks(navbarConfigState.value.items))
 
 // หน้ารายการหน้าย่อยของเมนู "ติดต่อเรา" และ "เกี่ยวกับเรา" (เลข 1, 2, 3 … แบบรายการสินค้า)
-const hubPage = (key: string, title: string, path: string, desc: string, icon: any, tab: AdminTab) => ({
-  key, title, path, desc, icon, published: isPathPublished(navbarConfigState.value.items, path), onEdit: () => goTab(tab)
-})
-const hubCustomPages = (section: string) => customPageLinks.value.filter(cp => cp.parentSection === section).map(cp => ({
-  key: 'custom-' + cp.slug, title: cp.label, path: cp.href, desc: 'หน้าที่สร้างเอง: หัวข้อ ข้อความ และรูปภาพ', icon: undefined,
-  published: isPathPublished(navbarConfigState.value.items, cp.href),
-  onEdit: () => router.push({ path: adminPath, query: { tab: 'custom-page', slug: cp.slug } })
-}))
-const contactHubPages = computed(() => [
-  hubPage('contact-location', 'ตำแหน่งที่ตั้ง สำนักงานใหญ่', '/contact/location', 'หัวเรื่องหน้า และเนื้อหาใต้แผนที่ (ที่อยู่ แผนที่ เบอร์โทร ใช้ข้อมูลจากหน้าที่ 2)', MapPin, 'contact-location'),
-  hubPage('contact', 'ติดต่อสอบถามหรือ ขอคำปรึกษา', '/contact', 'หัวเรื่อง ช่องทางติดต่อ เบอร์โทร อีเมล เวลาทำการ ที่อยู่ แผนที่ และแบบฟอร์ม', MessagesSquare, 'contact'),
-  ...hubCustomPages('contact')
-])
-const aboutHubPages = computed(() => [
-  hubPage('history', 'ประวัติความเป็นมา', '/about/history', 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', HistoryIcon, 'history'),
-  hubPage('about-policy', 'นโยบายบริษัท', '/about/policy', 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', ScrollText, 'about-policy'),
-  hubPage('about-values', 'ค่านิยมและวัฒนธรรมองค์กร', '/about/values', 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', HeartHandshake, 'about-values'),
-  hubPage('about-careers', 'สมัครงาน', '/about/careers', 'แต่ละหัวข้อเป็นการ์ดตำแหน่งงาน กดแล้วเปิดรายละเอียด', Briefcase, 'about-careers'),
-  hubPage('about-pdpa', 'การคุ้มครองข้อมูลส่วนบุคคล', '/about/pdpa', 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', ShieldCheck, 'about-pdpa'),
-  ...hubCustomPages('about')
-])
+// ลำดับ / ซ่อน-แสดง / หน้าที่สร้างเอง เก็บในค่าเมนู Navbar เดียวกับที่หน้าเว็บอ่าน (ตาราง navbar-config)
+type HubSection = 'about' | 'contact'
+type HubDef = { key: string; title: string; path: string; desc: string; icon: any; tab: AdminTab }
+const hubDefs: Record<HubSection, HubDef[]> = {
+  contact: [
+    { key: 'contact-location', title: 'ตำแหน่งที่ตั้ง สำนักงานใหญ่', path: '/contact/location', desc: 'หัวเรื่องหน้า และเนื้อหาใต้แผนที่ (ที่อยู่ แผนที่ เบอร์โทร ใช้ข้อมูลจากหน้าที่ 2)', icon: MapPin, tab: 'contact-location' },
+    { key: 'contact', title: 'ติดต่อสอบถามหรือ ขอคำปรึกษา', path: '/contact', desc: 'หัวเรื่อง ช่องทางติดต่อ เบอร์โทร อีเมล เวลาทำการ ที่อยู่ แผนที่ และแบบฟอร์ม', icon: MessagesSquare, tab: 'contact' }
+  ],
+  about: [
+    { key: 'history', title: 'ประวัติความเป็นมา', path: '/about/history', desc: 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', icon: HistoryIcon, tab: 'history' },
+    { key: 'about-policy', title: 'นโยบายบริษัท', path: '/about/policy', desc: 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', icon: ScrollText, tab: 'about-policy' },
+    { key: 'about-values', title: 'ค่านิยมและวัฒนธรรมองค์กร', path: '/about/values', desc: 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', icon: HeartHandshake, tab: 'about-values' },
+    { key: 'about-careers', title: 'สมัครงาน', path: '/about/careers', desc: 'แต่ละหัวข้อเป็นการ์ดตำแหน่งงาน กดแล้วเปิดรายละเอียด', icon: Briefcase, tab: 'about-careers' },
+    { key: 'about-pdpa', title: 'การคุ้มครองข้อมูลส่วนบุคคล', path: '/about/pdpa', desc: 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', icon: ShieldCheck, tab: 'about-pdpa' }
+  ]
+}
+const hubPath = (href: string) => (href.split('#')[0]!.split('?')[0]!.replace(/\/+$/, '') || '/')
+const hubBusy = ref(false)
+const hubSectionNode = (items: NavbarMenuNode[], section: HubSection) => items.find(item => item.sectionId === section || item.id === 'nav-' + section)
+
+type HubRow = { key: string; title: string; path: string; desc: string; icon: any; custom: boolean; tab?: AdminTab; slug?: string }
+const hubRows = (section: HubSection): HubRow[] => {
+  const node = hubSectionNode(navbarConfigState.value.items, section)
+  const defs = hubDefs[section]
+  const rows: HubRow[] = []
+  for (const child of node?.children || []) {
+    const path = hubPath(child.href)
+    const def = defs.find(item => item.path === path)
+    if (def && !rows.some(row => row.key === def.key)) rows.push({ ...def, custom: false })
+    else if (path.startsWith('/pages/')) {
+      const slug = normalizeCustomPageSlug(path.slice('/pages/'.length))
+      if (slug) rows.push({ key: 'custom-' + slug, title: child.label || slug, path: '/pages/' + slug, desc: 'หน้าที่สร้างเอง: หัวข้อ ข้อความ และรูปภาพ', icon: undefined, custom: true, slug })
+    }
+  }
+  for (const def of defs) if (!rows.some(row => row.key === def.key)) rows.push({ ...def, custom: false })
+  return rows
+}
+
+async function saveHubItems(mutate: (items: NavbarMenuNode[]) => void, message: string) {
+  if (hubBusy.value) return false
+  hubBusy.value = true
+  try {
+    await refreshNavbarSidebar()
+    const items: NavbarMenuNode[] = JSON.parse(JSON.stringify(navbarConfigState.value.items))
+    mutate(items)
+    await $fetch('/api/admin/navbar-config', { method: 'PUT', body: { data: { items } } })
+    navbarConfigState.value = mergeNavbarConfig({ items })
+    notifyContentChanged('api::navbar-config.navbar-config')
+    showToast(message)
+    return true
+  } catch (err: any) {
+    showToast(err?.data?.statusMessage || 'บันทึกไม่สำเร็จ กรุณาลองใหม่')
+    return false
+  } finally {
+    hubBusy.value = false
+  }
+}
+const hubChild = (items: NavbarMenuNode[], section: HubSection, row: HubRow) => {
+  const parent = hubSectionNode(items, section)
+  if (!parent) return { parent: undefined, node: undefined }
+  parent.children = parent.children || []
+  let node = parent.children.find(child => hubPath(child.href) === row.path)
+  if (!node && !row.custom) {
+    node = { id: row.key, label: row.title, href: row.path, visible: true, pagePublished: true, children: [] }
+    parent.children.push(node)
+  }
+  return { parent, node }
+}
+async function toggleHubPage(section: HubSection, row: HubRow) {
+  const show = !isPathPublished(navbarConfigState.value.items, row.path)
+  if (!await confirmAdminAction({
+    title: show ? 'ยืนยันการแสดงหน้า' : 'ยืนยันการซ่อนจากหน้าเว็บ',
+    message: (show ? 'แสดง' : 'ซ่อน') + 'หน้า “' + row.title + '” ' + (show ? 'บนเว็บ' : 'จากเว็บ (ผู้เข้าชมจะเปิดหน้านี้ไม่ได้)') + ' ใช่หรือไม่?'
+  })) return
+  await saveHubItems((items) => {
+    const { node } = hubChild(items, section, row)
+    if (node) node.pagePublished = show
+  }, show ? 'แสดงหน้านี้บนเว็บแล้ว' : 'ซ่อนหน้านี้จากเว็บแล้ว')
+}
+async function moveHubPage(section: HubSection, row: HubRow, neighbor: HubRow) {
+  await saveHubItems((items) => {
+    const a = hubChild(items, section, row)
+    const b = hubChild(items, section, neighbor)
+    const list = a.parent?.children
+    if (!list || !a.node || !b.node) return
+    const from = list.indexOf(a.node)
+    const to = list.indexOf(b.node)
+    list[from] = b.node
+    list[to] = a.node
+  }, 'จัดลำดับเมนูบนเว็บแล้ว')
+}
+async function deleteHubPage(section: HubSection, row: HubRow) {
+  if (!row.custom) return
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการลบหน้า',
+    message: 'ลบหน้า “' + row.title + '” ออกจากเว็บและเมนูใช่หรือไม่?'
+  })) return
+  await saveHubItems((items) => {
+    const { parent, node } = hubChild(items, section, row)
+    if (parent?.children && node) parent.children.splice(parent.children.indexOf(node), 1)
+  }, 'ลบหน้านี้แล้ว')
+}
+async function addHubPage(section: HubSection, title: string) {
+  const slug = 'page-' + Date.now().toString(36)
+  const ok = await saveHubItems((items) => {
+    const parent = hubSectionNode(items, section)
+    if (!parent) throw new Error('ไม่พบเมนูหลัก')
+    parent.children = parent.children || []
+    parent.children.push({ id: 'custom-' + slug, label: title, href: '/pages/' + slug, visible: true, pagePublished: true, children: [] })
+  }, 'สร้างหน้าใหม่แล้ว เพิ่มเนื้อหาได้เลย')
+  if (ok) router.push({ path: adminPath, query: { tab: 'custom-page', slug } })
+}
+const hubPages = (section: HubSection) => {
+  const rows = hubRows(section)
+  return rows.map((row, i) => ({
+    key: row.key,
+    title: row.title,
+    path: row.path,
+    desc: row.desc,
+    icon: row.icon,
+    custom: row.custom,
+    published: isPathPublished(navbarConfigState.value.items, row.path),
+    canUp: i > 0,
+    canDown: i < rows.length - 1,
+    onEdit: () => row.custom ? router.push({ path: adminPath, query: { tab: 'custom-page', slug: row.slug } }) : goTab(row.tab!),
+    onToggle: () => toggleHubPage(section, row),
+    onMove: (direction: -1 | 1) => { const other = rows[i + direction]; if (other) void moveHubPage(section, row, other) },
+    onDelete: row.custom ? () => deleteHubPage(section, row) : undefined
+  }))
+}
+const contactHubPages = computed(() => hubPages('contact'))
+const aboutHubPages = computed(() => hubPages('about'))
 const activeCustomPageSlug = computed(() => normalizeCustomPageSlug(String(router.currentRoute.value.query.slug || '')))
 const categoryCustomPages: Record<string, { title: string; url: string }> = {
   'category-enterprise-software': { title: 'Enterprise Software', url: '/products/category/enterprise-software' },
@@ -1930,8 +2041,8 @@ onMounted(() => {
         <div v-if="!newsModalOpen && !productModalOpen && ['dashboard', 'activity', 'inquiries', 'news', 'products', 'trash', 'users', 'contact-hub', 'about-hub'].includes(activeTab)" :class="adminListContent" class="!pb-0">
           <AdminHowTo :tab="activeTab" />
         </div>
-        <AdminPageHub v-if="activeTab === 'contact-hub'" :class="adminListContent" :pages="contactHubPages" />
-        <AdminPageHub v-if="activeTab === 'about-hub'" :class="adminListContent" :pages="aboutHubPages" />
+        <AdminPageHub v-if="activeTab === 'contact-hub'" :class="adminListContent" :pages="contactHubPages" :busy="hubBusy" add-hint="หน้าใหม่จะขึ้นเป็นเมนูย่อยของ “ติดต่อเรา” บนเว็บ ซ่อนหรือลบได้ภายหลังจากรายการนี้" @add="addHubPage('contact', $event)" />
+        <AdminPageHub v-if="activeTab === 'about-hub'" :class="adminListContent" :pages="aboutHubPages" :busy="hubBusy" add-hint="หน้าใหม่จะขึ้นเป็นเมนูย่อยของ “เกี่ยวกับเรา” บนเว็บ ซ่อนหรือลบได้ภายหลังจากรายการนี้" @add="addHubPage('about', $event)" />
 
         <!-- =====================================================
              TAB 1: DASHBOARD OVERVIEW
@@ -2562,7 +2673,7 @@ onMounted(() => {
           :slug="activeCustomPageSlug"
           :default-title="activeCustomPageTitle"
           :public-url="activeCustomPagePublicUrl"
-          @back="goTab('dashboard')"
+          @back="goTab(customPageLinks.find(cp => cp.slug === activeCustomPageSlug)?.parentSection === 'contact' ? 'contact-hub' : customPageLinks.find(cp => cp.slug === activeCustomPageSlug)?.parentSection === 'about' ? 'about-hub' : 'dashboard')"
         />
 
         <HistoryPageEditor v-if="activeTab === 'history'" ref="historyEditor" @back="returnFromSectionEditor" />
