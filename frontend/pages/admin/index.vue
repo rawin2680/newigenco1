@@ -31,8 +31,7 @@ import {
   Users,
   KeyRound,
   Building2,
-  Trash2,
-  Menu
+  Trash2
 } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import AdminSidebar from '~/components/AdminSidebar.vue'
@@ -139,7 +138,7 @@ provide('admin:account', {
 // =========================================================================
 const adminTabs = [
   'dashboard', 'activity', 'inquiries', 'news', 'products', 'contact', 'contact-location',
-  'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
+  'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
   'about-pdpa', 'email-template', 'trash', 'users'
 ] as const
 type AdminTab = typeof adminTabs[number]
@@ -1295,7 +1294,6 @@ watch(productModalOpen, open => { if (!open) stopProductHistory() })
 
 const contactEditor = ref<{ isDirty: () => boolean } | null>(null)
 const locationEditor = ref<{ isDirty: () => boolean } | null>(null)
-const navbarEditor = ref<{ isDirty: () => boolean } | null>(null)
 const customPageEditor = ref<{ isDirty: () => boolean } | null>(null)
 const historyEditor = ref<{ isDirty: () => boolean } | null>(null)
 const policyEditor = ref<{ isDirty: () => boolean } | null>(null)
@@ -1324,6 +1322,8 @@ function returnFromSectionEditor() {
   const back = window.history.state?.back
   if (typeof back === 'string' && back.split(/[?#]/, 1)[0] === adminPath) {
     router.back()
+  } else if (activeTab.value === 'custom-page') {
+    void goTab('dashboard')
   }
 }
 
@@ -1332,7 +1332,6 @@ function hasUnsavedAdminChanges() {
     'email-template': emailTemplateEditor,
     contact: contactEditor,
     'contact-location': locationEditor,
-    navbar: navbarEditor,
     'custom-page': customPageEditor,
     history: historyEditor,
     'about-policy': policyEditor,
@@ -1561,13 +1560,6 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
             },
             ...aboutCustom.map(toCustomChild)
           ]
-        },
-        {
-          id: 'navbar',
-          label: 'จัดการเมนู Navbar',
-          icon: Menu,
-          isActive: activeTab.value === 'navbar',
-          onSelect: () => goTab('navbar')
         },
         ...(otherCustom.length > 0
           ? [{
@@ -2558,15 +2550,13 @@ onMounted(() => {
 
         <LocationPageEditor v-if="activeTab === 'contact-location'" ref="locationEditor" @back="returnFromSectionEditor" />
 
-        <NavbarMenuEditor v-if="activeTab === 'navbar'" ref="navbarEditor" @back="returnFromSectionEditor" @saved="refreshNavbarSidebar" />
-
         <CustomPageEditor
           v-if="activeTab === 'custom-page' && activeCustomPageSlug"
           ref="customPageEditor"
           :slug="activeCustomPageSlug"
           :default-title="activeCustomPageTitle"
           :public-url="activeCustomPagePublicUrl"
-          @back="goTab('navbar')"
+          @back="returnFromSectionEditor"
         />
 
         <HistoryPageEditor v-if="activeTab === 'history'" ref="historyEditor" @back="returnFromSectionEditor" />
