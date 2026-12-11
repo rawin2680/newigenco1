@@ -1,133 +1,215 @@
 <script setup lang="ts">
-// พื้นหลังอนุภาคเชื่อมเส้นแบบเครือข่ายประสาท (canvas 2D เบา ไม่ต้องใช้ WebGL)
-// หยุดวาดเมื่อเลื่อนพ้นจอ และวาดภาพนิ่งเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว
+// สมองอนุภาคสามเหลี่ยม 3D (three.js) เปลี่ยนรูปตามการเลื่อนหน้า: สมอง → วงแหวน → คลื่น
+// ใช้ Points + shader เดียว (เบา) ขยับหนีเมาส์ได้ และวาดภาพนิ่งเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว
 const props = defineProps<{ accent: string }>()
-const canvas = ref<HTMLCanvasElement | null>(null)
+const host = ref<HTMLElement | null>(null)
+let dispose: (() => void) | undefined
 
-let frame = 0
-let running = false
-let cleanup: (() => void) | undefined
-
-onMounted(() => {
-  const el = canvas.value
-  const ctx = el?.getContext('2d')
-  if (!el || !ctx) return
+onMounted(async () => {
+  const el = host.value
+  if (!el) return
+  const THREE = await import('three')
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  let width = 0
-  let height = 0
-  const pointer = { x: -9999, y: -9999, tx: 0, ty: 0, ox: 0, oy: 0 }
-  type P = { x: number; y: number; z: number; vx: number; vy: number }
-  let points: P[] = []
-  let link = 110
+  const mobile = window.innerWidth < 768
+  const COUNT = mobile ? 3000 : 6500
 
-  const resize = () => {
-    width = el.clientWidth
-    height = el.clientHeight
-    el.width = width * dpr
-    el.height = height * dpr
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    link = Math.min(150, Math.max(90, Math.sqrt(width * height) / 7))
-    const count = Math.round(Math.min(110, Math.max(36, (width * height) / 14000)))
-    points = Array.from({ length: count }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      z: 0.35 + Math.random() * 0.65,
-      vx: (Math.random() - 0.5) * 0.25,
-      vy: (Math.random() - 0.5) * 0.25
-    }))
-    if (!running) draw()
+  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' })
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+  renderer.setPixelRatio(dpr)
+  el.appendChild(renderer.domElement)
+  const scene = new THREE.Scene()
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 50)
+  camera.position.set(0, 0, 7)
+
+  // ---- เป้าหมายรูปทรง 3 แบบ ----
+  const rand = () => Math.random()
+  const gauss = () => (rand() + rand() + rand() - 1.5) / 1.5
+  const A = new Float32Array(COUNT * 3) // สมอง
+  const B = new Float32Array(COUNT * 3) // วงแหวน
+  const C = new Float32Array(COUNT * 3) // คลื่น
+  for (let i = 0; i < COUNT; i++) {
+    const k = i * 3
+    const side = i % 2 ? 1 : -1
+    const u = rand() * Math.PI * 2
+    const v = Math.acos(2 * rand() - 1)
+    let x = Math.sin(v) * Math.cos(u)
+    let y = Math.cos(v)
+    let z = Math.sin(v) * Math.sin(u)
+    const fold = 1 + 0.07 * Math.sin(x * 9 + z * 5) * Math.cos(y * 7 + x * 3) + 0.04 * gauss()
+    x = x * 1.15 * fold + side * 0.12
+    y = y * fold * (y < -0.4 ? 0.8 : 1)
+    z = z * 1.5 * fold
+    A[k] = x * 1.25; A[k + 1] = y * 1.25; A[k + 2] = z * 1.25
+    const a = rand() * Math.PI * 2
+    const b = rand() * Math.PI * 2
+    const R = 1.7
+    const r = 0.55 + 0.1 * gauss()
+    B[k] = (R + r * Math.cos(b)) * Math.cos(a)
+    B[k + 1] = r * Math.sin(b) * 1.1
+    B[k + 2] = (R + r * Math.cos(b)) * Math.sin(a)
+    const gx = (rand() - 0.5) * 7.5
+    const gz = (rand() - 0.5) * 5
+    C[k] = gx
+    C[k + 1] = Math.sin(gx * 1.3) * 0.35 + Math.cos(gz * 1.7) * 0.3 - 0.9
+    C[k + 2] = gz
   }
+  // สี: ขาว / เหลือง / สีหลักของสินค้า
+  const accent = new THREE.Color(props.accent).lerp(new THREE.Color('#ffffff'), 0.5)
+  const yellow = new THREE.Color('#ffc933')
+  const white = new THREE.Color('#f4f1ff')
+  const colors = new Float32Array(COUNT * 3)
+  const seeds = new Float32Array(COUNT * 2)
+  for (let i = 0; i < COUNT; i++) {
+    const r = rand()
+    const c = r < 0.46 ? white : r < 0.78 ? yellow : accent
+    colors.set([c.r, c.g, c.b], i * 3)
+    seeds[i * 2] = rand() * Math.PI * 2
+    seeds[i * 2 + 1] = 0.6 + rand() * 0.9
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(A, 3))
+  geometry.setAttribute('aB', new THREE.BufferAttribute(B, 3))
+  geometry.setAttribute('aC', new THREE.BufferAttribute(C, 3))
+  geometry.setAttribute('aColor', new THREE.BufferAttribute(colors, 3))
+  geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 2))
 
-  const hex = props.accent.replace('#', '')
-  const rgb = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',')
+  const material = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uMorph: { value: 0 },
+      uTime: { value: 0 },
+      uSize: { value: (mobile ? 13 : 19) * dpr },
+      uMouse: { value: new THREE.Vector2(9999, 9999) },
+      uAlpha: { value: 1 }
+    },
+    vertexShader: `
+      attribute vec3 aB; attribute vec3 aC; attribute vec3 aColor; attribute vec2 aSeed;
+      uniform float uMorph; uniform float uTime; uniform float uSize; uniform vec2 uMouse;
+      varying vec3 vColor; varying float vRot; varying float vDepth;
+      void main() {
+        float m1 = smoothstep(0.0, 1.0, clamp(uMorph, 0.0, 1.0));
+        float m2 = smoothstep(0.0, 1.0, clamp(uMorph - 1.0, 0.0, 1.0));
+        vec3 p = mix(mix(position, aB, m1), aC, m2);
+        float mid = sin(3.14159 * fract(uMorph)) * step(0.001, fract(uMorph));
+        p += vec3(sin(uTime * 0.6 + aSeed.x * 3.0), cos(uTime * 0.5 + aSeed.x * 5.0), sin(uTime * 0.4 + aSeed.x)) * (0.035 + mid * 0.35);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        vec2 d = mv.xy - uMouse;
+        float len = length(d);
+        float push = smoothstep(1.3, 0.0, len);
+        mv.xy += normalize(d + 0.0001) * push * 0.55;
+        mv.z += push * 0.4;
+        gl_Position = projectionMatrix * mv;
+        float depth = clamp((-mv.z - 4.5) / 5.0, 0.0, 1.0);
+        gl_PointSize = uSize * aSeed.y * (1.0 - depth * 0.5) * (5.5 / -mv.z) * (1.0 + push * 0.8);
+        vColor = aColor; vRot = aSeed.x + uTime * 0.35 * aSeed.y; vDepth = depth;
+      }`,
+    fragmentShader: `
+      varying vec3 vColor; varying float vRot; varying float vDepth; uniform float uAlpha;
+      void main() {
+        vec2 p = gl_PointCoord * 2.0 - 1.0;
+        float c = cos(vRot), s = sin(vRot);
+        p = mat2(c, -s, s, c) * p;
+        float d = max(abs(p.x) * 0.866 + p.y * 0.5, -p.y) - 0.5;
+        float edge = abs(d) - 0.07;
+        float a = 1.0 - smoothstep(0.0, 0.1, edge);
+        if (a < 0.02) discard;
+        gl_FragColor = vec4(vColor, a * (1.0 - vDepth * 0.55) * uAlpha);
+      }`
+  })
+  const points = new THREE.Points(geometry, material)
+  const group = new THREE.Group()
+  group.add(points)
+  scene.add(group)
 
-  function draw() {
-    ctx!.clearRect(0, 0, width, height)
-    pointer.ox += (pointer.tx - pointer.ox) * 0.05
-    pointer.oy += (pointer.ty - pointer.oy) * 0.05
-    for (const p of points) {
-      if (running) {
-        p.x += p.vx
-        p.y += p.vy
-        if (p.x < -20) p.x = width + 20
-        if (p.x > width + 20) p.x = -20
-        if (p.y < -20) p.y = height + 20
-        if (p.y > height + 20) p.y = -20
-        const dx = p.x - pointer.x
-        const dy = p.y - pointer.y
-        const d = Math.hypot(dx, dy)
-        if (d < 140 && d > 0) {
-          p.x += (dx / d) * 0.9 * p.z
-          p.y += (dy / d) * 0.9 * p.z
-        }
-      }
+  const state = { morph: 0, x: 0, y: 0, scale: 1, alpha: 1 }
+  const mouse = { x: 9999, y: 9999 }
+  const size = () => {
+    const w = window.innerWidth
+    const h = window.innerHeight
+    renderer.setSize(w, h)
+    camera.aspect = w / h
+    camera.updateProjectionMatrix()
+  }
+  size()
+
+  const target = () => {
+    const doc = document.documentElement
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight)
+    const p = Math.min(1, Math.max(0, window.scrollY / max))
+    const wide = window.innerWidth >= 1024
+    // 0 = สมอง (ฮีโร่) → 1 = วงแหวน (กลางหน้า) → 2 = คลื่น (ท้ายหน้า)
+    const morph = p < 0.08 ? 0 : p < 0.45 ? (p - 0.08) / 0.37 : p < 0.62 ? 1 : p < 0.92 ? 1 + (p - 0.62) / 0.3 : 2
+    const inHero = window.scrollY < window.innerHeight * 0.6
+    return {
+      morph,
+      x: wide ? (inHero ? 2.15 : 0) : 0,
+      scale: wide ? (inHero ? 1.1 : 1) : (inHero ? 0.62 : 0.8),
+      y: wide ? 0 : (inHero ? 1.35 : 0),
+      alpha: window.scrollY < window.innerHeight * 0.5 ? 1 : 0.42
     }
-    const shift = (p: P) => [p.x + pointer.ox * 24 * p.z, p.y + pointer.oy * 24 * p.z] as const
-    for (let i = 0; i < points.length; i++) {
-      const [ax, ay] = shift(points[i]!)
-      for (let j = i + 1; j < points.length; j++) {
-        const [bx, by] = shift(points[j]!)
-        const d = Math.hypot(ax - bx, ay - by)
-        if (d < link) {
-          ctx!.strokeStyle = `rgba(${rgb},${(1 - d / link) * 0.35})`
-          ctx!.lineWidth = 0.7
-          ctx!.beginPath()
-          ctx!.moveTo(ax, ay)
-          ctx!.lineTo(bx, by)
-          ctx!.stroke()
-        }
-      }
-    }
-    for (const p of points) {
-      const [x, y] = shift(p)
-      ctx!.fillStyle = p.z > 0.8 ? 'rgba(160,255,210,0.9)' : `rgba(${rgb},${0.35 + p.z * 0.5})`
-      ctx!.beginPath()
-      ctx!.arc(x, y, 0.8 + p.z * 1.6, 0, Math.PI * 2)
-      ctx!.fill()
-    }
-    if (running) frame = requestAnimationFrame(draw)
   }
 
-  const start = () => {
-    if (running || reduce) return
-    running = true
-    frame = requestAnimationFrame(draw)
+  const clock = new THREE.Clock()
+  let frame = 0
+  let running = false
+  const render = () => {
+    const t = target()
+    const k = reduce ? 1 : 0.06
+    state.morph += (t.morph - state.morph) * k
+    state.x += (t.x - state.x) * k
+    state.scale += (t.scale - state.scale) * k
+    state.y += (t.y - state.y) * k
+    state.alpha += (t.alpha - state.alpha) * k
+    const time = reduce ? 0 : clock.getElapsedTime()
+    material.uniforms.uMorph!.value = state.morph
+    material.uniforms.uTime!.value = time
+    material.uniforms.uAlpha!.value = state.alpha
+    group.position.x = state.x
+    group.position.y = state.y
+    group.scale.setScalar(state.scale)
+    group.rotation.y = reduce ? -0.5 : time * 0.12 + window.scrollY * 0.0012 - 0.5
+    group.rotation.x = reduce ? 0.1 : 0.1 + Math.sin(time * 0.2) * 0.05
+    const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z
+    const mx = mouse.x === 9999 ? 9999 : mouse.x * halfH * camera.aspect
+    const my = mouse.y === 9999 ? 9999 : mouse.y * halfH
+    ;(material.uniforms.uMouse!.value as InstanceType<typeof THREE.Vector2>).set(mx, my)
+    renderer.render(scene, camera)
+    if (running) frame = requestAnimationFrame(render)
   }
-  const stop = () => {
-    running = false
-    cancelAnimationFrame(frame)
+  const start = () => { if (!running && !reduce) { running = true; frame = requestAnimationFrame(render) } }
+  const stop = () => { running = false; cancelAnimationFrame(frame) }
+  const onMove = (e: PointerEvent) => {
+    mouse.x = (e.clientX / window.innerWidth) * 2 - 1
+    mouse.y = -((e.clientY / window.innerHeight) * 2 - 1)
   }
-  const onMove = (event: PointerEvent) => {
-    const rect = el.getBoundingClientRect()
-    pointer.x = event.clientX - rect.left
-    pointer.y = event.clientY - rect.top
-    pointer.tx = (event.clientX / window.innerWidth - 0.5) * 2
-    pointer.ty = (event.clientY / window.innerHeight - 0.5) * 2
-  }
-  const onLeave = () => { pointer.x = -9999; pointer.y = -9999 }
-
-  resize()
-  const observer = new IntersectionObserver(([entry]) => entry?.isIntersecting ? start() : stop())
-  observer.observe(el)
-  const resizeObserver = new ResizeObserver(resize)
-  resizeObserver.observe(el)
+  const onLeave = () => { mouse.x = 9999; mouse.y = 9999 }
+  const onVis = () => (document.hidden ? stop() : start())
+  const onResize = () => { size(); if (reduce) render() }
+  const onScroll = () => { if (reduce) render() }
   window.addEventListener('pointermove', onMove, { passive: true })
   document.addEventListener('pointerleave', onLeave)
-  const onVisibility = () => document.hidden ? stop() : start()
-  document.addEventListener('visibilitychange', onVisibility)
-  cleanup = () => {
+  document.addEventListener('visibilitychange', onVis)
+  window.addEventListener('resize', onResize)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  render()
+  start()
+  dispose = () => {
     stop()
-    observer.disconnect()
-    resizeObserver.disconnect()
     window.removeEventListener('pointermove', onMove)
     document.removeEventListener('pointerleave', onLeave)
-    document.removeEventListener('visibilitychange', onVisibility)
+    document.removeEventListener('visibilitychange', onVis)
+    window.removeEventListener('resize', onResize)
+    window.removeEventListener('scroll', onScroll)
+    geometry.dispose()
+    material.dispose()
+    renderer.dispose()
+    renderer.domElement.remove()
   }
 })
-onBeforeUnmount(() => cleanup?.())
+onBeforeUnmount(() => dispose?.())
 </script>
 
 <template>
-  <canvas ref="canvas" class="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" />
+  <div ref="host" class="pointer-events-none fixed inset-0 z-0" aria-hidden="true" />
 </template>
