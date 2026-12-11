@@ -166,6 +166,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
       <!-- แถบการ์ดเลื่อนได้ -->
       <section class="relative mt-8 select-none" aria-roledescription="carousel" :aria-label="t('allProducts')">
+        <span class="pl-note pl-note--r" aria-hidden="true">ลากเพื่อดูทุกระบบ
+          <svg viewBox="0 0 80 50" class="pl-arrow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6c26-8 52 4 62 30" /><path d="M56 32l11 6 3-12" /></svg>
+        </span>
         <div
           class="pl-stage"
           :class="{ 'pl-stage--drag': dragging }"
@@ -197,6 +200,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             </div>
           </component>
         </div>
+        <span class="pl-note pl-note--l" aria-hidden="true">แตะการ์ดเพื่อดูรายละเอียด</span>
       </section>
 
       <!-- ชื่อสินค้าที่เลือก + ปุ่มกลม -->
