@@ -107,6 +107,7 @@ defineExpose({ isDirty })
       </template>
     </AdminEditorHeader>
     <div class="mx-auto max-w-7xl space-y-5 px-5 pb-6 sm:px-8 lg:px-10">
+      <AdminHowTo tab="contact-location" />
       <p class="text-xs opacity-60">{{ loading ? 'กำลังโหลด…' : savedFromDb ? 'แสดงข้อมูลที่บันทึกไว้ในระบบ' : 'ยังไม่เคยบันทึก: แสดงข้อมูลเริ่มต้นของหน้าเว็บ' }}</p>
       <p v-if="loadError" role="alert" class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-300">{{ loadError }}</p>
       <p v-if="saveError" role="alert" class="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2 text-xs font-bold text-red-600 dark:text-red-400">{{ saveError }}</p>
@@ -152,7 +153,7 @@ defineExpose({ isDirty })
           <div class="rounded-xl border border-current/10 bg-black/[0.03] dark:bg-white/[0.04] p-3 text-[11.5px] leading-relaxed">
             <p class="font-bold">ส่วนอื่นของหน้านี้แก้ที่ไหน</p>
             <ul class="mt-1 list-disc space-y-0.5 pl-4 opacity-80">
-              <li>ที่อยู่ แผนที่ เบอร์โทร อีเมล เวลาทำการ: แก้ที่เมนู <b>ติดต่อเรา</b></li>
+              <li>ที่อยู่ แผนที่ เบอร์โทร อีเมล เวลาทำการ: แก้ที่เมนู <b>ติดต่อเรา › ติดต่อสอบถามหรือขอคำปรึกษา</b></li>
               <li>กล่อง "เส้นทางขับรถทีละขั้น", "การเดินทางสาธารณะและที่จอดรถ" และ "การเชื่อมต่อการเดินทาง" ที่มีป้าย <b>ตัวอย่าง</b> ยังเขียนไว้ในโค้ด แก้จากหลังบ้านไม่ได้</li>
             </ul>
           </div>

@@ -1941,6 +1941,11 @@ onMounted(() => {
           </template>
         </AdminEditorHeader>
 
+        <!-- คำแนะนำวิธีใช้ของเมนูแบบรายการ (เมนูที่เป็นหน้าแก้เนื้อหามีคำแนะนำในตัวแก้เอง) -->
+        <div v-if="!newsModalOpen && !productModalOpen && ['dashboard', 'activity', 'inquiries', 'news', 'products', 'trash', 'users'].includes(activeTab)" :class="adminListContent" class="!pb-0">
+          <AdminHowTo :tab="activeTab" />
+        </div>
+
         <!-- =====================================================
              TAB 1: DASHBOARD OVERVIEW
         ====================================================== -->

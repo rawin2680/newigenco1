@@ -184,6 +184,7 @@ defineExpose({ isDirty })
       </template>
     </AdminEditorHeader>
     <div class="mx-auto max-w-7xl space-y-5 px-5 pb-6 sm:px-8 lg:px-10">
+      <AdminHowTo tab="navbar" />
       <p class="text-xs opacity-60">{{ loading ? 'กำลังโหลด…' : savedFromDb ? 'แสดงข้อมูลที่บันทึกไว้ในระบบ' : 'ยังไม่เคยบันทึก: แสดงเมนูเริ่มต้นของเว็บ' }}</p>
       <div class="rounded-2xl border border-[#00C864]/25 bg-emerald-500/5 px-4 py-3 text-xs flex items-start gap-2.5">
         <Info class="w-4 h-4 text-[#00A854] dark:text-[#00FF88] shrink-0 mt-0.5" />

@@ -138,6 +138,7 @@ onMounted(load)
       </template>
     </AdminEditorHeader>
     <div class="mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:px-10">
+      <AdminHowTo tab="email-template" class="mb-5" />
       <p v-if="loading" role="status" class="text-sm">กำลังโหลดเทมเพลต…</p>
       <div v-else-if="!loaded" class="space-y-2">
         <p role="alert" class="text-sm text-red-700 dark:text-red-300">{{ error }}</p>
