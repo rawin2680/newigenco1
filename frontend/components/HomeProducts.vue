@@ -187,6 +187,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             </div>
             <div class="mt-3 flex items-end justify-between gap-2">
               <span class="pl-num">{{ String(i + 1).padStart(2, '0') }}</span>
+              <span class="pl-tag">{{ categoryText(product.category) }}</span>
             </div>
           </component>
         </div>
