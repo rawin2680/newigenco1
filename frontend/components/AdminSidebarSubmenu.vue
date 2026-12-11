@@ -10,6 +10,8 @@ export interface AdminMenuItem {
   isActive?: boolean
   onSelect?: () => void
   children?: AdminMenuItem[]
+  /** หัวข้อกลุ่มในแถบเมนูหลัก: แสดงหัวข้อและเส้นคั่นเมื่อกลุ่มเปลี่ยน */
+  section?: string
 }
 
 const props = withDefaults(

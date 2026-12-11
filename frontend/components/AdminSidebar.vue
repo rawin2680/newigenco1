@@ -281,7 +281,11 @@ onBeforeUnmount(() => {
 
       <!-- Main Navigation List -->
       <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-0.5" role="menubar" @scroll="closePopover(false)">
-        <div v-for="item in items" :key="item.id">
+        <div v-for="(item, index) in items" :key="item.id">
+          <div v-if="item.section && item.section !== items[index - 1]?.section"
+            :class="['pb-1', index === 0 ? 'pt-0' : 'mt-3 border-t border-current/10 pt-3']">
+            <p :class="['px-3.5 text-[10px] font-extrabold uppercase tracking-wider text-[#008A45] dark:text-[#00FF88] opacity-80', isCollapsed && 'lg:hidden']">{{ item.section }}</p>
+          </div>
           <button
             :ref="el => setTriggerRef(item.id, el)"
             type="button"

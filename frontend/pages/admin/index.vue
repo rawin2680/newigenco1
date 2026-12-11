@@ -1718,7 +1718,15 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
     })
   }
 
+  // จัดเป็นกลุ่ม มีหัวข้อและเส้นคั่น: ภาพรวม / ลูกค้า / เนื้อหาเว็บไซต์ / ระบบ
+  const sectionOf = (id: string) => ['dashboard', 'activity'].includes(id) ? 0
+    : ['inquiries', 'email-template'].includes(id) ? 1
+    : ['trash', 'users'].includes(id) ? 3 : 2
+  const sectionNames = ['ภาพรวม', 'ลูกค้า', 'เนื้อหาเว็บไซต์', 'ระบบ']
   return items
+    .map((item, index) => ({ item, index, group: sectionOf(item.id) }))
+    .sort((a, b) => a.group - b.group || a.index - b.index)
+    .map(({ item, group }) => ({ ...item, section: sectionNames[group] }))
 })
 const editorBusy = (editor: 'news' | 'product') => editor === 'news'
   ? newsMediaBusy.value || uploadingImage.value || savingNews.value
