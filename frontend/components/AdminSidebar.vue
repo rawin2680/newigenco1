@@ -106,7 +106,14 @@ const onMainItemClick = (item: AdminMenuItem, event: MouseEvent) => {
   }
 
   // Mobile or Expanded Desktop: Accordion toggle
+  // เมนูกลุ่มที่มีหน้ารวม (เช่น ติดต่อเรา เกี่ยวกับเรา): กดแล้วเปิดหน้ารวมรายการหน้าย่อย และกางเมนูย่อยไว้
   if (!isCollapsed.value || window.innerWidth < 1024) {
+    if (item.onSelect) {
+      expandedIds.value[item.id] = true
+      item.onSelect()
+      isMobileOpen.value = false
+      return
+    }
     expandedIds.value[item.id] = !expandedIds.value[item.id]
     return
   }

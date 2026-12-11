@@ -33,7 +33,14 @@ import {
   Building2,
   Trash2,
   Menu,
-  ExternalLink
+  ExternalLink,
+  MapPin,
+  MessagesSquare,
+  History as HistoryIcon,
+  ScrollText,
+  HeartHandshake,
+  Briefcase,
+  ShieldCheck
 } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import AdminSidebar from '~/components/AdminSidebar.vue'
@@ -46,7 +53,7 @@ import { compressImageIfNeeded, MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } f
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productDetailHeading, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
 import { extractCustomPageLinks, normalizeCustomPageSlug } from '~/shared/customPage'
-import { mergeNavbarConfig, type NavbarConfigData } from '~/shared/navbarConfig'
+import { isPathPublished, mergeNavbarConfig, type NavbarConfigData } from '~/shared/navbarConfig'
 import { originalProductDetailBlocks, productDetailBlocks } from '~/shared/productDetailDefaults'
 import { productAccent } from '~/shared/productAccents'
 import { matchesStaticNews, mergeStrapiNews, resolveNewsImage, useNews } from '~/composables/useNews'
@@ -142,7 +149,7 @@ provide('admin:account', {
 const adminTabs = [
   'dashboard', 'activity', 'inquiries', 'news', 'products', 'contact', 'contact-location',
   'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
-  'about-pdpa', 'email-template', 'trash', 'users'
+  'about-pdpa', 'email-template', 'trash', 'users', 'contact-hub', 'about-hub'
 ] as const
 type AdminTab = typeof adminTabs[number]
 
@@ -162,7 +169,9 @@ const overviewTitles: Partial<Record<AdminTab, string>> = {
   news: 'จัดการข่าวสารและกิจกรรม',
   products: 'จัดการสินค้าและบริการ',
   trash: 'ถังขยะ',
-  users: 'จัดการบัญชีผู้ดูแลระบบ'
+  users: 'จัดการบัญชีผู้ดูแลระบบ',
+  'contact-hub': 'จัดการหน้าติดต่อเรา',
+  'about-hub': 'จัดการหน้าเกี่ยวกับเรา'
 }
 const isMyActivity = computed(() => activeTab.value === 'activity' && router.currentRoute.value.query.scope === 'mine')
 const overviewTitle = computed(() => isMyActivity.value ? 'กิจกรรมของฉัน' : overviewTitles[activeTab.value] ?? '')
@@ -280,6 +289,29 @@ const fetchCollection = async (uid: string, sort = 'id:desc') => {
 
 const navbarConfigState = ref<NavbarConfigData>(mergeNavbarConfig(null))
 const customPageLinks = computed(() => extractCustomPageLinks(navbarConfigState.value.items))
+
+// หน้ารายการหน้าย่อยของเมนู "ติดต่อเรา" และ "เกี่ยวกับเรา" (เลข 1, 2, 3 … แบบรายการสินค้า)
+const hubPage = (key: string, title: string, path: string, desc: string, icon: any, tab: AdminTab) => ({
+  key, title, path, desc, icon, published: isPathPublished(navbarConfigState.value.items, path), onEdit: () => goTab(tab)
+})
+const hubCustomPages = (section: string) => customPageLinks.value.filter(cp => cp.parentSection === section).map(cp => ({
+  key: 'custom-' + cp.slug, title: cp.label, path: cp.href, desc: 'หน้าที่สร้างเอง: หัวข้อ ข้อความ และรูปภาพ', icon: undefined,
+  published: isPathPublished(navbarConfigState.value.items, cp.href),
+  onEdit: () => router.push({ path: adminPath, query: { tab: 'custom-page', slug: cp.slug } })
+}))
+const contactHubPages = computed(() => [
+  hubPage('contact-location', 'ตำแหน่งที่ตั้ง สำนักงานใหญ่', '/contact/location', 'หัวเรื่องหน้า และเนื้อหาใต้แผนที่ (ที่อยู่ แผนที่ เบอร์โทร ใช้ข้อมูลจากหน้าที่ 2)', MapPin, 'contact-location'),
+  hubPage('contact', 'ติดต่อสอบถามหรือ ขอคำปรึกษา', '/contact', 'หัวเรื่อง ช่องทางติดต่อ เบอร์โทร อีเมล เวลาทำการ ที่อยู่ แผนที่ และแบบฟอร์ม', MessagesSquare, 'contact'),
+  ...hubCustomPages('contact')
+])
+const aboutHubPages = computed(() => [
+  hubPage('history', 'ประวัติความเป็นมา', '/about/history', 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', HistoryIcon, 'history'),
+  hubPage('about-policy', 'นโยบายบริษัท', '/about/policy', 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', ScrollText, 'about-policy'),
+  hubPage('about-values', 'ค่านิยมและวัฒนธรรมองค์กร', '/about/values', 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', HeartHandshake, 'about-values'),
+  hubPage('about-careers', 'สมัครงาน', '/about/careers', 'แต่ละหัวข้อเป็นการ์ดตำแหน่งงาน กดแล้วเปิดรายละเอียด', Briefcase, 'about-careers'),
+  hubPage('about-pdpa', 'การคุ้มครองข้อมูลส่วนบุคคล', '/about/pdpa', 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', ShieldCheck, 'about-pdpa'),
+  ...hubCustomPages('about')
+])
 const activeCustomPageSlug = computed(() => normalizeCustomPageSlug(String(router.currentRoute.value.query.slug || '')))
 const categoryCustomPages: Record<string, { title: string; url: string }> = {
   'category-enterprise-software': { title: 'Enterprise Software', url: '/products/category/enterprise-software' },
@@ -1517,7 +1549,8 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
           id: 'contact',
           label: 'ติดต่อเรา',
           icon: Phone,
-          isActive: activeTab.value === 'contact' || activeTab.value === 'contact-location' || (activeTab.value === 'custom-page' && contactCustom.some(c => c.slug === activeCustomPageSlug.value)),
+          onSelect: () => goTab('contact-hub'),
+          isActive: activeTab.value === 'contact-hub' || activeTab.value === 'contact' || activeTab.value === 'contact-location' || (activeTab.value === 'custom-page' && contactCustom.some(c => c.slug === activeCustomPageSlug.value)),
           children: [
             {
               id: 'contact-location',
@@ -1538,7 +1571,8 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
           id: 'about',
           label: 'เกี่ยวกับเรา',
           icon: Building2,
-          isActive: activeTab.value === 'history' || activeTab.value === 'about-policy' || activeTab.value === 'about-values' || activeTab.value === 'about-careers' || activeTab.value === 'about-pdpa' || (activeTab.value === 'custom-page' && aboutCustom.some(c => c.slug === activeCustomPageSlug.value)),
+          onSelect: () => goTab('about-hub'),
+          isActive: activeTab.value === 'about-hub' || activeTab.value === 'history' || activeTab.value === 'about-policy' || activeTab.value === 'about-values' || activeTab.value === 'about-careers' || activeTab.value === 'about-pdpa' || (activeTab.value === 'custom-page' && aboutCustom.some(c => c.slug === activeCustomPageSlug.value)),
           children: [
             {
               id: 'about-history',
@@ -1942,9 +1976,11 @@ onMounted(() => {
         </AdminEditorHeader>
 
         <!-- คำแนะนำวิธีใช้ของเมนูแบบรายการ (เมนูที่เป็นหน้าแก้เนื้อหามีคำแนะนำในตัวแก้เอง) -->
-        <div v-if="!newsModalOpen && !productModalOpen && ['dashboard', 'activity', 'inquiries', 'news', 'products', 'trash', 'users'].includes(activeTab)" :class="adminListContent" class="!pb-0">
+        <div v-if="!newsModalOpen && !productModalOpen && ['dashboard', 'activity', 'inquiries', 'news', 'products', 'trash', 'users', 'contact-hub', 'about-hub'].includes(activeTab)" :class="adminListContent" class="!pb-0">
           <AdminHowTo :tab="activeTab" />
         </div>
+        <AdminPageHub v-if="activeTab === 'contact-hub'" :class="adminListContent" :pages="contactHubPages" />
+        <AdminPageHub v-if="activeTab === 'about-hub'" :class="adminListContent" :pages="aboutHubPages" />
 
         <!-- =====================================================
              TAB 1: DASHBOARD OVERVIEW

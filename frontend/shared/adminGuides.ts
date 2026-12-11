@@ -24,6 +24,24 @@ const aboutSteps = (path: string): AdminGuide => ({
 })
 
 export const adminGuides: Record<string, AdminGuide> = {
+  'contact-hub': {
+    title: 'เลือกหน้าที่ต้องการแก้',
+    where: [{ label: '/contact', href: '/contact' }, { label: '/contact/location', href: '/contact/location' }],
+    steps: [
+      'กดที่หน้าในรายการ หรือกดปุ่มดินสอ ✏️ เพื่อแก้หน้านั้น',
+      'กดรูปตา 👁 เพื่อเปิดดูหน้าจริงบนเว็บ'
+    ],
+    tips: ['เบอร์โทร ที่อยู่ และแผนที่ แก้ที่หน้า "ติดต่อสอบถามหรือ ขอคำปรึกษา" แล้วจะเปลี่ยนทุกที่', 'ซ่อนหรือแสดงหน้า และเรียงลำดับเมนูบนเว็บ ทำที่เมนู "จัดการเมนู Navbar"']
+  },
+  'about-hub': {
+    title: 'เลือกหน้าที่ต้องการแก้',
+    where: [{ label: '/about/history', href: '/about/history' }],
+    steps: [
+      'กดที่หน้าในรายการ หรือกดปุ่มดินสอ ✏️ เพื่อแก้หน้านั้น',
+      'กดรูปตา 👁 เพื่อเปิดดูหน้าจริงบนเว็บ'
+    ],
+    tips: ['ซ่อนหรือแสดงหน้า และเรียงลำดับเมนูบนเว็บ ทำที่เมนู "จัดการเมนู Navbar"']
+  },
   dashboard: {
     title: 'หน้านี้คือภาพรวมของเว็บ',
     steps: [
