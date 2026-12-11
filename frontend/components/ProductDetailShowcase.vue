@@ -67,6 +67,12 @@ const parts = (text: string) => text.split(/\n\s*\n/).map(g => g.trim()).filter(
 const features = computed(() => (props.product.features || []).map(String).filter(Boolean).slice(0, 3))
 const marquee = computed(() => [...features.value, nameParts.value.brand, categoryText(props.product.category || '')].filter(Boolean))
 
+// ข้อความนำใต้ชื่อสินค้าซ้ำกับย่อหน้าแรกของเนื้อหา → ไม่แสดงซ้ำ
+const norm = (x: string) => x.replace(/\s+/g, ' ').trim()
+const leadRepeated = computed(() => {
+  const first = chapters.value.flatMap(c => c.blocks).find(b => b.kind === 'paragraph') as { text: string } | undefined
+  return !!lead.value && !!first && norm(first.text).startsWith(norm(lead.value).slice(0, 40))
+})
 const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 const root = ref<HTMLElement | null>(null)
 let ctx: { revert: () => void } | undefined
@@ -83,7 +89,6 @@ onMounted(async () => {
     if (document.querySelector('.pm-pin')) {
       const pin = gsap.timeline({ scrollTrigger: { trigger: '.pm-pin', start: 'top top', end: '+=140%', scrub: 0.6, pin: true } })
       pin.fromTo('.pm-pin-frame', { scale: 0.55, borderRadius: 48 }, { scale: 1, borderRadius: 0, ease: 'none' }, 0)
-        .fromTo('.pm-pin-text', { opacity: 0, y: 60 }, { opacity: 1, y: 0 }, 0.55)
     }
     gsap.utils.toArray<HTMLElement>('.pm-chapter').forEach((el) => {
       gsap.from(el.querySelector('.pm-ch-title'), { clipPath: 'inset(0 100% 0 0)', x: -30, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 80%' } })
@@ -103,12 +108,12 @@ onBeforeUnmount(() => ctx?.revert())
     <!-- 1) ฮีโร่เต็มจอ -->
     <section class="pm-hero relative z-10 flex min-h-[100svh] items-end overflow-hidden pb-24 lg:items-center lg:pb-0">
       <div class="pm-hero-copy relative mx-auto w-full max-w-[1320px] px-5 pt-28 sm:px-10 lg:px-14">
-        <p class="pm-fade mb-5 text-xs font-bold uppercase tracking-[0.18em] text-[#b7791f]">{{ categoryText(product.category || '') }}</p>
+        <p class="pm-fade mb-5 text-xs font-bold uppercase tracking-[0.18em] text-[color-mix(in_srgb,var(--pm)_75%,#0b1424)]">{{ categoryText(product.category || '') }}</p>
         <h1 class="font-black leading-[0.95] tracking-tighter">
-          <span class="block overflow-hidden pb-[0.08em]"><span class="pm-rise block text-[clamp(2.8rem,9.5vw,8.5rem)] text-[#0b1424]">{{ nameParts.brand }}</span></span>
-          <span v-if="nameParts.descriptor" class="block overflow-hidden"><span class="pm-rise mt-4 block max-w-[28ch] text-[clamp(1.1rem,2.4vw,2rem)] font-bold leading-snug text-slate-700">{{ nameParts.descriptor }}</span></span>
+          <span class="block overflow-hidden pb-[0.08em]"><span class="pm-rise pm-gradient block text-[clamp(2.8rem,9.5vw,8.5rem)]">{{ nameParts.brand }}</span></span>
+          <span v-if="nameParts.descriptor" class="block overflow-hidden"><span class="pm-rise mt-4 block max-w-[28ch] text-[clamp(1.1rem,2.4vw,2rem)] font-bold leading-snug text-[color-mix(in_srgb,var(--pm)_30%,#334155)]">{{ nameParts.descriptor }}</span></span>
         </h1>
-        <p v-if="lead" class="pm-fade mt-6 max-w-xl text-base text-slate-600 sm:text-lg">{{ lead }}</p>
+        <p v-if="lead && !leadRepeated" class="pm-fade mt-6 max-w-xl text-base text-slate-600 sm:text-lg">{{ lead }}</p>
         <div class="pm-fade mt-9 flex flex-wrap gap-3">
           <NuxtLink to="/contact" class="pm-btn">{{ t('talkToExpert') }}<ArrowRight class="size-4" /></NuxtLink>
         </div>
@@ -130,7 +135,6 @@ onBeforeUnmount(() => ctx?.revert())
       <div class="pm-pin-frame absolute inset-0 grid place-items-center overflow-hidden bg-gradient-to-br from-[color-mix(in_srgb,var(--pm)_28%,#fff)] to-[#f6f8fb]">
         <img :src="logo || firstPhoto" alt="" class="max-h-[48vh] max-w-[80%] -translate-y-[10vh] object-contain drop-shadow-[0_30px_60px_rgba(15,23,42,0.25)]">
       </div>
-      <p class="pm-pin-text pointer-events-none absolute inset-x-0 bottom-[9%] px-6 text-center text-[clamp(1.6rem,4.5vw,3.6rem)] font-black leading-tight tracking-tight">{{ nameParts.descriptor || lead }}</p>
     </section>
 
     <!-- 4) เนื้อหา: ชื่อบทติดข้างซ้าย (sticky) เนื้อหาอ่านง่ายอยู่ขวา -->
@@ -141,7 +145,7 @@ onBeforeUnmount(() => ctx?.revert())
       <article v-for="(chapter, index) in chapters" :id="chapter.id" :key="chapter.id" class="pm-chapter relative grid scroll-mt-28 gap-6 border-t border-slate-900/10 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:py-16">
         <header class="lg:sticky lg:top-28 lg:self-start">
           <span class="pm-num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
-          <h2 class="pm-ch-title text-[clamp(1.6rem,2.8vw,2.4rem)] font-black leading-[1.15] tracking-tight">{{ chapter.title || t('productOverview') }}</h2>
+          <h2 class="pm-ch-title text-[clamp(1.6rem,2.8vw,2.4rem)] font-black leading-[1.15] tracking-tight text-[color-mix(in_srgb,var(--pm)_32%,#0b1424)]">{{ chapter.title || t('productOverview') }}</h2>
         </header>
         <div class="min-w-0 space-y-6">
           <template v-for="block in chapter.blocks" :key="block.id">
@@ -165,7 +169,7 @@ onBeforeUnmount(() => ctx?.revert())
     <!-- 5) ปิดท้าย -->
     <section class="pm-cta relative z-10 isolate overflow-hidden px-5 py-32 text-center sm:px-10">
       <div class="pm-aura" aria-hidden="true" />
-      <h2 class="pm-cta-title mx-auto max-w-4xl text-[clamp(2.4rem,7vw,6rem)] font-black leading-[1.02] tracking-tighter">
+      <h2 class="pm-cta-title pm-gradient mx-auto max-w-4xl text-[clamp(2.4rem,7vw,6rem)] font-black leading-[1.02] tracking-tighter">
         <span class="inline-block overflow-hidden"><span class="inline-block">{{ t('productCtaTitle').replace('{name}', nameParts.brand) }}</span></span>
       </h2>
       <NuxtLink to="/contact" class="pm-btn mt-10 !px-8 !py-4 text-lg">{{ t('talkToExpert') }}<ArrowRight class="size-5" /></NuxtLink>
@@ -203,10 +207,10 @@ onBeforeUnmount(() => ctx?.revert())
 .pd-nav:hover { opacity: 1; }
 .pm-page { --pm-light: color-mix(in srgb, var(--pm) 45%, white); overflow-x: clip; }
 .pm-aura { position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 70% at 78% 40%, color-mix(in srgb, var(--pm) 20%, transparent), transparent 70%), radial-gradient(40% 50% at 10% 90%, color-mix(in srgb, #00c864 12%, transparent), transparent 70%); }
-.pm-gradient { background: linear-gradient(100deg, #0b1424 10%, var(--pm) 60%, #00a85a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pm-gradient { background: linear-gradient(100deg, color-mix(in srgb, var(--pm) 35%, #0b1424) 5%, var(--pm) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
 .pm-outline { color: transparent; -webkit-text-stroke: 1px rgb(15 23 42 / 0.28); paint-order: stroke fill; }
 .pm-dot { width: .5rem; height: .5rem; border-radius: 9999px; background: #3ddc8e; box-shadow: 0 0 12px #3ddc8e; }
-.pm-btn { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .85rem 1.5rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--pm), color-mix(in srgb, var(--pm) 50%, #00c864)); box-shadow: 0 14px 40px -12px var(--pm), inset 0 1px 0 rgb(255 255 255 / .25); transition: transform .25s; }
+.pm-btn { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .85rem 1.5rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--pm), color-mix(in srgb, var(--pm) 72%, #0b1424)); box-shadow: 0 14px 40px -14px var(--pm), inset 0 1px 0 rgb(255 255 255 / .25); transition: transform .25s; }
 .pm-btn:hover { transform: translateY(-3px) scale(1.03); }
 .pm-orb__core { position: absolute; inset: 18%; border-radius: 9999px; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--pm) 60%, white), var(--pm) 40%, transparent 72%); filter: blur(30px); opacity: .4; animation: pm-breathe 6s ease-in-out infinite; }
 .pm-orb__ring { position: absolute; inset: 8%; border-radius: 9999px; border: 1px dashed rgb(15 23 42 / .2); animation: pm-spin 40s linear infinite; }

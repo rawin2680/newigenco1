@@ -90,7 +90,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       <!-- หัวข้อกลางหน้า -->
       <section class="mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pt-28 text-center sm:px-10">
         <span class="nl-pill">{{ count }} {{ t('news') }}</span>
-        <p class="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#b7791f]">{{ t('news') }}</p>
+        <p class="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#00a854]">{{ t('news') }}</p>
         <h1 class="mt-3 text-[clamp(2.4rem,6.6vw,5.6rem)] font-black leading-[1.02] tracking-tighter">{{ t('allNews') }}</h1>
         <div v-if="category" class="mt-6 flex flex-wrap items-center justify-center gap-3">
           <span class="nl-pill">{{ categoryText(category) }}</span>

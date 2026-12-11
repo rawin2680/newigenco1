@@ -153,24 +153,19 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
     <main class="pm-chapter relative z-10 flex-1">
       <!-- หัวข้อกลางหน้า -->
       <section class="mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pt-28 text-center sm:px-10">
-        <span class="pl-pill">{{ t('productSummary').replace('{count}', String(allProducts.length)) }}</span>
-        <p class="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#b7791f]">{{ t('catalogEyebrow') }}</p>
-        <h1 class="mt-3 text-[clamp(2.4rem,6.6vw,5.6rem)] font-black leading-[1.02] tracking-tighter">{{ t('allProducts') }}</h1>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#00a854]">{{ t('catalogEyebrow') }}</p>
+        <h1 class="mt-4 text-[clamp(2.4rem,6.6vw,5.6rem)] font-black leading-[1.02] tracking-tighter">{{ t('allProducts') }}</h1>
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-2.5">
           <button v-for="cat in categories" :key="cat" type="button" class="pl-chip" :class="{ 'pl-chip--on': activeCategory === cat }" @click="activeCategory = cat">
             <component :is="categoryIcon(cat)" class="size-4 shrink-0" />
             <span>{{ categoryText(cat) }}</span>
-            <b>{{ categoryCounts[cat] || 0 }}</b>
           </button>
         </div>
       </section>
 
       <!-- แถบการ์ดเลื่อนได้ -->
       <section class="relative mt-8 select-none" aria-roledescription="carousel" :aria-label="t('allProducts')">
-        <span class="pl-note pl-note--r" aria-hidden="true">ลากเพื่อดูทุกระบบ
-          <svg viewBox="0 0 80 50" class="pl-arrow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6c26-8 52 4 62 30" /><path d="M56 32l11 6 3-12" /></svg>
-        </span>
         <div
           class="pl-stage"
           :class="{ 'pl-stage--drag': dragging }"
@@ -199,17 +194,15 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             </div>
             <div class="mt-3 flex items-end justify-between gap-2">
               <span class="pl-num">{{ String(i + 1).padStart(2, '0') }}</span>
-              <span class="pl-tag">{{ categoryText(product.category) }}</span>
             </div>
           </component>
         </div>
-        <span class="pl-note pl-note--l" aria-hidden="true">แตะการ์ดเพื่อดูรายละเอียด</span>
       </section>
 
       <!-- ชื่อสินค้าที่เลือก + ปุ่มกลม -->
       <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-28 pt-6 text-center" :style="{ '--pm': selected.accentColor }">
         <h2 class="text-2xl font-black tracking-tight sm:text-3xl">{{ productText(selected).title }}</h2>
-        <p class="mt-3 line-clamp-3 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="productText(selected).desc" /></p>
+        <p class="mt-3 line-clamp-2 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="productText(selected).desc" /></p>
         <div class="mt-7 flex items-center gap-4">
           <button type="button" class="pl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
           <NuxtLink v-if="selected.link" :to="selected.link" class="pl-cta">{{ t('details') }}<ArrowRight class="size-4" /></NuxtLink>
@@ -241,7 +234,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 .pl-round { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 9999px; border: 1px solid rgb(15 23 42 / .1); background: #fff; color: #0b1424; cursor: pointer; transition: border-color .2s, color .2s, transform .2s; }
 .pl-round:hover:not(:disabled) { border-color: #00a854; color: #00a854; transform: translateY(-2px); }
 .pl-round:disabled { opacity: .3; cursor: not-allowed; }
-.pl-cta { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .9rem 1.8rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--pm), color-mix(in srgb, var(--pm) 50%, #00c864)); box-shadow: 0 14px 40px -12px var(--pm), inset 0 1px 0 rgb(255 255 255 / .25); transition: transform .25s; }
+.pl-cta { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .9rem 1.8rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--pm), color-mix(in srgb, var(--pm) 72%, #0b1424)); box-shadow: 0 14px 40px -14px var(--pm), inset 0 1px 0 rgb(255 255 255 / .25); transition: transform .25s; }
 .pl-cta:hover { transform: translateY(-3px) scale(1.03); }
 .pl-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 .pl-note { position: absolute; z-index: 30; font-family: 'Bradley Hand', 'Segoe Script', 'Comic Sans MS', cursive; font-size: 1.05rem; font-weight: 700; color: #334155; transform: rotate(-6deg); pointer-events: none; }
