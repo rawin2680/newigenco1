@@ -28,6 +28,7 @@ useHead(() => ({
 // ---- แถบการ์ดข่าว 3D เลื่อนได้ (ทรงกระบอก) เหมือนหน้ารวมผลิตภัณฑ์ ----
 const palette = ['#00a854', '#2563eb', '#6d28d9', '#c2410c', '#0e7490', '#be185d', '#854d0e']
 const accentOf = (i: number) => palette[i % palette.length]!
+const view = ref<'strip' | 'all'>(route.query.view === 'all' ? 'all' : 'strip')
 const pos = ref(Math.min(2, Math.max(0, visibleArticles.value.length - 1)))
 const dragging = ref(false)
 const cardW = ref(300)
@@ -97,8 +98,33 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
         </div>
       </section>
 
+      <!-- สลับมุมมอง: แถบเลื่อน / รวมทั้งหมด -->
+      <div v-if="visibleArticles.length" class="mt-8 flex justify-center">
+        <div class="nl-switch" role="tablist" aria-label="มุมมองข่าว">
+          <button type="button" role="tab" :aria-selected="view === 'strip'" :class="{ 'nl-switch--on': view === 'strip' }" @click="view = 'strip'">แถบเลื่อน</button>
+          <button type="button" role="tab" :aria-selected="view === 'all'" :class="{ 'nl-switch--on': view === 'all' }" @click="view = 'all'">รวมทั้งหมด ({{ count }})</button>
+        </div>
+      </div>
+
+      <!-- หน้ารวม: ข่าวทั้งหมดแบบกริด -->
+      <section v-if="visibleArticles.length && view === 'all'" class="mx-auto mt-10 grid w-full max-w-[1180px] gap-6 px-5 pb-28 sm:grid-cols-2 sm:px-10 lg:grid-cols-3">
+        <NuxtLink v-for="(article, i) in visibleArticles" :key="'all-' + newsPath(article)" :to="newsPath(article)" class="nl-gcard group" :style="{ '--pm': accentOf(i) }">
+          <div class="nl-gshot relative aspect-[16/10] overflow-hidden rounded-2xl">
+            <img v-if="article.image" :src="article.image" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+          </div>
+          <div class="mt-3 flex items-center justify-between gap-2">
+            <span class="nl-num">{{ String(i + 1).padStart(2, '0') }}</span>
+            <span class="nl-tag">{{ newsText(article).date }}</span>
+          </div>
+          <p class="nl-mono mt-2 text-[11px] font-bold tracking-widest text-slate-500">{{ categoryText(article.category) }}</p>
+          <h2 class="mt-1 line-clamp-2 text-base font-extrabold leading-snug">{{ newsText(article).title }}</h2>
+          <p v-if="article.summary" class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600"><FormattedText :text="newsText(article).summary" /></p>
+          <span class="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-extrabold text-[var(--pm)]">{{ t('details') }}<ArrowRight class="size-4" /></span>
+        </NuxtLink>
+      </section>
+
       <!-- แถบการ์ดข่าวเลื่อนได้ -->
-      <section v-if="visibleArticles.length" class="relative mt-10 select-none" aria-roledescription="carousel" :aria-label="t('allNews')">
+      <section v-if="visibleArticles.length && view === 'strip'" class="relative mt-10 select-none" aria-roledescription="carousel" :aria-label="t('allNews')">
         <span class="nl-note nl-note--r" aria-hidden="true">ลากเพื่อดูข่าวทั้งหมด
           <svg viewBox="0 0 80 50" class="nl-arrow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6c26-8 52 4 62 30" /><path d="M56 32l11 6 3-12" /></svg>
         </span>
@@ -138,7 +164,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       <p v-else class="mt-16 text-center text-sm text-slate-600">{{ t(category ? 'noNewsInCategory' : 'noNews') }}</p>
 
       <!-- ข่าวที่เลือก + ปุ่มกลม -->
-      <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-28 pt-8 text-center" :style="{ '--pm': accentOf(current) }">
+      <section v-if="selected && view === 'strip'" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-28 pt-8 text-center" :style="{ '--pm': accentOf(current) }">
         <p class="nl-mono text-xs font-bold tracking-widest text-slate-500">{{ categoryText(selected.category) }} · {{ newsText(selected).date }}</p>
         <h2 class="mt-3 text-2xl font-black tracking-tight sm:text-3xl">{{ newsText(selected).title }}</h2>
         <p v-if="selected.summary" class="mt-3 line-clamp-3 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="newsText(selected).summary" /></p>
@@ -169,6 +195,13 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 .nl-round:disabled { opacity: .3; cursor: not-allowed; }
 .nl-cta { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .9rem 1.8rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--pm), color-mix(in srgb, var(--pm) 50%, #00c864)); box-shadow: 0 14px 40px -12px var(--pm), inset 0 1px 0 rgb(255 255 255 / .25); transition: transform .25s; }
 .nl-cta:hover { transform: translateY(-3px) scale(1.03); }
+.nl-switch { display: inline-flex; gap: .25rem; border-radius: 9999px; border: 1px solid rgb(15 23 42 / .1); background: #fff; padding: .25rem; }
+.nl-switch button { border-radius: 9999px; padding: .5rem 1.2rem; font-size: .85rem; font-weight: 800; color: rgb(51 65 85); cursor: pointer; transition: background .2s, color .2s; }
+.nl-switch button:hover { color: #00a854; }
+.nl-switch .nl-switch--on, .nl-switch .nl-switch--on:hover { background: #00a854; color: #fff; }
+.nl-gcard { display: flex; flex-direction: column; border-radius: 1.6rem; border: 1px solid rgb(15 23 42 / .08); background: rgb(255 255 255 / .96); padding: .8rem .8rem 1.2rem; box-shadow: 0 24px 50px -34px color-mix(in srgb, var(--pm) 70%, #0b1424); transition: transform .3s, box-shadow .3s; }
+.nl-gcard:hover { transform: translateY(-6px); box-shadow: 0 30px 60px -32px var(--pm); }
+.nl-gshot { background: #e2e8f0; border: 1px solid rgb(15 23 42 / .06); }
 .nl-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 .nl-note { position: absolute; z-index: 30; font-family: 'Bradley Hand', 'Segoe Script', 'Comic Sans MS', cursive; font-size: 1.05rem; font-weight: 700; color: #334155; transform: rotate(-6deg); pointer-events: none; }
 .nl-note--r { right: 6%; top: -2.6rem; }
