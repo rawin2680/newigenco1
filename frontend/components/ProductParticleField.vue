@@ -141,12 +141,16 @@ onMounted(async () => {
     // 0 = สมอง (ฮีโร่) → 1 = วงแหวน (กลางหน้า) → 2 = คลื่น (ท้ายหน้า)
     const morph = p < 0.08 ? 0 : p < 0.45 ? (p - 0.08) / 0.37 : p < 0.62 ? 1 : p < 0.92 ? 1 + (p - 0.62) / 0.3 : 2
     const inHero = window.scrollY < window.innerHeight * 0.6
+    // ช่วงอ่านเนื้อหา: ลดอนุภาคให้จางมาก เพื่อให้อ่านตัวหนังสือสบาย
+    const firstChapter = document.querySelector('.pm-chapter')
+    const cta = document.querySelector('.pm-cta')
+    const reading = !!firstChapter && firstChapter.getBoundingClientRect().top < window.innerHeight * 0.7 && (!cta || cta.getBoundingClientRect().top > window.innerHeight * 0.9)
     return {
       morph,
       x: wide ? (inHero ? 2.15 : 0) : 0,
       scale: wide ? (inHero ? 1.1 : 1) : (inHero ? 0.62 : 0.8),
       y: wide ? 0 : (inHero ? 1.35 : 0),
-      alpha: window.scrollY < window.innerHeight * 0.5 ? 0.85 : 0.35
+      alpha: reading ? 0.06 : window.scrollY < window.innerHeight * 0.5 ? 0.85 : 0.35
     }
   }
 

@@ -37,12 +37,12 @@ function move(offset: number) {
     @keydown.right.prevent="move(1)"
   >
     <div class="pd-frame__inner overflow-hidden rounded-[1.35rem]">
-      <div class="flex items-center gap-3 border-b border-slate-900/[0.06] px-4 py-2.5 dark:border-white/[0.07]">
+      <div class="flex items-center gap-3 border-b border-slate-900/[0.06] px-4 py-2.5">
         <span class="flex gap-1.5" aria-hidden="true">
           <i class="size-2.5 rounded-full bg-[#ff5f57]" /><i class="size-2.5 rounded-full bg-[#febc2e]" /><i class="size-2.5 rounded-full bg-[#28c840]" />
         </span>
-        <span class="pd-mono min-w-0 flex-1 truncate text-[11px] text-slate-500 dark:text-slate-400">{{ photo?.caption || photo?.alt || label }}</span>
-        <span v-if="photos.length > 1" aria-live="polite" class="pd-mono shrink-0 text-[11px] font-semibold text-slate-500 dark:text-slate-400">{{ String(current + 1).padStart(2, '0') }} / {{ String(photos.length).padStart(2, '0') }}</span>
+        <span class="pd-mono min-w-0 flex-1 truncate text-[11px] text-slate-500">{{ photo?.caption || photo?.alt || label }}</span>
+        <span v-if="photos.length > 1" aria-live="polite" class="pd-mono shrink-0 text-[11px] font-semibold text-slate-500">{{ String(current + 1).padStart(2, '0') }} / {{ String(photos.length).padStart(2, '0') }}</span>
       </div>
       <div class="pd-grid-bg relative transition-[aspect-ratio] duration-500 ease-out" :style="{ aspectRatio: String(ratio) }">
         <div class="absolute inset-0 flex transition-transform duration-500 ease-out" :style="{ transform: `translateX(-${current * 100}%)` }">
@@ -62,14 +62,14 @@ function move(offset: number) {
           <button type="button" aria-label="รูปถัดไป" class="pd-nav right-3" @click.stop.prevent="move(1)"><ChevronRight class="size-5" /></button>
         </template>
       </div>
-      <div v-if="photos.length > 1" class="flex gap-2 overflow-x-auto border-t border-slate-900/[0.06] p-2.5 dark:border-white/[0.07]">
+      <div v-if="photos.length > 1" class="flex gap-2 overflow-x-auto border-t border-slate-900/[0.06] p-2.5">
         <button
           v-for="(item, index) in photos"
           :key="index"
           type="button"
           :aria-label="'ดูรูปที่ ' + (index + 1)"
           :aria-current="index === current"
-          class="h-12 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition dark:bg-white/5"
+          class="h-12 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition"
           :class="index === current ? 'border-[var(--pd-accent)] opacity-100' : 'border-transparent opacity-55 hover:opacity-90'"
           @click.stop.prevent="current = index"
         >

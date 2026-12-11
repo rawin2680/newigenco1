@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, ArrowDown } from 'lucide-vue-next'
+import { ArrowRight, ArrowDown, Check } from 'lucide-vue-next'
 import type { StrapiProductItem } from '~/types/strapi'
 import type { ProductSection } from '~/shared/productBlocks'
 import { resolveNewsImage } from '~/composables/useNews'
@@ -32,23 +32,42 @@ const lead = computed(() => hero.value?.subtitle?.trim() || props.product.shortD
 const logo = computed(() => mediaUrl(hero.value?.media?.[0]?.url || props.product.image || ''))
 const accent = computed(() => props.accent && /^#[0-9a-f]{6}$/i.test(props.accent) ? props.accent : '#00c864')
 
-// หัวข้อบท + รูปแรกของแต่ละบท (ไม่แสดงเนื้อหายาว)
+// บทเนื้อหา: หัวข้อแต่ละอันเริ่มบทใหม่ ย่อหน้า/รูปในบทเก็บตามลำดับเดิม (ไม่แก้ข้อความ)
+type Photo = { url: string; alt: string; caption: string }
+type Block = { id: string; kind: 'paragraph'; text: string } | { id: string; kind: 'gallery'; photos: Photo[] }
+type Chapter = { id: string; title: string; blocks: Block[] }
+const photosOf = (media: { url: string; alt?: string; caption?: string }[] = []) =>
+  media.map(m => ({ url: mediaUrl(m.url), alt: m.alt || '', caption: m.caption || '' })).filter(m => m.url)
 const chapters = computed(() => {
-  const list: { id: string; title: string; image: string }[] = []
-  let last: (typeof list)[number] | undefined
-  for (const s of (props.sections || []).filter(x => x.visible)) {
-    if (s.type === 'heading' && s.data.title.trim()) {
-      last = { id: 'c' + list.length, title: s.data.title.trim(), image: '' }
-      list.push(last)
-    } else if (s.type === 'gallery' && last && !last.image) {
-      last.image = mediaUrl(s.data.media?.[0]?.url || '')
+  const list: Chapter[] = []
+  let current: Chapter | undefined
+  const open = (title: string) => { current = { id: 'c' + list.length, title, blocks: [] }; list.push(current) }
+  const source = props.sections
+    ? props.sections.filter(x => x.visible && ['heading', 'paragraph', 'gallery'].includes(x.type))
+    : [{ id: 'desc', type: 'paragraph', visible: true, data: { text: props.product.fullDetails?.trim() || '' } } as unknown as ProductSection]
+  for (const sec of source) {
+    if (sec.type === 'heading') { if (sec.data.title.trim()) open(sec.data.title.trim()) }
+    else if (sec.type === 'paragraph') { if (sec.data.text.trim()) { if (!current) open(''); current!.blocks.push({ id: sec.id, kind: 'paragraph', text: sec.data.text }) } }
+    else {
+      const photos = photosOf(sec.data.media)
+      if (photos.length) { if (!current) open(''); current!.blocks.push({ id: sec.id, kind: 'gallery', photos }) }
     }
   }
-  return list
+  return list.filter(c => c.title || c.blocks.length)
+})
+const firstPhoto = computed(() => {
+  for (const c of chapters.value) for (const b of c.blocks) if (b.kind === 'gallery') return b.photos[0]!.url
+  return ''
+})
+// ย่อหน้า: บรรทัดขึ้นต้น "- " ทั้งก้อน = การ์ดรายการ, ก้อนแรกของบทเป็นข้อความนำ
+const parts = (text: string) => text.split(/\n\s*\n/).map(g => g.trim()).filter(Boolean).map((g) => {
+  const rows = g.split('\n').map(l => l.trim()).filter(Boolean)
+  return rows.every(l => /^[-•]\s/.test(l)) ? { list: rows.map(l => l.replace(/^[-•]\s*/, '')) } : { text: g }
 })
 const features = computed(() => (props.product.features || []).map(String).filter(Boolean).slice(0, 3))
 const marquee = computed(() => [...features.value, nameParts.value.brand, categoryText(props.product.category || '')].filter(Boolean))
 
+const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 const root = ref<HTMLElement | null>(null)
 let ctx: { revert: () => void } | undefined
 onMounted(async () => {
@@ -67,10 +86,8 @@ onMounted(async () => {
         .fromTo('.pm-pin-text', { opacity: 0, y: 60 }, { opacity: 1, y: 0 }, 0.55)
     }
     gsap.utils.toArray<HTMLElement>('.pm-chapter').forEach((el) => {
-      gsap.from(el.querySelector('.pm-ch-title'), { clipPath: 'inset(0 100% 0 0)', x: -40, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 75%' } })
-      gsap.fromTo(el.querySelector('.pm-ch-num'), { yPercent: 12 }, { yPercent: -12, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })
-      const img = el.querySelector('.pm-ch-img')
-      if (img) gsap.fromTo(img, { clipPath: 'inset(18% 12% 18% 12% round 28px)', scale: 1.15 }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 85%', end: 'center 45%', scrub: true } })
+      gsap.from(el.querySelector('.pm-ch-title'), { clipPath: 'inset(0 100% 0 0)', x: -30, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 80%' } })
+      gsap.from(el.querySelectorAll('.pm-block'), { opacity: 0, y: 36, duration: 0.8, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: el, start: 'top 75%' } })
     })
     gsap.from('.pm-cta-title span span', { yPercent: 110, duration: 1, ease: 'power4.out', scrollTrigger: { trigger: '.pm-cta', start: 'top 70%' } })
   }, root.value)
@@ -109,21 +126,39 @@ onBeforeUnmount(() => ctx?.revert())
     </div>
 
     <!-- 3) ฉากปักหมุด: ภาพขยายเต็มจอ -->
-    <section v-if="logo || chapters[0]?.image" class="pm-pin relative z-10 h-screen overflow-hidden">
+    <section v-if="logo || firstPhoto" class="pm-pin relative z-10 h-screen overflow-hidden">
       <div class="pm-pin-frame absolute inset-0 grid place-items-center overflow-hidden bg-gradient-to-br from-[color-mix(in_srgb,var(--pm)_28%,#fff)] to-[#f6f8fb]">
-        <img :src="chapters[0]?.image || logo" alt="" class="max-h-[48vh] max-w-[80%] -translate-y-[10vh] object-contain drop-shadow-[0_30px_60px_rgba(15,23,42,0.25)]">
+        <img :src="logo || firstPhoto" alt="" class="max-h-[48vh] max-w-[80%] -translate-y-[10vh] object-contain drop-shadow-[0_30px_60px_rgba(15,23,42,0.25)]">
       </div>
       <p class="pm-pin-text pointer-events-none absolute inset-x-0 bottom-[9%] px-6 text-center text-[clamp(1.6rem,4.5vw,3.6rem)] font-black leading-tight tracking-tight">{{ nameParts.descriptor || lead }}</p>
     </section>
 
-    <!-- 4) บทต่างๆ (โครง: เลขใหญ่ + หัวข้อ + ภาพ) -->
-    <section class="relative z-10 mx-auto max-w-[1320px] px-5 py-24 sm:px-10 lg:px-14">
-      <article v-for="(chapter, index) in chapters" :id="chapter.id" :key="chapter.id" class="pm-chapter relative grid items-center gap-8 py-14 lg:gap-16" :class="chapter.image ? ['lg:grid-cols-2', index % 2 ? 'lg:[&>*:first-child]:order-2' : ''] : ''">
-        <div class="relative">
-          <span class="pm-ch-num pm-num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
-          <h2 class="pm-ch-title relative mt-5 text-[clamp(1.9rem,4.2vw,3.6rem)] font-black leading-[1.08] tracking-tight">{{ chapter.title }}</h2>
+    <!-- 4) เนื้อหา: ชื่อบทติดข้างซ้าย (sticky) เนื้อหาอ่านง่ายอยู่ขวา -->
+    <section class="relative z-10 mx-auto max-w-[1320px] px-5 py-20 sm:px-10 lg:px-14">
+      <nav v-if="chapters.length > 1" class="mb-14 flex flex-wrap gap-2" aria-label="สารบัญ">
+        <a v-for="(chapter, index) in chapters" :key="chapter.id" :href="'#' + chapter.id" class="pm-chip" @click.prevent="jump(chapter.id)"><b>{{ String(index + 1).padStart(2, '0') }}</b>{{ chapter.title || t('productOverview') }}</a>
+      </nav>
+      <article v-for="(chapter, index) in chapters" :id="chapter.id" :key="chapter.id" class="pm-chapter relative grid scroll-mt-28 gap-6 border-t border-slate-900/10 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:py-16">
+        <header class="lg:sticky lg:top-28 lg:self-start">
+          <span class="pm-num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+          <h2 class="pm-ch-title text-[clamp(1.6rem,2.8vw,2.4rem)] font-black leading-[1.15] tracking-tight">{{ chapter.title || t('productOverview') }}</h2>
+        </header>
+        <div class="min-w-0 space-y-6">
+          <template v-for="block in chapter.blocks" :key="block.id">
+            <div v-if="block.kind === 'paragraph'" class="pm-block space-y-5">
+              <template v-for="(part, pIndex) in parts(block.text)" :key="pIndex">
+                <ul v-if="part.list" class="grid gap-3 sm:grid-cols-2">
+                  <li v-for="(line, lIndex) in part.list" :key="lIndex" class="pm-tile flex gap-3 rounded-2xl p-4 text-base leading-relaxed">
+                    <span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--pm)_14%,transparent)] text-[var(--pm)]"><Check class="size-3.5" stroke-width="3" /></span>
+                    <span class="min-w-0"><FormattedText :text="line" links /></span>
+                  </li>
+                </ul>
+                <p v-else class="pm-prose whitespace-pre-wrap"><FormattedText :text="part.text" links /></p>
+              </template>
+            </div>
+            <div v-else class="pm-block"><ProductMediaFrame :photos="block.photos" :label="chapter.title || fullName" /></div>
+          </template>
         </div>
-        <div v-if="chapter.image" class="overflow-hidden rounded-[28px]"><img :src="chapter.image" alt="" loading="lazy" class="pm-ch-img w-full bg-white object-contain shadow-[0_30px_70px_-30px_rgba(15,23,42,0.35)]"></div>
       </article>
     </section>
 
@@ -146,11 +181,29 @@ onBeforeUnmount(() => ctx?.revert())
 </template>
 
 <style>
+.pm-page { --pd-accent: var(--pm); }
+.pm-num { display: block; margin-bottom: .5rem; font-size: clamp(3.75rem, 7vw, 6.5rem); font-weight: 900; line-height: .9; letter-spacing: -.04em; color: var(--pm); font-variant-numeric: tabular-nums; }
+.pm-num::after { content: ""; display: block; width: 3rem; height: .3rem; margin-top: .9rem; border-radius: 9999px; background: linear-gradient(90deg, var(--pm), #00c864); }
+.pm-chip { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; border: 1px solid rgb(15 23 42 / .1); background: #fff; padding: .45rem .9rem; font-size: .85rem; font-weight: 600; color: rgb(51 65 85); transition: border-color .2s, color .2s, transform .2s; }
+.pm-chip b { font-size: .7rem; color: var(--pm); }
+.pm-chip:hover { border-color: var(--pm); color: var(--pm); transform: translateY(-2px); }
+.pm-prose { font-size: 1.0625rem; line-height: 1.95; color: rgb(51 65 85); max-width: 68ch; }
+@media (min-width: 640px) { .pm-prose { font-size: 1.125rem; } }
+.pm-block:first-child .pm-prose:first-child { font-size: 1.25rem; line-height: 1.8; font-weight: 500; color: #0b1424; }
+@media (min-width: 640px) { .pm-block:first-child .pm-prose:first-child { font-size: 1.375rem; } }
+.pm-prose a { color: var(--pm); font-weight: 700; text-underline-offset: 3px; }
+.pm-tile { border: 1px solid rgb(15 23 42 / .08); background: #fff; color: rgb(30 41 59); box-shadow: 0 1px 2px rgb(15 23 42 / .04); transition: transform .2s, border-color .2s, box-shadow .2s; }
+.pm-tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--pm) 45%, transparent); box-shadow: 0 12px 30px -18px var(--pm); }
+.pm-tile a { color: var(--pm); font-weight: 700; }
+.pd-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.pd-frame { padding: 1px; border-radius: 1.4rem; background: linear-gradient(140deg, color-mix(in srgb, var(--pm) 55%, transparent), rgb(148 163 184 / .25) 40%, color-mix(in srgb, #00c864 40%, transparent)); box-shadow: 0 30px 70px -40px color-mix(in srgb, var(--pm) 60%, transparent); outline: none; }
+.pd-frame__inner { background: #fff; }
+.pd-grid-bg { background-color: #f8fafc; background-image: radial-gradient(rgb(15 23 42 / .08) 1px, transparent 1px); background-size: 16px 16px; }
+.pd-nav { position: absolute; top: 50%; z-index: 10; display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: 9999px; transform: translateY(-50%); background: rgb(5 10 18 / .55); color: #fff; border: 1px solid rgb(255 255 255 / .2); backdrop-filter: blur(6px); opacity: .85; transition: opacity .2s; }
+.pd-nav:hover { opacity: 1; }
 .pm-page { --pm-light: color-mix(in srgb, var(--pm) 45%, white); overflow-x: clip; }
 .pm-aura { position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 70% at 78% 40%, color-mix(in srgb, var(--pm) 20%, transparent), transparent 70%), radial-gradient(40% 50% at 10% 90%, color-mix(in srgb, #00c864 12%, transparent), transparent 70%); }
 .pm-gradient { background: linear-gradient(100deg, #0b1424 10%, var(--pm) 60%, #00a85a); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.pm-num { position: relative; display: inline-block; padding-bottom: .9rem; font-size: clamp(4.5rem, 10vw, 8.5rem); font-weight: 900; line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--pm); background: linear-gradient(135deg, #0b1424 0%, var(--pm) 70%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; user-select: none; }
-.pm-num::after { content: ""; position: absolute; left: .08em; bottom: 0; width: 3.2rem; height: .35rem; border-radius: 9999px; background: linear-gradient(90deg, var(--pm), #00c864); }
 .pm-outline { color: transparent; -webkit-text-stroke: 1px rgb(15 23 42 / 0.28); paint-order: stroke fill; }
 .pm-dot { width: .5rem; height: .5rem; border-radius: 9999px; background: #3ddc8e; box-shadow: 0 0 12px #3ddc8e; }
 .pm-btn { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .85rem 1.5rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--pm), color-mix(in srgb, var(--pm) 50%, #00c864)); box-shadow: 0 14px 40px -12px var(--pm), inset 0 1px 0 rgb(255 255 255 / .25); transition: transform .25s; }
