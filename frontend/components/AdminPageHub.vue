@@ -28,7 +28,7 @@ defineProps<{ pages: HubPage[] }>()
       <div class="min-w-0 flex-1">
         <h3 class="truncate text-base font-extrabold leading-snug">{{ page.title }}</h3>
         <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs">
-          <span :class="page.published ? 'opacity-70' : 'font-bold text-amber-600 dark:text-amber-400'">{{ page.published ? 'แสดงบนเว็บ' : 'ซ่อนอยู่ (เปิดได้ที่เมนู Navbar)' }}</span>
+          <span :class="page.published ? 'opacity-70' : 'font-bold text-amber-600 dark:text-amber-400'">{{ page.published ? 'แสดงบนเว็บ' : 'ซ่อนอยู่ (ยังไม่แสดงบนเว็บ)' }}</span>
           <span class="font-mono font-bold text-[#00A854] dark:text-[#00FF88]">{{ page.path }}</span>
         </p>
         <p class="mt-1 line-clamp-1 text-xs opacity-70">{{ page.desc }}</p>

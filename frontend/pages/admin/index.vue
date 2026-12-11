@@ -32,7 +32,6 @@ import {
   KeyRound,
   Building2,
   Trash2,
-  Menu,
   ExternalLink,
   MapPin,
   MessagesSquare,
@@ -148,7 +147,7 @@ provide('admin:account', {
 // =========================================================================
 const adminTabs = [
   'dashboard', 'activity', 'inquiries', 'news', 'products', 'contact', 'contact-location',
-  'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
+  'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
   'about-pdpa', 'email-template', 'trash', 'users', 'contact-hub', 'about-hub'
 ] as const
 type AdminTab = typeof adminTabs[number]
@@ -1566,13 +1565,6 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
           // ไม่มีเมนูย่อยในแถบซ้าย: หน้าย่อยทั้งหมดอยู่ในหน้ารายการ (เลข 1, 2, 3 …)
           badge: aboutHubPages.value.length
         },
-        {
-          id: 'navbar',
-          label: 'จัดการเมนู Navbar',
-          icon: Menu,
-          isActive: activeTab.value === 'navbar',
-          onSelect: () => goTab('navbar')
-        },
         ...(otherCustom.length > 0
           ? [{
               id: 'custom-pages',
@@ -2570,7 +2562,7 @@ onMounted(() => {
           :slug="activeCustomPageSlug"
           :default-title="activeCustomPageTitle"
           :public-url="activeCustomPagePublicUrl"
-          @back="goTab('navbar')"
+          @back="goTab('dashboard')"
         />
 
         <HistoryPageEditor v-if="activeTab === 'history'" ref="historyEditor" @back="returnFromSectionEditor" />
