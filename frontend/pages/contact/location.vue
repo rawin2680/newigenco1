@@ -48,6 +48,8 @@ const mapEmbedUrl = computed(() => {
   const q = m ? `${m[1]},${m[2]}` : companyAddress.value
   return q ? `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=16&output=embed` : ''
 })
+// ข้อความตัวอย่าง ยังไม่มีช่องกรอกในแอดมิน: ซ่อนไว้จนกว่าจะมีข้อมูลจริง (เปลี่ยนเป็น true เพื่อดูตัวอย่าง)
+const showSamples = false
 const mapTab = ref<'map' | 'sat'>('map')
 const mapBig = ref(false)
 const mapSrc = computed(() => mapEmbedUrl.value ? mapEmbedUrl.value + (mapTab.value === 'sat' ? '&t=k' : '') : '')
@@ -117,7 +119,7 @@ const copyAddress = () => {
             </div>
           </section>
 
-          <section class="lc-card">
+          <section v-if="showSamples" class="lc-card">
             <h2 class="lc-h"><Car class="size-5 text-[#00a854]" />เส้นทางขับรถทีละขั้น <span class="lc-sample">ตัวอย่าง · กรอกในแอดมิน</span></h2>
             <ol class="lc-steps">
               <li v-for="(st, i) in driveSteps" :key="i" class="lc-step">
@@ -127,7 +129,7 @@ const copyAddress = () => {
             </ol>
           </section>
 
-          <section class="lc-card">
+          <section v-if="showSamples" class="lc-card">
             <h2 class="lc-h">การเดินทางสาธารณะและที่จอดรถ <span class="lc-sample">ตัวอย่าง · กรอกในแอดมิน</span></h2>
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div v-for="c in transitCards" :key="c.title" class="lc-mini">
@@ -169,7 +171,7 @@ const copyAddress = () => {
             <a v-if="googleMapsDirectionsUrl || googleMapsPinUrl" :href="googleMapsDirectionsUrl || googleMapsPinUrl" target="_blank" rel="noopener" class="lc-btn lc-btn--solid mt-4 w-full justify-center"><Navigation class="size-4" />{{ t('locNavigate') }}<ExternalLink class="size-4" /></a>
           </section>
 
-          <section class="lc-card">
+          <section v-if="showSamples" class="lc-card">
             <h2 class="lc-h">การเชื่อมต่อการเดินทาง <span class="lc-sample">ตัวอย่าง · กรอกในแอดมิน</span></h2>
             <div class="grid grid-cols-2 gap-3">
               <div v-for="c in transitCards" :key="'t' + c.title" class="lc-mini lc-mini--row">
