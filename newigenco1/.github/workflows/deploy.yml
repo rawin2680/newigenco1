@@ -1,0 +1,37 @@
+name: Deploy IGENCO
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: igenco-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Deploy commit to site.igenco.dev
+        env:
+          DEPLOY_KEY: ${{ secrets.IGENCO_DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.IGENCO_DEPLOY_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${DEPLOY_KEY:?Set the IGENCO_DEPLOY_SSH_KEY repository secret}"
+          : "${KNOWN_HOSTS:?Set the IGENCO_DEPLOY_KNOWN_HOSTS repository variable}"
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -f -- "$ssh_dir/key" "$ssh_dir/known_hosts"; rmdir -- "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          ssh -i "$ssh_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
+            -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
+            site@103.13.30.113 "deploy $GITHUB_SHA"
