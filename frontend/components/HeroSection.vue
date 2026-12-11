@@ -14,7 +14,7 @@ const heroCopy = computed(() => {
       subtitle: 'Developing and delivering enterprise software and digital solutions to support management and elevate organizational efficiency.',
       ctaProducts: 'Explore Solutions',
       ctaContact: 'Free Consultation',
-      statLabels: ['Free Consultation', 'Products & Solutions', 'System Reliability', 'Support & Service']
+      statLabels: ['Year founded', 'Consultant registration no.', 'Investment promotion', 'Software development standard']
     }
   }
   if (locale.value === 'zh') {
@@ -25,7 +25,7 @@ const heroCopy = computed(() => {
       subtitle: '开发并提供企业级软件与数字化解决方案，助力管理决策并全面提升组织工作效率。',
       ctaProducts: '浏览产品与服务',
       ctaContact: '免费咨询',
-      statLabels: ['免费技术咨询', '产品与解决方案', '系统稳定性', '全天候支持']
+      statLabels: ['成立年份', '顾问注册编号', '投资促进支持', '软件开发标准']
     }
   }
   return {
@@ -35,15 +35,15 @@ const heroCopy = computed(() => {
     subtitle: 'พัฒนาและให้บริการซอฟต์แวร์และโซลูชันดิจิทัล เพื่อสนับสนุนการบริหารจัดการและยกระดับประสิทธิภาพการทำงานขององค์กร',
     ctaProducts: 'เลือกชมสินค้าและบริการ',
     ctaContact: 'ติดต่อขอคำปรึกษา',
-    statLabels: ['บริการให้คำปรึกษาฟรี', 'ผลิตภัณฑ์และโซลูชัน', 'ความเสถียรของระบบ', 'รับเรื่องและประสานงาน']
+    statLabels: ['ปีก่อตั้งบริษัท', 'เลขทะเบียนที่ปรึกษา', 'ได้รับการส่งเสริมการลงทุน', 'มาตรฐานด้านการพัฒนาซอฟต์แวร์']
   }
 })
 
-const stats = ref([
-  { val: 0, target: 100, suffix: '%', label: 'บริการให้คำปรึกษาฟรี' },
-  { val: 0, target: 50, suffix: '+', label: 'ผลิตภัณฑ์และโซลูชัน' },
-  { val: 0, target: 99, suffix: '.9%', label: 'ความเสถียรของระบบ' },
-  { val: 0, target: 24, suffix: '/7', label: 'รับเรื่องและประสานงาน' }
+const companyFacts = computed(() => [
+  locale.value === 'th' ? 'พ.ศ. 2553' : '2010',
+  '4232',
+  'BOI',
+  'ISO/IEC 29110'
 ])
 
 // 1. Interactive Radial Spotlight Mask Coordinates
@@ -89,20 +89,6 @@ onMounted(() => {
       isEntered.value = true
     }, 60)
 
-    // KPI Numbers count-up
-    stats.value.forEach((s) => {
-      let current = 0
-      const step = Math.max(1, Math.floor(s.target / 30))
-      const timer = setInterval(() => {
-        current += step
-        if (current >= s.target) {
-          s.val = s.target
-          clearInterval(timer)
-        } else {
-          s.val = current
-        }
-      }, 35)
-    })
   }
 })
 </script>
@@ -213,12 +199,12 @@ onMounted(() => {
           isEntered ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-8 opacity-0 scale-95'
         ]"
       >
-        <div v-for="(st, idx) in stats" :key="st.label" class="space-y-1">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-[#00FF88] tracking-tight">
-            {{ st.val }}{{ st.suffix }}
+        <div v-for="(value, idx) in companyFacts" :key="idx" class="min-w-0 space-y-1">
+          <div class="text-xl sm:text-2xl lg:text-3xl font-display font-extrabold text-[#00FF88] tracking-tight">
+            {{ value }}
           </div>
           <div class="text-xs sm:text-sm text-emerald-100/75 font-medium">
-            {{ heroCopy.statLabels[idx] || st.label }}
+            {{ heroCopy.statLabels[idx] }}
           </div>
         </div>
       </div>

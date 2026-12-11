@@ -105,12 +105,12 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
         <span>/</span>
         <span class="opacity-60">{{ t('contactUs') }}</span>
         <span>/</span>
-        <span class="text-[#00C864] dark:text-[#00FF88] font-bold">{{ content.headingMain }} {{ content.headingHighlight }}</span>
+        <span class="text-[#00C864] dark:text-[#00FF88] font-bold"><FormattedText v-if="content.heading !== undefined" :text="content.heading" /><template v-else>{{ content.headingMain }} {{ content.headingHighlight }}</template></span>
       </nav>
 
       <!-- Page Header Banner -->
       <div class="mb-12">
-        <SectionHeading as="h1" unified size="xl" :eyebrow="content.badge" :title-prefix="content.headingMain" :title-highlight="content.headingHighlight" />
+        <SectionHeading as="h1" unified size="xl" :eyebrow="content.badge" :formatted-title="content.heading" :title-prefix="content.headingMain" :title-highlight="content.headingHighlight" />
         <p class="text-sm sm:text-base opacity-75 mt-3 max-w-3xl leading-relaxed">
           <FormattedText :text="content.intro" links />
         </p>

@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
       isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
       isCollapsed ? 'lg:w-20 lg:px-3' : 'lg:w-72'
     ]"
-    aria-label="Admin Navigation"
+    aria-label="เมนูจัดการเว็บไซต์"
   >
     <div class="space-y-4 min-h-0 flex-1 flex flex-col">
       <!-- Brand + Collapse Toggle -->

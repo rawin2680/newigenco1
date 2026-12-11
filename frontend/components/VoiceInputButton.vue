@@ -16,7 +16,7 @@ let cancelActive: (() => void) | undefined
 <script setup lang="ts">
 import { Mic, MicOff } from 'lucide-vue-next'
 
-const props = defineProps<{ lang?: string; search?: boolean; disabled?: boolean }>()
+const props = defineProps<{ lang?: string; search?: boolean; disabled?: boolean; showLabel?: boolean }>()
 const emit = defineEmits<{ transcript: [text: string] }>()
 const locale = useState<'th' | 'en' | 'zh'>('site-locale')
 const supported = ref(false)
@@ -123,11 +123,12 @@ onBeforeUnmount(cancel)
   <span v-if="supported" class="inline-flex align-middle" :class="search ? 'absolute right-1 top-1/2 -translate-y-1/2' : 'relative'">
     <button ref="button" type="button" :disabled="disabled" :aria-label="label" :title="label" :aria-pressed="listening" :aria-busy="finishing"
       :aria-describedby="message || listening ? statusId : undefined"
-      class="inline-grid size-8 place-items-center rounded-lg focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-40"
+      class="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-40"
       :class="listening ? 'bg-red-500/15 text-red-700 dark:text-red-300' : 'text-emerald-800 hover:bg-emerald-500/15 dark:text-emerald-200'"
       @mousedown.prevent @click="toggle">
       <MicOff v-if="listening" class="size-4" aria-hidden="true" />
       <Mic v-else class="size-4" aria-hidden="true" />
+      <span v-if="showLabel">{{ label }}</span>
     </button>
     <span v-if="listening || message" :id="statusId" role="status" class="absolute right-0 top-full z-20 mt-1 w-max max-w-56 rounded-lg border border-current/15 bg-white px-2 py-1 text-xs text-[#022C22] shadow-md dark:bg-[#061811] dark:text-white">
       {{ finishing ? 'กำลังถอดเสียง…' : listening ? 'กำลังฟัง…' : message }}

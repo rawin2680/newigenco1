@@ -7,8 +7,15 @@ import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
 
 // แก้ไขหน้าติดต่อเรา (/contact) — ข้อมูลเบอร์โทร ที่อยู่ และแผนที่ ใช้ร่วมกับหน้า /contact/location และส่วนท้ายเว็บ
+import { editablePageHeading } from '~/shared/newsBlocks'
+
 const { showToast } = useTheme()
 const form = ref<ContactPageContent>(mergeContactPage(null))
+const heading = computed({
+  get: () => form.value.heading ?? editablePageHeading(form.value.headingMain, form.value.headingHighlight),
+  set: (value: string) => { form.value.heading = value }
+})
+const editingHeading = ref(false)
 const activeSection = ref<'intro' | 'channels' | 'form'>('intro')
 const loading = ref(true)
 const saving = ref(false)
@@ -178,9 +185,9 @@ defineExpose({ isDirty })
                 <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">หัวเรื่องหน้าติดต่อเรา</h3>
               </div>
               <div class="block text-xs font-bold"><span class="mb-1 block">ป้ายเล็กด้านบน</span><AdminRichTextEditor v-model="form.badge" :rows="1" :maxlength="500" single-line links aria-label="ป้ายเล็กด้านบน" /></div>
-              <div class="grid gap-3 sm:grid-cols-2">
-                <div class="block text-xs font-bold"><span class="mb-1 block">หัวข้อ (ส่วนแรก)</span><AdminRichTextEditor v-model="form.headingMain" :rows="1" :maxlength="500" single-line links aria-label="หัวข้อ (ส่วนแรก)" /></div>
-                <div class="block text-xs font-bold"><span class="mb-1 block">หัวข้อ (ส่วนสีเขียว)</span><AdminRichTextEditor v-model="form.headingHighlight" :rows="1" :maxlength="500" single-line links aria-label="หัวข้อ (ส่วนสีเขียว)" /></div>
+              <div class="block text-xs font-bold" @focusin="editingHeading = true" @focusout="editingHeading = $event.currentTarget instanceof HTMLElement && $event.currentTarget.contains($event.relatedTarget as Node | null)">
+                <span class="mb-1 block">หัวข้อ</span>
+                <AdminRichTextEditor v-model="heading" :rows="1" :maxlength="4000" single-line links aria-label="หัวข้อ" />
               </div>
               <div class="block text-xs font-bold"><span class="mb-1 block">ข้อความแนะนำ</span><AdminRichTextEditor v-model="form.intro" :rows="3" :maxlength="2000" aria-label="ข้อความแนะนำ" links /></div>
             </section>
@@ -314,9 +321,8 @@ defineExpose({ isDirty })
             <span v-if="form.badge" class="inline-block rounded-full bg-[#00C864]/15 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#008A45] dark:text-[#00FF88]">
               {{ form.badge }}
             </span>
-            <h4 class="text-lg font-extrabold leading-snug">
-              {{ form.headingMain }}
-              <span class="text-[#00A854] dark:text-[#00FF88]">{{ form.headingHighlight }}</span>
+            <h4 class="text-lg font-extrabold leading-snug" :class="editingHeading && 'rounded-sm bg-emerald-500/15 ring-2 ring-emerald-600 dark:ring-emerald-400'">
+              <FormattedText :text="heading || (editingHeading ? 'ยังไม่ได้กรอกหัวข้อ' : '')" links />
             </h4>
             <div v-if="form.intro" class="text-xs opacity-75 leading-relaxed">
               <FormattedText :text="form.intro" links />
