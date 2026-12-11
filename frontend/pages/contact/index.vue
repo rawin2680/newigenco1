@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
+import { House, ChevronRight } from 'lucide-vue-next'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
   Send,
@@ -91,238 +92,162 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#FBFDFB] dark:bg-[#030906] text-[#0F172A] dark:text-[#F1F5F9] transition-colors selection:bg-[#00C864] selection:text-[#022C22]">
+  <div class="ct-page no-heading-bar relative min-h-screen overflow-x-clip bg-[#f6f8fb] text-[#0b1424]">
+    <ProductParticleField accent="#00a854" />
     <AppHeader />
 
-    <main class="pt-28 pb-24 max-w-[1360px] mx-auto px-5 sm:px-10 lg:px-16">
-      
-      <!-- Breadcrumb Navigation -->
-      <nav class="flex items-center gap-2 text-xs font-mono mb-8 opacity-75">
-        <NuxtLink to="/" class="hover:text-[#00C864] dark:hover:text-[#00FF88] flex items-center gap-1">
-          <ArrowLeft class="w-3.5 h-3.5" />
-          <span>หน้าแรก</span>
-        </NuxtLink>
-        <span>/</span>
-        <span class="opacity-60">{{ t('contactUs') }}</span>
-        <span>/</span>
-        <span class="text-[#00C864] dark:text-[#00FF88] font-bold">{{ content.headingMain }} {{ content.headingHighlight }}</span>
+    <header class="relative z-10 mx-auto w-full max-w-[1180px] px-5 pb-10 pt-28 sm:px-10 lg:px-14">
+      <nav aria-label="breadcrumb" class="mb-8 flex items-center gap-2 text-xs text-slate-600">
+        <NuxtLink to="/" aria-label="หน้าแรก"><House class="size-4" /></NuxtLink><ChevronRight class="size-3 shrink-0" />
+        <span aria-current="page">{{ t('contactUs') }}</span>
       </nav>
+      <span class="ct-rise ct-tag">{{ content.badge }}</span>
+      <h1 class="ct-rise mt-5 text-[clamp(2.1rem,4.6vw,3.9rem)] font-black leading-[1.1] tracking-tight lg:max-w-[60%]" style="animation-delay:.08s">
+        {{ content.headingMain }}<br><span class="text-[#00a854]">{{ content.headingHighlight }}</span>
+      </h1>
+      <p class="ct-rise mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:max-w-[50%]" style="animation-delay:.16s">
+        <FormattedText :text="content.intro" links />
+      </p>
+    </header>
 
-      <!-- Page Header Banner -->
-      <div class="mb-12">
-        <SectionHeading as="h1" unified size="xl" :eyebrow="content.badge" :title-prefix="content.headingMain" :title-highlight="content.headingHighlight" />
-        <p class="text-sm sm:text-base opacity-75 mt-3 max-w-3xl leading-relaxed">
-          <FormattedText :text="content.intro" links />
-        </p>
-      </div>
-
-      <!-- Main Layout: 2 Columns -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        
-        <!-- ==========================================
-             Left Column: Contact Channels & Quick Info
-        =========================================== -->
-        <div class="lg:col-span-5 space-y-6">
-          
-          <!-- Direct Contact Card -->
-          <div class="p-6 sm:p-8 rounded-3xl spatial-glass border border-current/10 shadow-xl space-y-6">
-            <h2 class="text-base font-bold uppercase tracking-wider flex items-center gap-2 text-[#00C864] dark:text-[#00FF88]">
-              <BrandIcon name="phone" class="w-4 h-4" />
-              <span>{{ content.channelsTitle }}</span>
-            </h2>
-
-            <!-- Phone Numbers -->
-            <div class="space-y-3">
-              <span class="text-xs font-semibold uppercase opacity-70 block">{{ content.phonesLabel }}</span>
-              
-              <div class="space-y-2">
-                <div v-for="phone in content.phones" :key="phone.number + phone.label" class="flex items-center justify-between p-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10">
-                  <div class="flex items-center gap-2.5">
-                    <BrandIcon name="phone" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
-                    <span class="text-sm font-mono font-bold">{{ phone.number }}</span>
-                    <span v-if="phone.label" class="text-xs opacity-60">({{ phone.label }})</span>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <a :href="'tel:' + telDigits(phone.number)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#00C864]/15 hover:bg-[#00C864] hover:text-white text-[#00C864] dark:text-[#00FF88] transition-all">โทร</a>
-                    <button
-                      type="button"
-                      :aria-label="'คัดลอกเบอร์โทร ' + phone.number"
-                      class="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 opacity-70 hover:opacity-100 transition-all"
-                      @click="copyToClipboard(telDigits(phone.number), 'phone')"
-                    >
-                      <Check v-if="copiedPhone === telDigits(phone.number)" class="w-3.5 h-3.5 text-[#00C864]" />
-                      <Copy v-else class="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
+    <main class="relative z-10 mx-auto max-w-[1180px] px-5 pb-20 pt-4 sm:px-10 lg:px-14">
+      <div class="grid items-start gap-8 lg:grid-cols-12">
+        <!-- ด้านข้าง -->
+        <aside class="space-y-5 lg:col-span-5">
+          <div class="ct-card">
+            <div class="ct-card-h flex items-center gap-2"><BrandIcon name="phone" class="size-4 text-[#00a854]" />{{ content.channelsTitle }}</div>
+            <span class="ct-label">{{ content.phonesLabel }}</span>
+            <div v-for="phone in content.phones" :key="phone.number + phone.label" class="ct-line">
+              <div class="flex min-w-0 items-center gap-2">
+                <span class="ct-mono font-bold">{{ phone.number }}</span>
+                <span v-if="phone.label" class="text-xs text-slate-500">({{ phone.label }})</span>
               </div>
-            </div>
-
-            <!-- Email -->
-            <div class="space-y-2 pt-2 border-t border-current/10">
-              <span class="text-xs font-semibold uppercase opacity-70 block">{{ content.emailsLabel }}</span>
-              <div v-for="email in content.emails" :key="email.address" class="flex items-center justify-between p-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10">
-                <div class="flex items-center gap-2.5">
-                  <BrandIcon name="mail" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
-                  <span class="text-sm font-mono font-medium">{{ email.address }}</span>
-                  <span v-if="email.label" class="text-xs opacity-60">({{ email.label }})</span>
-                </div>
-                <button
-                  type="button"
-                  :aria-label="'คัดลอกอีเมล ' + email.address"
-                  class="p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 opacity-70 hover:opacity-100 transition-all"
-                  @click="copyToClipboard(email.address, 'email')"
-                >
-                  <Check v-if="copiedEmail === email.address" class="w-3.5 h-3.5 text-[#00C864]" />
-                  <Copy v-else class="w-3.5 h-3.5" />
+              <div class="flex items-center gap-2">
+                <a :href="'tel:' + telDigits(phone.number)" class="ct-call">โทร</a>
+                <button type="button" :aria-label="'คัดลอกเบอร์โทร ' + phone.number" class="ct-copy" @click="copyToClipboard(telDigits(phone.number), 'phone')">
+                  <Check v-if="copiedPhone === telDigits(phone.number)" class="size-3.5 text-[#00a854]" /><Copy v-else class="size-3.5" />
                 </button>
               </div>
             </div>
-
-            <!-- Business Hours -->
-            <div class="p-3.5 rounded-xl bg-[#00C864]/5 dark:bg-[#00FF88]/5 border border-[#00C864]/20 flex items-start gap-3">
-              <BrandIcon name="clock" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0 mt-0.5" />
+            <span class="ct-label mt-4">{{ content.emailsLabel }}</span>
+            <div v-for="email in content.emails" :key="email.address" class="ct-line">
+              <div class="flex min-w-0 items-center gap-2">
+                <span class="ct-mono break-all text-sm font-bold">{{ email.address }}</span>
+                <span v-if="email.label" class="text-xs text-slate-500">({{ email.label }})</span>
+              </div>
+              <button type="button" :aria-label="'คัดลอกอีเมล ' + email.address" class="ct-copy" @click="copyToClipboard(email.address, 'email')">
+                <Check v-if="copiedEmail === email.address" class="size-3.5 text-[#00a854]" /><Copy v-else class="size-3.5" />
+              </button>
+            </div>
+            <div class="mt-4 flex items-start gap-3 rounded-2xl bg-[#00a854]/[0.07] p-4">
+              <BrandIcon name="clock" class="mt-0.5 size-4 shrink-0 text-[#00a854]" />
               <div class="text-xs leading-relaxed">
-                <span class="font-bold block">{{ content.officeHoursTitle }}</span>
-                <span class="opacity-80"><FormattedText :text="content.officeHours" links /></span>
+                <b class="block">{{ content.officeHoursTitle }}</b>
+                <span class="text-slate-600"><FormattedText :text="content.officeHours" links /></span>
               </div>
             </div>
           </div>
 
-          <!-- Quick Navigation to Location Page -->
-          <NuxtLink
-            to="/contact/location"
-            class="group p-6 rounded-3xl spatial-glass border border-[#00C864]/30 hover:border-[#00C864] transition-all flex items-center justify-between shadow-lg hover:shadow-xl hover-lift block"
-          >
+          <NuxtLink to="/contact/location" class="ct-card ct-loc group flex items-center justify-between gap-4">
             <div class="flex items-center gap-4">
-              <div class="w-12 h-12 rounded-2xl bg-[#00C864]/15 dark:bg-[#00FF88]/15 text-[#00C864] dark:text-[#00FF88] flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                <BrandIcon name="pin" class="w-6 h-6" />
-              </div>
+              <div class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#00a854]/10 text-[#00a854] transition-transform group-hover:scale-110"><BrandIcon name="pin" class="size-6" /></div>
               <div>
-                <span class="text-xs font-mono uppercase text-[#00C864] dark:text-[#00FF88] font-bold block">OFFICE LOCATION</span>
-                <h3 class="text-base font-bold mt-0.5 group-hover:text-[#00C864] dark:group-hover:text-[#00FF88] transition-colors">{{ content.locationTitle }}</h3>
-                <p class="text-xs opacity-70 mt-0.5">{{ content.locationSubtitle }}</p>
+                <span class="ct-mono text-[11px] font-extrabold tracking-wider text-[#00a854]">OFFICE LOCATION</span>
+                <h3 class="mt-0.5 text-base font-extrabold">{{ content.locationTitle }}</h3>
+                <p class="mt-0.5 text-xs text-slate-600">{{ content.locationSubtitle }}</p>
               </div>
             </div>
-            <ArrowRight class="w-5 h-5 text-[#00C864] dark:text-[#00FF88] group-hover:translate-x-1.5 transition-transform" />
+            <ArrowRight class="size-5 shrink-0 text-[#00a854] transition-transform group-hover:translate-x-1.5" />
           </NuxtLink>
 
-          <!-- Trust Badges -->
-          <div v-if="content.trustBadges.length" class="p-5 rounded-2xl spatial-glass border border-current/10 space-y-3 text-xs">
+          <div v-if="content.trustBadges.length" class="ct-card space-y-3 text-sm">
             <div v-for="(badge, i) in content.trustBadges" :key="i" class="flex items-center gap-3">
-              <component :is="badgeIcons[i % badgeIcons.length]" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88] shrink-0" />
+              <component :is="badgeIcons[i % badgeIcons.length]" class="size-4 shrink-0 text-[#00a854]" />
               <span><template v-for="(part, p) in inlineNewsText(badge)" :key="p"><strong v-if="part.tag === 'strong'">{{ part.text }}</strong><template v-else>{{ part.text }}</template></template></span>
             </div>
           </div>
+        </aside>
 
-        </div>
+        <!-- ฟอร์ม (ตรรกะเดิมทุกอย่าง) -->
+        <section class="lg:col-span-7">
+          <div class="ct-form">
+            <span class="ct-num ct-num--sm">→</span>
+            <h2 class="text-2xl font-black tracking-tight sm:text-3xl">{{ content.formTitle }}</h2>
+            <p class="mt-1.5 text-sm text-slate-600"><FormattedText :text="content.formSubtitle" links /></p>
 
-        <!-- ==========================================
-             Right Column: Interactive Consultation Form
-        =========================================== -->
-        <div class="lg:col-span-7">
-          <div class="p-8 sm:p-12 rounded-3xl spatial-glass border border-current/10 shadow-2xl backdrop-blur-2xl">
-            <div class="mb-6">
-              <h2 class="text-2xl font-extrabold uppercase tracking-tight flex items-center gap-2">
-                <span>{{ content.formTitle }}</span>
-              </h2>
-              <p class="text-xs opacity-75 mt-1">
-                <FormattedText :text="content.formSubtitle" links />
-              </p>
-            </div>
-
-            <form class="space-y-4" @submit.prevent="handleSubmit">
-              <!-- Name -->
-              <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactName') }} *</label>
-                <input
-                  v-model="form.name"
-                  type="text"
-                  required
-                  :placeholder="t('contactNameHint')"
-                  class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
-                >
+            <form class="mt-7 space-y-5" @submit.prevent="handleSubmit">
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label class="ct-lab">{{ t('contactName') }} *</label>
+                  <input v-model="form.name" type="text" required :placeholder="t('contactNameHint')" class="ct-in">
+                </div>
+                <div>
+                  <label class="ct-lab">{{ t('contactEmail') }} *</label>
+                  <input v-model="form.email" type="email" required placeholder="name@company.com" class="ct-in">
+                </div>
               </div>
-
-              <!-- Email -->
-              <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactEmail') }} *</label>
-                <input
-                  v-model="form.email"
-                  type="email"
-                  required
-                  placeholder="name@company.com"
-                  class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
-                >
-              </div>
-
-              <!-- Phone -->
-              <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactPhone') }}</label>
-                <input
-                  v-model="form.phone"
-                  type="tel"
-                  placeholder="08X-XXX-XXXX หรือ 02-XXX-XXXX"
-                  class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
-                >
-              </div>
-
-              <!-- Solution Topic -->
-              <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactTopic') }} *</label>
-                <div class="relative">
-                  <select
-                    v-model="form.projectSummary"
-                    required
-                    class="w-full px-4 py-3.5 pr-10 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all appearance-none [-webkit-appearance:none] [-moz-appearance:none] bg-none cursor-pointer text-[#0A1A12] dark:text-[#F8FAFC]"
-                  >
-                    <option value="" disabled selected class="text-gray-400 dark:text-gray-500 bg-white dark:bg-[#0A1A12]">
-                      {{ t('chooseTopic') }}
-                    </option>
-                    <option
-                      v-for="opt in content.topicOptions"
-                      :key="opt"
-                      :value="opt"
-                      class="text-[#0A1A12] dark:text-[#F8FAFC] bg-white dark:bg-[#0A1A12] py-1.5"
-                    >
-                      {{ opt }}
-                    </option>
-                  </select>
-                  <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-current opacity-60">
-                    <ChevronDown class="w-4 h-4" />
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label class="ct-lab">{{ t('contactPhone') }}</label>
+                  <input v-model="form.phone" type="tel" placeholder="08X-XXX-XXXX หรือ 02-XXX-XXXX" class="ct-in">
+                </div>
+                <div>
+                  <label class="ct-lab">{{ t('contactTopic') }} *</label>
+                  <div class="relative">
+                    <select v-model="form.projectSummary" required class="ct-in appearance-none pr-10">
+                      <option value="" disabled selected>{{ t('chooseTopic') }}</option>
+                      <option v-for="opt in content.topicOptions" :key="opt" :value="opt">{{ opt }}</option>
+                    </select>
+                    <ChevronDown class="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 opacity-60" />
                   </div>
                 </div>
               </div>
-
-              <!-- Message -->
               <div>
-                <label class="block text-xs font-semibold uppercase opacity-80 mb-1.5">{{ t('contactMessage') }}</label>
-                <textarea
-                  v-model="form.message"
-                  rows="4"
-                  :placeholder="t('contactMessageHint')"
-                  class="w-full px-4 py-3.5 rounded-xl bg-white/80 dark:bg-black/60 border border-current/15 text-sm focus:outline-none focus:border-[#00C864] dark:focus:border-[#00FF88] focus:ring-2 focus:ring-[#00C864]/20 transition-all text-[#0A1A12] dark:text-[#F8FAFC]"
-                />
+                <label class="ct-lab">{{ t('contactMessage') }}</label>
+                <textarea v-model="form.message" rows="5" :placeholder="t('contactMessageHint')" class="ct-in" />
               </div>
-
-              <!-- Submit Button -->
-              <button
-                type="submit"
-                :disabled="isSubmitting"
-                class="w-full py-4 rounded-xl font-bold text-sm uppercase tracking-wider bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-xl hover:shadow-[0_8px_25px_rgba(0,200,100,0.35)] disabled:opacity-50 hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
-              >
+              <button type="submit" :disabled="isSubmitting" class="ct-submit">
                 <span>{{ isSubmitting ? t('contactSending') : t('contactSubmit') }}</span>
-                <Send class="w-4 h-4" />
+                <Send class="size-4" />
               </button>
             </form>
           </div>
-        </div>
-
+        </section>
       </div>
-
     </main>
 
     <!-- หน้านี้มีแบบฟอร์มขอคำปรึกษาอยู่แล้ว จึงซ่อนแบบฟอร์มซ้ำในส่วนท้าย -->
-    <ContactFooter hide-inquiry />
+    <div class="relative z-10"><ContactFooter hide-inquiry /></div>
   </div>
 </template>
+
+<style>
+@media (max-width: 1023px) { .ct-page canvas { opacity: .3; } }
+.ct-rise { animation: ct-rise .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes ct-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ct-rise { animation: none; } }
+.ct-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.ct-tag { display: inline-block; border-radius: 9999px; border: 1px solid rgb(0 168 84 / .3); background: rgb(0 168 84 / .08); padding: .3rem .85rem; font-size: .75rem; font-weight: 800; letter-spacing: .04em; color: #00a854; }
+.ct-card { position: relative; display: block; border-radius: 1.6rem; border: 1px solid rgb(15 23 42 / .08); background: rgb(255 255 255 / .96); padding: 1.5rem; box-shadow: 0 24px 50px -38px rgb(0 168 84 / .7); transition: transform .3s, box-shadow .3s, border-color .3s; }
+.ct-loc { display: flex; }
+a.ct-card:hover { transform: translateY(-4px); border-color: #00a854; }
+.ct-card-h { margin-bottom: .8rem; font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #0b1424; }
+.ct-num { display: block; margin-bottom: .4rem; font-size: clamp(2.6rem, 4.4vw, 3.8rem); font-weight: 900; line-height: .9; letter-spacing: -.04em; color: #00a854; font-variant-numeric: tabular-nums; }
+.ct-num--sm { font-size: 2.6rem; margin-bottom: .7rem; }
+.ct-num::after { content: ""; display: block; width: 2.6rem; height: .28rem; margin-top: .7rem; border-radius: 9999px; background: linear-gradient(90deg, #00a854, #00c864); }
+.ct-row { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; padding: .3rem 0; }
+.ct-line { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .5rem; padding: .7rem .9rem; border-radius: 1rem; border: 1px solid rgb(15 23 42 / .08); background: #f6f8fb; }
+.ct-label { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: rgb(100 116 139); }
+.ct-call { border-radius: .6rem; background: rgb(0 168 84 / .12); padding: .25rem .7rem; font-size: .75rem; font-weight: 800; color: #00a854; transition: background .2s, color .2s; }
+.ct-call:hover { background: #00a854; color: #fff; }
+.ct-copy { margin-left: auto; border-radius: .6rem; padding: .35rem; color: rgb(71 85 105); transition: background .2s, color .2s; }
+.ct-copy:hover { background: rgb(15 23 42 / .07); color: #00a854; }
+.ct-form { border-radius: 2rem; border: 1px solid rgb(15 23 42 / .08); background: rgb(255 255 255 / .97); padding: 2rem; box-shadow: 0 40px 80px -50px rgb(0 168 84 / .75); }
+@media (min-width: 640px) { .ct-form { padding: 2.8rem; } }
+.ct-lab { display: block; margin-bottom: .4rem; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: rgb(51 65 85); }
+.ct-in { width: 100%; border-radius: 1rem; border: 1px solid rgb(15 23 42 / .12); background: #f6f8fb; padding: .85rem 1rem; font-size: .92rem; color: #0b1424; transition: border-color .2s, box-shadow .2s, background .2s; }
+.ct-in:focus { outline: none; border-color: #00a854; background: #fff; box-shadow: 0 0 0 4px rgb(0 168 84 / .14); }
+.ct-submit { display: flex; width: 100%; align-items: center; justify-content: center; gap: .6rem; border-radius: 1rem; background: #00a854; padding: 1rem; font-size: .92rem; font-weight: 800; letter-spacing: .04em; color: #fff; cursor: pointer; box-shadow: 0 18px 36px -18px rgb(0 168 84 / .8); transition: transform .2s, opacity .2s; }
+.ct-submit:hover { transform: translateY(-2px); opacity: .93; }
+.ct-submit:disabled { opacity: .5; }
+</style>
