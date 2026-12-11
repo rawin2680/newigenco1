@@ -1360,6 +1360,9 @@ function goTab(tab: AdminTab) {
 }
 
 function returnFromSectionEditor() {
+  // หน้าย่อยของติดต่อเรา / เกี่ยวกับเรา: กลับไปหน้ารายการของเมนูนั้น
+  if (activeTab.value === 'contact' || activeTab.value === 'contact-location') return goTab('contact-hub')
+  if (['history', 'about-policy', 'about-values', 'about-careers', 'about-pdpa'].includes(activeTab.value)) return goTab('about-hub')
   if (activeTab.value === 'email-template') {
     void router.replace({ path: adminPath, query: { tab: 'inquiries' } })
     return
@@ -1551,21 +1554,8 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
           icon: Phone,
           onSelect: () => goTab('contact-hub'),
           isActive: activeTab.value === 'contact-hub' || activeTab.value === 'contact' || activeTab.value === 'contact-location' || (activeTab.value === 'custom-page' && contactCustom.some(c => c.slug === activeCustomPageSlug.value)),
-          children: [
-            {
-              id: 'contact-location',
-              label: 'ตำแหน่งที่ตั้ง สำนักงานใหญ่',
-              isActive: activeTab.value === 'contact-location',
-              onSelect: () => goTab('contact-location')
-            },
-            {
-              id: 'contact-inquiry',
-              label: 'ติดต่อสอบถามหรือ ขอคำปรึกษา',
-              isActive: activeTab.value === 'contact',
-              onSelect: () => goTab('contact')
-            },
-            ...contactCustom.map(toCustomChild)
-          ]
+          // ไม่มีเมนูย่อยในแถบซ้าย: หน้าย่อยทั้งหมดอยู่ในหน้ารายการ (เลข 1, 2, 3 …)
+          badge: contactHubPages.value.length
         },
         {
           id: 'about',
@@ -1573,39 +1563,8 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
           icon: Building2,
           onSelect: () => goTab('about-hub'),
           isActive: activeTab.value === 'about-hub' || activeTab.value === 'history' || activeTab.value === 'about-policy' || activeTab.value === 'about-values' || activeTab.value === 'about-careers' || activeTab.value === 'about-pdpa' || (activeTab.value === 'custom-page' && aboutCustom.some(c => c.slug === activeCustomPageSlug.value)),
-          children: [
-            {
-              id: 'about-history',
-              label: 'ประวัติความเป็นมา',
-              isActive: activeTab.value === 'history',
-              onSelect: () => goTab('history')
-            },
-            {
-              id: 'about-policy',
-              label: 'นโยบายบริษัท',
-              isActive: activeTab.value === 'about-policy',
-              onSelect: () => goTab('about-policy')
-            },
-            {
-              id: 'about-values',
-              label: 'ค่านิยมและวัฒนธรรมองค์กร',
-              isActive: activeTab.value === 'about-values',
-              onSelect: () => goTab('about-values')
-            },
-            {
-              id: 'about-careers',
-              label: 'สมัครงาน',
-              isActive: activeTab.value === 'about-careers',
-              onSelect: () => goTab('about-careers')
-            },
-            {
-              id: 'about-pdpa',
-              label: 'การคุ้มครองข้อมูลส่วนบุคคล',
-              isActive: activeTab.value === 'about-pdpa',
-              onSelect: () => goTab('about-pdpa')
-            },
-            ...aboutCustom.map(toCustomChild)
-          ]
+          // ไม่มีเมนูย่อยในแถบซ้าย: หน้าย่อยทั้งหมดอยู่ในหน้ารายการ (เลข 1, 2, 3 …)
+          badge: aboutHubPages.value.length
         },
         {
           id: 'navbar',

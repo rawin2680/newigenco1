@@ -121,7 +121,7 @@ defineExpose({ isDirty })
 
 <template>
   <div class="space-y-5">
-    <AdminEditorHeader hide-back notifications section="หน้าติดต่อเรา" title="ติดต่อสอบถามหรือขอคำปรึกษา" description="ปรับปรุงข้อมูลหน้าติดต่อเรา ช่องทางติดต่อ และแบบฟอร์มขอรับคำปรึกษา" @back="$emit('back')">
+    <AdminEditorHeader back-label="กลับหน้ารายการ" notifications section="หน้าติดต่อเรา" title="ติดต่อสอบถามหรือขอคำปรึกษา" description="ปรับปรุงข้อมูลหน้าติดต่อเรา ช่องทางติดต่อ และแบบฟอร์มขอรับคำปรึกษา" @back="$emit('back')">
       <template #actions>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undo"><Undo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redo"><Redo2 class="w-4 h-4" /></button>
