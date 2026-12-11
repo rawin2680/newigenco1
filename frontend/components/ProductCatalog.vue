@@ -305,7 +305,7 @@ const activeProductsList = computed(() => {
     category: sp.category,
     desc: sp.shortDesc,
     detailedDesc: sp.fullDetails || sp.shortDesc,
-    price: sp.badge || 'ENTERPRISE GRADE',
+    price: '',
     tags: sp.features?.slice(0, 4) || ['IGENCO Solution'],
     specs: (sp.features || []).map((f, i) => ({ label: `คุณสมบัติ ${i + 1}`, value: f })),
     image: sp.image,
@@ -1324,7 +1324,7 @@ const inquireProduct = (title: string) => {
 
             <!-- Modal Action Buttons -->
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-current/10">
-              <div class="text-sm font-mono font-bold text-[#00C864] dark:text-[#00FF88]">
+              <div v-if="selectedProduct.price" class="text-sm font-mono font-bold text-[#00C864] dark:text-[#00FF88]">
                 ราคา / ค่าบริการ: {{ selectedProduct.price }}
               </div>
               <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">

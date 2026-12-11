@@ -24,7 +24,7 @@ const aboutSteps = (path: string): AdminGuide => ({
 })
 
 export const adminGuides: Record<string, AdminGuide> = {
-  'contact-hub': {
+  'contact-pages': {
     title: 'จัดการหน้าย่อยของ "ติดต่อเรา"',
     where: [{ label: '/contact', href: '/contact' }, { label: '/contact/location', href: '/contact/location' }],
     steps: [
@@ -35,7 +35,7 @@ export const adminGuides: Record<string, AdminGuide> = {
     ],
     tips: ['กดที่ที่อยู่หน้า เช่น /contact เพื่อเปิดดูหน้าจริง', 'ปุ่มถังขยะ 🗑 มีเฉพาะหน้าที่สร้างเอง หน้าหลักของระบบลบไม่ได้ แต่ซ่อนได้', 'เบอร์โทร ที่อยู่ และแผนที่ แก้ที่หน้า "ติดต่อสอบถามหรือ ขอคำปรึกษา" แล้วจะเปลี่ยนทุกที่']
   },
-  'about-hub': {
+  'about-pages': {
     title: 'จัดการหน้าย่อยของ "เกี่ยวกับเรา"',
     where: [{ label: '/about/history', href: '/about/history' }],
     steps: [

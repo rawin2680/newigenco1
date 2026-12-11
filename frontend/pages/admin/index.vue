@@ -16,6 +16,9 @@ import {
   Upload,
   RefreshCw,
   Phone,
+  MapPin,
+  MessageSquare,
+  FileText,
   X,
   Contrast,
   Sparkles,
@@ -32,14 +35,7 @@ import {
   KeyRound,
   Building2,
   Trash2,
-  ExternalLink,
-  MapPin,
-  MessagesSquare,
-  History as HistoryIcon,
-  ScrollText,
-  HeartHandshake,
-  Briefcase,
-  ShieldCheck
+  ExternalLink
 } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import AdminSidebar from '~/components/AdminSidebar.vue'
@@ -52,7 +48,8 @@ import { compressImageIfNeeded, MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } f
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productDetailHeading, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
 import { extractCustomPageLinks, normalizeCustomPageSlug } from '~/shared/customPage'
-import { isPathPublished, mergeNavbarConfig, type NavbarConfigData, type NavbarMenuNode } from '~/shared/navbarConfig'
+import { directoryPages, readContactDirectory } from '~/shared/contactPageDirectory'
+import { mergeNavbarConfig, type NavbarConfigData } from '~/shared/navbarConfig'
 import { originalProductDetailBlocks, productDetailBlocks } from '~/shared/productDetailDefaults'
 import { productAccent } from '~/shared/productAccents'
 import { matchesStaticNews, mergeStrapiNews, resolveNewsImage, useNews } from '~/composables/useNews'
@@ -146,9 +143,9 @@ provide('admin:account', {
 // 2. COLLECTIONS DATA & FETCHING
 // =========================================================================
 const adminTabs = [
-  'dashboard', 'activity', 'inquiries', 'news', 'products', 'contact', 'contact-location',
-  'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
-  'about-pdpa', 'email-template', 'trash', 'users', 'contact-hub', 'about-hub'
+  'dashboard', 'activity', 'inquiries', 'news', 'products', 'contact-pages', 'about-pages', 'contact', 'contact-location',
+  'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
+  'about-pdpa', 'email-template', 'trash', 'users'
 ] as const
 type AdminTab = typeof adminTabs[number]
 
@@ -167,14 +164,17 @@ const overviewTitles: Partial<Record<AdminTab, string>> = {
   inquiries: 'ข้อความติดต่อลูกค้า',
   news: 'จัดการข่าวสารและกิจกรรม',
   products: 'จัดการสินค้าและบริการ',
+  'contact-pages': 'จัดการหน้าติดต่อเรา',
+  'about-pages': 'จัดการหน้าเกี่ยวกับเรา',
   trash: 'ถังขยะ',
   users: 'จัดการบัญชีผู้ดูแลระบบ',
-  'contact-hub': 'จัดการหน้าติดต่อเรา',
-  'about-hub': 'จัดการหน้าเกี่ยวกับเรา'
 }
 const isMyActivity = computed(() => activeTab.value === 'activity' && router.currentRoute.value.query.scope === 'mine')
 const overviewTitle = computed(() => isMyActivity.value ? 'กิจกรรมของฉัน' : overviewTitles[activeTab.value] ?? '')
 const adminListContent = 'mx-auto w-full max-w-7xl px-5 py-6 sm:px-8 lg:px-10'
+const adminCatalogRow = 'relative p-3.5 sm:p-4 rounded-2xl spatial-glass border border-current/10 hover:border-[#00C864]/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4'
+const adminCatalogThumbnail = 'w-20 h-14 sm:w-24 sm:h-16 rounded-xl overflow-hidden bg-black/10 border border-current/10 shrink-0'
+const adminCatalogNumber = 'grid size-8 shrink-0 place-items-center rounded-lg bg-emerald-500/10 text-sm font-bold tabular-nums text-emerald-800 dark:text-emerald-300'
 const isLoadingData = ref(false)
 const isAdminSystem = computed(() => currentUser.value?.role === 'adminsystem')
 const canViewActivityLogs = computed(() => isAdminSystem.value || currentUser.value?.role === 'admin')
@@ -287,142 +287,124 @@ const fetchCollection = async (uid: string, sort = 'id:desc') => {
 }
 
 const navbarConfigState = ref<NavbarConfigData>(mergeNavbarConfig(null))
+const contactDirectoryState = ref(readContactDirectory(null))
 const customPageLinks = computed(() => extractCustomPageLinks(navbarConfigState.value.items))
 
-// หน้ารายการหน้าย่อยของเมนู "ติดต่อเรา" และ "เกี่ยวกับเรา" (เลข 1, 2, 3 … แบบรายการสินค้า)
-// ลำดับ / ซ่อน-แสดง / หน้าที่สร้างเอง เก็บในค่าเมนู Navbar เดียวกับที่หน้าเว็บอ่าน (ตาราง navbar-config)
-type HubSection = 'about' | 'contact'
-type HubDef = { key: string; title: string; path: string; desc: string; icon: any; tab: AdminTab }
-const hubDefs: Record<HubSection, HubDef[]> = {
-  contact: [
-    { key: 'contact-location', title: 'ตำแหน่งที่ตั้ง สำนักงานใหญ่', path: '/contact/location', desc: 'หัวเรื่องหน้า และเนื้อหาใต้แผนที่ (ที่อยู่ แผนที่ เบอร์โทร ใช้ข้อมูลจากหน้าที่ 2)', icon: MapPin, tab: 'contact-location' },
-    { key: 'contact', title: 'ติดต่อสอบถามหรือ ขอคำปรึกษา', path: '/contact', desc: 'หัวเรื่อง ช่องทางติดต่อ เบอร์โทร อีเมล เวลาทำการ ที่อยู่ แผนที่ และแบบฟอร์ม', icon: MessagesSquare, tab: 'contact' }
-  ],
-  about: [
-    { key: 'history', title: 'ประวัติความเป็นมา', path: '/about/history', desc: 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', icon: HistoryIcon, tab: 'history' },
-    { key: 'about-policy', title: 'นโยบายบริษัท', path: '/about/policy', desc: 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', icon: ScrollText, tab: 'about-policy' },
-    { key: 'about-values', title: 'ค่านิยมและวัฒนธรรมองค์กร', path: '/about/values', desc: 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', icon: HeartHandshake, tab: 'about-values' },
-    { key: 'about-careers', title: 'สมัครงาน', path: '/about/careers', desc: 'แต่ละหัวข้อเป็นการ์ดตำแหน่งงาน กดแล้วเปิดรายละเอียด', icon: Briefcase, tab: 'about-careers' },
-    { key: 'about-pdpa', title: 'การคุ้มครองข้อมูลส่วนบุคคล', path: '/about/pdpa', desc: 'เนื้อหาแบบบท 01, 02, … หัวข้อ ข้อความ และรูปภาพ', icon: ShieldCheck, tab: 'about-pdpa' }
-  ]
-}
-const hubPath = (href: string) => (href.split('#')[0]!.split('?')[0]!.replace(/\/+$/, '') || '/')
-const hubBusy = ref(false)
-const hubSectionNode = (items: NavbarMenuNode[], section: HubSection) => items.find(item => item.sectionId === section || item.id === 'nav-' + section)
-
-type HubRow = { key: string; title: string; path: string; desc: string; icon: any; custom: boolean; tab?: AdminTab; slug?: string }
-const hubRows = (section: HubSection): HubRow[] => {
-  const node = hubSectionNode(navbarConfigState.value.items, section)
-  const defs = hubDefs[section]
-  const rows: HubRow[] = []
-  for (const child of node?.children || []) {
-    const path = hubPath(child.href)
-    const def = defs.find(item => item.path === path)
-    if (def && !rows.some(row => row.key === def.key)) rows.push({ ...def, custom: false })
-    else if (path.startsWith('/pages/')) {
-      const slug = normalizeCustomPageSlug(path.slice('/pages/'.length))
-      if (slug) rows.push({ key: 'custom-' + slug, title: child.label || slug, path: '/pages/' + slug, desc: 'หน้าที่สร้างเอง: หัวข้อ ข้อความ และรูปภาพ', icon: undefined, custom: true, slug })
-    }
-  }
-  for (const def of defs) if (!rows.some(row => row.key === def.key)) rows.push({ ...def, custom: false })
-  return rows
-}
-
-async function saveHubItems(mutate: (items: NavbarMenuNode[]) => void, message: string) {
-  if (hubBusy.value) return false
-  hubBusy.value = true
-  try {
-    await refreshNavbarSidebar()
-    const items: NavbarMenuNode[] = JSON.parse(JSON.stringify(navbarConfigState.value.items))
-    mutate(items)
-    await $fetch('/api/admin/navbar-config', { method: 'PUT', body: { data: { items } } })
-    navbarConfigState.value = mergeNavbarConfig({ items })
-    notifyContentChanged('api::navbar-config.navbar-config')
-    showToast(message)
-    return true
-  } catch (err: any) {
-    showToast(err?.data?.statusMessage || 'บันทึกไม่สำเร็จ กรุณาลองใหม่')
-    return false
-  } finally {
-    hubBusy.value = false
-  }
-}
-const hubChild = (items: NavbarMenuNode[], section: HubSection, row: HubRow) => {
-  const parent = hubSectionNode(items, section)
-  if (!parent) return { parent: undefined, node: undefined }
-  parent.children = parent.children || []
-  let node = parent.children.find(child => hubPath(child.href) === row.path)
-  if (!node && !row.custom) {
-    node = { id: row.key, label: row.title, href: row.path, visible: true, pagePublished: true, children: [] }
-    parent.children.push(node)
-  }
-  return { parent, node }
-}
-async function toggleHubPage(section: HubSection, row: HubRow) {
-  const show = !isPathPublished(navbarConfigState.value.items, row.path)
-  if (!await confirmAdminAction({
-    title: show ? 'ยืนยันการแสดงหน้า' : 'ยืนยันการซ่อนจากหน้าเว็บ',
-    message: (show ? 'แสดง' : 'ซ่อน') + 'หน้า “' + row.title + '” ' + (show ? 'บนเว็บ' : 'จากเว็บ (ผู้เข้าชมจะเปิดหน้านี้ไม่ได้)') + ' ใช่หรือไม่?'
-  })) return
-  await saveHubItems((items) => {
-    const { node } = hubChild(items, section, row)
-    if (node) node.pagePublished = show
-  }, show ? 'แสดงหน้านี้บนเว็บแล้ว' : 'ซ่อนหน้านี้จากเว็บแล้ว')
-}
-async function moveHubPage(section: HubSection, row: HubRow, neighbor: HubRow) {
-  await saveHubItems((items) => {
-    const a = hubChild(items, section, row)
-    const b = hubChild(items, section, neighbor)
-    const list = a.parent?.children
-    if (!list || !a.node || !b.node) return
-    const from = list.indexOf(a.node)
-    const to = list.indexOf(b.node)
-    list[from] = b.node
-    list[to] = a.node
-  }, 'จัดลำดับเมนูบนเว็บแล้ว')
-}
-async function deleteHubPage(section: HubSection, row: HubRow) {
-  if (!row.custom) return
-  if (!await confirmAdminAction({
-    title: 'ยืนยันการลบหน้า',
-    message: 'ลบหน้า “' + row.title + '” ออกจากเว็บและเมนูใช่หรือไม่?'
-  })) return
-  await saveHubItems((items) => {
-    const { parent, node } = hubChild(items, section, row)
-    if (parent?.children && node) parent.children.splice(parent.children.indexOf(node), 1)
-  }, 'ลบหน้านี้แล้ว')
-}
-async function addHubPage(section: HubSection, title: string) {
-  const slug = 'page-' + Date.now().toString(36)
-  const ok = await saveHubItems((items) => {
-    const parent = hubSectionNode(items, section)
-    if (!parent) throw new Error('ไม่พบเมนูหลัก')
-    parent.children = parent.children || []
-    parent.children.push({ id: 'custom-' + slug, label: title, href: '/pages/' + slug, visible: true, pagePublished: true, children: [] })
-  }, 'สร้างหน้าใหม่แล้ว เพิ่มเนื้อหาได้เลย')
-  if (ok) router.push({ path: adminPath, query: { tab: 'custom-page', slug } })
-}
-const hubPages = (section: HubSection) => {
-  const rows = hubRows(section)
-  return rows.map((row, i) => ({
-    key: row.key,
-    title: row.title,
-    path: row.path,
-    desc: row.desc,
-    icon: row.icon,
-    custom: row.custom,
-    published: isPathPublished(navbarConfigState.value.items, row.path),
-    canUp: i > 0,
-    canDown: i < rows.length - 1,
-    onEdit: () => row.custom ? router.push({ path: adminPath, query: { tab: 'custom-page', slug: row.slug } }) : goTab(row.tab!),
-    onToggle: () => toggleHubPage(section, row),
-    onMove: (direction: -1 | 1) => { const other = rows[i + direction]; if (other) void moveHubPage(section, row, other) },
-    onDelete: row.custom ? () => deleteHubPage(section, row) : undefined
-  }))
-}
-const contactHubPages = computed(() => hubPages('contact'))
-const aboutHubPages = computed(() => hubPages('about'))
 const activeCustomPageSlug = computed(() => normalizeCustomPageSlug(String(router.currentRoute.value.query.slug || '')))
+const directoryConfig = computed(() => ({ ...navbarConfigState.value, contactDirectory: contactDirectoryState.value }))
+const contactDirectoryRows = computed(() => directoryPages(directoryConfig.value, 'contact'))
+const aboutDirectoryRows = computed(() => directoryPages(directoryConfig.value, 'about'))
+const isDirectoryList = computed(() => activeTab.value === 'about-pages' || activeTab.value === 'contact-pages')
+const directorySection = computed(() => activeTab.value === 'about-pages' ? 'about' : 'contact')
+const directoryLabel = computed(() => directorySection.value === 'about' ? 'เกี่ยวกับเรา' : 'ติดต่อเรา')
+const contactPages = computed(() => (directorySection.value === 'about' ? aboutDirectoryRows.value : contactDirectoryRows.value).filter(page => !page.deletedAt))
+const matchesDirectoryEditor = (page: typeof contactDirectoryRows.value[number]) => page.tab === activeTab.value &&
+  (page.tab !== 'custom-page' || page.slug === activeCustomPageSlug.value)
+const editorDirectoryTab = computed(() => aboutDirectoryRows.value.some(matchesDirectoryEditor) ? 'about-pages'
+  : contactDirectoryRows.value.some(matchesDirectoryEditor) ? 'contact-pages' : null)
+const contactPageSearch = ref('')
+const contactFilter = ref<'all' | 'published' | 'draft'>('all')
+const contactPageNumber = ref(1)
+const contactPageSize = ref(10)
+const contactPending = ref(false)
+const contactError = ref('')
+const draggedContactHref = ref('')
+const newContactDialog = ref<HTMLDialogElement>()
+const newContactTitle = ref('')
+const newContactSlug = ref('')
+const filteredContactPages = computed(() => {
+  const search = contactPageSearch.value.trim().toLowerCase()
+  return contactPages.value.filter(page => (contactFilter.value === 'all' || page.published === (contactFilter.value === 'published')) &&
+    [page.title, page.description, page.href].some(value => value.toLowerCase().includes(search)))
+})
+const contactPageCount = computed(() => Math.max(1, Math.ceil(filteredContactPages.value.length / contactPageSize.value)))
+const visibleContactPages = computed(() => filteredContactPages.value.slice((contactPageNumber.value - 1) * contactPageSize.value, contactPageNumber.value * contactPageSize.value))
+watch([contactPageSearch, contactFilter, contactPageSize], () => { contactPageNumber.value = 1 })
+watch(contactPageCount, count => { contactPageNumber.value = Math.min(contactPageNumber.value, count) })
+watch(() => activeTab.value, (tab, previous) => {
+  if (tab !== previous) contactError.value = ''
+  if ((tab === 'about-pages' && previous === 'contact-pages') || (tab === 'contact-pages' && previous === 'about-pages')) {
+    contactPageSearch.value = ''
+    contactFilter.value = 'all'
+    contactPageNumber.value = 1
+  }
+})
+
+async function changeContactPage(body: Record<string, unknown>) {
+  if (contactPending.value) return
+  contactPending.value = true
+  contactError.value = ''
+  try {
+    const result = await $fetch<{ slug?: string }>('/api/admin/contact-directory', { method: 'PUT', body: { section: directorySection.value, ...body } })
+    await refreshNavbarSidebar()
+    notifyContentChanged('api::navbar-config.navbar-config')
+    showToast('บันทึกรายการหน้า' + directoryLabel.value + 'แล้ว')
+    return result
+  } catch (error) {
+    contactError.value = (error as { data?: { message?: string } }).data?.message || 'บันทึกรายการไม่สำเร็จ กรุณาลองใหม่'
+  } finally {
+    contactPending.value = false
+  }
+}
+
+async function createContactPage() {
+  if (contactPending.value || pendingConfirmation.value) return
+  // Close the native dialog so the shared confirmation can receive focus.
+  newContactDialog.value?.close()
+  const confirmed = await confirmAdminAction({
+    title: 'ยืนยันการสร้างหน้าใหม่',
+    message: `สร้างหน้า “${newContactTitle.value.trim()}” เป็นฉบับร่างใช่หรือไม่?`,
+    confirmLabel: 'ยืนยันการสร้าง'
+  })
+  if (!confirmed) {
+    newContactDialog.value?.showModal()
+    return
+  }
+  newContactDialog.value?.showModal()
+  const result = await changeContactPage({ action: 'create', title: newContactTitle.value, slug: newContactSlug.value })
+  if (result?.slug) {
+    newContactDialog.value?.close()
+    await router.push({ path: adminPath, query: { tab: 'custom-page', slug: result.slug } })
+  }
+}
+
+async function reorderContactPage(from: string, to: string) {
+  if (contactPending.value || pendingConfirmation.value) return
+  const order = contactPages.value.map(page => page.href)
+  const source = order.indexOf(from)
+  const target = order.indexOf(to)
+  if (source < 0 || target < 0 || source === target) return
+  const page = contactPages.value[source]
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการเปลี่ยนลำดับ',
+    message: `ย้าย “${page?.title}” ไปที่ลำดับ ${target + 1} ใช่หรือไม่?`,
+    confirmLabel: 'ยืนยันการย้าย'
+  })) return
+  order.splice(source, 1)
+  order.splice(target, 0, from)
+  await changeContactPage({ action: 'reorder', order })
+}
+
+async function toggleContactPageVisibility(page: typeof contactPages.value[number]) {
+  if (contactPending.value) return
+  const publish = !page.published
+  if (!await confirmAdminAction({
+    title: publish ? 'ยืนยันการเผยแพร่' : 'ยืนยันการซ่อนจากหน้าเว็บ',
+    message: publish ? `แสดงหน้า “${page.title}” บนเว็บไซต์ใช่หรือไม่?` : `ซ่อนหน้า “${page.title}” จากเว็บไซต์ใช่หรือไม่?`,
+    confirmLabel: publish ? 'ยืนยันการเผยแพร่' : 'ยืนยันการซ่อน'
+  })) return
+  await changeContactPage({ action: 'visibility', href: page.href, published: publish })
+}
+
+async function deleteContactPage(page: typeof contactPages.value[number]) {
+  if (contactPending.value || !await confirmAdminAction({
+    title: 'ย้ายหน้า' + directoryLabel.value + 'ลงถังขยะ',
+    message: `ย้าย “${page.title}” ลงถังขยะใช่หรือไม่? หน้านี้จะถูกซ่อนจากเว็บและกู้คืนได้ภายใน 30 วัน`,
+    confirmLabel: 'ยืนยันการลบ',
+    destructive: true
+  })) return
+  await changeContactPage({ action: 'delete', href: page.href })
+}
 const categoryCustomPages: Record<string, { title: string; url: string }> = {
   'category-enterprise-software': { title: 'Enterprise Software', url: '/products/category/enterprise-software' },
   'category-service-development': { title: 'Service Development', url: '/products/category/service-development' },
@@ -441,6 +423,7 @@ async function refreshNavbarSidebar() {
   try {
     const res = await $fetch<{ data: unknown }>('/api/admin/navbar-config')
     navbarConfigState.value = mergeNavbarConfig(res?.data)
+    contactDirectoryState.value = readContactDirectory(res?.data)
   } catch {
     // ignore sidebar navbar fetch error
   }
@@ -814,6 +797,13 @@ const detailImageSrc = (url: string) => resolveNewsImage(url, strapiUrl)
 
 const previewNews = ref(false)
 const newsStep = ref<'main' | 'detail'>('main')
+const newsPreviewField = ref<'title' | 'excerpt' | null>(null)
+const showMobileNewsPreview = ref(false)
+watch([newsStep, newsLanguage], () => { newsPreviewField.value = null })
+watch(newsModalOpen, () => {
+  newsPreviewField.value = null
+  showMobileNewsPreview.value = false
+})
 const newsCoverError = ref('')
 const newsSaveError = ref('')
 const newsEditorBody = ref<HTMLElement | null>(null)
@@ -1313,11 +1303,11 @@ const previewProduct = computed(() => {
 
 const productFeatures = computed(() => productForm.value.featuresText.split('\n').map(text => text.trim()).filter(Boolean))
 const productTranslationSource = computed(() => productStep.value === 'main'
-  ? { name: productForm.value.name, shortDesc: productForm.value.shortDesc, badge: productForm.value.badge,
+  ? { name: productForm.value.name, shortDesc: productForm.value.shortDesc,
       fullDetails: productForm.value.fullDetails, features: productFeatures.value }
   : { blocks: productForm.value.blocks })
 const productTranslationPreview = computed(() => translatedContent({
-  name: productForm.value.name, shortDesc: productForm.value.shortDesc, badge: productForm.value.badge,
+  name: productForm.value.name, shortDesc: productForm.value.shortDesc,
   detailHeading: detailHeading.value, blocks: productForm.value.blocks, features: productFeatures.value
 }, productTranslations.value, productLanguage.value))
 
@@ -1456,7 +1446,12 @@ const valuesEditor = ref<{ isDirty: () => boolean } | null>(null)
 const careersEditor = ref<{ isDirty: () => boolean } | null>(null)
 const pdpaEditor = ref<{ isDirty: () => boolean } | null>(null)
 const emailTemplateEditor = ref<{ isDirty: () => boolean } | null>(null)
-async function refreshRestoredCollection(kind: 'news' | 'product') {
+async function refreshRestoredCollection(kind: 'news' | 'product' | 'contact-page' | 'about-page') {
+  if (kind === 'contact-page' || kind === 'about-page') {
+    await refreshNavbarSidebar()
+    notifyContentChanged('api::navbar-config.navbar-config')
+    return
+  }
   if (kind === 'news') {
     newsList.value = await fetchCollection('api::news-article.news-article', ORDERED_SORT)
   } else {
@@ -1470,9 +1465,12 @@ function goTab(tab: AdminTab) {
 }
 
 function returnFromSectionEditor() {
-  // หน้าย่อยของติดต่อเรา / เกี่ยวกับเรา: กลับไปหน้ารายการของเมนูนั้น
-  if (activeTab.value === 'contact' || activeTab.value === 'contact-location') return goTab('contact-hub')
-  if (['history', 'about-policy', 'about-values', 'about-careers', 'about-pdpa'].includes(activeTab.value)) return goTab('about-hub')
+  if (editorDirectoryTab.value) {
+    const back = window.history.state?.back
+    if (typeof back === 'string' && router.resolve(back).query.tab === editorDirectoryTab.value) router.back()
+    else void router.replace({ path: adminPath, query: { tab: editorDirectoryTab.value } })
+    return
+  }
   if (activeTab.value === 'email-template') {
     void router.replace({ path: adminPath, query: { tab: 'inquiries' } })
     return
@@ -1613,8 +1611,6 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
       const bySection = (sec: string) => customPageLinks.value.filter(cp => cp.parentSection === sec)
       const newsCustom = bySection('news')
       const productsCustom = bySection('products')
-      const contactCustom = bySection('contact')
-      const aboutCustom = bySection('about')
       const otherCustom = customPageLinks.value.filter(cp => !['news', 'products', 'contact', 'about'].includes(cp.parentSection))
 
       return [
@@ -1662,19 +1658,17 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
           id: 'contact',
           label: 'ติดต่อเรา',
           icon: Phone,
-          onSelect: () => goTab('contact-hub'),
-          isActive: activeTab.value === 'contact-hub' || activeTab.value === 'contact' || activeTab.value === 'contact-location' || (activeTab.value === 'custom-page' && contactCustom.some(c => c.slug === activeCustomPageSlug.value)),
-          // ไม่มีเมนูย่อยในแถบซ้าย: หน้าย่อยทั้งหมดอยู่ในหน้ารายการ (เลข 1, 2, 3 …)
-          badge: contactHubPages.value.length
+          badge: contactDirectoryRows.value.filter(page => !page.deletedAt).length,
+          isActive: activeTab.value === 'contact-pages' || editorDirectoryTab.value === 'contact-pages',
+          onSelect: () => goTab('contact-pages')
         },
         {
           id: 'about',
           label: 'เกี่ยวกับเรา',
           icon: Building2,
-          onSelect: () => goTab('about-hub'),
-          isActive: activeTab.value === 'about-hub' || activeTab.value === 'history' || activeTab.value === 'about-policy' || activeTab.value === 'about-values' || activeTab.value === 'about-careers' || activeTab.value === 'about-pdpa' || (activeTab.value === 'custom-page' && aboutCustom.some(c => c.slug === activeCustomPageSlug.value)),
-          // ไม่มีเมนูย่อยในแถบซ้าย: หน้าย่อยทั้งหมดอยู่ในหน้ารายการ (เลข 1, 2, 3 …)
-          badge: aboutHubPages.value.length
+          badge: aboutDirectoryRows.value.filter(page => !page.deletedAt).length,
+          isActive: activeTab.value === 'about-pages' || editorDirectoryTab.value === 'about-pages',
+          onSelect: () => goTab('about-pages')
         },
         ...(otherCustom.length > 0
           ? [{
@@ -1984,6 +1978,8 @@ onMounted(() => {
             <Mail v-else-if="activeTab === 'inquiries'" class="size-5" />
             <Newspaper v-else-if="activeTab === 'news'" class="size-5" />
             <Box v-else-if="activeTab === 'products'" class="size-5" />
+            <Phone v-else-if="activeTab === 'contact-pages'" class="size-5" />
+            <Building2 v-else-if="activeTab === 'about-pages'" class="size-5" />
             <Trash2 v-else-if="activeTab === 'trash'" class="size-5" />
             <Users v-else class="size-5" />
           </template>
@@ -2015,8 +2011,8 @@ onMounted(() => {
               <span>เพิ่มข่าวใหม่</span>
             </button>
             <a
-              v-if="activeTab === 'products' && !productModalOpen"
-              href="/products"
+              v-if="isDirectoryList || (activeTab === 'products' && !productModalOpen)"
+              :href="activeTab === 'about-pages' ? '/#about' : activeTab === 'contact-pages' ? '/contact' : '/products'"
               target="_blank"
               rel="noopener"
               class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:bg-current/5"
@@ -2033,6 +2029,9 @@ onMounted(() => {
               <Plus class="w-4 h-4" />
               <span>เพิ่มสินค้าใหม่</span>
             </button>
+            <button v-if="isDirectoryList" type="button" :disabled="contactPending" class="flex items-center gap-1.5 rounded-xl bg-[#00C864] px-4 py-2.5 text-xs font-bold text-[#022C22] shadow-md disabled:opacity-50" @click="newContactTitle = ''; newContactSlug = ''; contactError = ''; newContactDialog?.showModal()">
+              <Plus class="size-4" />เพิ่มหน้าใหม่
+            </button>
             <button
               v-if="activeTab === 'users' && isAdminSystem"
               type="button"
@@ -2046,11 +2045,9 @@ onMounted(() => {
         </AdminEditorHeader>
 
         <!-- คำแนะนำวิธีใช้ของเมนูแบบรายการ (เมนูที่เป็นหน้าแก้เนื้อหามีคำแนะนำในตัวแก้เอง) -->
-        <div v-if="!newsModalOpen && !productModalOpen && ['dashboard', 'activity', 'inquiries', 'news', 'products', 'trash', 'users', 'contact-hub', 'about-hub'].includes(activeTab)" :class="adminListContent" class="!pb-0">
+        <div v-if="!newsModalOpen && !productModalOpen && ['dashboard', 'activity', 'inquiries', 'news', 'products', 'trash', 'users', 'contact-pages', 'about-pages'].includes(activeTab)" :class="adminListContent" class="!pb-0">
           <AdminHowTo :tab="activeTab" />
         </div>
-        <AdminPageHub v-if="activeTab === 'contact-hub'" :class="adminListContent" :pages="contactHubPages" :busy="hubBusy" add-hint="หน้าใหม่จะขึ้นเป็นเมนูย่อยของ “ติดต่อเรา” บนเว็บ ซ่อนหรือลบได้ภายหลังจากรายการนี้" @add="addHubPage('contact', $event)" />
-        <AdminPageHub v-if="activeTab === 'about-hub'" :class="adminListContent" :pages="aboutHubPages" :busy="hubBusy" add-hint="หน้าใหม่จะขึ้นเป็นเมนูย่อยของ “เกี่ยวกับเรา” บนเว็บ ซ่อนหรือลบได้ภายหลังจากรายการนี้" @add="addHubPage('about', $event)" />
 
         <!-- =====================================================
              TAB 1: DASHBOARD OVERVIEW
@@ -2202,8 +2199,9 @@ onMounted(() => {
                 v-model="inquirySearch"
                 type="text"
                 placeholder="ค้นหาชื่อ, อีเมล, เบอร์โทร..."
-                class="w-full pl-9 pr-4 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
+                class="w-full pl-9 pr-11 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
               >
+              <VoiceInputButton search lang="th-TH" @transcript="inquirySearch = $event" />
             </div>
           </div>
 
@@ -2282,7 +2280,7 @@ onMounted(() => {
                   <span class="inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold" :class="newsStep === 'main' ? 'bg-white/20 text-white' : 'bg-emerald-500/15 text-[#00A854] dark:text-[#00FF88]'">
                     {{ newsStep === 'detail' ? '✓' : '1' }}
                   </span>
-                  <span>ข้อมูลหลัก</span>
+                  <span>การ์ดข่าว</span>
                 </button>
                 <button
                   type="button"
@@ -2292,7 +2290,7 @@ onMounted(() => {
                   @click="changeNewsStep('detail')"
                 >
                   <span class="inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold" :class="newsStep === 'detail' ? 'bg-white/20 text-white' : 'bg-black/10 dark:bg-white/10'">2</span>
-                  <span>หน้ารายละเอียด</span>
+                  <span>เนื้อหาฉบับเต็ม</span>
                 </button>
               </div>
             </AdminEditorHeader>
@@ -2324,9 +2322,8 @@ onMounted(() => {
                     </div>
                   </div>
 
-                  <div class="pt-1">
-                    <label class="block text-xs font-bold mb-1">รูปภาพการ์ดข่าว <span class="apc-ref">A</span></label>
-                    <AdminFieldWhere :places="['รูปบนการ์ดข่าว', 'รูปปกใหญ่ในหน้าข่าว']" />
+                  <section class="space-y-3 rounded-xl border border-current/15 p-4">
+                    <h5 class="text-sm font-extrabold">รูปหน้าปก</h5>
                     <div class="flex flex-wrap items-center gap-4">
                       <div class="w-32 h-20 rounded-xl overflow-hidden bg-black/10 border border-current/15 shrink-0 flex items-center justify-center">
                         <img v-if="newsForm.previewUrl" :src="newsForm.previewUrl" class="w-full h-full object-cover" @error="onNewsCoverPreviewError">
@@ -2346,14 +2343,24 @@ onMounted(() => {
                       @cancel="pendingNewsCover = null; imageUploadError = ''"
                     />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
-                  </div>
+                  </section>
 
-                  <div>
-                    <label class="block text-xs font-bold mb-1">หัวข้อข่าว * <span class="apc-ref">D</span></label>
-                    <AdminFieldWhere :places="['ชื่อบนการ์ด', 'หัวข้อใหญ่หน้าข่าว (ถ้าไม่ได้ตั้งชื่อแยกในส่วนที่ 2)', 'แท็บเบราว์เซอร์']" />
-                    <AdminRichTextEditor v-model="newsForm.title" :rows="1" :maxlength="200" single-line links placeholder="ระบุหัวข้อข่าว..." aria-label="หัวข้อข่าว" />
-                  </div>
+                  <section class="space-y-4 rounded-xl border border-current/15 p-4">
+                    <h5 class="text-sm font-extrabold">ข้อความบนการ์ดข่าว</h5>
+                    <div class="space-y-1.5" @focusin="newsPreviewField = 'title'">
+                      <p class="flex items-center gap-2 text-xs font-bold"><span class="rounded bg-emerald-700 px-1.5 py-0.5 text-white">A</span> หัวข้อข่าว <span class="text-red-700 dark:text-red-300">(จำเป็น)</span></p>
+                      <p class="text-xs opacity-75">แสดงเป็นหัวข้อใต้รูปในการ์ดข่าว</p>
+                      <AdminRichTextEditor v-model="newsForm.title" :rows="1" :maxlength="200" single-line links placeholder="ระบุหัวข้อข่าว..." aria-label="หัวข้อข่าว" />
+                    </div>
+                    <div class="space-y-1.5" @focusin="newsPreviewField = 'excerpt'">
+                      <p class="flex items-center gap-2 text-xs font-bold"><span class="rounded bg-emerald-700 px-1.5 py-0.5 text-white">B</span> เนื้อหาย่อ <span class="text-red-700 dark:text-red-300">(จำเป็น)</span></p>
+                      <p class="text-xs opacity-75">แสดงใต้หัวข้อบนการ์ด ก่อนผู้ชมเปิดอ่านข่าวฉบับเต็ม</p>
+                      <AdminRichTextEditor v-model="newsForm.excerpt" :rows="2" placeholder="สรุปสั้น ๆ 1–2 บรรทัด" aria-label="เนื้อหาย่อข่าว" />
+                    </div>
+                  </section>
 
+                  <section class="space-y-3 rounded-xl border border-current/15 p-4">
+                  <h5 class="text-sm font-extrabold">ข้อมูลประกอบข่าว</h5>
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label class="block text-xs font-bold mb-1">หมวดหมู่ <span class="apc-ref">C</span></label>
@@ -2377,17 +2384,12 @@ onMounted(() => {
                     </div>
                   </div>
 
-                  <div>
-                    <label class="block text-xs font-bold mb-1">เนื้อหาย่อ * <span class="apc-ref">E</span></label>
-                    <AdminFieldWhere :places="['ใต้ชื่อบนการ์ด (3 บรรทัดแรก)', 'ย่อหน้านำใต้หัวข้อหน้าข่าว', 'คำอธิบายบน Google (ถ้าไม่ได้ตั้ง SEO)']" />
-                    <AdminRichTextEditor v-model="newsForm.excerpt" :rows="2" placeholder="สรุปสั้นๆ 1-2 บรรทัด..." aria-label="เนื้อหาย่อข่าว" />
-                  </div>
-
                   <label class="block text-xs font-bold">
                     <span class="mb-1 block">ชื่อผู้เขียน (ไม่บังคับ)</span>
                     <AdminFieldWhere :places="['ข้าง ๆ วันที่ ด้านบนหน้าข่าว']" />
                     <input v-model="newsForm.authorName" :class="detailInputCls" maxlength="150" placeholder="ระบุชื่อผู้เขียนข่าว">
                   </label>
+                  </section>
 
                   <details class="space-y-3 border-t border-current/10 pt-3">
                     <summary class="cursor-pointer text-xs font-bold opacity-75">ตั้งค่า URL และ SEO (ไม่บังคับ)</summary>
@@ -2398,7 +2400,7 @@ onMounted(() => {
                   </details>
 
                   <div class="flex justify-end pt-2">
-                    <button type="button" class="px-4 py-2 rounded-xl bg-emerald-500/15 text-[#008A45] dark:text-[#00FF88] text-xs font-bold cursor-pointer hover:bg-emerald-500/25 transition-colors" @click="changeNewsStep('detail')">ถัดไป · หน้ารายละเอียด →</button>
+                    <button type="button" class="px-4 py-2 rounded-xl bg-emerald-500/15 text-[#008A45] dark:text-[#00FF88] text-xs font-bold cursor-pointer hover:bg-emerald-500/25 transition-colors" @click="changeNewsStep('detail')">ถัดไป · เนื้อหาฉบับเต็ม →</button>
                   </div>
                 </div>
 
@@ -2428,18 +2430,39 @@ onMounted(() => {
 
               <!-- Right: Additional Info Card + Live Preview -->
               <div class="xl:col-span-5 xl:sticky xl:top-0 space-y-4 min-w-0">
-                <div class="rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 space-y-4 shadow-sm">
+                <button type="button" class="rounded-xl border border-emerald-700/25 px-4 py-2 text-sm font-bold xl:hidden" :aria-expanded="showMobileNewsPreview" aria-controls="news-editor-preview" @click="showMobileNewsPreview = !showMobileNewsPreview">
+                  {{ showMobileNewsPreview ? 'ซ่อนตัวอย่าง' : 'ดูตัวอย่าง' }}
+                </button>
+                <div id="news-editor-preview" class="rounded-2xl border border-emerald-950/10 bg-emerald-50 p-5 sm:p-6 space-y-4 shadow-sm dark:border-white/10 dark:bg-[#09271c] xl:block" :class="{ hidden: !showMobileNewsPreview }">
                   <div class="flex items-center justify-between border-b border-current/10 pb-3">
                     <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
-                      {{ newsStep === 'main' ? 'ตัวอย่างการ์ดข่าว (Live Preview)' : 'ตัวอย่างหน้าข่าว (Live Preview)' }}
+                      ตัวอย่างที่ผู้ชมจะเห็น
                     </span>
                     <span class="text-[10px] font-mono opacity-55">{{ newsStep === 'main' ? 'NEWS CARD' : 'NEWS DETAIL' }}</span>
                   </div>
 
-                  <!-- Step 1 Preview: การ์ดแบบเดียวกับหน้า /news และหน้าแรก -->
-                  <AdminNewsCardPreview v-if="newsStep === 'main'"
-                    :title="newsTranslationPreview.title" :desc="newsTranslationPreview.excerpt"
-                    :category="newsForm.category" :date="newsForm.dateText" :image="newsForm.previewUrl || newsForm.fallbackImageUrl" />
+                  <!-- Step 1 Preview: Card -->
+                  <div v-if="newsStep === 'main'" class="rounded-2xl overflow-hidden border border-current/10 bg-white dark:bg-[#041810] shadow-sm">
+                    <div class="aspect-[16/9] bg-black/10 flex items-center justify-center overflow-hidden">
+                      <img v-if="newsForm.previewUrl" :src="newsForm.previewUrl" class="w-full h-full object-cover">
+                      <ImageIcon v-else class="w-8 h-8 opacity-30" />
+                    </div>
+                    <div class="p-4 space-y-2">
+                      <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                        <span class="px-2 py-0.5 rounded-full bg-[#00C864]/15 text-[#00A854] dark:text-[#00FF88] font-bold">{{ newsForm.category || 'ข่าวประชาสัมพันธ์' }}</span>
+                        <span v-if="newsForm.dateText" class="opacity-60">{{ newsForm.dateText }}</span>
+                        <span v-if="newsForm.readTime" class="opacity-60">· {{ newsForm.readTime }}</span>
+                      </div>
+                      <div class="space-y-1 rounded-lg p-1.5" :class="{ 'ring-2 ring-emerald-600': newsPreviewField === 'title' }">
+                        <p class="text-[11px] font-bold text-emerald-800 dark:text-emerald-200">A · หัวข้อข่าว</p>
+                        <h4 class="text-base font-extrabold leading-snug">{{ newsTranslationPreview.title || 'หัวข้อข่าวสาร...' }}</h4>
+                      </div>
+                      <div class="space-y-1 rounded-lg p-1.5" :class="{ 'ring-2 ring-emerald-600': newsPreviewField === 'excerpt' }">
+                        <p class="text-[11px] font-bold text-emerald-800 dark:text-emerald-200">B · เนื้อหาย่อ</p>
+                        <p class="text-xs opacity-75 leading-relaxed line-clamp-3"><FormattedText :text="newsTranslationPreview.excerpt || 'เนื้อหาย่อที่แสดงบนการ์ดหน้าแรก...'" /></p>
+                      </div>
+                    </div>
+                  </div>
 
                   <!-- Step 2 Preview: หน้าข่าวจริง (ย่อส่วน) -->
                   <div v-else class="space-y-2">
@@ -2478,8 +2501,9 @@ onMounted(() => {
                 v-model="newsSearch"
                 type="text"
                 placeholder="ค้นหาชื่อข่าว, หมวดหมู่, วันที่..."
-                class="w-full pl-9 pr-4 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
+                class="w-full pl-9 pr-11 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
               >
+              <VoiceInputButton search lang="th-TH" @transcript="newsSearch = $event" />
             </div>
           </div>
 
@@ -2603,10 +2627,11 @@ onMounted(() => {
                 <button
                   type="button"
                   title="แก้ไขข่าว"
-                  class="p-2 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] dark:text-[#00FF88] hover:text-white transition-all cursor-pointer"
+                  class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#008449] dark:text-[#00FF88] hover:text-white text-xs font-bold transition-all cursor-pointer"
                   @click="navigateToEditor('news', item)"
                 >
                   <BrandIcon name="edit" class="w-4 h-4" />
+                  แก้ไข
                 </button>
                 <button
                   type="button"
@@ -2669,6 +2694,87 @@ onMounted(() => {
         <InquiryEmailTemplateEditor v-if="activeTab === 'email-template' && isAdminSystem" ref="emailTemplateEditor" @back="returnFromSectionEditor" />
         <AdminTrash v-if="activeTab === 'trash'" :class="adminListContent" ref="trashEditor" @restored="refreshRestoredCollection" />
 
+        <div v-if="isDirectoryList" :class="[adminListContent, 'space-y-5']">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div role="group" :aria-label="'กรองหน้า' + directoryLabel" class="flex flex-wrap items-center gap-1.5">
+              <button v-for="option in [{ id: 'all', label: 'ทั้งหมด' }, { id: 'published', label: 'แสดงบนเว็บ' }, { id: 'draft', label: 'ซ่อนจากเว็บ' }] as const" :key="option.id" type="button"
+                :aria-pressed="contactFilter === option.id" class="rounded-xl px-3.5 py-1.5 text-xs font-bold"
+                :class="contactFilter === option.id ? 'bg-[#00C864] text-[#022C22]' : 'spatial-glass border border-current/10 opacity-75 hover:opacity-100'"
+                @click="contactFilter = option.id">{{ option.label }}</button>
+            </div>
+            <div class="relative block w-full lg:w-72">
+              <Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#00C864]" aria-hidden="true" />
+              <input v-model="contactPageSearch" type="search" :aria-label="'ค้นหาหน้า' + directoryLabel" placeholder="ค้นหาชื่อหน้าหรือ URL..." class="w-full pl-9 pr-11 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]">
+              <VoiceInputButton search lang="th-TH" @transcript="contactPageSearch = $event" />
+            </div>
+          </div>
+          <p v-if="contactError" role="alert" class="rounded-xl bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">{{ contactError }}</p>
+          <p v-if="contactPending" role="status" class="text-xs">กำลังบันทึกการเปลี่ยนแปลง…</p>
+          <p v-if="!filteredContactPages.length" class="rounded-2xl spatial-glass border border-current/10 p-10 text-center text-sm font-bold opacity-75" role="status">ไม่พบหน้าที่ตรงกับคำค้น</p>
+          <ul v-else class="space-y-3">
+            <li v-for="(page, index) in visibleContactPages" :key="page.href" :class="[adminCatalogRow, { 'opacity-50': draggedContactHref === page.href }]"
+              @dragover.prevent @drop.prevent="reorderContactPage(draggedContactHref, page.href); draggedContactHref = ''">
+              <div class="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
+                <span :draggable="!contactPending" title="ลากเพื่อจัดลำดับ" class="hidden cursor-grab touch-none opacity-50 sm:inline-flex"
+                  @dragstart="draggedContactHref = page.href; $event.dataTransfer?.setData('text/plain', page.href)" @dragend="draggedContactHref = ''">
+                  <GripVertical class="size-4" aria-hidden="true" />
+                </span>
+                <span :class="adminCatalogNumber" :aria-label="'ลำดับ ' + (contactPages.indexOf(page) + 1)">{{ contactPages.indexOf(page) + 1 }}</span>
+                <div :class="[adminCatalogThumbnail, 'grid place-items-center text-emerald-800 dark:text-emerald-200']">
+                  <component :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
+                </div>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <h2 class="break-words text-sm font-bold sm:text-base">{{ page.title }}</h2>
+                  <p class="flex flex-wrap items-center gap-x-2 text-xs">
+                    <span class="opacity-75">{{ page.published ? 'แสดงบนเว็บ' : 'ซ่อนจากเว็บ' }}</span>
+                    <a v-if="page.published" :href="page.href" target="_blank" rel="noopener" class="break-all font-semibold text-[#00A854] hover:underline dark:text-[#00FF88]">{{ page.href }}</a>
+                    <span v-else class="break-all opacity-75">{{ page.href }}</span>
+                  </p>
+                  <p class="text-xs opacity-75">{{ page.description }}</p>
+                </div>
+              </div>
+              <div class="flex shrink-0 items-center justify-end gap-2">
+                <button type="button" :disabled="contactPending || index === 0 && contactPageNumber === 1" aria-label="เลื่อนขึ้น" title="เลื่อนขึ้น" class="rounded-xl p-2 hover:bg-current/10 disabled:opacity-30"
+                  @click="reorderContactPage(page.href, filteredContactPages[(contactPageNumber - 1) * contactPageSize + index - 1]?.href ?? '')"><ArrowUp class="size-4" /></button>
+                <button type="button" :disabled="contactPending || (contactPageNumber - 1) * contactPageSize + index >= filteredContactPages.length - 1" aria-label="เลื่อนลง" title="เลื่อนลง" class="rounded-xl p-2 hover:bg-current/10 disabled:opacity-30"
+                  @click="reorderContactPage(page.href, filteredContactPages[(contactPageNumber - 1) * contactPageSize + index + 1]?.href ?? '')"><ArrowDown class="size-4" /></button>
+                <button type="button" :disabled="contactPending" :title="page.published ? 'ซ่อนจากเว็บ' : 'แสดงบนเว็บ'" :aria-label="(page.published ? 'ซ่อนจากเว็บ ' : 'แสดงบนเว็บ ') + page.title" class="rounded-xl p-2 text-emerald-700 transition-colors hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 dark:text-emerald-300"
+                  @click="toggleContactPageVisibility(page)">
+                  <BrandIcon :name="page.published ? 'eye' : 'eye-off'" class="size-4" aria-hidden="true" />
+                </button>
+                <NuxtLink :to="{ path: adminPath, query: { tab: page.tab, slug: page.slug || undefined } }" title="แก้ไข" :aria-label="'แก้ไข ' + page.title" class="inline-flex items-center gap-1.5 rounded-xl bg-[#00C864]/15 p-2 text-xs font-bold text-[#008449] transition-colors hover:bg-[#00C864] hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-[#00FF88]">
+                  <BrandIcon name="edit" class="size-4" aria-hidden="true" />
+                  แก้ไข
+                </NuxtLink>
+                <button type="button" :disabled="contactPending" title="ย้ายลงถังขยะ" :aria-label="'ย้ายลงถังขยะ ' + page.title" class="rounded-xl bg-red-500/10 p-2 text-red-600 hover:bg-red-500 hover:text-white disabled:opacity-50" @click="deleteContactPage(page)">
+                  <BrandIcon name="trash" class="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            </li>
+          </ul>
+          <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span>แสดง {{ visibleContactPages.length }} จากทั้งหมด {{ filteredContactPages.length }} รายการ</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <label>แสดงต่อหน้า <select v-model.number="contactPageSize" class="rounded-lg border border-current/15 bg-transparent px-2 py-1"><option :value="10">10</option><option :value="20">20</option><option :value="50">50</option></select></label>
+              <button type="button" :disabled="contactPageNumber <= 1" class="rounded-lg border border-current/15 px-2 py-1 disabled:opacity-40" @click="contactPageNumber--">ก่อนหน้า</button>
+              <span>{{ contactPageNumber }} / {{ contactPageCount }}</span>
+              <button type="button" :disabled="contactPageNumber >= contactPageCount" class="rounded-lg border border-current/15 px-2 py-1 disabled:opacity-40" @click="contactPageNumber++">ถัดไป</button>
+            </div>
+          </div>
+          <dialog ref="newContactDialog" aria-labelledby="new-contact-page-title" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-[#022C22] shadow-xl backdrop:bg-black/50 dark:bg-[#061811] dark:text-white" @cancel="contactPending && $event.preventDefault()">
+            <form class="space-y-4" @submit.prevent="createContactPage">
+              <h2 id="new-contact-page-title" class="text-lg font-extrabold">เพิ่มหน้า{{ directoryLabel }}</h2>
+              <label class="block text-sm font-bold">ชื่อหน้า<input v-model="newContactTitle" required maxlength="200" class="mt-1 w-full rounded-xl border border-current/20 bg-transparent p-2"></label>
+              <label class="block text-sm font-bold">ส่วนท้าย URL (อักษรอังกฤษพิมพ์เล็ก ตัวเลข หรือขีดกลาง)<input v-model="newContactSlug" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" :placeholder="directorySection === 'about' ? 'about-team' : 'contact-team'" class="mt-1 w-full rounded-xl border border-current/20 bg-transparent p-2"></label>
+              <p v-if="contactError" role="alert" class="text-sm text-red-700 dark:text-red-300">{{ contactError }}</p>
+              <div class="flex justify-end gap-2">
+                <button type="button" :disabled="contactPending" class="rounded-xl px-3 py-2 text-xs font-bold" @click="newContactDialog?.close()">ยกเลิก</button>
+                <button type="submit" :disabled="contactPending" class="rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{{ contactPending ? 'กำลังสร้าง…' : 'สร้างฉบับร่าง' }}</button>
+              </div>
+            </form>
+          </dialog>
+        </div>
+
         <ContactPageEditor v-if="activeTab === 'contact'" ref="contactEditor" @back="returnFromSectionEditor" />
 
         <LocationPageEditor v-if="activeTab === 'contact-location'" ref="locationEditor" @back="returnFromSectionEditor" />
@@ -2681,7 +2787,7 @@ onMounted(() => {
           :slug="activeCustomPageSlug"
           :default-title="activeCustomPageTitle"
           :public-url="activeCustomPagePublicUrl"
-          @back="goTab(customPageLinks.find(cp => cp.slug === activeCustomPageSlug)?.parentSection === 'contact' ? 'contact-hub' : customPageLinks.find(cp => cp.slug === activeCustomPageSlug)?.parentSection === 'about' ? 'about-hub' : 'dashboard')"
+          @back="editorDirectoryTab ? returnFromSectionEditor() : goTab('dashboard')"
         />
 
         <HistoryPageEditor v-if="activeTab === 'history'" ref="historyEditor" @back="returnFromSectionEditor" />
@@ -2895,20 +3001,9 @@ onMounted(() => {
                   :source="productTranslationSource"
                   :disabled="savingProduct"
                 />
-                <div v-show="productLanguage === 'th' && productStep === 'main'" class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
-                  <div class="flex items-start gap-3 border-b border-current/10 pb-3.5">
-                    <div class="size-8 rounded-lg bg-emerald-500/15 text-[#00A854] dark:text-[#00FF88] flex items-center justify-center shrink-0">
-                      <Box class="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h4 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">ข้อมูลการ์ดสินค้า</h4>
-                      <p class="text-[11px] opacity-60 mt-0.5">ข้อมูลชุดนี้ขึ้นที่การ์ดเลื่อนในหน้าแรก หน้ารวมสินค้า /products และส่วนบนสุดของหน้ารายละเอียด ดูป้าย <span class="font-bold text-[#007a3d] dark:text-[#5dffa8]">แสดงที่</span> ใต้ชื่อแต่ละช่อง</p>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label class="block text-xs font-bold mb-1">รูปภาพสินค้า <span class="apc-ref">A</span></label>
-                    <AdminFieldWhere :places="['รูปบนการ์ด', 'รูปใหญ่กลางหน้ารายละเอียด']" />
+                <div v-show="productLanguage === 'th' && productStep === 'main'" class="space-y-5">
+                  <section class="space-y-4 rounded-xl border border-current/15 bg-white p-5 focus-within:border-emerald-600 dark:bg-[#061811]">
+                    <h2 class="border-b border-current/10 pb-3 text-lg font-extrabold">รูปภาพสินค้า</h2>
                     <div class="flex flex-wrap items-center gap-4">
                       <div class="w-32 h-20 rounded-xl overflow-hidden bg-black/10 border border-current/15 shrink-0 flex items-center justify-center">
                         <img v-if="productForm.previewUrl" :src="productForm.previewUrl" class="w-full h-full object-cover">
@@ -2927,49 +3022,48 @@ onMounted(() => {
                     <CoverImageCropper v-if="pendingProductImage" :file="pendingProductImage" :busy="uploadingImage"
                       @apply="applyProductImage" @cancel="pendingProductImage = null; imageUploadError = ''" />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
-                  </div>
+                  </section>
 
-                  <div>
-                    <label class="block text-xs font-bold mb-1">ชื่อสินค้า / บริการ * <span class="apc-ref">C</span></label>
-                    <AdminFieldWhere :places="['ชื่อใต้การ์ด', 'หัวข้อใหญ่หน้ารายละเอียด (ถ้าไม่ได้ตั้งชื่อแยกในส่วนที่ 2)', 'แท็บเบราว์เซอร์']" />
+                  <section class="space-y-4 rounded-xl border border-current/15 bg-white p-5 focus-within:border-emerald-600 dark:bg-[#061811]">
+                    <h2 class="border-b border-current/10 pb-3 text-lg font-extrabold">ข้อความบนการ์ดสินค้า</h2>
+                    <p class="text-sm opacity-80">ชื่อ หมวดหมู่ และคำอธิบายที่ผู้ชมเห็นบนการ์ดแคตตาล็อก</p>
+                  <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
+                    <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">ชื่อสินค้า / บริการ (จำเป็น) <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
                     <AdminRichTextEditor v-model="productForm.name" :rows="1" :maxlength="200" single-line links placeholder="เช่น Smart Queue Pro" aria-label="ชื่อสินค้า / บริการ" />
                     <p class="mt-1 text-[11px] opacity-60">เคล็ดลับ: ข้อความในวงเล็บ เช่น "Regist.ai (ระบบลงทะเบียน)" จะแยกเป็นบรรทัดรองตัวเล็กใต้ชื่อในหน้ารายละเอียด</p>
                   </div>
 
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label class="block text-xs font-bold mb-1">หมวดหมู่ <span class="apc-ref">B</span></label>
-                      <AdminFieldWhere :places="['ป้ายสีบนการ์ด', 'ตัวเล็กเหนือชื่อหน้ารายละเอียด', 'ปุ่มกรองหน้า /products']" />
-                      <select v-model="productForm.category" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm">
+                  <div>
+                    <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
+                      <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">หมวดหมู่ <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
+                      <select v-model="productForm.category" aria-label="หมวดหมู่สินค้า" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm">
                         <option value="Enterprise Software">Enterprise Software</option>
                         <option value="Service Development">Service Development</option>
                         <option value="E-Commerce">E-Commerce</option>
                       </select>
                     </div>
-                    <div>
-                      <label class="block text-xs font-bold mb-1">ป้ายบนการ์ด</label>
-                      <AdminFieldWhere warn="หน้าเว็บแบบใหม่ยังไม่แสดงช่องนี้" />
-                      <AdminRichTextEditor v-model="productForm.badge" :rows="1" :maxlength="100" single-line placeholder="ENTERPRISE GRADE" aria-label="ป้ายบนการ์ด" />
-                    </div>
                   </div>
 
-                  <div>
-                    <label class="block text-xs font-bold mb-1">คำอธิบายย่อ * <span class="apc-ref">D</span></label>
-                    <AdminFieldWhere :places="['ใต้ชื่อการ์ด (2 บรรทัดแรก)', 'ใต้ชื่อในหน้ารายละเอียด', 'คำอธิบายบน Google (ถ้าไม่ได้ตั้ง SEO)']" />
+                  <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
+                    <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">คำอธิบายย่อ (จำเป็น) <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
+                    <p class="mb-1.5 text-xs opacity-75">แสดงใต้ชื่อสินค้าในการ์ดแคตตาล็อก</p>
                     <AdminRichTextEditor v-model="productForm.shortDesc" :rows="2" aria-label="คำอธิบายย่อสินค้า" />
                   </div>
+                  </section>
 
-                  <div>
-                    <label class="block text-xs font-bold mb-1">รายละเอียดเต็ม (สำรอง)</label>
-                    <AdminFieldWhere warn="หน้าเว็บแบบใหม่ไม่ใช้ช่องนี้ ให้ใส่เนื้อหาในส่วนที่ 2 แทน" />
+                  <section class="space-y-4 rounded-xl border border-current/15 bg-white p-5 focus-within:border-emerald-600 dark:bg-[#061811]">
+                    <h2 class="border-b border-current/10 pb-3 text-lg font-extrabold">ข้อมูลในหน้าต่างดูรายละเอียด</h2>
+                    <p class="text-sm opacity-80">แสดงเมื่อผู้ชมเปิดหน้าต่างรายละเอียดจากแคตตาล็อก</p>
+                  <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
+                    <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">รายละเอียดเต็ม <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
                     <AdminRichTextEditor v-model="productForm.fullDetails" :rows="3" aria-label="รายละเอียดสินค้า" links />
                   </div>
 
-                  <div>
-                    <label class="block text-xs font-bold mb-1">จุดเด่น / คุณสมบัติ (บรรทัดละ 1 ข้อ)</label>
-                    <AdminFieldWhere :places="['แถบตัวหนังสือวิ่งในหน้ารายละเอียด (ใช้ 3 ข้อแรก)']" />
+                  <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
+                    <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">จุดเด่น / คุณสมบัติ (บรรทัดละ 1 ข้อ) <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
                     <AdminRichTextEditor v-model="productForm.featuresText" :rows="3" placeholder="รองรับการใช้งานผ่านเว็บเบราว์เซอร์&#10;เชื่อมต่อฐานข้อมูลองค์กรได้" aria-label="จุดเด่นสินค้า" />
                   </div>
+                  </section>
 
                   <details class="space-y-3 border-t border-current/10 pt-3">
                     <summary class="cursor-pointer text-xs font-bold opacity-75">ตั้งค่า URL และ SEO (ไม่บังคับ)</summary>
@@ -2996,8 +3090,8 @@ onMounted(() => {
                       <Box class="w-4 h-4" />
                     </div>
                     <div>
-                      <h4 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">เนื้อหาในหน้ารายละเอียดสินค้า</h4>
-                      <p class="mt-0.5 text-[11px] opacity-60">ส่วนนี้คือเนื้อหาในหน้า /products/{{ productForm.slug || productSlugFromName(productForm.name) || '…' }} ดูหน้าตาจริงได้ที่ตัวอย่างด้านขวา</p>
+                      <h2 class="text-lg font-extrabold">เนื้อหาในหน้ารายละเอียดสินค้า</h2>
+                      <p class="mt-0.5 text-[11px] opacity-60">เพิ่มหัวข้อ หัวข้อย่อย หรือรูปหลายใบ แล้วลากเพื่อจัดลำดับเหมือนหน้าข่าว</p>
                     </div>
                   </div>
                   <div v-if="restorableProductBlocks" class="flex flex-wrap items-center gap-3">
@@ -3020,33 +3114,37 @@ onMounted(() => {
                   <div class="flex items-center justify-between border-b border-current/10 pb-2.5">
                     <div class="flex items-center gap-2">
                       <Box class="w-4 h-4 text-[#00A854] dark:text-[#00FF88]" />
-                      <span class="text-xs font-extrabold">การแสดงผลและข้อมูลเพิ่มเติม</span>
+                      <span class="text-xs font-extrabold">สถานะการแสดงผล</span>
                     </div>
                     <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
                       <input v-model="productForm.visibleOnSite" type="checkbox" role="switch" :disabled="savingProduct" class="size-4 accent-emerald-600">
                       เผยแพร่บนเว็บไซต์
                     </label>
                   </div>
-                  <a v-if="productForm.documentId && productForm.visibleOnSite" :href="'/products/' + (productForm.slug || productSlugFromName(productForm.name))" target="_blank" rel="noopener"
-                    class="flex items-center justify-center gap-2 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">
-                    <ExternalLink class="w-3.5 h-3.5" /> เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด)
-                  </a>
-                  <p v-else class="text-[11px] opacity-60">หลังบันทึกและเผยแพร่แล้ว จะมีปุ่มเปิดดูหน้าจริงตรงนี้</p>
                 </div>
 
-                <div class="rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 space-y-4 shadow-sm">
-                  <div class="flex items-center justify-between border-b border-current/10 pb-3">
-                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
-                      {{ productStep === 'main' ? 'ตัวอย่างการ์ดสินค้า (Live Preview)' : 'ตัวอย่างหน้ารายละเอียด (Live Preview)' }}
-                    </span>
-                    <span class="text-[10px] font-mono opacity-55">{{ productStep === 'main' ? 'PRODUCT CARD' : 'PRODUCT DETAIL' }}</span>
+                <details class="rounded-xl border border-current/15 bg-white shadow-sm dark:bg-[#061811]">
+                  <summary class="cursor-pointer rounded-xl px-5 py-4 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600">
+                    {{ productStep === 'main' ? 'ดูตัวอย่างการ์ดสินค้า' : 'ดูตัวอย่างหน้ารายละเอียดสินค้า' }}
+                  </summary>
+                  <div class="space-y-4 border-t border-current/10 p-4">
+                    <!-- Step 1 Preview: Card -->
+                  <div v-if="productStep === 'main'" class="rounded-2xl overflow-hidden border border-current/10 bg-white dark:bg-[#041810] shadow-sm">
+                    <div class="aspect-[16/9] bg-black/10 flex items-center justify-center overflow-hidden">
+                      <img v-if="productForm.previewUrl" :src="productForm.previewUrl" class="w-full h-full object-cover">
+                      <ImageIcon v-else class="w-8 h-8 opacity-30" />
+                    </div>
+                    <div class="p-4 space-y-2.5">
+                      <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                        <span class="px-2 py-0.5 rounded-full bg-[#00C864]/15 text-[#00A854] dark:text-[#00FF88] font-bold">{{ productForm.category || 'Enterprise Software' }}</span>
+                      </div>
+                      <h4 class="text-base font-extrabold leading-snug">{{ productTranslationPreview.name || 'ชื่อสินค้า / บริการ...' }}</h4>
+                      <p class="text-xs opacity-75 leading-relaxed"><FormattedText :text="productTranslationPreview.shortDesc || 'คำอธิบายย่อที่แสดงบนการ์ดแคตตาล็อก...'" /></p>
+                      <ul v-if="productForm.featuresText.trim()" class="pt-2 border-t border-current/10 space-y-1 text-xs opacity-80 list-disc pl-4">
+                        <li v-for="(feat, i) in productTranslationPreview.features.slice(0, 5)" :key="i"><FormattedText :text="feat.trim()" /></li>
+                      </ul>
+                    </div>
                   </div>
-
-                  <!-- Step 1 Preview: การ์ดแบบเดียวกับหน้า /products และหน้าแรก -->
-                  <AdminProductCardPreview v-if="productStep === 'main'"
-                    :name="productTranslationPreview.name" :desc="productTranslationPreview.shortDesc"
-                    :category="productForm.category" :image="productForm.previewUrl || productForm.fallbackImageUrl"
-                    :accent="productAccent(productForm.slug || productSlugFromName(productForm.name))" />
 
                   <!-- Step 2 Preview: หน้ารายละเอียดจริง (ย่อส่วน) -->
                   <div v-else class="space-y-2">
@@ -3054,7 +3152,7 @@ onMounted(() => {
                     <p class="text-[11px] opacity-60">ตัวอย่างนี้ใช้หน้าเดียวกับเว็บจริง เลื่อนดูในกรอบได้ ยังไม่บันทึกจนกว่าจะกดบันทึก</p>
                   </div>
                 </div>
-              </div>
+                </details></div>
             </div>
               </div>
             </div>
@@ -3085,8 +3183,9 @@ onMounted(() => {
                 v-model="productSearch"
                 type="text"
                 placeholder="ค้นหาชื่อสินค้า, หมวดหมู่, รายละเอียด..."
-                class="w-full pl-9 pr-4 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
+                class="w-full pl-9 pr-11 py-2 rounded-xl bg-white/80 dark:bg-black/50 border border-current/15 text-xs focus:outline-none focus:border-[#00C864]"
               >
+              <VoiceInputButton search lang="th-TH" @transcript="productSearch = $event" />
             </div>
           </div>
 
@@ -3111,11 +3210,10 @@ onMounted(() => {
               v-for="item in paginatedProductsList"
               :key="item.id"
               :data-reorder-row="item.id"
-              class="relative p-3.5 sm:p-4 rounded-2xl spatial-glass border border-current/10 hover:border-[#00C864]/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              :class="{
+              :class="[adminCatalogRow, {
                 'opacity-40': draggedItem?.id === item.id,
                 'ring-2 ring-[#00C864] bg-[#00C864]/10': dragOverId === item.id && draggedItem?.id !== item.id
-              }"
+              }]"
             >
               <div
                 v-if="dragOverId === item.id && dropSide"
@@ -3142,10 +3240,10 @@ onMounted(() => {
                 >
                   <GripVertical class="w-4 h-4" />
                 </div>
-                <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-emerald-500/10 text-sm font-bold tabular-nums text-emerald-800 dark:text-emerald-300" :aria-label="`ลำดับ ${productsList.indexOf(item) + 1}`">
+                <span :class="adminCatalogNumber" :aria-label="`ลำดับ ${productsList.indexOf(item) + 1}`">
                   {{ productsList.indexOf(item) + 1 }}
                 </span>
-                <div class="w-20 h-14 sm:w-24 sm:h-16 rounded-xl overflow-hidden bg-black/10 border border-current/10 shrink-0">
+                <div :class="adminCatalogThumbnail">
                   <img
                     :src="resolveImage(item.image, item.fallbackImageUrl)"
                     :alt="item.name"
@@ -3162,8 +3260,6 @@ onMounted(() => {
                   <div class="text-xs opacity-75 flex flex-wrap items-center gap-2.5">
                     <span>{{ item.publishedAt ? 'แสดงบนเว็บ' : 'ซ่อนจากเว็บ' }}</span>
                     <span class="font-semibold text-[#00A854] dark:text-[#00FF88]">{{ item.category }}</span>
-                    <span v-if="item.badge">•</span>
-                    <span v-if="item.badge">{{ item.badge }}</span>
                   </div>
 
                   <p class="text-xs opacity-75 line-clamp-1">
@@ -3208,10 +3304,11 @@ onMounted(() => {
                 <button
                   type="button"
                   title="แก้ไขสินค้า"
-                  class="p-2 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] dark:text-[#00FF88] hover:text-white transition-all cursor-pointer"
+                  class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#008449] dark:text-[#00FF88] hover:text-white text-xs font-bold transition-all cursor-pointer"
                   @click="navigateToEditor('products', item)"
                 >
                   <BrandIcon name="edit" class="w-4 h-4" />
+                  แก้ไข
                 </button>
                 <button
                   type="button"

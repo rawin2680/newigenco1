@@ -114,6 +114,17 @@ export function inlineNewsText(text: string): InlineText[] {
   })
 }
 
+export function editablePageHeading(main: string, highlight: string) {
+  const accent = inlineNewsText(highlight).filter(part => part.text).map(part => {
+    const style = part.style
+    const size = Object.entries(RICH_TEXT_SIZES).find(([, value]) => value === style?.fontSize)?.[0] ?? ''
+    const flags = (part.tag === 'strong' || style?.fontWeight ? 'b' : '')
+      + (part.tag === 'em' || style?.fontStyle ? 'i' : '') + size
+    return `[[r|${flags}|${style?.color?.slice(1) || '008a45'}|${style?.backgroundColor?.slice(1) || ''}|${encodeURIComponent(part.href ?? '')}|${encodeURIComponent(part.text)}]]`
+  }).join('')
+  return [main, accent].filter(Boolean).join(' ')
+}
+
 export function plainFormattedText(text?: string | null) {
   return inlineNewsText(text ?? '').map(part => part.text).join('')
 }

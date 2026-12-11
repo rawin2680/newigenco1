@@ -419,12 +419,13 @@ function setAllExpanded(open: boolean) {
               v-model="searchQuery"
               type="text"
               placeholder="ค้นหาฝ่าย, ตำแหน่ง, หน้าที่..."
-              class="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/15 text-xs focus:outline-none focus:border-[#00C864]"
+              class="w-full pl-8 pr-16 py-2 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/15 text-xs focus:outline-none focus:border-[#00C864]"
             >
+            <VoiceInputButton search @transcript="searchQuery = $event" />
             <button
               v-if="searchQuery"
               type="button"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100 cursor-pointer"
+              class="absolute right-10 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100 cursor-pointer"
               aria-label="ล้างคำค้นหา"
               @click="searchQuery = ''"
             >

@@ -3,6 +3,7 @@ import { TRASH_RETENTION_MS } from '../../../shared/trash'
 import { requireAdminUser } from '../../utils/auth'
 import { getDbPool, purgeExpiredTrash } from '../../utils/db'
 import { getPrisma } from '../../utils/prisma'
+import { directoryPages } from '../../../shared/contactPageDirectory'
 
 export default defineEventHandler(async event => {
   requireAdminUser(event)
@@ -11,14 +12,21 @@ export default defineEventHandler(async event => {
   const now = new Date()
   await purgeExpiredTrash(getDbPool(), now)
   const where = { deletedAt: { gt: new Date(now.getTime() - TRASH_RETENTION_MS) } }
-  const [products, news] = await Promise.all([
+  const [products, news, navbar] = await Promise.all([
     prisma.cmsProduct.findMany({ where, select: { documentId: true, name: true, deletedAt: true } }),
-    prisma.cmsNewsArticle.findMany({ where, select: { documentId: true, title: true, deletedAt: true } })
+    prisma.cmsNewsArticle.findMany({ where, select: { documentId: true, title: true, deletedAt: true } }),
+    prisma.cmsNavbarConfig.findUnique({ where: { id: 1 }, select: { data: true } })
   ])
   return {
     items: [
       ...products.map(row => ({ ...row, kind: 'product' as const, title: row.name })),
-      ...news.map(row => ({ ...row, kind: 'news' as const }))
+      ...news.map(row => ({ ...row, kind: 'news' as const })),
+      ...(['contact', 'about'] as const).flatMap(section => directoryPages(navbar?.data, section).flatMap(page => {
+        const deletedAt = page.deletedAt ? new Date(page.deletedAt) : null
+        return deletedAt && deletedAt > where.deletedAt.gt ? [{
+          kind: section === 'about' ? 'about-page' as const : 'contact-page' as const, documentId: page.href, title: page.title, deletedAt
+        }] : []
+      }))
     ].flatMap(({ kind, documentId, title, deletedAt }) => deletedAt ? [{
       kind, documentId, title,
       deletedAt: deletedAt.toISOString(),
