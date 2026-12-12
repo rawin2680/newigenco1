@@ -127,7 +127,7 @@ onMounted(() => {
                 isEntered ? 'translate-y-0 opacity-100' : 'translate-y-[0.3em] opacity-0'
               ]"
             >
-              {{ heroCopy.title }}
+              <span class="hero-title-3d">{{ heroCopy.title }}</span>
             </span>
           </span>
 
@@ -138,7 +138,7 @@ onMounted(() => {
                 isEntered ? 'translate-y-0 opacity-100' : 'translate-y-[0.3em] opacity-0'
               ]"
             >
-              <span class="text-emerald-300">
+              <span class="hero-tagline-3d text-emerald-300">
                 {{ heroCopy.tagline }}
               </span>
 
@@ -200,7 +200,7 @@ onMounted(() => {
         ]"
       >
         <div v-for="(value, idx) in companyFacts" :key="idx" class="min-w-0 space-y-1">
-          <div class="text-xl sm:text-2xl lg:text-3xl font-display font-extrabold text-[#00FF88] tracking-tight">
+          <div class="hero-kpi-3d text-xl sm:text-2xl lg:text-3xl font-display font-extrabold text-[#00FF88] tracking-tight">
             {{ value }}
           </div>
           <div class="text-xs sm:text-sm text-emerald-100/75 font-medium">
