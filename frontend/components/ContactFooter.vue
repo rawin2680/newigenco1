@@ -561,13 +561,13 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
 
         <!-- Bottom Line: Copyright, Status, Scroll to Top -->
         <div class="pt-8 pb-14 sm:pb-2 sm:pr-44 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-mono">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-[#00FF88] animate-pulse" />
+          <div class="flex min-w-0 items-center gap-2 text-center sm:text-left">
+            <span class="w-2 h-2 shrink-0 rounded-full bg-[#00FF88] animate-pulse" />
             <span>© 2026 บริษัท ไอเจนโก้ จำกัด (IGENCO.Co.,Ltd) — ALL RIGHTS RESERVED</span>
           </div>
 
-          <div class="flex items-center gap-4">
-            <span class="hidden md:inline text-slate-500">ISO/IEC 29110 QUALITY STANDARDS</span>
+          <div class="flex shrink-0 items-center gap-4 whitespace-nowrap">
+            <span class="hidden lg:inline text-slate-500">ISO/IEC 29110 QUALITY STANDARDS</span>
             <button
               type="button"
               class="!bg-transparent hover:!bg-white/10 !text-slate-300 hover:!text-[#00FF88] px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 font-bold cursor-pointer"

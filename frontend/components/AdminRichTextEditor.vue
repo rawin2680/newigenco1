@@ -351,7 +351,7 @@ function insertTranscript(text: string) {
         :style="{ minHeight: (rows * 1.5 + 1.25) + 'rem' }"
         role="textbox"
         :aria-multiline="!singleLine"
-        class="min-w-0 grow basis-36 max-h-80 overflow-y-auto whitespace-pre-wrap break-words px-1.5 py-2 text-sm leading-relaxed font-normal outline-none empty:before:pointer-events-none empty:before:text-current/40 empty:before:content-[attr(data-placeholder)] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5"
+        class="min-w-0 grow basis-64 max-h-80 overflow-y-auto whitespace-pre-wrap break-words px-1.5 py-2 text-sm leading-relaxed font-normal outline-none empty:before:pointer-events-none empty:before:text-current/40 empty:before:content-[attr(data-placeholder)] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5"
         @input="saveInput"
         @beforeinput="(disabled() || (singleLine && ['insertParagraph', 'insertLineBreak'].includes(($event as InputEvent).inputType))) && $event.preventDefault()"
         @mouseup="rememberSelection"

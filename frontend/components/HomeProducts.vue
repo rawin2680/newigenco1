@@ -271,6 +271,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 .pl-round:disabled { opacity: .3; cursor: not-allowed; }
 .pl-cta { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .9rem 1.8rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--pm), color-mix(in srgb, var(--pm) 72%, #0b1424)); box-shadow: 0 14px 40px -14px var(--pm), inset 0 1px 0 rgb(255 255 255 / .25); transition: transform .25s; }
 .pl-cta:hover { transform: translateY(-3px) scale(1.03); }
+.pl-cta { white-space: nowrap; }
+@media (max-width: 399px) { .pl-cta { padding: .8rem 1.25rem; } }
 .pl-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 .pl-note { position: absolute; z-index: 30; font-family: 'Bradley Hand', 'Segoe Script', 'Comic Sans MS', cursive; font-size: 1.05rem; font-weight: 700; color: #334155; transform: rotate(-6deg); pointer-events: none; }
 .pl-note--r { right: 6%; top: -2.6rem; }

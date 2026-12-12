@@ -178,6 +178,7 @@ article > div > div:first-child > .nd-prose:first-child { font-size: 1.25rem; li
 .nd-share:hover { border-color: var(--pm); color: var(--pm); }
 .nd-nav a { max-width: 46%; border-radius: 1rem; border: 1px solid rgb(15 23 42 / .1); background: #fff; padding: .9rem 1.2rem; font-size: .9rem; font-weight: 800; transition: border-color .2s, color .2s, transform .2s; }
 .nd-nav a:hover { border-color: var(--pm); color: var(--pm); transform: translateY(-2px); }
+@media (max-width: 479px) { .nd-nav a { max-width: 100%; flex: 1 1 100%; } }
 .nd-card { border-radius: 1.6rem; border: 1px solid rgb(15 23 42 / .08); background: rgb(255 255 255 / .96); padding: .8rem .8rem 1.2rem; box-shadow: 0 24px 50px -34px color-mix(in srgb, var(--pm) 70%, #0b1424); transition: transform .3s, box-shadow .3s; }
 .nd-card:hover { transform: translateY(-6px); box-shadow: 0 30px 60px -32px var(--pm); }
 .pd-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }

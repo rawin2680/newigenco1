@@ -17,7 +17,7 @@ const openInquiry = inject<((item: Record<string, unknown>) => void) | null>('ad
 </script>
 
 <template>
-  <header class="z-20 shrink-0 border-b border-emerald-950/10 bg-white px-5 py-4 shadow-sm dark:border-white/10 dark:bg-[#061811] sm:px-8 lg:px-10" :class="{ 'sticky top-0': !splitScroll }">
+  <header class="z-20 shrink-0 border-b border-emerald-950/10 bg-white px-5 py-4 shadow-sm dark:border-white/10 dark:bg-[#061811] sm:px-8 lg:px-10" :class="{ 'top-0 [@media(min-height:600px)]:sticky': !splitScroll }">
     <div class="mx-auto max-w-7xl space-y-3.5">
       <div class="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
         <div class="flex min-w-0 items-start gap-3">
@@ -35,7 +35,7 @@ const openInquiry = inject<((item: Record<string, unknown>) => void) | null>('ad
             <ArrowLeft class="size-3.5" aria-hidden="true" />{{ backLabel ?? 'กลับ' }}
           </button>
           <slot name="actions" />
-          <div class="relative ml-auto flex shrink-0 items-center gap-2 border-l border-current/10 pl-2">
+          <div class="relative ml-auto flex shrink-0 items-center gap-2 sm:border-l sm:border-current/10 sm:pl-2">
             <slot name="notifications">
               <AdminNotificationBell v-if="notifications && openInquiry" class="!static sm:!relative" @open-inquiry="openInquiry" />
             </slot>

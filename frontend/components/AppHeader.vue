@@ -647,7 +647,10 @@ onBeforeUnmount(() => {
         <button
           type="button"
           aria-label="Toggle Theme"
-          class="p-2 max-[359px]:p-1.5 rounded-lg border border-current/15"
+          :class="[
+            'p-2 max-[359px]:p-1.5 rounded-lg border',
+            isHeroTop ? 'border-white/25 bg-black/25 text-white' : 'border-current/15'
+          ]"
           @click="toggleTheme"
         >
           <Contrast class="w-4 h-4" />
@@ -656,8 +659,8 @@ onBeforeUnmount(() => {
           type="button"
           aria-label="Open Menu"
           :class="[
-            'p-2 max-[359px]:p-1.5 rounded-lg border border-current/15',
-            isHeroTop ? 'text-white' : 'text-[#022C22] dark:text-[#F4FBF7]'
+            'p-2 max-[359px]:p-1.5 rounded-lg border',
+            isHeroTop ? 'border-white/25 bg-black/25 text-white' : 'border-current/15 text-[#022C22] dark:text-[#F4FBF7]'
           ]"
           @click="isMobileMenuOpen = !isMobileMenuOpen"
         >

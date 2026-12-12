@@ -94,6 +94,9 @@ onMounted(() => {
 
   }
 })
+
+// Responsive: แบ่งหัวข้อตามช่องว่าง แล้วห้ามตัดกลางคำ (กันคำไทยอย่าง "ไอเจนโก้" ถูกตัดเป็น "ไอ / เจนโก้" บนจอเล็ก)
+const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boolean)
 </script>
 
 <template>
@@ -122,7 +125,7 @@ onMounted(() => {
           transition: isHovering ? 'transform 0.12s ease-out' : 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)'
         }"
       >
-        <h1 class="font-display font-black tracking-tight leading-[1.18] text-[clamp(2.3rem,5.2vw,4.5rem)] text-white">
+        <h1 class="font-display font-black tracking-tight leading-[1.18] text-[clamp(2rem,5.2vw,4.5rem)] text-white">
           <span class="block">
             <span
               :class="[
@@ -130,7 +133,7 @@ onMounted(() => {
                 isEntered ? 'translate-y-0 opacity-100' : 'translate-y-[0.3em] opacity-0'
               ]"
             >
-              <span class="hero-title-3d">{{ heroCopy.title }}</span>
+              <span class="hero-title-3d"><template v-for="(word, i) in heroWords(heroCopy.title)" :key="i"><span :class="word.length <= 14 && 'whitespace-nowrap'">{{ word }}</span>{{ ' ' }}</template></span>
             </span>
           </span>
 
@@ -141,9 +144,7 @@ onMounted(() => {
                 isEntered ? 'translate-y-0 opacity-100' : 'translate-y-[0.3em] opacity-0'
               ]"
             >
-              <span class="hero-tagline-3d text-emerald-300">
-                {{ heroCopy.tagline }}
-              </span>
+              <span class="hero-tagline-3d text-emerald-300"><template v-for="(word, i) in heroWords(heroCopy.tagline)" :key="i"><span :class="word.length <= 18 && 'whitespace-nowrap'">{{ word }}</span>{{ ' ' }}</template></span>
 
               <span
                 v-if="isHovering"
