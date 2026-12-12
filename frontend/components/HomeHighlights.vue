@@ -45,10 +45,12 @@ const fill = (text: string, count: number) => text.replace('{count}', String(cou
 
         <!-- ISO -->
         <div class="hh-tile">
-          <span class="hh-pill"><BadgeCheck class="size-3.5" />CERTIFIED</span>
+          <div class="hh-iso-head">
+            <span class="hh-pill"><BadgeCheck class="size-3.5" />CERTIFIED</span>
+            <img src="/images/news/tuv-nord-iso29110-logo.png" alt="TÜV NORD ISO/IEC 29110" loading="lazy" class="hh-iso-logo">
+          </div>
           <h3>ISO/IEC 29110</h3>
-          <p class="hh-iso-text">{{ t('hlIsoText') }}</p>
-          <img src="/images/news/tuv-nord-iso29110-logo.png" alt="TÜV NORD ISO/IEC 29110" loading="lazy" class="hh-iso-logo">
+          <p>{{ t('hlIsoText') }}</p>
         </div>
 
         <!-- ลูกค้า -->
@@ -103,7 +105,7 @@ const fill = (text: string, count: number) => text.replace('{count}', String(cou
 .hh-title em { font-style: normal; color: #00a854; }
 :root.dark .hh-title em, :root.dark .hh-eyebrow { color: #6eebb0; }
 
-.hh-grid { margin-top: 2.9rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 210px; gap: 1.1rem; }
+.hh-grid { margin-top: 2.9rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(210px, auto); gap: 1.1rem; }
 .hh-span2 { grid-column: span 2; }
 .hh-span4 { grid-column: span 4; }
 .hh-row2 { grid-row: span 2; }
@@ -136,8 +138,8 @@ a.hh-tile:hover { transform: translateY(-4px); box-shadow: 0 18px 44px rgb(2 44 
 .hh-photo-body p { color: rgb(236 253 244 / .78) !important; }
 .hh-award-title { font-size: clamp(1.4rem, 2.2vw, 1.9rem) !important; line-height: 1.3; }
 
-.hh-iso-text { max-width: 62%; }
-.hh-iso-logo { position: absolute; right: 1.1rem; bottom: 1.1rem; height: 5.5rem; width: auto; }
+.hh-iso-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.hh-iso-logo { position: relative; z-index: 2; margin-top: -.4rem; height: 3.6rem; width: auto; flex: none; }
 
 .hh-avatars { position: relative; z-index: 2; margin-top: .9rem; display: flex; }
 .hh-avatars span { margin-left: -.6rem; display: flex; height: 3.1rem; width: 3.1rem; align-items: center; justify-content: center; overflow: hidden; border-radius: 9999px; border: 2px solid #fff; background: #fff; box-shadow: 0 4px 10px rgb(0 0 0 / .1); }
@@ -150,7 +152,7 @@ a.hh-tile:hover { transform: translateY(-4px); box-shadow: 0 18px 44px rgb(2 44 
 .hh-chat-a { border: 1px solid rgb(110 235 176 / .25); border-bottom-left-radius: .25rem; background: rgb(255 255 255 / .1); color: #ecfdf4; }
 
 .hh-cases { display: flex; gap: 1.4rem; align-items: center; }
-.hh-case-list { margin: .4rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1.2rem; }
+.hh-case-list { margin: .4rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: .35rem 1.2rem; }
 .hh-case-list li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; color: #475569; }
 .hh-case-list li::before { content: '●'; margin-right: .45rem; font-size: .6rem; color: #00c864; vertical-align: middle; }
 :root.dark .hh-case-list li { color: rgb(232 245 238 / .75); }
@@ -167,6 +169,5 @@ a.hh-tile:hover { transform: translateY(-4px); box-shadow: 0 18px 44px rgb(2 44 
   .hh-span2, .hh-span4 { grid-column: auto; }
   .hh-row2 { grid-row: auto; min-height: 320px; }
   .hh-tile { min-height: 190px; }
-  .hh-case-list { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
