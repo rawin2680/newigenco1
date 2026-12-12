@@ -13,6 +13,9 @@ import ContactFooter from '~/components/ContactFooter.vue'
 
 <template>
   <main class="home-depth min-h-screen relative selection:bg-[#00D26A] selection:text-[#022C22]">
+    <!-- พื้นหลังอนุภาคสามเหลี่ยม 3D แบบเดียวกับหน้าสินค้า (โลโก้ → วงแหวน → คลื่น ตามการเลื่อนหน้า) -->
+    <ProductParticleField accent="#00a854" :rest-alpha="0.3" />
+
     <!-- 1. แถบเมนูด้านบนแบบมาตรฐาน ใช้งานง่าย สบายตา (Modern Top Navbar) -->
     <AppHeader />
 
@@ -131,6 +134,10 @@ import ContactFooter from '~/components/ContactFooter.vue'
 }
 @media (prefers-reduced-motion: reduce) {
   .home-depth .hero-tagline-3d { animation: none; }
+}
+/* พื้นหลังอนุภาค: ให้ส่วนสีอ่อนโปร่งใสในโหมดสว่าง เพื่อให้เห็นอนุภาคด้านหลัง (ส่วนสีเข้มยังทึบเหมือนเดิม) */
+:root:not(.dark) .home-depth > section:not(:first-of-type) {
+  background-color: transparent !important;
 }
 </style>
 

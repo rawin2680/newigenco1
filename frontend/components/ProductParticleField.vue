@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // อนุภาคสามเหลี่ยม 3D (three.js) ประกอบเป็นโลโก้ IGENCO แล้วเปลี่ยนรูปตามการเลื่อนหน้า: โลโก้ → วงแหวน → คลื่น
 // ใช้ Points + shader เดียว (เบา) ขยับหนีเมาส์ได้ และวาดภาพนิ่งเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว
-const props = defineProps<{ accent: string }>()
+// restAlpha: ความเข้มของอนุภาคเมื่อเลื่อนพ้นส่วนบนของหน้า (ค่าเดิม 0.35)
+const props = defineProps<{ accent: string; restAlpha?: number }>()
 const host = ref<HTMLElement | null>(null)
 let dispose: (() => void) | undefined
 
@@ -186,7 +187,7 @@ onMounted(async () => {
       x: wide ? (inHero ? 2.15 : 0) : 0,
       scale: wide ? (inHero ? (shape === 'logo' ? 1 : shape === 'brain' ? 1.1 : 0.85) : 1) : (inHero ? 0.62 : 0.8),
       y: wide ? 0 : (inHero ? 1.35 : 0),
-      alpha: reading ? 0.06 : window.scrollY < window.innerHeight * 0.5 ? 0.85 : 0.35
+      alpha: reading ? 0.06 : window.scrollY < window.innerHeight * 0.5 ? 0.85 : (props.restAlpha ?? 0.35)
     }
   }
 
