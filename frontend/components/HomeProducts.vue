@@ -20,11 +20,8 @@ const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('all-
 const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
 useLiveRefresh(async () => { await refreshNavbar() })
 
-const accents: Record<string, string> = {
-  'regist-ai': '#6d28d9', 'hr-ai': '#15803d', igenq: '#2563eb', 'i-finsoft': '#b91c1c', 'i-smartsoft': '#854d0e',
-  'i-smartflow': '#4b5563', 'software-ondemand': '#0e7490', 'outsource-service': '#4338ca',
-  'imme-application': '#c2410c', 'i-realestate': '#0f766e', ipos: '#be185d'
-}
+// ทุกการ์ดใช้สีเขียวแบรนด์เดียวกัน (เดิมแต่ละสินค้ามีสีต่างกัน)
+const BRAND_ACCENT = '#00A854'
 
 const allProducts = computed(() => {
   const list = (publishedProducts.value || []).filter(sp => {
@@ -33,7 +30,7 @@ const allProducts = computed(() => {
   })
   return list.map((sp, idx) => {
     const link = productPath(sp) || ''
-    const theme = { accent: accents[link.split('/').pop() || ''] || '#00A854', glow: '' }
+    const theme = { accent: BRAND_ACCENT, glow: '' }
     return {
       id: sp.id || (2000 + idx),
       title: sp.name,
@@ -162,7 +159,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       </div>
       <!-- หัวข้อกลางหน้า -->
       <section class="mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pt-20 text-center sm:px-10">
-        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#00a854]">{{ t('catalogEyebrow') }}</p>
         <h2 class="pl-title mt-3 text-[clamp(2.4rem,6.6vw,5.6rem)] font-black leading-[1.02] tracking-tighter">{{ t('allProducts') }}</h2>
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-2.5">
@@ -175,9 +171,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
       <!-- แถบการ์ดเลื่อนได้ -->
       <section class="relative mt-8 select-none" aria-roledescription="carousel" :aria-label="t('allProducts')">
-        <span class="pl-note pl-note--r" aria-hidden="true">ลากเพื่อดูทุกระบบ
-          <svg viewBox="0 0 80 50" class="pl-arrow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6c26-8 52 4 62 30" /><path d="M56 32l11 6 3-12" /></svg>
-        </span>
         <div
           class="pl-stage"
           :class="{ 'pl-stage--drag': dragging }"
@@ -201,7 +194,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             @click="onCardClick($event, i)"
           >
             <div class="pl-shot relative flex-1 overflow-hidden rounded-2xl">
-              <img v-if="product.image" :src="product.image" :alt="product.title" draggable="false" class="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] object-contain" loading="lazy">
+              <img v-if="product.image" :src="product.image" :alt="product.title" draggable="false" class="pl-img" loading="lazy">
               <Cpu v-else class="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-[var(--pm)]" />
             </div>
             <div class="mt-3 flex items-end justify-between gap-2">
@@ -210,13 +203,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             </div>
           </component>
         </div>
-        <span class="pl-note pl-note--l" aria-hidden="true">แตะการ์ดเพื่อดูรายละเอียด</span>
       </section>
 
       <!-- ชื่อสินค้าที่เลือก + ปุ่มกลม -->
       <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-12 pt-6 text-center" :style="{ '--pm': selected.accentColor }">
-        <h2 class="text-2xl font-black tracking-tight sm:text-3xl">{{ productText(selected).title }}</h2>
-        <p class="mt-3 line-clamp-2 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="productText(selected).desc" /></p>
+        <h2 class="pl-sel-title text-2xl font-black tracking-tight sm:text-3xl">{{ productText(selected).title }}</h2>
+        <p class="pl-sel-desc mt-3 line-clamp-2 max-w-xl text-base leading-relaxed"><FormattedText :text="productText(selected).desc" /></p>
         <div class="mt-7 flex items-center gap-4">
           <button type="button" class="pl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
           <NuxtLink v-if="selected.link" :to="selected.link" class="pl-cta">{{ t('details') }}<ArrowRight class="size-4" /></NuxtLink>
@@ -241,6 +233,25 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 .pl-card { position: absolute; left: 50%; top: 0; display: flex; height: 100%; flex-direction: column; border-radius: 1.6rem; border: 1px solid rgb(15 23 42 / .08); background: rgb(255 255 255 / .96); padding: .8rem .8rem 1rem; box-shadow: 0 24px 50px -30px color-mix(in srgb, var(--pm) 70%, #0b1424); transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .5s; will-change: transform; -webkit-user-drag: none; user-select: none; }
 .pl-stage--drag .pl-card { transition: none; }
 .pl-shot { background-color: #f1f5f9; background-image: radial-gradient(rgb(15 23 42 / .09) 1px, transparent 1px); background-size: 16px 16px; border: 1px solid rgb(15 23 42 / .06); }
+#products .pl-shot { background: #fff; }
+/* ชื่อและคำอธิบายสินค้าที่เลือก: สีเขียวเข้มและเงานูนแบบเดียวกับหัวข้อ "ผลิตภัณฑ์และโซลูชันทั้งหมด" */
+#products .pl-sel-title {
+  background: linear-gradient(180deg, #0b1424 30%, #0a3d2a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* เผื่อที่ให้สระ/วรรณยุกต์ไทยไม่ถูกตัด โดยไม่ขยับเลย์เอาต์ */
+  padding: .18em 0 .12em;
+  margin: -.18em 0 -.12em;
+  filter:
+    drop-shadow(0 .025em 0 #c7eed9)
+    drop-shadow(0 .025em 0 #a3dcbf)
+    drop-shadow(0 .12em .16em rgb(2 44 34 / .16))
+    drop-shadow(0 .3em .5em rgb(0 168 84 / .1));
+}
+#products .pl-sel-desc { color: #2f5546; text-shadow: 0 1px 0 rgb(255 255 255 / .9), 0 .15em .4em rgb(0 168 84 / .12); }
+/* รูปทุกการ์ดอยู่กลางกรอบขนาดเท่ากัน ไม่ว่ารูปต้นฉบับจะกว้าง/สูงแค่ไหน */
+#products .pl-img { position: absolute; left: 50%; top: 50%; width: 78%; height: 78%; transform: translate(-50%, -50%); object-fit: contain; }
 .pl-num { font-size: 2.6rem; font-weight: 900; line-height: .9; letter-spacing: -.04em; color: var(--pm); font-variant-numeric: tabular-nums; }
 .pl-tag { max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 9999px; border: 1px solid color-mix(in srgb, var(--pm) 30%, transparent); background: color-mix(in srgb, var(--pm) 8%, white); padding: .25rem .65rem; font-size: .68rem; font-weight: 800; color: var(--pm); }
 .pl-round { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 9999px; border: 1px solid rgb(15 23 42 / .1); background: #fff; color: #0b1424; cursor: pointer; transition: border-color .2s, color .2s, transform .2s; }
