@@ -10,6 +10,12 @@ import { useLiveRefresh } from '~/composables/useLiveRefresh'
 const { t, categoryText } = useSiteText()
 const productText = useProductText()
 
+// แยกชื่อสินค้าเป็น "ชื่อหลัก" กับ "(คำอธิบายในวงเล็บ)" เพื่อให้วงเล็บเป็นสีเขียวแบบเดียวกับหัวข้ออื่นบนหน้าแรก
+function titleParts(title: string) {
+  const i = title.search(/[(（]/)
+  return i > 0 ? { main: title.slice(0, i).trimEnd(), accent: title.slice(i) } : { main: title, accent: '' }
+}
+
 const route = useRoute()
 const { getProducts } = useStrapiContent()
 const publishedProducts = await useStablePublishedData('all-products-page', getProducts)
@@ -207,7 +213,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
       <!-- ชื่อสินค้าที่เลือก + ปุ่มกลม -->
       <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-12 pt-6 text-center" :style="{ '--pm': selected.accentColor }">
-        <h2 class="pl-sel-title text-2xl font-black tracking-tight sm:text-3xl">{{ productText(selected).title }}</h2>
+        <h2 class="pl-sel-title text-2xl font-black tracking-tight sm:text-3xl">{{ titleParts(productText(selected).title).main }}<template v-if="titleParts(productText(selected).title).accent">{{ ' ' }}<em>{{ titleParts(productText(selected).title).accent }}</em></template></h2>
         <p class="pl-sel-desc mt-3 line-clamp-2 max-w-xl text-base leading-relaxed"><FormattedText :text="productText(selected).desc" /></p>
         <div class="mt-7 flex items-center gap-4">
           <button type="button" class="pl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
@@ -249,6 +255,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
     drop-shadow(0 .12em .16em rgb(2 44 34 / .16))
     drop-shadow(0 .3em .5em rgb(0 168 84 / .1));
 }
+/* ส่วนในวงเล็บเป็นสีเขียวแบรนด์ เหมือน <em> ในหัวข้อ "IGENCO ..." และ "ถาม AI ..." */
+#products .pl-sel-title em { font-style: normal; color: #00a854; -webkit-text-fill-color: #00a854; }
+:root.dark #products .pl-sel-title em { color: #6eebb0; -webkit-text-fill-color: #6eebb0; }
 #products .pl-sel-desc { color: #2f5546; text-shadow: 0 1px 0 rgb(255 255 255 / .9), 0 .15em .4em rgb(0 168 84 / .12); }
 /* รูปทุกการ์ดอยู่กลางกรอบขนาดเท่ากัน ไม่ว่ารูปต้นฉบับจะกว้าง/สูงแค่ไหน */
 #products .pl-img { position: absolute; left: 50%; top: 50%; width: 78%; height: 78%; transform: translate(-50%, -50%); object-fit: contain; }
