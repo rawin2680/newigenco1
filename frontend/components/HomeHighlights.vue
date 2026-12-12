@@ -167,7 +167,7 @@ a.hh-tile:hover { transform: translateY(-4px); box-shadow: 0 18px 44px rgb(2 44 
   .hh-wrap { padding: 0 1.25rem; }
   .hh-grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
   .hh-span2, .hh-span4 { grid-column: auto; }
-  .hh-row2 { grid-row: auto; min-height: 320px; }
   .hh-tile { min-height: 190px; }
+  .hh-row2 { grid-row: auto; min-height: 320px; }
 }
 </style>
