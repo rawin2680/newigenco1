@@ -155,10 +155,10 @@ onBeforeUnmount(() => window.removeEventListener('igenco:ask-ai', onAskEvent))
     <!-- Chat Panel -->
     <div
       v-if="isOpen"
-      class="mb-3 w-[330px] sm:w-[360px] rounded-2xl bg-white/95 dark:bg-[#041a11]/95 backdrop-blur-xl border border-[#00C864]/30 shadow-2xl overflow-hidden flex flex-col"
+      class="mb-3 w-[min(330px,calc(100vw-2.5rem))] sm:w-[360px] max-h-[calc(100dvh-10.5rem)] rounded-2xl bg-white/95 dark:bg-[#041a11]/95 backdrop-blur-xl border border-[#00C864]/30 shadow-2xl overflow-hidden flex flex-col"
     >
       <!-- Header -->
-      <div class="px-4 py-3 bg-gradient-to-r from-[#033222] to-[#008A45] text-white flex items-center justify-between">
+      <div class="shrink-0 px-4 py-3 bg-gradient-to-r from-[#033222] to-[#008A45] text-white flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
             <Sparkles class="w-4 h-4 text-[#00FF88]" />
@@ -179,7 +179,7 @@ onBeforeUnmount(() => window.removeEventListener('igenco:ask-ai', onAskEvent))
       </div>
 
       <!-- Messages -->
-      <div class="p-3.5 space-y-2.5 max-h-[290px] overflow-y-auto text-xs">
+      <div class="min-h-0 flex-1 p-3.5 space-y-2.5 max-h-[290px] overflow-y-auto text-xs">
         <div
           v-for="(msg, idx) in messages"
           :key="idx"
@@ -221,7 +221,7 @@ onBeforeUnmount(() => window.removeEventListener('igenco:ask-ai', onAskEvent))
       </div>
 
       <!-- Input -->
-      <form class="p-2.5 border-t border-black/10 dark:border-white/10 flex items-center gap-2" @submit.prevent="sendQuery()">
+      <form class="shrink-0 p-2.5 border-t border-black/10 dark:border-white/10 flex items-center gap-2" @submit.prevent="sendQuery()">
         <input
           v-model="input"
           type="text"
