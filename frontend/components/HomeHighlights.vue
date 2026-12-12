@@ -117,9 +117,23 @@ a.hh-tile:hover { transform: translateY(-4px); box-shadow: 0 18px 44px rgb(2 44 
 .hh-tile p { position: relative; z-index: 2; margin: 0; font-size: .875rem; line-height: 1.6; color: #64748b; }
 :root.dark .hh-tile p { color: rgb(232 245 238 / .7); }
 
-.hh-tile--green { border: none; background: linear-gradient(150deg, #00c864, #007a42); color: #fff; }
-.hh-tile--green p { color: rgb(255 255 255 / .85) !important; }
-:root.dark .hh-tile--green { background: linear-gradient(150deg, #00a854, #05663f); }
+/* กล่องเขียว (14+ / BOI): แบบ C เขียวเข้ม + แสงเขียวจากมุม + ลายตารางจาง */
+.hh-section .hh-tile.hh-tile--green { border: 1px solid rgb(110 235 176 / .28); color: #ecfdf4; box-shadow: 0 24px 50px -22px rgb(0 60 35 / .7);
+  background:
+    radial-gradient(70% 110% at 105% -5%, rgb(0 230 118 / .9), transparent 58%),
+    radial-gradient(40% 60% at 60% 0%, rgb(110 235 176 / .35), transparent 70%),
+    radial-gradient(70% 90% at -10% 120%, rgb(110 235 176 / .35), transparent 60%),
+    linear-gradient(160deg, #03261b, #063d29); }
+.hh-tile--green::before { content: ""; position: absolute; inset: 0; z-index: 1; opacity: .5; pointer-events: none;
+  background-image: linear-gradient(rgb(110 235 176 / .12) 1px, transparent 1px), linear-gradient(90deg, rgb(110 235 176 / .12) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(80% 80% at 80% 20%, #000, transparent 75%); mask-image: radial-gradient(80% 80% at 80% 20%, #000, transparent 75%); }
+.hh-tile--green::after { content: ""; position: absolute; inset: -40%; z-index: 1; pointer-events: none;
+  background: conic-gradient(from 200deg at 70% 30%, transparent 0 70%, rgb(110 235 176 / .18) 80%, transparent 90%); }
+.hh-tile--green h3 { color: #ecfdf4; }
+.hh-tile--green p { color: rgb(232 245 238 / .78) !important; }
+.hh-tile--green .hh-pill--light { border: 1px solid rgb(110 235 176 / .3); background: rgb(110 235 176 / .16) !important; color: #6eebb0 !important; }
+.hh-tile--green .hh-big { position: relative; z-index: 2; background: linear-gradient(180deg, #fff, #6eebb0); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px rgb(0 200 100 / .45)); }
 .hh-tile--dark { border: none; background: linear-gradient(150deg, #022c22, #05663f); color: #fff; }
 :root.dark .hh-tile--dark { border: 1px solid rgb(110 235 176 / .2); }
 
