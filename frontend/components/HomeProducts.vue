@@ -26,8 +26,12 @@ const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('all-
 const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
 useLiveRefresh(async () => { await refreshNavbar() })
 
-// ทุกการ์ดใช้สีเขียวแบรนด์เดียวกัน (เดิมแต่ละสินค้ามีสีต่างกัน)
-const BRAND_ACCENT = '#00A854'
+// สีประจำแต่ละสินค้า (เลขลำดับ ป้ายหมวด เงาการ์ด และปุ่มรายละเอียด)
+const accents: Record<string, string> = {
+  'regist-ai': '#6d28d9', 'hr-ai': '#15803d', igenq: '#2563eb', 'i-finsoft': '#b91c1c', 'i-smartsoft': '#854d0e',
+  'i-smartflow': '#4b5563', 'software-ondemand': '#0e7490', 'outsource-service': '#4338ca',
+  'imme-application': '#c2410c', 'i-realestate': '#0f766e', ipos: '#be185d'
+}
 
 const allProducts = computed(() => {
   const list = (publishedProducts.value || []).filter(sp => {
@@ -36,7 +40,7 @@ const allProducts = computed(() => {
   })
   return list.map((sp, idx) => {
     const link = productPath(sp) || ''
-    const theme = { accent: BRAND_ACCENT, glow: '' }
+    const theme = { accent: accents[link.split('/').pop() || ''] || '#00A854', glow: '' }
     return {
       id: sp.id || (2000 + idx),
       title: sp.name,
@@ -212,7 +216,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       </section>
 
       <!-- ชื่อสินค้าที่เลือก + ปุ่มกลม -->
-      <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-12 pt-6 text-center" :style="{ '--pm': selected.accentColor }">
+      <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-12 pt-6 text-center" style="--pm: #00A854">
         <h2 class="pl-sel-title text-2xl font-black tracking-tight sm:text-3xl">{{ titleParts(productText(selected).title).main }}<template v-if="titleParts(productText(selected).title).accent">{{ ' ' }}<em>{{ titleParts(productText(selected).title).accent }}</em></template></h2>
         <p class="pl-sel-desc mt-3 line-clamp-2 max-w-xl text-base leading-relaxed"><FormattedText :text="productText(selected).desc" /></p>
         <div class="mt-7 flex items-center gap-4">
@@ -239,7 +243,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 .pl-card { position: absolute; left: 50%; top: 0; display: flex; height: 100%; flex-direction: column; border-radius: 1.6rem; border: 1px solid rgb(15 23 42 / .08); background: rgb(255 255 255 / .96); padding: .8rem .8rem 1rem; box-shadow: 0 24px 50px -30px color-mix(in srgb, var(--pm) 70%, #0b1424); transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .5s; will-change: transform; -webkit-user-drag: none; user-select: none; }
 .pl-stage--drag .pl-card { transition: none; }
 .pl-shot { background-color: #f1f5f9; background-image: radial-gradient(rgb(15 23 42 / .09) 1px, transparent 1px); background-size: 16px 16px; border: 1px solid rgb(15 23 42 / .06); }
-#products .pl-shot { background: #fff; }
 /* ชื่อและคำอธิบายสินค้าที่เลือก: สีเขียวเข้มและเงานูนแบบเดียวกับหัวข้อ "ผลิตภัณฑ์และโซลูชันทั้งหมด" */
 #products .pl-sel-title {
   background: linear-gradient(180deg, #0b1424 30%, #0a3d2a 100%);
