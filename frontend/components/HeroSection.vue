@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ArrowDown, ArrowUpRight } from 'lucide-vue-next'
+import { ArrowDown, ArrowUpRight, Calendar, IdCard, Landmark, ShieldCheck } from 'lucide-vue-next'
+
+// ไอคอนของการ์ดตัวเลข 4 ใบ (เรียงตาม companyFacts)
+const kpiIcons = [Calendar, IdCard, Landmark, ShieldCheck]
 import { useLocale } from '~/composables/useLocale'
 
 const { locale } = useLocale()
@@ -192,22 +195,41 @@ onMounted(() => {
         </a>
       </div>
 
-      <!-- Animated Smooth KPI Numbers Bar (Same 4-column structure) -->
+      <!-- การ์ดตัวเลขบริษัท 4 ใบ (แบบ A: การ์ดกระจกแยก + ไอคอน + เส้นแสงบนหัว) -->
       <div
         :class="[
-          'bg-[#042b1c]/70 backdrop-blur-md border border-emerald-400/20 rounded-3xl p-6 sm:p-8 mt-16 grid grid-cols-2 sm:grid-cols-4 gap-6 relative z-10 hover-lift transition-all duration-1000 delay-500 ease-out shadow-xl',
+          'hero-kpi-grid mt-16 relative z-10 transition-all duration-1000 delay-500 ease-out',
           isEntered ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-8 opacity-0 scale-95'
         ]"
       >
-        <div v-for="(value, idx) in companyFacts" :key="idx" class="min-w-0 space-y-1">
-          <div class="hero-kpi-3d text-xl sm:text-2xl lg:text-3xl font-display font-extrabold text-[#00FF88] tracking-tight">
-            {{ value }}
-          </div>
-          <div class="text-xs sm:text-sm text-emerald-100/75 font-medium">
-            {{ heroCopy.statLabels[idx] }}
-          </div>
+        <div v-for="(value, idx) in companyFacts" :key="idx" class="hero-kpi-card">
+          <span class="hero-kpi-icon"><component :is="kpiIcons[idx % kpiIcons.length]" class="size-5" /></span>
+          <div class="hero-kpi-value font-display">{{ value }}</div>
+          <div class="hero-kpi-label">{{ heroCopy.statLabels[idx] }}</div>
         </div>
       </div>
     </div>
   </section>
 </template>
+
+<style>
+.hero-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.hero-kpi-card { position: relative; min-width: 0; overflow: hidden; border-radius: 1.4rem; border: 1px solid rgb(110 235 176 / .18); padding: 1.4rem 1.4rem 1.3rem;
+  background: linear-gradient(160deg, rgb(6 61 41 / .72), rgb(2 24 16 / .72)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 20px 40px -24px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .06); transition: transform .3s, border-color .3s; }
+.hero-kpi-card:hover { transform: translateY(-4px); border-color: rgb(0 255 136 / .4); }
+.hero-kpi-card::before { content: ""; position: absolute; left: 1.4rem; right: 1.4rem; top: 0; height: 2px; background: linear-gradient(90deg, transparent, #00ff88, transparent); opacity: .8; }
+.hero-kpi-card::after { content: ""; position: absolute; right: -30%; top: -60%; width: 70%; height: 140%; background: radial-gradient(closest-side, rgb(0 255 136 / .16), transparent); pointer-events: none; }
+.hero-kpi-icon { display: grid; width: 2.6rem; height: 2.6rem; place-items: center; margin-bottom: 1rem; border-radius: .9rem; border: 1px solid rgb(0 255 136 / .3); background: rgb(0 255 136 / .12); color: #6effb6; }
+.hero-kpi-value { font-size: clamp(1.3rem, 2.3vw, 2rem); font-weight: 900; line-height: 1.15; letter-spacing: -.02em; color: #fff; overflow-wrap: anywhere; }
+.hero-kpi-label { margin-top: .35rem; font-size: .85rem; line-height: 1.45; color: rgb(209 250 229 / .72); }
+@media (max-width: 899px) {
+  .hero-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+}
+@media (max-width: 767px) {
+  .hero-kpi-card { padding: 1.1rem 1rem 1rem; border-radius: 1.2rem; }
+  .hero-kpi-icon { width: 2.3rem; height: 2.3rem; margin-bottom: .75rem; }
+  .hero-kpi-label { font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-kpi-card { transition: none; } .hero-kpi-card:hover { transform: none; } }
+</style>
