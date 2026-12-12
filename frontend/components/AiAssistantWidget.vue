@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { MessageSquare, X, Send, Sparkles, ArrowUpRight } from 'lucide-vue-next'
 import { useLocale } from '~/composables/useLocale'
 
@@ -139,6 +139,15 @@ function sendQuery(raw?: string) {
   customMessages.value.push({ role: 'user', text })
   customMessages.value.push(resolveReply(text))
 }
+
+// เปิดหน้าต่างพร้อมคำถามจากที่อื่นในหน้า (เช่น กล่อง "ถาม AI" บนหน้าแรก)
+function onAskEvent(e: Event) {
+  const text = String((e as CustomEvent<string>).detail || '').trim()
+  isOpen.value = true
+  if (text) sendQuery(text)
+}
+onMounted(() => window.addEventListener('igenco:ask-ai', onAskEvent))
+onBeforeUnmount(() => window.removeEventListener('igenco:ask-ai', onAskEvent))
 </script>
 
 <template>

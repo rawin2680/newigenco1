@@ -68,6 +68,8 @@ const categoryCounts = computed(() => {
   return counts
 })
 
+// จำนวนหมวดที่มีสินค้าจริง (ใช้กับการ์ดตัวเลขลอยข้างแถบการ์ด)
+const usedCategoryCount = computed(() => new Set(allProducts.value.map(p => p.category).filter(Boolean)).size)
 const filteredProducts = computed(() =>
   activeCategory.value === 'ทั้งหมด'
     ? allProducts.value
@@ -140,7 +142,24 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
 <template>
   <section id="products" class="pl-page no-heading-bar relative z-10 overflow-x-clip bg-[#f6f8fb] pb-6 text-[#0b1424]">
+    <!-- พื้นหลังลายจุด + แสงสีเขียวจาง ๆ สองข้าง -->
+    <div class="pl-deco" aria-hidden="true">
+      <div class="pl-dots" />
+      <div class="pl-orb pl-orb--l" />
+      <div class="pl-orb pl-orb--r" />
+    </div>
     <div class="relative z-10">
+      <!-- การ์ดตัวเลขลอยข้าง ๆ (จอใหญ่เท่านั้น) ตัวเลขนับจากสินค้าจริงใน CMS -->
+      <div v-if="allProducts.length" class="pl-stat pl-stat--l" aria-hidden="true">
+        <b>{{ allProducts.length }}</b>
+        <span>{{ t('homeChipProducts') }}</span>
+        <small>{{ t('homeChipProductsSub') }}</small>
+      </div>
+      <div v-if="usedCategoryCount" class="pl-stat pl-stat--r" aria-hidden="true">
+        <b>{{ usedCategoryCount }}</b>
+        <span>{{ t('homeChipCategories') }}</span>
+        <small>{{ categories.filter(c => c !== 'ทั้งหมด' && categoryCounts[c]).map(categoryText).join(' · ') }}</small>
+      </div>
       <!-- หัวข้อกลางหน้า -->
       <section class="mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pt-20 text-center sm:px-10">
         <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#00a854]">{{ t('catalogEyebrow') }}</p>
@@ -235,4 +254,16 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 .pl-note--l { left: 8%; bottom: -1.2rem; transform: rotate(5deg); }
 .pl-arrow { display: block; width: 3.2rem; margin: .2rem 0 0 auto; }
 @media (max-width: 767px) { .pl-note { display: none; } }
+.pl-deco { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.pl-dots { position: absolute; inset: 0; background-image: radial-gradient(rgb(0 168 84 / .16) 1.2px, transparent 1.2px); background-size: 26px 26px; mask-image: radial-gradient(ellipse at center, transparent 30%, #000 75%); -webkit-mask-image: radial-gradient(ellipse at center, transparent 30%, #000 75%); }
+.pl-orb { position: absolute; border-radius: 9999px; filter: blur(90px); }
+.pl-orb--l { width: 420px; height: 420px; left: -120px; top: 280px; background: rgb(0 200 100 / .22); }
+.pl-orb--r { width: 380px; height: 380px; right: -120px; top: 420px; background: rgb(0 255 136 / .18); }
+.pl-stat { position: absolute; bottom: 4.5rem; z-index: 20; display: flex; max-width: 15rem; flex-direction: column; gap: .1rem; border-radius: 1.1rem; border: 1px solid #d3f8e4; background: rgb(255 255 255 / .85); padding: .85rem 1.1rem; box-shadow: 0 14px 40px rgb(2 44 34 / .1); backdrop-filter: blur(10px); pointer-events: none; }
+.pl-stat b { font-size: 1.75rem; font-weight: 900; line-height: 1.1; color: #00a854; }
+.pl-stat span { font-size: .875rem; color: #0a2e21; }
+.pl-stat small { font-size: .72rem; line-height: 1.4; color: #64748b; }
+.pl-stat--l { left: 4%; }
+.pl-stat--r { right: 4%; }
+@media (max-width: 1279px) { .pl-stat { display: none; } }
 </style>

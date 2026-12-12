@@ -4,6 +4,9 @@ import HeroSection from '~/components/HeroSection.vue'
 import AboutSection from '~/components/AboutSection.vue'
 import KineticBand from '~/components/KineticBand.vue'
 import HomeProducts from '~/components/HomeProducts.vue'
+import HomeHighlights from '~/components/HomeHighlights.vue'
+import HomeProductBand from '~/components/HomeProductBand.vue'
+import HomeAskAi from '~/components/HomeAskAi.vue'
 import NewsSection from '~/components/NewsSection.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 </script>
@@ -22,11 +25,20 @@ import ContactFooter from '~/components/ContactFooter.vue'
     <!-- 4. แคตตาล็อกสินค้าและผลิตภัณฑ์ (Product Catalog) -->
     <HomeProducts />
 
+    <!-- 4.1 กล่องไฮไลต์บริษัทแบบ Bento (รางวัล มาตรฐาน ลูกค้า ผลงานจริง) -->
+    <HomeHighlights />
+
     <!-- 5. ข่าวสารและกิจกรรมล่าสุด (News & Updates) -->
     <NewsSection />
 
+    <!-- 5.1 แถบชื่อผลิตภัณฑ์ตัวใหญ่วิ่ง -->
+    <HomeProductBand />
+
     <!-- 6. เกี่ยวกับเรา: บริษัท ไอเจนโก้ จำกัด (About IGENCO) -->
     <AboutSection />
+
+    <!-- 6.1 กล่องถามผู้ช่วย AI ก่อนฟอร์มติดต่อ -->
+    <HomeAskAi />
 
     <!-- 7. ฟอร์มติดต่อ สอบถามสินค้า หรือขอคำปรึกษา (Contact & Consultation) -->
     <ContactFooter />
