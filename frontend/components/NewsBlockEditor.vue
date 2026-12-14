@@ -21,7 +21,9 @@ const props = withDefaults(defineProps<{
   topLabel?: string
   contentLabel?: string
   bottomLabel?: string
-}>(), { top: () => [], bottom: () => [], topLabel: 'หน้าปก', contentLabel: 'เนื้อหา', bottomLabel: 'ตั้งค่าเพิ่มเติม' })
+  // false = สารบัญพับเป็นปุ่มด้านบนจนถึงจอ 2xl (ใช้เมื่อมีตัวอย่างหน้าจริงอยู่ด้านขวา)
+  wide?: boolean
+}>(), { top: () => [], bottom: () => [], topLabel: 'หน้าปก', contentLabel: 'เนื้อหา', bottomLabel: 'ตั้งค่าเพิ่มเติม', wide: true })
 const blocks = defineModel<T[]>({ required: true })
 // ส่วนที่กำลังแก้ (id ของรายการในสารบัญหรือ id ของบล็อก)
 const selected = defineModel<string>('selected', { default: '' })
@@ -106,7 +108,7 @@ function select(id: string) {
   addOpen.value = false
   nextTick(() => {
     // จอเล็กเลื่อนกลับไปที่ปุ่มเลือกส่วน จอใหญ่เลื่อนไปหัวของส่วนที่เลือก
-    const anchor = window.innerWidth < 1024 ? editor.value : panel.value
+    const anchor = window.innerWidth < (props.wide ? 1024 : 1536) ? editor.value : panel.value
     const scroller = anchor?.parentElement?.closest<HTMLElement>('[data-news-editor-scroll]')
     if (!anchor || !scroller) return
     const gap = anchor.getBoundingClientRect().top - scroller.getBoundingClientRect().top
@@ -273,11 +275,11 @@ const typeTone = (type: string) => type === 'heading'
 </script>
 
 <template>
-  <div ref="editor" class="relative grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:items-start" :aria-busy="uploading">
+  <div ref="editor" class="relative grid grid-cols-[minmax(0,1fr)] gap-4" :class="wide ? 'lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:items-start' : '2xl:grid-cols-[15.5rem_minmax(0,1fr)] 2xl:items-start'" :aria-busy="uploading">
     <OperationLoadingOverlay :message="uploading ? 'กำลังอัปโหลดรูปประกอบ…' : ''" />
 
     <!-- มือถือ/จอเล็ก: ปุ่มบอกว่ากำลังแก้ส่วนไหน กดเพื่อเปิดสารบัญ -->
-    <button type="button" class="flex w-full items-center gap-3 rounded-2xl border border-current/15 bg-white px-3.5 py-2.5 text-left shadow-2xs dark:bg-[#061811] lg:hidden"
+    <button type="button" class="flex w-full items-center gap-3 rounded-2xl border border-current/15 bg-white px-3.5 py-2.5 text-left shadow-2xs dark:bg-[#061811]" :class="wide ? 'lg:hidden' : '2xl:hidden'"
       :aria-expanded="outlineOpen" aria-controls="news-outline" @click="outlineOpen = !outlineOpen">
       <span class="min-w-0 flex-1">
         <span class="block truncate text-sm font-bold">{{ selectedLabel }}</span>
@@ -288,9 +290,9 @@ const typeTone = (type: string) => type === 'heading'
 
     <!-- สารบัญ -->
     <nav id="news-outline" aria-label="สารบัญ" data-news-editor-scroll
-      class="rounded-2xl border border-current/10 bg-white p-2 shadow-2xs dark:bg-[#061811] lg:sticky lg:top-0 lg:block lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto"
-      :class="{ hidden: !outlineOpen }">
-      <p class="hidden px-2 pb-1 pt-1.5 text-[11px] opacity-60 lg:block">กดเพื่อแก้ · ลาก <GripVertical class="inline size-3" aria-hidden="true" /> เพื่อย้าย</p>
+      class="rounded-2xl border border-current/10 bg-white p-2 shadow-2xs dark:bg-[#061811]"
+      :class="[wide ? 'lg:sticky lg:top-0 lg:block lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto' : '2xl:sticky 2xl:top-0 2xl:block 2xl:max-h-[calc(100vh-11rem)] 2xl:overflow-y-auto', { hidden: !outlineOpen }]">
+      <p class="hidden px-2 pb-1 pt-1.5 text-[11px] opacity-60" :class="wide ? 'lg:block' : '2xl:block'">กดเพื่อแก้ · ลาก <GripVertical class="inline size-3" aria-hidden="true" /> เพื่อย้าย</p>
       <template v-if="top.length">
         <p class="px-2 pb-1 pt-2.5 text-[11px] font-extrabold uppercase tracking-wide opacity-55">{{ topLabel }}</p>
         <button v-for="item in top" :key="item.id" type="button" :aria-current="selected === item.id ? 'true' : undefined"

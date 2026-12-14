@@ -801,6 +801,31 @@ const previewNews = ref(false)
 const newsStep = ref<'main' | 'detail'>('main')
 // หน้าแก้ข่าวแบบสารบัญ: ส่วนที่กำลังแก้ (cover / info / seo หรือ id ของบล็อกเนื้อหา)
 const newsSection = ref('cover')
+// ตัวอย่างหน้าจริงด้านขวา (จอ lg ขึ้นไป) เปิดไว้เป็นค่าเริ่มต้น กด "ซ่อน" ได้ จำค่าไว้ในเบราว์เซอร์
+const newsPreviewDock = ref(true)
+const productPreviewDock = ref(true)
+onMounted(() => {
+  newsPreviewDock.value = localStorage.getItem('admin:news-preview') !== 'hidden'
+  productPreviewDock.value = localStorage.getItem('admin:product-preview') !== 'hidden'
+})
+function openEditorPreview(id: string) {
+  const isNews = id === 'news-editor-preview'
+  if (window.innerWidth >= 1024) {
+    if (isNews) newsPreviewDock.value = true
+    else productPreviewDock.value = true
+    localStorage.setItem(isNews ? 'admin:news-preview' : 'admin:product-preview', 'shown')
+  } else if (isNews) showMobileNewsPreview.value = true
+  else showProductPreview.value = true
+}
+function closeEditorPreview(id: string) {
+  const isNews = id === 'news-editor-preview'
+  if (window.innerWidth >= 1024) {
+    if (isNews) newsPreviewDock.value = false
+    else productPreviewDock.value = false
+    localStorage.setItem(isNews ? 'admin:news-preview' : 'admin:product-preview', 'hidden')
+  } else if (isNews) showMobileNewsPreview.value = false
+  else showProductPreview.value = false
+}
 watch(newsSection, id => {
   newsStep.value = ['cover', 'info', 'seo'].includes(id) ? 'main' : 'detail'
   previewNews.value = false
@@ -2320,7 +2345,7 @@ onMounted(() => {
                   {{ newsSaveError }}
                 </p>
 
-                <div class="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_25rem] items-start">
+                <div class="grid gap-5 items-start" :class="{ 'lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]': newsPreviewDock }">
               <!-- Left: สารบัญ + ส่วนที่กำลังแก้ -->
               <div class="space-y-4 min-w-0">
                 <ContentTranslationEditor
@@ -2334,6 +2359,7 @@ onMounted(() => {
                   v-show="newsLanguage === 'th'"
                   v-model="newsForm.blocks"
                   v-model:selected="newsSection"
+                  :wide="!newsPreviewDock"
                   :top="newsOutlineTop"
                   :bottom="newsOutlineBottom"
                   content-label="เนื้อหาข่าว"
@@ -2443,15 +2469,15 @@ onMounted(() => {
               </div>
 
               <!-- Right: Additional Info Card + Live Preview -->
-              <div class="2xl:sticky 2xl:top-0 space-y-4 min-w-0">
-                <button v-if="!showMobileNewsPreview" type="button" class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-950/25 hover:bg-emerald-900 2xl:hidden" aria-controls="news-editor-preview" :aria-expanded="showMobileNewsPreview" @click="showMobileNewsPreview = true"><Eye class="size-4" aria-hidden="true" />ดูตัวอย่างหน้าจริง</button>
-                <div v-if="showMobileNewsPreview" class="fixed inset-0 z-40 bg-black/30 2xl:hidden" aria-hidden="true" @click="showMobileNewsPreview = false" />
-                <div id="news-editor-preview" class="rounded-2xl border border-emerald-950/10 bg-emerald-50 p-5 sm:p-6 space-y-4 shadow-sm dark:border-white/10 dark:bg-[#09271c] 2xl:block max-2xl:fixed max-2xl:inset-y-0 max-2xl:right-0 max-2xl:z-50 max-2xl:w-[min(30rem,100vw)] max-2xl:overflow-y-auto max-2xl:rounded-none max-2xl:shadow-2xl" :class="{ hidden: !showMobileNewsPreview }" role="region" aria-label="ตัวอย่างที่ผู้ชมจะเห็น">
+              <div class="lg:sticky lg:top-0 space-y-4 min-w-0">
+                <button v-if="!showMobileNewsPreview || !newsPreviewDock" type="button" class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-950/25 hover:bg-emerald-900" :class="{ 'lg:hidden': newsPreviewDock }" aria-controls="news-editor-preview" :aria-expanded="showMobileNewsPreview" @click="openEditorPreview('news-editor-preview')"><Eye class="size-4" aria-hidden="true" />ดูตัวอย่างหน้าจริง</button>
+                <div v-if="showMobileNewsPreview" class="fixed inset-0 z-40 bg-black/30 lg:hidden" aria-hidden="true" @click="showMobileNewsPreview = false" />
+                <div id="news-editor-preview" class="rounded-2xl border border-emerald-950/10 bg-emerald-50 p-5 sm:p-6 space-y-4 shadow-sm dark:border-white/10 dark:bg-[#09271c] max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-50 max-lg:w-[min(30rem,100vw)] max-lg:overflow-y-auto max-lg:rounded-none max-lg:shadow-2xl" :class="{ 'max-lg:hidden': !showMobileNewsPreview, 'lg:hidden': !newsPreviewDock }" role="region" aria-label="ตัวอย่างที่ผู้ชมจะเห็น">
                   <div class="flex items-center justify-between border-b border-current/10 pb-3">
                     <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
                       ตัวอย่างที่ผู้ชมจะเห็น
                     </span>
-                    <span class="flex items-center gap-2"><span class="text-[10px] font-mono opacity-55">{{ newsStep === 'main' ? 'NEWS CARD' : 'NEWS DETAIL' }}</span><button type="button" class="rounded-lg border border-current/15 bg-white px-2.5 py-1 text-xs font-bold dark:bg-white/10 2xl:hidden" @click="showMobileNewsPreview = false">ปิด</button></span>
+                    <span class="flex items-center gap-2"><span class="text-[10px] font-mono opacity-55">{{ newsStep === 'main' ? 'NEWS CARD' : 'NEWS DETAIL' }}</span><button type="button" class="rounded-lg border border-current/15 bg-white px-2.5 py-1 text-xs font-bold dark:bg-white/10" @click="closeEditorPreview('news-editor-preview')"><span class="lg:hidden">ปิด</span><span class="max-lg:hidden">ซ่อน</span></button></span>
                   </div>
 
                   <!-- Step 1 Preview: Card -->
@@ -2984,7 +3010,7 @@ onMounted(() => {
                   {{ productSaveError }}
                 </p>
 
-                <div class="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_25rem] items-start">
+                <div class="grid gap-5 items-start" :class="{ 'lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]': productPreviewDock }">
               <!-- Left: สารบัญ + ส่วนที่กำลังแก้ -->
               <div class="space-y-4 min-w-0">
                 <ContentTranslationEditor
@@ -2998,6 +3024,7 @@ onMounted(() => {
                   v-show="productLanguage === 'th'"
                   v-model="productForm.blocks"
                   v-model:selected="productSection"
+                  :wide="!productPreviewDock"
                   :create-block="type => blankProductSection(type === 'image' ? 'gallery' : type)"
                   :top="productOutlineTop"
                   :bottom="productOutlineBottom"
@@ -3120,13 +3147,13 @@ onMounted(() => {
               </div>
 
               <!-- Right: Live Preview (จอใหญ่แสดงข้าง ๆ จอเล็กเปิดเป็นแผงด้านขวา) -->
-              <div class="2xl:sticky 2xl:top-0 space-y-4 min-w-0">
-                <button v-if="!showProductPreview" type="button" class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-950/25 hover:bg-emerald-900 2xl:hidden" aria-controls="product-editor-preview" :aria-expanded="showProductPreview" @click="showProductPreview = true"><Eye class="size-4" aria-hidden="true" />ดูตัวอย่างหน้าจริง</button>
-                <div v-if="showProductPreview" class="fixed inset-0 z-40 bg-black/30 2xl:hidden" aria-hidden="true" @click="showProductPreview = false" />
-                <div id="product-editor-preview" class="rounded-2xl border border-emerald-950/10 bg-emerald-50 p-5 sm:p-6 space-y-4 shadow-sm dark:border-white/10 dark:bg-[#09271c] 2xl:block max-2xl:fixed max-2xl:inset-y-0 max-2xl:right-0 max-2xl:z-50 max-2xl:w-[min(30rem,100vw)] max-2xl:overflow-y-auto max-2xl:rounded-none max-2xl:shadow-2xl" :class="{ hidden: !showProductPreview }" role="region" aria-label="ตัวอย่างที่ผู้ชมจะเห็น">
+              <div class="lg:sticky lg:top-0 space-y-4 min-w-0">
+                <button v-if="!showProductPreview || !productPreviewDock" type="button" class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-950/25 hover:bg-emerald-900" :class="{ 'lg:hidden': productPreviewDock }" aria-controls="product-editor-preview" :aria-expanded="showProductPreview" @click="openEditorPreview('product-editor-preview')"><Eye class="size-4" aria-hidden="true" />ดูตัวอย่างหน้าจริง</button>
+                <div v-if="showProductPreview" class="fixed inset-0 z-40 bg-black/30 lg:hidden" aria-hidden="true" @click="showProductPreview = false" />
+                <div id="product-editor-preview" class="rounded-2xl border border-emerald-950/10 bg-emerald-50 p-5 sm:p-6 space-y-4 shadow-sm dark:border-white/10 dark:bg-[#09271c] max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-50 max-lg:w-[min(30rem,100vw)] max-lg:overflow-y-auto max-lg:rounded-none max-lg:shadow-2xl" :class="{ 'max-lg:hidden': !showProductPreview, 'lg:hidden': !productPreviewDock }" role="region" aria-label="ตัวอย่างที่ผู้ชมจะเห็น">
                   <div class="flex items-center justify-between border-b border-current/10 pb-3">
                     <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างที่ผู้ชมจะเห็น</span>
-                    <span class="flex items-center gap-2"><span class="text-[10px] font-mono opacity-55">{{ productStep === 'main' ? 'PRODUCT CARD' : 'PRODUCT PAGE' }}</span><button type="button" class="rounded-lg border border-current/15 bg-white px-2.5 py-1 text-xs font-bold dark:bg-white/10 2xl:hidden" @click="showProductPreview = false">ปิด</button></span>
+                    <span class="flex items-center gap-2"><span class="text-[10px] font-mono opacity-55">{{ productStep === 'main' ? 'PRODUCT CARD' : 'PRODUCT PAGE' }}</span><button type="button" class="rounded-lg border border-current/15 bg-white px-2.5 py-1 text-xs font-bold dark:bg-white/10" @click="closeEditorPreview('product-editor-preview')"><span class="lg:hidden">ปิด</span><span class="max-lg:hidden">ซ่อน</span></button></span>
                   </div>
                   <!-- Step 1 Preview: Card -->
                   <div v-if="productStep === 'main'" class="rounded-2xl overflow-hidden border border-current/10 bg-white dark:bg-[#041810] shadow-sm">
