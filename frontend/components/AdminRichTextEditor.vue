@@ -11,12 +11,15 @@ const props = withDefaults(defineProps<{
   list?: boolean
   links?: boolean
   singleLine?: boolean
+  // แสดงแถบจัดรูปแบบไว้ด้านบนตลอด (ไม่ต้องกดปุ่ม "เครื่องมือ")
+  toolbar?: boolean
 }>(), { rows: 3, maxlength: 20000 })
 const model = defineModel<string>({ default: '' })
 const editor = ref<HTMLDivElement>()
 const toolsButton = ref<HTMLButtonElement>()
 const toolsId = useId()
 const toolsOpen = ref(false)
+const showTools = computed(() => props.toolbar || toolsOpen.value)
 const editingLink = ref(false)
 const linkUrl = ref('')
 const textColor = ref('#087653')
@@ -46,6 +49,10 @@ function toggleTools() {
 }
 
 function closeToolsOnEscape(event: KeyboardEvent) {
+  if (props.toolbar) {
+    editingLink.value = false
+    return
+  }
   if (!toolsOpen.value) return
   event.stopPropagation()
   toggleTools()
@@ -339,7 +346,7 @@ function insertTranscript(text: string) {
 </script>
 
 <template>
-  <div :class="$attrs.class" class="rounded-xl border border-current/15 bg-white dark:bg-black/30 focus-within:ring-2 focus-within:ring-emerald-600/40" @keydown.esc="closeToolsOnEscape">
+  <div :class="$attrs.class" class="flex flex-col rounded-xl border border-current/15 bg-white dark:bg-black/30 focus-within:ring-2 focus-within:ring-emerald-600/40" @keydown.esc="closeToolsOnEscape">
     <div class="flex flex-wrap items-start gap-1 px-2 pb-1.5 pt-1.5">
   <div
         ref="editor"
@@ -361,6 +368,7 @@ function insertTranscript(text: string) {
         @click.prevent
       />
       <button
+        v-if="!toolbar"
         ref="toolsButton"
         type="button"
         :aria-expanded="toolsOpen"
@@ -374,8 +382,8 @@ function insertTranscript(text: string) {
         เครื่องมือ
       </button>
     </div>
-    <div :id="toolsId" class="overflow-hidden rounded-b-xl" :hidden="!toolsOpen">
-      <div v-if="toolsOpen" class="border-t border-current/10">
+    <div :id="toolsId" class="overflow-hidden" :class="toolbar ? 'order-first rounded-t-xl' : 'rounded-b-xl'" :hidden="!showTools">
+      <div v-if="showTools" :class="toolbar ? 'border-b border-current/10' : 'border-t border-current/10'">
     <div role="group" aria-label="จัดรูปแบบข้อความ" class="flex flex-wrap items-center gap-1 bg-slate-50 px-2 py-1 dark:bg-white/5">
           <button type="button" :disabled="props.disabled" aria-label="ตัวหนา" title="ตัวหนา" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('bold')"><Bold class="size-4" /></button>
           <button type="button" :disabled="props.disabled" aria-label="ตัวเอียง" title="ตัวเอียง" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('italic')"><Italic class="size-4" /></button>

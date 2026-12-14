@@ -35,7 +35,9 @@ import {
   KeyRound,
   Building2,
   Trash2,
-  ExternalLink
+  ExternalLink,
+  CreditCard,
+  Settings2
 } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import AdminSidebar from '~/components/AdminSidebar.vue'
@@ -797,6 +799,12 @@ const detailImageSrc = (url: string) => resolveNewsImage(url, strapiUrl)
 
 const previewNews = ref(false)
 const newsStep = ref<'main' | 'detail'>('main')
+// หน้าแก้ข่าวแบบสารบัญ: ส่วนที่กำลังแก้ (cover / info / seo หรือ id ของบล็อกเนื้อหา)
+const newsSection = ref('cover')
+watch(newsSection, id => {
+  newsStep.value = ['cover', 'info', 'seo'].includes(id) ? 'main' : 'detail'
+  previewNews.value = false
+})
 const newsPreviewField = ref<'title' | 'excerpt' | null>(null)
 const showMobileNewsPreview = ref(false)
 watch([newsStep, newsLanguage], () => { newsPreviewField.value = null })
@@ -832,6 +840,7 @@ const openNewsModal = (item?: any) => {
   imageUploadError.value = ''
   previewNews.value = false
   newsStep.value = 'main'
+  newsSection.value = 'cover'
   newsCoverError.value = ''
   newsSaveError.value = ''
   newsMediaBusy.value = false
@@ -911,9 +920,21 @@ const newsExcerpt = computed(() => {
     || (firstParagraph ? firstParagraph.slice(0, 220) : '')
     || newsForm.value.title.trim()
 })
-const newsTranslationSource = computed(() => newsStep.value === 'main'
-  ? { title: newsForm.value.title, excerpt: newsExcerpt.value }
-  : { detail: newsDetailPayload(), content: newsForm.value.content })
+// หน้าแปลภาษาแสดงทุกช่องในหน้าเดียว (การ์ดข่าว + เนื้อหาฉบับเต็ม)
+const newsTranslationSource = computed(() => ({
+  title: newsForm.value.title, excerpt: newsExcerpt.value,
+  detail: newsDetailPayload(), content: newsForm.value.content
+}))
+const newsOutlineTop = computed(() => [
+  {
+    id: 'cover', icon: 'card' as const, label: 'การ์ดข่าว (รูปปก ชื่อ คำโปรย)',
+    warn: !newsForm.value.title?.trim() ? 'ยังไม่ได้ใส่หัวข้อข่าว'
+      : !(newsForm.value.previewUrl || newsForm.value.fallbackImageUrl) ? 'ยังไม่มีรูปปก'
+        : !newsForm.value.excerpt?.trim() ? 'ยังไม่ได้ใส่เนื้อหาย่อ' : ''
+  },
+  { id: 'info', icon: 'info' as const, label: 'หมวดหมู่ วันที่ ผู้เขียน', warn: !newsForm.value.dateText?.trim() ? 'ยังไม่ได้ใส่วันที่' : '' }
+])
+const newsOutlineBottom = [{ id: 'seo', icon: 'seo' as const, label: 'ลิงก์และ Google (SEO)' }]
 const newsTranslationPreview = computed(() => translatedContent({
   title: newsForm.value.title, excerpt: newsExcerpt.value, blocks: newsForm.value.blocks,
   detailHeading: newsForm.value.originalDetail.detailHeading || ''
@@ -940,6 +961,7 @@ const previewArticleLocalized = computed(() => ({
 
 function changeNewsStep(step: 'main' | 'detail') {
   if (newsMediaBusy.value) return
+  if (step === 'main') newsSection.value = 'cover'
   newsStep.value = step
   previewNews.value = false
   newsEditorBody.value?.scrollTo({ top: 0 })
@@ -1002,6 +1024,7 @@ const saveNews = async (publish: boolean) => {
     return
   }
   if (!newsForm.value.title.trim()) {
+    changeNewsStep('main')
     newsEditorBody.value?.scrollTo({ top: 0, behavior: 'smooth' })
     newsSaveError.value = 'กรุณากรอกชื่อบนการ์ดข่าว'
     showToast(newsSaveError.value)
@@ -1189,6 +1212,13 @@ const productTranslationsDirty = () => JSON.stringify(productTranslations.value)
 const savingProduct = ref(false)
 // หน้าต่างแก้ไขสินค้า 2 ส่วน: 1) การ์ดแคตตาล็อก 2) หน้ารายละเอียดสินค้า (เหมือนตัวแก้ข่าว)
 const productStep = ref<'main' | 'detail'>('main')
+// หน้าแก้สินค้าแบบสารบัญ: ส่วนที่กำลังแก้ (image / card / popup / heading / seo หรือ id ของบล็อก)
+const productSection = ref('image')
+const showProductPreview = ref(false)
+watch(productSection, id => {
+  productStep.value = ['image', 'card', 'popup', 'seo'].includes(id) ? 'main' : 'detail'
+  previewProductPage.value = false
+})
 const productMediaBusy = ref(false)
 const productSaveError = ref('')
 const previewProductPage = ref(false)
@@ -1245,6 +1275,8 @@ const openProductModal = (item?: any) => {
   productTranslationsOriginal.value = JSON.stringify(productTranslations.value)
   imageUploadError.value = ''
   productStep.value = 'main'
+  productSection.value = 'image'
+  showProductPreview.value = false
   productSaveError.value = ''
   productMediaBusy.value = false
   previewProductPage.value = false
@@ -1274,6 +1306,7 @@ const openProductModal = (item?: any) => {
 
 function changeProductStep(step: 'main' | 'detail') {
   if (productMediaBusy.value) return
+  if (step === 'main') productSection.value = 'image'
   productStep.value = step
   previewProductPage.value = false
   productEditorBody.value?.scrollTo({ top: 0 })
@@ -1302,10 +1335,19 @@ const previewProduct = computed(() => {
 })
 
 const productFeatures = computed(() => productForm.value.featuresText.split('\n').map(text => text.trim()).filter(Boolean))
-const productTranslationSource = computed(() => productStep.value === 'main'
-  ? { name: productForm.value.name, shortDesc: productForm.value.shortDesc,
-      fullDetails: productForm.value.fullDetails, features: productFeatures.value }
-  : { blocks: productForm.value.blocks })
+// หน้าแปลภาษาแสดงทุกช่องในหน้าเดียว (การ์ด + หน้ารายละเอียด)
+const productTranslationSource = computed(() => ({
+  name: productForm.value.name, shortDesc: productForm.value.shortDesc,
+  fullDetails: productForm.value.fullDetails, features: productFeatures.value,
+  blocks: productForm.value.blocks
+}))
+const productOutlineTop = computed(() => [
+  { id: 'image', icon: 'card' as const, label: 'รูปภาพสินค้า', warn: productForm.value.previewUrl || productForm.value.fallbackImageUrl ? '' : 'ยังไม่มีรูปสินค้า' },
+  { id: 'card', icon: 'title' as const, label: 'ชื่อ หมวดหมู่ คำอธิบายย่อ', warn: !productForm.value.name?.trim() ? 'ยังไม่ได้ใส่ชื่อสินค้า' : !productForm.value.shortDesc?.trim() ? 'ยังไม่ได้ใส่คำอธิบายย่อ' : '' },
+  { id: 'popup', icon: 'info' as const, label: 'หน้าต่างดูรายละเอียด' },
+  { id: 'heading', icon: 'title' as const, label: 'ชื่อบนหน้ารายละเอียด' }
+])
+const productOutlineBottom = [{ id: 'seo', icon: 'seo' as const, label: 'ลิงก์และ Google (SEO)' }]
 const productTranslationPreview = computed(() => translatedContent({
   name: productForm.value.name, shortDesc: productForm.value.shortDesc,
   detailHeading: detailHeading.value, blocks: productForm.value.blocks, features: productFeatures.value
@@ -1363,6 +1405,7 @@ const saveProduct = async (publish: boolean) => {
   }
   if (!productForm.value.name.trim() || !productForm.value.shortDesc.trim()) {
     changeProductStep('main')
+    productSection.value = 'card'
     productSaveError.value = 'กรุณากรอกชื่อสินค้าและคำอธิบายย่อ'
     return
   }
@@ -2269,30 +2312,6 @@ onMounted(() => {
                   {{ savingNews ? 'กำลังบันทึก...' : 'บันทึกและเผยแพร่' }}
                 </button>
               </template>
-              <div class="grid grid-cols-2 gap-1.5 rounded-full bg-emerald-950/[0.04] dark:bg-white/[0.06] p-1" aria-label="ส่วนแก้ไขข่าว">
-                <button
-                  type="button"
-                  class="flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-bold cursor-pointer transition-all"
-                  :aria-pressed="newsStep === 'main'"
-                  :class="newsStep === 'main' ? 'bg-[#00A854] text-white shadow-sm' : 'opacity-75 hover:opacity-100'"
-                  @click="changeNewsStep('main')"
-                >
-                  <span class="inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold" :class="newsStep === 'main' ? 'bg-white/20 text-white' : 'bg-emerald-500/15 text-[#00A854] dark:text-[#00FF88]'">
-                    {{ newsStep === 'detail' ? '✓' : '1' }}
-                  </span>
-                  <span>การ์ดข่าว</span>
-                </button>
-                <button
-                  type="button"
-                  class="flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-bold cursor-pointer transition-all"
-                  :aria-pressed="newsStep === 'detail'"
-                  :class="newsStep === 'detail' ? 'bg-[#00A854] text-white shadow-sm' : 'opacity-75 hover:opacity-100'"
-                  @click="changeNewsStep('detail')"
-                >
-                  <span class="inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold" :class="newsStep === 'detail' ? 'bg-white/20 text-white' : 'bg-black/10 dark:bg-white/10'">2</span>
-                  <span>เนื้อหาฉบับเต็ม</span>
-                </button>
-              </div>
             </AdminEditorHeader>
 
             <div ref="newsEditorBody" data-news-editor-scroll class="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8 lg:px-10">
@@ -2301,9 +2320,9 @@ onMounted(() => {
                   {{ newsSaveError }}
                 </p>
 
-                <div class="grid gap-5 xl:grid-cols-12 items-start">
-              <!-- Left: Form & Block Editor -->
-              <div class="xl:col-span-7 space-y-4 min-w-0">
+                <div class="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_25rem] items-start">
+              <!-- Left: สารบัญ + ส่วนที่กำลังแก้ -->
+              <div class="space-y-4 min-w-0">
                 <ContentTranslationEditor
                   v-if="newsLanguage !== 'th'"
                   v-model="newsTranslations"
@@ -2311,18 +2330,23 @@ onMounted(() => {
                   :source="newsTranslationSource"
                   :disabled="savingNews"
                 />
-                <div v-show="newsLanguage === 'th' && newsStep === 'main'" class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
-                  <div class="flex items-start gap-3 border-b border-current/10 pb-3.5">
-                    <div class="size-8 rounded-lg bg-emerald-500/15 text-[#00A854] dark:text-[#00FF88] flex items-center justify-center shrink-0">
-                      <Newspaper class="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h4 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">ข้อมูลการ์ดข่าว</h4>
-                      <p class="text-[11px] opacity-60 mt-0.5">ข้อมูลชุดนี้ขึ้นที่การ์ดข่าวในหน้าแรก หน้ารวมข่าว /news และส่วนบนสุดของหน้าข่าว ดูป้าย <span class="font-bold text-[#007a3d] dark:text-[#5dffa8]">แสดงที่</span> ใต้ชื่อแต่ละช่อง</p>
-                    </div>
-                  </div>
-
-                  <section class="space-y-3 rounded-xl border border-current/15 p-4">
+                <NewsBlockEditor
+                  v-show="newsLanguage === 'th'"
+                  v-model="newsForm.blocks"
+                  v-model:selected="newsSection"
+                  :top="newsOutlineTop"
+                  :bottom="newsOutlineBottom"
+                  content-label="เนื้อหาข่าว"
+                  @busy="newsMediaBusy = $event"
+                >
+                  <template #panel="{ id }">
+                    <div class="space-y-4">
+                      <template v-if="id === 'cover'">
+                        <div class="flex items-center gap-3">
+                          <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><CreditCard class="size-5" aria-hidden="true" /></span>
+                          <div class="min-w-0"><h3 class="text-lg font-extrabold leading-snug">การ์ดข่าว</h3><p class="text-xs opacity-70">รูปปก ชื่อข่าว และคำโปรย ขึ้นที่การ์ดข่าวในหน้าแรก หน้ารวมข่าว และด้านบนของหน้าข่าว</p></div>
+                        </div>
+                  <section class="space-y-3 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
                     <h5 class="text-sm font-extrabold">รูปหน้าปก</h5>
                     <div class="flex flex-wrap items-center gap-4">
                       <div class="w-32 h-20 rounded-xl overflow-hidden bg-black/10 border border-current/15 shrink-0 flex items-center justify-center">
@@ -2344,22 +2368,26 @@ onMounted(() => {
                     />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </section>
-
-                  <section class="space-y-4 rounded-xl border border-current/15 p-4">
+                  <section class="space-y-4 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
                     <h5 class="text-sm font-extrabold">ข้อความบนการ์ดข่าว</h5>
                     <div class="space-y-1.5" @focusin="newsPreviewField = 'title'">
                       <p class="flex items-center gap-2 text-xs font-bold"><span class="rounded bg-emerald-700 px-1.5 py-0.5 text-white">A</span> หัวข้อข่าว <span class="text-red-700 dark:text-red-300">(จำเป็น)</span></p>
                       <p class="text-xs opacity-75">แสดงเป็นหัวข้อใต้รูปในการ์ดข่าว</p>
-                      <AdminRichTextEditor v-model="newsForm.title" :rows="1" :maxlength="200" single-line links placeholder="ระบุหัวข้อข่าว..." aria-label="หัวข้อข่าว" />
+                      <AdminRichTextEditor v-model="newsForm.title" toolbar :rows="1" :maxlength="200" single-line links placeholder="ระบุหัวข้อข่าว..." aria-label="หัวข้อข่าว" />
                     </div>
                     <div class="space-y-1.5" @focusin="newsPreviewField = 'excerpt'">
                       <p class="flex items-center gap-2 text-xs font-bold"><span class="rounded bg-emerald-700 px-1.5 py-0.5 text-white">B</span> เนื้อหาย่อ <span class="text-red-700 dark:text-red-300">(จำเป็น)</span></p>
                       <p class="text-xs opacity-75">แสดงใต้หัวข้อบนการ์ด ก่อนผู้ชมเปิดอ่านข่าวฉบับเต็ม</p>
-                      <AdminRichTextEditor v-model="newsForm.excerpt" :rows="2" placeholder="สรุปสั้น ๆ 1–2 บรรทัด" aria-label="เนื้อหาย่อข่าว" />
+                      <AdminRichTextEditor v-model="newsForm.excerpt" toolbar :rows="2" placeholder="สรุปสั้น ๆ 1–2 บรรทัด" aria-label="เนื้อหาย่อข่าว" />
                     </div>
                   </section>
-
-                  <section class="space-y-3 rounded-xl border border-current/15 p-4">
+                      </template>
+                      <template v-else-if="id === 'info'">
+                        <div class="flex items-center gap-3">
+                          <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Settings2 class="size-5" aria-hidden="true" /></span>
+                          <div class="min-w-0"><h3 class="text-lg font-extrabold leading-snug">หมวดหมู่ วันที่ ผู้เขียน</h3><p class="text-xs opacity-70">ข้อมูลประกอบที่แสดงบนการ์ดและด้านบนหน้าข่าว</p></div>
+                        </div>
+                  <section class="space-y-3 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
                   <h5 class="text-sm font-extrabold">ข้อมูลประกอบข่าว</h5>
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
@@ -2390,55 +2418,40 @@ onMounted(() => {
                     <input v-model="newsForm.authorName" :class="detailInputCls" maxlength="150" placeholder="ระบุชื่อผู้เขียนข่าว">
                   </label>
                   </section>
-
-                  <details class="space-y-3 border-t border-current/10 pt-3">
-                    <summary class="cursor-pointer text-xs font-bold opacity-75">ตั้งค่า URL และ SEO (ไม่บังคับ)</summary>
+                  <section class="space-y-1.5 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs text-xs font-bold">
+                    <h5 class="text-sm font-extrabold">ชื่อบนหน้าข่าว <span class="font-normal text-xs opacity-60">(ไม่บังคับ)</span></h5>
+                    <AdminFieldWhere :places="['หัวข้อใหญ่สุดบนหน้าข่าว']" />
+                    <AdminRichTextEditor v-model="newsForm.originalDetail.detailHeading" toolbar :rows="1" :maxlength="200" single-line aria-label="ชื่อบนหน้ารายละเอียด" placeholder="เว้นว่างเพื่อใช้หัวข้อข่าวจากการ์ดข่าว" />
+                  </section>
+                      </template>
+                      <template v-else-if="id === 'seo'">
+                        <div class="flex items-center gap-3">
+                          <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Search class="size-5" aria-hidden="true" /></span>
+                          <div class="min-w-0"><h3 class="text-lg font-extrabold leading-snug">ลิงก์และ Google</h3><p class="text-xs opacity-70">ไม่ต้องแก้ก็ได้ ระบบตั้งให้อัตโนมัติ</p></div>
+                        </div>
+                  <section class="space-y-3 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
+                    <h5 class="text-sm font-extrabold">ลิงก์และ Google (SEO) <span class="font-normal text-xs opacity-60">(ไม่บังคับ)</span></h5>
                     <AdminFieldWhere :places="['ที่อยู่ลิงก์ของหน้า /news/…', 'ผลค้นหา Google', 'แท็บเบราว์เซอร์']" />
                     <label class="block text-xs font-bold">Slug<input v-model="newsForm.slug" :class="detailInputCls" maxlength="100" placeholder="เช่น company-news"></label>
                     <label class="block text-xs font-bold">หัวข้อ SEO<input v-model="newsForm.seoTitle" :class="detailInputCls" maxlength="120"></label>
                     <label class="block text-xs font-bold">คำอธิบาย SEO<textarea v-model="newsForm.seoDescription" :class="detailInputCls" maxlength="320" rows="2" /></label>
-                  </details>
-
-                  <div class="flex justify-end pt-2">
-                    <button type="button" class="px-4 py-2 rounded-xl bg-emerald-500/15 text-[#008A45] dark:text-[#00FF88] text-xs font-bold cursor-pointer hover:bg-emerald-500/25 transition-colors" @click="changeNewsStep('detail')">ถัดไป · เนื้อหาฉบับเต็ม →</button>
-                  </div>
-                </div>
-
-                <div v-show="newsLanguage === 'th' && newsStep === 'detail'" class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
-                  <div class="flex items-start gap-3 border-b border-current/10 pb-3.5">
-                    <div class="size-8 rounded-lg bg-emerald-500/15 text-[#00A854] dark:text-[#00FF88] flex items-center justify-center shrink-0">
-                      <Newspaper class="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h4 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">เนื้อหาในหน้ารายละเอียด</h4>
-                      <p class="text-[11px] opacity-60 mt-0.5">ส่วนนี้คือเนื้อหาในหน้าข่าว กด ↑ ขึ้น / ↓ ลง หรือลากเพื่อสลับลำดับ ดูหน้าตาจริงได้ที่ตัวอย่างด้านขวา</p>
-                    </div>
-                  </div>
-
-                  <div class="block space-y-1.5 text-xs font-bold">
-                    <span>ชื่อบนหน้ารายละเอียดข่าว (ไม่บังคับ)</span>
-                    <AdminFieldWhere :places="['หัวข้อใหญ่สุดบนหน้าข่าว']" />
-                    <AdminRichTextEditor v-model="newsForm.originalDetail.detailHeading" :rows="1" :maxlength="200" single-line aria-label="ชื่อบนหน้ารายละเอียด" placeholder="เว้นว่างเพื่อใช้หัวข้อข่าวจากส่วนที่ 1" />
-                  </div>
-                  <AdminBlockGuide />
-
-                  <section class="space-y-3">
-                    <NewsBlockEditor v-model="newsForm.blocks" @busy="newsMediaBusy = $event" />
                   </section>
-                </div>
+                      </template>
+                    </div>
+                  </template>
+                </NewsBlockEditor>
               </div>
 
               <!-- Right: Additional Info Card + Live Preview -->
-              <div class="xl:col-span-5 xl:sticky xl:top-0 space-y-4 min-w-0">
-                <button type="button" class="rounded-xl border border-emerald-700/25 px-4 py-2 text-sm font-bold xl:hidden" :aria-expanded="showMobileNewsPreview" aria-controls="news-editor-preview" @click="showMobileNewsPreview = !showMobileNewsPreview">
-                  {{ showMobileNewsPreview ? 'ซ่อนตัวอย่าง' : 'ดูตัวอย่าง' }}
-                </button>
-                <div id="news-editor-preview" class="rounded-2xl border border-emerald-950/10 bg-emerald-50 p-5 sm:p-6 space-y-4 shadow-sm dark:border-white/10 dark:bg-[#09271c] xl:block" :class="{ hidden: !showMobileNewsPreview }">
+              <div class="2xl:sticky 2xl:top-0 space-y-4 min-w-0">
+                <button v-if="!showMobileNewsPreview" type="button" class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-950/25 hover:bg-emerald-900 2xl:hidden" aria-controls="news-editor-preview" :aria-expanded="showMobileNewsPreview" @click="showMobileNewsPreview = true"><Eye class="size-4" aria-hidden="true" />ดูตัวอย่างหน้าจริง</button>
+                <div v-if="showMobileNewsPreview" class="fixed inset-0 z-40 bg-black/30 2xl:hidden" aria-hidden="true" @click="showMobileNewsPreview = false" />
+                <div id="news-editor-preview" class="rounded-2xl border border-emerald-950/10 bg-emerald-50 p-5 sm:p-6 space-y-4 shadow-sm dark:border-white/10 dark:bg-[#09271c] 2xl:block max-2xl:fixed max-2xl:inset-y-0 max-2xl:right-0 max-2xl:z-50 max-2xl:w-[min(30rem,100vw)] max-2xl:overflow-y-auto max-2xl:rounded-none max-2xl:shadow-2xl" :class="{ hidden: !showMobileNewsPreview }" role="region" aria-label="ตัวอย่างที่ผู้ชมจะเห็น">
                   <div class="flex items-center justify-between border-b border-current/10 pb-3">
                     <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
                       ตัวอย่างที่ผู้ชมจะเห็น
                     </span>
-                    <span class="text-[10px] font-mono opacity-55">{{ newsStep === 'main' ? 'NEWS CARD' : 'NEWS DETAIL' }}</span>
+                    <span class="flex items-center gap-2"><span class="text-[10px] font-mono opacity-55">{{ newsStep === 'main' ? 'NEWS CARD' : 'NEWS DETAIL' }}</span><button type="button" class="rounded-lg border border-current/15 bg-white px-2.5 py-1 text-xs font-bold dark:bg-white/10 2xl:hidden" @click="showMobileNewsPreview = false">ปิด</button></span>
                   </div>
 
                   <!-- Step 1 Preview: Card -->
@@ -2955,35 +2968,15 @@ onMounted(() => {
                   <button type="button" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!productCanRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redoProduct"><Redo2 class="w-4 h-4" /></button>
                 </div>
                 <ContentLanguagePicker v-model="productLanguage" />
+                <label class="inline-flex items-center gap-2 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold cursor-pointer" title="ติ๊กเพื่อให้สินค้านี้แสดงบนหน้าเว็บ">
+                  <input v-model="productForm.visibleOnSite" type="checkbox" role="switch" :disabled="savingProduct" class="size-4 accent-emerald-600">
+                  แสดงบนเว็บ
+                </label>
                 <button type="button" :disabled="savingProduct || productMediaBusy || uploadingImage" class="px-4 py-2 rounded-xl bg-[#00C864] hover:bg-[#00b359] text-[#022C22] font-bold text-xs cursor-pointer shadow-sm disabled:opacity-50 transition-colors" @click="saveProduct(productForm.visibleOnSite)">
                   {{ savingProduct ? 'กำลังบันทึก...' : 'บันทึกสินค้า' }}
                 </button>
               </template>
-              <div class="grid grid-cols-2 gap-1.5 rounded-full bg-emerald-950/[0.04] dark:bg-white/[0.06] p-1" aria-label="ส่วนแก้ไขสินค้า">
-                <button
-                  type="button"
-                  class="flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-bold cursor-pointer transition-all"
-                  :aria-pressed="productStep === 'main'"
-                  :class="productStep === 'main' ? 'bg-[#00A854] text-white shadow-sm' : 'opacity-75 hover:opacity-100'"
-                  @click="changeProductStep('main')"
-                >
-                  <span class="inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold" :class="productStep === 'main' ? 'bg-white/20 text-white' : 'bg-emerald-500/15 text-[#00A854] dark:text-[#00FF88]'">
-                    {{ productStep === 'detail' ? '✓' : '1' }}
-                  </span>
-                  <span>การ์ดแคตตาล็อก</span>
-                </button>
-                <button
-                  type="button"
-                  class="flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-bold cursor-pointer transition-all"
-                  :aria-pressed="productStep === 'detail'"
-                  :class="productStep === 'detail' ? 'bg-[#00A854] text-white shadow-sm' : 'opacity-75 hover:opacity-100'"
-                  @click="changeProductStep('detail')"
-                >
-                  <span class="inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold" :class="productStep === 'detail' ? 'bg-white/20 text-white' : 'bg-black/10 dark:bg-white/10'">2</span>
-                  <span>หน้ารายละเอียดสินค้า</span>
-                </button>
-              </div>
-            </AdminEditorHeader>
+              </AdminEditorHeader>
 
             <div ref="productEditorBody" data-news-editor-scroll class="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8 lg:px-10">
               <div class="max-w-7xl mx-auto space-y-5">
@@ -2991,9 +2984,9 @@ onMounted(() => {
                   {{ productSaveError }}
                 </p>
 
-                <div class="grid gap-5 xl:grid-cols-12 items-start">
-              <!-- Left: Form & Block Editor -->
-              <div class="xl:col-span-7 space-y-4 min-w-0">
+                <div class="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_25rem] items-start">
+              <!-- Left: สารบัญ + ส่วนที่กำลังแก้ -->
+              <div class="space-y-4 min-w-0">
                 <ContentTranslationEditor
                   v-if="productLanguage !== 'th'"
                   v-model="productTranslations"
@@ -3001,9 +2994,25 @@ onMounted(() => {
                   :source="productTranslationSource"
                   :disabled="savingProduct"
                 />
-                <div v-show="productLanguage === 'th' && productStep === 'main'" class="space-y-5">
-                  <section class="space-y-4 rounded-xl border border-current/15 bg-white p-5 focus-within:border-emerald-600 dark:bg-[#061811]">
-                    <h2 class="border-b border-current/10 pb-3 text-lg font-extrabold">รูปภาพสินค้า</h2>
+                <NewsBlockEditor
+                  v-show="productLanguage === 'th'"
+                  v-model="productForm.blocks"
+                  v-model:selected="productSection"
+                  :create-block="type => blankProductSection(type === 'image' ? 'gallery' : type)"
+                  :top="productOutlineTop"
+                  :bottom="productOutlineBottom"
+                  top-label="การ์ดแคตตาล็อก"
+                  content-label="หน้ารายละเอียดสินค้า"
+                  @busy="productMediaBusy = $event"
+                >
+                  <template #panel="{ id }">
+                    <div class="space-y-4">
+                      <template v-if="id === 'image'">
+                        <div class="flex items-center gap-3">
+                          <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><ImageIcon class="size-5" aria-hidden="true" /></span>
+                          <div class="min-w-0"><h3 class="text-lg font-extrabold leading-snug">รูปภาพสินค้า</h3><p class="text-xs opacity-70">รูปบนการ์ดแคตตาล็อกและด้านบนของหน้าสินค้า</p></div>
+                        </div>
+                  <section class="space-y-4 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs focus-within:border-emerald-600">
                     <div class="flex flex-wrap items-center gap-4">
                       <div class="w-32 h-20 rounded-xl overflow-hidden bg-black/10 border border-current/15 shrink-0 flex items-center justify-center">
                         <img v-if="productForm.previewUrl" :src="productForm.previewUrl" class="w-full h-full object-cover">
@@ -3023,13 +3032,16 @@ onMounted(() => {
                       @apply="applyProductImage" @cancel="pendingProductImage = null; imageUploadError = ''" />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </section>
-
-                  <section class="space-y-4 rounded-xl border border-current/15 bg-white p-5 focus-within:border-emerald-600 dark:bg-[#061811]">
-                    <h2 class="border-b border-current/10 pb-3 text-lg font-extrabold">ข้อความบนการ์ดสินค้า</h2>
-                    <p class="text-sm opacity-80">ชื่อ หมวดหมู่ และคำอธิบายที่ผู้ชมเห็นบนการ์ดแคตตาล็อก</p>
+                      </template>
+                      <template v-else-if="id === 'card'">
+                        <div class="flex items-center gap-3">
+                          <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><CreditCard class="size-5" aria-hidden="true" /></span>
+                          <div class="min-w-0"><h3 class="text-lg font-extrabold leading-snug">ข้อความบนการ์ด</h3><p class="text-xs opacity-70">ชื่อ หมวดหมู่ และคำอธิบายย่อบนการ์ดแคตตาล็อก</p></div>
+                        </div>
+                  <section class="space-y-4 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs focus-within:border-emerald-600">
                   <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
                     <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">ชื่อสินค้า / บริการ (จำเป็น) <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
-                    <AdminRichTextEditor v-model="productForm.name" :rows="1" :maxlength="200" single-line links placeholder="เช่น Smart Queue Pro" aria-label="ชื่อสินค้า / บริการ" />
+                    <AdminRichTextEditor toolbar v-model="productForm.name" :rows="1" :maxlength="200" single-line links placeholder="เช่น Smart Queue Pro" aria-label="ชื่อสินค้า / บริการ" />
                     <p class="mt-1 text-[11px] opacity-60">เคล็ดลับ: ข้อความในวงเล็บ เช่น "Regist.ai (ระบบลงทะเบียน)" จะแยกเป็นบรรทัดรองตัวเล็กใต้ชื่อในหน้ารายละเอียด</p>
                   </div>
 
@@ -3047,26 +3059,49 @@ onMounted(() => {
                   <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
                     <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">คำอธิบายย่อ (จำเป็น) <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
                     <p class="mb-1.5 text-xs opacity-75">แสดงใต้ชื่อสินค้าในการ์ดแคตตาล็อก</p>
-                    <AdminRichTextEditor v-model="productForm.shortDesc" :rows="2" aria-label="คำอธิบายย่อสินค้า" />
+                    <AdminRichTextEditor toolbar v-model="productForm.shortDesc" :rows="2" aria-label="คำอธิบายย่อสินค้า" />
                   </div>
                   </section>
-
-                  <section class="space-y-4 rounded-xl border border-current/15 bg-white p-5 focus-within:border-emerald-600 dark:bg-[#061811]">
-                    <h2 class="border-b border-current/10 pb-3 text-lg font-extrabold">ข้อมูลในหน้าต่างดูรายละเอียด</h2>
-                    <p class="text-sm opacity-80">แสดงเมื่อผู้ชมเปิดหน้าต่างรายละเอียดจากแคตตาล็อก</p>
+                      </template>
+                      <template v-else-if="id === 'popup'">
+                        <div class="flex items-center gap-3">
+                          <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Settings2 class="size-5" aria-hidden="true" /></span>
+                          <div class="min-w-0"><h3 class="text-lg font-extrabold leading-snug">หน้าต่างดูรายละเอียด</h3><p class="text-xs opacity-70">รายละเอียดเต็มและจุดเด่น แสดงเมื่อผู้ชมเปิดหน้าต่างจากแคตตาล็อก</p></div>
+                        </div>
+                  <section class="space-y-4 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs focus-within:border-emerald-600">
                   <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
                     <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">รายละเอียดเต็ม <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
-                    <AdminRichTextEditor v-model="productForm.fullDetails" :rows="3" aria-label="รายละเอียดสินค้า" links />
+                    <AdminRichTextEditor toolbar v-model="productForm.fullDetails" :rows="3" aria-label="รายละเอียดสินค้า" links />
                   </div>
 
                   <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
                     <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">จุดเด่น / คุณสมบัติ (บรรทัดละ 1 ข้อ) <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
-                    <AdminRichTextEditor v-model="productForm.featuresText" :rows="3" placeholder="รองรับการใช้งานผ่านเว็บเบราว์เซอร์&#10;เชื่อมต่อฐานข้อมูลองค์กรได้" aria-label="จุดเด่นสินค้า" />
+                    <AdminRichTextEditor toolbar v-model="productForm.featuresText" :rows="3" placeholder="รองรับการใช้งานผ่านเว็บเบราว์เซอร์&#10;เชื่อมต่อฐานข้อมูลองค์กรได้" aria-label="จุดเด่นสินค้า" />
                   </div>
                   </section>
-
-                  <details class="space-y-3 border-t border-current/10 pt-3">
-                    <summary class="cursor-pointer text-xs font-bold opacity-75">ตั้งค่า URL และ SEO (ไม่บังคับ)</summary>
+                      </template>
+                      <template v-else-if="id === 'heading'">
+                        <div class="flex items-center gap-3">
+                          <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Box class="size-5" aria-hidden="true" /></span>
+                          <div class="min-w-0"><h3 class="text-lg font-extrabold leading-snug">ชื่อบนหน้ารายละเอียด</h3><p class="text-xs opacity-70">หัวข้อใหญ่สุดบนหน้าสินค้า</p></div>
+                        </div>
+                  <div v-if="restorableProductBlocks" class="flex flex-wrap items-center gap-3 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
+                    <button type="button" class="rounded-xl bg-emerald-500/15 px-3.5 py-2 text-xs font-bold cursor-pointer" @click="restoreProductDetails">โหลดรายละเอียดเดิม</button>
+                    <p class="text-xs opacity-75">นำหัวข้อ ข้อความ และรูปเดิมมาใส่ในฟอร์ม ตรวจแก้ก่อนบันทึกและเผยแพร่ได้</p>
+                  </div>
+                  <section class="space-y-1.5 text-xs font-bold rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
+                    <h5 class="text-sm font-extrabold">ชื่อบนหน้ารายละเอียด <span class="font-normal text-xs opacity-60">(ไม่บังคับ)</span></h5>
+                    <AdminFieldWhere :places="['หัวข้อใหญ่สุดบนหน้ารายละเอียด']" />
+                    <AdminRichTextEditor toolbar v-model="detailHeading" :rows="1" :maxlength="200" single-line aria-label="ชื่อบนหน้ารายละเอียด" placeholder="เว้นว่างเพื่อใช้ชื่อสินค้าจากการ์ด" />
+                  </section>
+                      </template>
+                      <template v-else-if="id === 'seo'">
+                        <div class="flex items-center gap-3">
+                          <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Search class="size-5" aria-hidden="true" /></span>
+                          <div class="min-w-0"><h3 class="text-lg font-extrabold leading-snug">ลิงก์และ Google</h3><p class="text-xs opacity-70">ไม่ต้องแก้ก็ได้ ระบบตั้งให้อัตโนมัติ</p></div>
+                        </div>
+                  <section class="space-y-3 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
+                    <h5 class="text-sm font-extrabold">ลิงก์และ Google (SEO) <span class="font-normal text-xs opacity-60">(ไม่บังคับ)</span></h5>
                     <AdminFieldWhere :places="['ที่อยู่ลิงก์ของหน้า', 'ผลค้นหา Google', 'แท็บเบราว์เซอร์']" />
                     <label class="block text-xs font-bold">Slug (ที่อยู่หน้า /products/…)
                       <input v-model="productForm.slug" :class="detailInputCls" maxlength="100" :placeholder="productSlugFromName(productForm.name) || 'เช่น smart-queue'">
@@ -3077,58 +3112,23 @@ onMounted(() => {
                     </label>
                     <label class="block text-xs font-bold">หัวข้อ SEO<input v-model="productForm.seoTitle" :class="detailInputCls" maxlength="120"></label>
                     <label class="block text-xs font-bold">คำอธิบาย SEO<textarea v-model="productForm.seoDescription" :class="detailInputCls" maxlength="320" rows="2" /></label>
-                  </details>
-
-                  <div class="flex justify-end pt-2">
-                    <button type="button" class="px-4 py-2 rounded-xl bg-emerald-500/15 text-[#008A45] dark:text-[#00FF88] text-xs font-bold cursor-pointer hover:bg-emerald-500/25 transition-colors" @click="changeProductStep('detail')">ถัดไป · หน้ารายละเอียด →</button>
-                  </div>
-                </div>
-
-                <div v-show="productLanguage === 'th' && productStep === 'detail'" class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
-                  <div class="flex items-start gap-3 border-b border-current/10 pb-3.5">
-                    <div class="size-8 rounded-lg bg-emerald-500/15 text-[#00A854] dark:text-[#00FF88] flex items-center justify-center shrink-0">
-                      <Box class="w-4 h-4" />
+                  </section>
+                      </template>
                     </div>
-                    <div>
-                      <h2 class="text-lg font-extrabold">เนื้อหาในหน้ารายละเอียดสินค้า</h2>
-                      <p class="mt-0.5 text-[11px] opacity-60">เพิ่มหัวข้อ หัวข้อย่อย หรือรูปหลายใบ แล้วลากเพื่อจัดลำดับเหมือนหน้าข่าว</p>
-                    </div>
-                  </div>
-                  <div v-if="restorableProductBlocks" class="flex flex-wrap items-center gap-3">
-                    <button type="button" class="rounded-xl bg-emerald-500/15 px-3.5 py-2 text-xs font-bold cursor-pointer" @click="restoreProductDetails">โหลดรายละเอียดเดิม</button>
-                    <p class="text-xs opacity-75">นำหัวข้อ ข้อความ และรูปเดิมมาใส่ในฟอร์ม ตรวจแก้ก่อนบันทึกและเผยแพร่ได้</p>
-                  </div>
-                  <div class="block space-y-1.5 text-xs font-bold">
-                    <span>ชื่อบนหน้ารายละเอียดสินค้า (ไม่บังคับ)</span>
-                    <AdminFieldWhere :places="['หัวข้อใหญ่สุดบนหน้ารายละเอียด']" />
-                    <AdminRichTextEditor v-model="detailHeading" :rows="1" :maxlength="200" single-line aria-label="ชื่อบนหน้ารายละเอียด" placeholder="เว้นว่างเพื่อใช้ชื่อสินค้าจากส่วนที่ 1" />
-                  </div>
-                  <AdminBlockGuide first-photo-note />
-                  <NewsBlockEditor v-model="productForm.blocks" :create-block="type => blankProductSection(type === 'image' ? 'gallery' : type)" @busy="productMediaBusy = $event" />
-                </div>
+                  </template>
+                </NewsBlockEditor>
               </div>
 
-              <!-- Right: Visibility & Metadata Card + Live Preview -->
-              <div class="xl:col-span-5 xl:sticky xl:top-0 space-y-4 min-w-0">
-                <div class="rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 space-y-3.5 shadow-sm">
-                  <div class="flex items-center justify-between border-b border-current/10 pb-2.5">
-                    <div class="flex items-center gap-2">
-                      <Box class="w-4 h-4 text-[#00A854] dark:text-[#00FF88]" />
-                      <span class="text-xs font-extrabold">สถานะการแสดงผล</span>
-                    </div>
-                    <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
-                      <input v-model="productForm.visibleOnSite" type="checkbox" role="switch" :disabled="savingProduct" class="size-4 accent-emerald-600">
-                      เผยแพร่บนเว็บไซต์
-                    </label>
+              <!-- Right: Live Preview (จอใหญ่แสดงข้าง ๆ จอเล็กเปิดเป็นแผงด้านขวา) -->
+              <div class="2xl:sticky 2xl:top-0 space-y-4 min-w-0">
+                <button v-if="!showProductPreview" type="button" class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-950/25 hover:bg-emerald-900 2xl:hidden" aria-controls="product-editor-preview" :aria-expanded="showProductPreview" @click="showProductPreview = true"><Eye class="size-4" aria-hidden="true" />ดูตัวอย่างหน้าจริง</button>
+                <div v-if="showProductPreview" class="fixed inset-0 z-40 bg-black/30 2xl:hidden" aria-hidden="true" @click="showProductPreview = false" />
+                <div id="product-editor-preview" class="rounded-2xl border border-emerald-950/10 bg-emerald-50 p-5 sm:p-6 space-y-4 shadow-sm dark:border-white/10 dark:bg-[#09271c] 2xl:block max-2xl:fixed max-2xl:inset-y-0 max-2xl:right-0 max-2xl:z-50 max-2xl:w-[min(30rem,100vw)] max-2xl:overflow-y-auto max-2xl:rounded-none max-2xl:shadow-2xl" :class="{ hidden: !showProductPreview }" role="region" aria-label="ตัวอย่างที่ผู้ชมจะเห็น">
+                  <div class="flex items-center justify-between border-b border-current/10 pb-3">
+                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างที่ผู้ชมจะเห็น</span>
+                    <span class="flex items-center gap-2"><span class="text-[10px] font-mono opacity-55">{{ productStep === 'main' ? 'PRODUCT CARD' : 'PRODUCT PAGE' }}</span><button type="button" class="rounded-lg border border-current/15 bg-white px-2.5 py-1 text-xs font-bold dark:bg-white/10 2xl:hidden" @click="showProductPreview = false">ปิด</button></span>
                   </div>
-                </div>
-
-                <details class="rounded-xl border border-current/15 bg-white shadow-sm dark:bg-[#061811]">
-                  <summary class="cursor-pointer rounded-xl px-5 py-4 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600">
-                    {{ productStep === 'main' ? 'ดูตัวอย่างการ์ดสินค้า' : 'ดูตัวอย่างหน้ารายละเอียดสินค้า' }}
-                  </summary>
-                  <div class="space-y-4 border-t border-current/10 p-4">
-                    <!-- Step 1 Preview: Card -->
+                  <!-- Step 1 Preview: Card -->
                   <div v-if="productStep === 'main'" class="rounded-2xl overflow-hidden border border-current/10 bg-white dark:bg-[#041810] shadow-sm">
                     <div class="aspect-[16/9] bg-black/10 flex items-center justify-center overflow-hidden">
                       <img v-if="productForm.previewUrl" :src="productForm.previewUrl" class="w-full h-full object-cover">
@@ -3151,8 +3151,9 @@ onMounted(() => {
                     <ProductBlockPreview :product="(previewProduct as any)" fit :height="1400" />
                     <p class="text-[11px] opacity-60">ตัวอย่างนี้ใช้หน้าเดียวกับเว็บจริง เลื่อนดูในกรอบได้ ยังไม่บันทึกจนกว่าจะกดบันทึก</p>
                   </div>
+                
                 </div>
-                </details></div>
+              </div>
             </div>
               </div>
             </div>
