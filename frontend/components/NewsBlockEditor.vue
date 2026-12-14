@@ -388,11 +388,12 @@ const typeTone = (type: string) => type === 'heading'
                 <p v-if="cropFiles.length > 1" class="text-xs">รูปที่ {{ cropIndex + 1 }} จาก {{ cropFiles.length }}</p>
                 <CoverImageCropper :key="cropIndex" :file="cropFile" :busy="uploading" @apply="nextCrop" @cancel="nextCrop()" />
               </div>
-              <div class="grid gap-3 sm:grid-cols-2">
+              <p v-if="photos(row.block).length > 1" class="mb-1.5 text-xs opacity-60">มี {{ photos(row.block).length }} รูป · เลื่อนซ้าย–ขวาเพื่อดูทั้งหมด</p>
+              <div class="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]">
                 <template v-for="(photo, i) in row.block.data.media" :key="photo.url + i">
-                  <div v-if="photo.url" class="min-w-0 overflow-hidden rounded-xl border border-current/10">
+                  <div v-if="photo.url" class="w-52 shrink-0 snap-start overflow-hidden rounded-xl border border-current/10 sm:w-56">
                     <div class="relative bg-black/[0.04] dark:bg-white/5">
-                      <img :src="resolveNewsImage(photo.url, strapiUrl)" alt="" class="h-40 w-full object-contain">
+                      <img :src="resolveNewsImage(photo.url, strapiUrl)" alt="" class="h-32 w-full object-cover">
                       <span class="absolute left-2 top-2 rounded-md bg-emerald-950/80 px-2 py-0.5 text-xs font-bold text-white">รูปที่ {{ i + 1 }}</span>
                       <div class="absolute right-2 top-2 flex gap-1">
                         <button type="button" class="flex size-8 items-center justify-center rounded-lg bg-white/95 text-slate-800 shadow-sm disabled:opacity-30" :disabled="i === 0 || uploading" :aria-label="'เลื่อนรูปที่ ' + (i + 1) + ' ไปก่อนหน้า'" title="เลื่อนไปก่อนหน้า" @click="movePhoto(row.block, i, -1)"><ArrowLeft class="size-4" /></button>
@@ -400,13 +401,11 @@ const typeTone = (type: string) => type === 'heading'
                         <button type="button" class="flex size-8 items-center justify-center rounded-lg bg-white/95 text-red-600 shadow-sm" :disabled="uploading" :aria-label="'ลบรูปที่ ' + (i + 1)" title="ลบรูป" @click="row.block.data.media.splice(i, 1)"><Trash2 class="size-4" /></button>
                       </div>
                     </div>
-                    <div class="p-2.5">
-                      <AdminRichTextEditor v-model="photo.caption" :rows="1" :maxlength="500" placeholder="คำบรรยายใต้ภาพ (ไม่บังคับ)" :aria-label="'คำบรรยายใต้ภาพ ' + (i + 1)" @focusin="selected = row.block.id" />
-                    </div>
+                    <input v-model="photo.caption" type="text" maxlength="500" placeholder="คำบรรยาย (ไม่ใส่ก็ได้)" :aria-label="'คำบรรยายใต้ภาพ ' + (i + 1)" class="block w-full border-0 border-t border-current/10 bg-transparent px-3 py-2 text-sm outline-none focus:bg-emerald-500/5" @focusin="selected = row.block.id">
                   </div>
                 </template>
-                <label class="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-emerald-600/30 bg-emerald-500/5 px-4 py-3 text-sm font-bold text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-200"
-                  :class="[{ 'pointer-events-none opacity-50': uploading || !!cropFile }, photos(row.block).length ? '' : 'sm:col-span-2']">
+                <label class="flex min-h-40 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-emerald-600/30 bg-emerald-500/5 px-4 py-3 text-sm font-bold text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-200"
+                  :class="[{ 'pointer-events-none opacity-50': uploading || !!cropFile }, photos(row.block).length ? 'w-40 snap-start' : 'w-full']">
                   <Plus class="size-5" aria-hidden="true" />{{ uploading ? 'กำลังอัปโหลด…' : 'เพิ่มรูป' }}
                   <span class="text-xs font-normal opacity-70">เลือกได้หลายรูปพร้อมกัน</span>
                   <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading || !!cropFile" @change="addPhotos($event, row.block)">
