@@ -7,7 +7,7 @@ import { safeNewsUrl, selectNewsBlocks, type NewsBlock, paragraphGapStyle, parag
 // แปลงบล็อกเนื้อหาเดิม (หัวข้อ/ย่อหน้า/แกลเลอรี) เป็นบทที่มีเลขใหญ่ ชื่อบทติดซ้าย เนื้อหาอ่านง่ายขวา
 const props = defineProps<{ blocks: NewsBlock[]; label?: string; overview?: string }>()
 const strapiUrl = useRuntimeConfig().public.strapiUrl as string
-const mediaUrl = (url: string) => {
+const mediaUrl = (url: string) => {  //ดีครับ
   const value = safeNewsUrl(resolveNewsImage(url, strapiUrl))
   return /^(https?:\/\/|\/)/.test(value) ? value : ''
 }
