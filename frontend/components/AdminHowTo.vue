@@ -6,9 +6,9 @@ import { adminGuides } from '~/shared/adminGuides'
 const props = defineProps<{ tab: string }>()
 const guide = computed(() => adminGuides[props.tab])
 const storageKey = computed(() => 'igenco-admin-howto-hidden:' + props.tab)
-const hidden = ref(false)
-onMounted(() => { hidden.value = localStorage.getItem(storageKey.value) === '1' })
-watch(storageKey, key => { if (import.meta.client) hidden.value = localStorage.getItem(key) === '1' })
+const hidden = ref(true)
+onMounted(() => { hidden.value = localStorage.getItem(storageKey.value) !== '0' })
+watch(storageKey, key => { if (import.meta.client) hidden.value = localStorage.getItem(key) !== '0' })
 function toggle() {
   hidden.value = !hidden.value
   localStorage.setItem(storageKey.value, hidden.value ? '1' : '0')

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const confirmAdminAction = useAdminConfirmation()
-import { Redo2, Undo2, Save, RefreshCw, ExternalLink, Phone, Mail, Clock, MapPin, ShieldCheck, Send } from 'lucide-vue-next'
+import { Redo2, Undo2, Save, RefreshCw, ExternalLink, Phone, Mail, Clock, MapPin, ShieldCheck, Send, Settings2 } from 'lucide-vue-next'
 import { mergeContactPage, isValidEmail, isValidPhone, type ContactPageContent } from '~/shared/contactPage'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
@@ -16,7 +16,6 @@ const heading = computed({
   set: (value: string) => { form.value.heading = value }
 })
 const editingHeading = ref(false)
-const activeSection = ref<'intro' | 'channels' | 'form'>('intro')
 const loading = ref(true)
 const saving = ref(false)
 const loadError = ref('')
@@ -139,35 +138,6 @@ defineExpose({ isDirty })
         </button>
       </template>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 rounded-2xl sm:rounded-full bg-emerald-950/[0.04] dark:bg-white/[0.06] p-1" aria-label="หมวดแก้ไขหน้าติดต่อเรา">
-        <button
-          type="button"
-          class="flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-bold cursor-pointer transition-all"
-          :class="activeSection === 'intro' ? 'bg-[#00A854] text-white shadow-sm' : 'opacity-75 hover:opacity-100'"
-          @click="activeSection = 'intro'"
-        >
-          <span class="inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold" :class="activeSection === 'intro' ? 'bg-white/20 text-white' : 'bg-black/10 dark:bg-white/10'">1</span>
-          <span>หัวเรื่อง &amp; มาตรฐาน</span>
-        </button>
-        <button
-          type="button"
-          class="flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-bold cursor-pointer transition-all"
-          :class="activeSection === 'channels' ? 'bg-[#00A854] text-white shadow-sm' : 'opacity-75 hover:opacity-100'"
-          @click="activeSection = 'channels'"
-        >
-          <span class="inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold" :class="activeSection === 'channels' ? 'bg-white/20 text-white' : 'bg-black/10 dark:bg-white/10'">2</span>
-          <span>ช่องทางติดต่อ &amp; แผนที่</span>
-        </button>
-        <button
-          type="button"
-          class="flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-bold cursor-pointer transition-all"
-          :class="activeSection === 'form' ? 'bg-[#00A854] text-white shadow-sm' : 'opacity-75 hover:opacity-100'"
-          @click="activeSection = 'form'"
-        >
-          <span class="inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold" :class="activeSection === 'form' ? 'bg-white/20 text-white' : 'bg-black/10 dark:bg-white/10'">3</span>
-          <span>แบบฟอร์ม &amp; SEO</span>
-        </button>
-      </div>
     </AdminEditorHeader>
     <div class="mx-auto max-w-7xl space-y-5 px-5 pb-6 sm:px-8 lg:px-10">
       <AdminHowTo tab="contact" />
@@ -178,8 +148,11 @@ defineExpose({ isDirty })
       <fieldset :disabled="loading" class="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-12 items-start">
         <!-- Left: Focused Section Cards -->
         <div class="space-y-5 xl:col-span-7 min-w-0">
-          <!-- TAB 1: หัวเรื่อง & เวลาทำการ & มาตรฐาน -->
-          <template v-if="activeSection === 'intro'">
+          <template v-if="true">
+          <div class="flex items-center gap-3 pt-2">
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Settings2 class="size-5" aria-hidden="true" /></span>
+            <div class="min-w-0"><h2 class="text-lg font-extrabold leading-snug">หัวเรื่องและมาตรฐาน</h2><p class="text-xs opacity-70">ส่วนบนสุดของหน้าติดต่อเรา เวลาทำการ และข้อความรับรอง</p></div>
+          </div>
             <section class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">1</span>
@@ -227,8 +200,11 @@ defineExpose({ isDirty })
             </section>
           </template>
 
-          <!-- TAB 2: ช่องทางติดต่อ & แผนที่ -->
-          <template v-else-if="activeSection === 'channels'">
+          <template v-if="true">
+          <div class="flex items-center gap-3 pt-2">
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Settings2 class="size-5" aria-hidden="true" /></span>
+            <div class="min-w-0"><h2 class="text-lg font-extrabold leading-snug">ช่องทางติดต่อและแผนที่</h2><p class="text-xs opacity-70">เบอร์โทร อีเมล และที่อยู่สำนักงาน</p></div>
+          </div>
             <section class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">1</span>
@@ -282,8 +258,11 @@ defineExpose({ isDirty })
             </section>
           </template>
 
-          <!-- TAB 3: แบบฟอร์ม & SEO -->
-          <template v-else>
+          <template v-if="true">
+          <div class="flex items-center gap-3 pt-2">
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Settings2 class="size-5" aria-hidden="true" /></span>
+            <div class="min-w-0"><h2 class="text-lg font-extrabold leading-snug">แบบฟอร์มและ Google</h2><p class="text-xs opacity-70">ฟอร์มขอรับคำปรึกษา และชื่อหน้าที่ขึ้นใน Google</p></div>
+          </div>
             <section class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">1</span>
