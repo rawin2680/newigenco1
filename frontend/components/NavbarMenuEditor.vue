@@ -184,6 +184,7 @@ defineExpose({ isDirty })
       </template>
     </AdminEditorHeader>
     <div class="mx-auto max-w-7xl space-y-5 px-5 pb-6 sm:px-8 lg:px-10">
+      <AdminHowTo tab="navbar" />
       <p class="text-xs opacity-60">{{ loading ? 'กำลังโหลด…' : savedFromDb ? 'แสดงข้อมูลที่บันทึกไว้ในระบบ' : 'ยังไม่เคยบันทึก: แสดงเมนูเริ่มต้นของเว็บ' }}</p>
       <div class="rounded-2xl border border-[#00C864]/25 bg-emerald-500/5 px-4 py-3 text-xs flex items-start gap-2.5">
         <Info class="w-4 h-4 text-[#00A854] dark:text-[#00FF88] shrink-0 mt-0.5" />
@@ -197,7 +198,7 @@ defineExpose({ isDirty })
       <p v-if="loadError" role="alert" class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-300">{{ loadError }}</p>
       <p v-if="saveError" role="alert" class="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2 text-xs font-bold text-red-600 dark:text-red-400">{{ saveError }}</p>
 
-      <fieldset :disabled="loading" class="grid gap-5 xl:grid-cols-12 items-start">
+      <fieldset :disabled="loading" class="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-12 items-start">
         <!-- Left: Recursive Drag & Drop + Visibility Tree -->
         <div class="min-w-0 space-y-4 rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#061811] sm:p-6 xl:col-span-7">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-current/10">

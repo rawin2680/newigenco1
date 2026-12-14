@@ -374,13 +374,13 @@ onBeforeUnmount(() => {
   >
     <div
       :class="[
-        'max-w-[1440px] mx-auto px-5 sm:px-10 flex items-center justify-between transition-all duration-300',
+        'max-w-[1440px] mx-auto px-5 max-[359px]:px-3 sm:px-10 flex items-center justify-between gap-2 transition-all duration-300',
         isScrolled ? 'h-16' : 'h-20'
       ]"
     >
       
       <!-- Logo (Direct link back to home) -->
-      <NuxtLink to="/" class="flex items-center gap-2.5 group">
+      <NuxtLink to="/" class="flex min-w-0 items-center gap-2.5 max-[359px]:gap-1.5 group">
         <img
           src="/images/igenco-logo-3d.png"
           alt="IGENCO"
@@ -607,7 +607,7 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Mobile Controls: Language + Theme + Hamburger -->
-      <div class="flex items-center gap-1.5 lg:hidden">
+      <div class="flex shrink-0 items-center gap-1.5 max-[359px]:gap-1 lg:hidden">
         <div
           role="group"
           aria-label="เลือกภาษา"
@@ -632,7 +632,7 @@ onBeforeUnmount(() => {
             :key="lang.code"
             type="button"
             :class="[
-              'relative z-10 w-8 py-0.5 rounded-full bg-transparent border-0 text-center transition-colors duration-200 cursor-pointer select-none',
+              'relative z-10 w-8 max-[359px]:w-7 py-0.5 rounded-full bg-transparent border-0 text-center transition-colors duration-200 cursor-pointer select-none',
               locale === lang.code
                 ? 'text-[#008A45] font-extrabold'
                 : isHeroTop
@@ -647,7 +647,10 @@ onBeforeUnmount(() => {
         <button
           type="button"
           aria-label="Toggle Theme"
-          class="p-2 rounded-lg border border-current/15"
+          :class="[
+            'p-2 max-[359px]:p-1.5 rounded-lg border',
+            isHeroTop ? 'border-white/25 bg-black/25 text-white' : 'border-current/15'
+          ]"
           @click="toggleTheme"
         >
           <Contrast class="w-4 h-4" />
@@ -656,8 +659,8 @@ onBeforeUnmount(() => {
           type="button"
           aria-label="Open Menu"
           :class="[
-            'p-2 rounded-lg border border-current/15',
-            isHeroTop ? 'text-white' : 'text-[#022C22] dark:text-[#F4FBF7]'
+            'p-2 max-[359px]:p-1.5 rounded-lg border',
+            isHeroTop ? 'border-white/25 bg-black/25 text-white' : 'border-current/15 text-[#022C22] dark:text-[#F4FBF7]'
           ]"
           @click="isMobileMenuOpen = !isMobileMenuOpen"
         >
@@ -671,7 +674,7 @@ onBeforeUnmount(() => {
     <!-- Mobile Dropdown Menu -->
     <div
       v-if="isMobileMenuOpen"
-      class="lg:hidden px-5 py-6 bg-[#F6F9F7] dark:bg-[#020806] border-b border-current/10 space-y-3 shadow-xl max-h-[85vh] overflow-y-auto"
+      class="lg:hidden px-5 py-6 bg-[#F6F9F7] dark:bg-[#020806] border-b border-current/10 space-y-3 shadow-xl max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain"
     >
       <div v-for="link in navLinks" :key="link.name" class="border-b border-current/5 pb-2">
         <div class="flex items-center justify-between">

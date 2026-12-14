@@ -1,12 +1,34 @@
 <script setup lang="ts" generic="T extends NewsBlock | ProductSection">
+import { AlignLeft, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CreditCard, GripVertical, Heading, Image as ImageIcon, Plus, Search, Settings2, Trash2, Type } from 'lucide-vue-next'
 import { blankBlock, blankMedia, type NewsBlock } from '~/shared/newsBlocks'
 import type { ProductSection } from '~/shared/productBlocks'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { resolveNewsImage } from '~/composables/useNews'
 
-const props = defineProps<{ createBlock?: (type: EditableType) => T }>()
+// รายการในสารบัญที่ไม่ใช่บล็อกเนื้อหา (เช่น การ์ดข่าว ข้อมูลประกอบ SEO) หน้าแก้เป็นคนวาดเนื้อหาเองผ่าน slot "panel"
+export type OutlineItem = {
+  id: string
+  label: string
+  hint?: string
+  warn?: string
+  icon?: 'card' | 'info' | 'seo' | 'title'
+}
+
+const props = withDefaults(defineProps<{
+  createBlock?: (type: EditableType) => T
+  top?: OutlineItem[]
+  bottom?: OutlineItem[]
+  topLabel?: string
+  contentLabel?: string
+  bottomLabel?: string
+  // false = สารบัญพับเป็นปุ่มด้านบนจนถึงจอ 2xl (ใช้เมื่อมีตัวอย่างหน้าจริงอยู่ด้านขวา)
+  wide?: boolean
+}>(), { top: () => [], bottom: () => [], topLabel: 'หน้าปก', contentLabel: 'เนื้อหา', bottomLabel: 'ตั้งค่าเพิ่มเติม', wide: true })
 const blocks = defineModel<T[]>({ required: true })
+// ส่วนที่กำลังแก้ (id ของรายการในสารบัญหรือ id ของบล็อก)
+const selected = defineModel<string>('selected', { default: '' })
 const emit = defineEmits<{ busy: [boolean] }>()
+const confirmAdminAction = useAdminConfirmation()
 const strapiUrl = useRuntimeConfig().public.strapiUrl as string
 const uploading = ref(false)
 const { current: cropFile, index: cropIndex, files: cropFiles, start: startCrop, next: nextCrop } = useImageCropQueue()
@@ -20,24 +42,119 @@ let pointerId: number | null = null
 let pointerX = 0
 let pointerY = 0
 const target = shallowRef<{ block: T; after: boolean } | null>(null)
-const types = { heading: 'หัวข้อ', paragraph: 'หัวข้อย่อย', gallery: 'รูปภาพ', image: 'รูปภาพ' } as const
+const types = { heading: 'หัวข้อ', paragraph: 'ข้อความ', gallery: 'รูปภาพ', image: 'รูปภาพ' } as const
 type EditableType = keyof typeof types
 const editable = computed(() => blocks.value.filter(block => Object.hasOwn(types, block.type)))
-const field = 'w-full rounded-xl border border-current/15 bg-white dark:bg-[#041810] px-3.5 py-2.5 text-sm shadow-2xs focus:outline-none focus:border-[#00A854]'
-const button = 'rounded-lg border border-current/15 bg-white dark:bg-white/5 px-3 py-2 text-xs font-bold disabled:opacity-40'
+const button = 'inline-flex items-center gap-1.5 rounded-xl border border-current/15 bg-white dark:bg-white/5 px-3 py-2 text-xs font-bold disabled:opacity-40 cursor-pointer hover:bg-current/5 transition-colors'
+const topIcons = { card: CreditCard, info: Settings2, seo: Search, title: Type }
 
-function add(type: EditableType, parent?: T) {
+const photos = (block: T) => block.data.media.filter(media => media.url)
+// เลขหัวข้อ 01, 02, … และหัวข้อที่บล็อกนั้นอยู่ข้างใต้
+// เนื้อหาก่อนหัวข้อแรก หน้าเว็บจะจัดเป็นบท "01 ภาพรวม" ให้อัตโนมัติ จึงนับเลขให้ตรงกัน
+const hasContent = (block: T) => block.visible !== false && (block.type === 'paragraph' ? !!plain(block.data.text) : block.type === 'heading' ? false : photos(block).length > 0)
+const introCount = computed(() => {
+  const first = editable.value.findIndex(block => block.type === 'heading')
+  if (first < 0) return 0
+  return editable.value.slice(0, first).some(hasContent) ? first : 0
+})
+const outline = computed(() => {
+  let number = introCount.value ? 1 : 0
+  let parent: { number: number; title: string } | null = introCount.value ? { number: 1, title: 'ภาพรวม' } : null
+  return editable.value.map((block, i) => {
+    if (block.type === 'heading') {
+      number += 1
+      parent = { number, title: plain(block.data.title) }
+      return { block, number, parent: null as typeof parent, intro: false }
+    }
+    return { block, number: 0, parent, intro: i === 0 && introCount.value > 0 }
+  })
+})
+const pad = (n: number) => String(n).padStart(2, '0')
+function plain(value: string) {
+  return (value || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\{[^}]*\}/g, '').replace(/[*_~`#>]/g, '').replace(/\s+/g, ' ').trim()
+}
+function rowLabel(block: T) {
+  if (block.type === 'heading') return plain(block.data.title) || 'หัวข้อยังไม่มีชื่อ'
+  if (block.type === 'paragraph') return plain(block.data.text) || 'ข้อความว่าง'
+  const count = photos(block).length
+  return count ? 'รูปภาพ ' + count + ' รูป' : 'รูปภาพ (ยังไม่มีรูป)'
+}
+function warnOf(block: T) {
+  if (block.type === 'heading' && !plain(block.data.title)) return 'ยังไม่ได้ใส่ชื่อหัวข้อ'
+  if (block.type === 'paragraph' && !plain(block.data.text)) return 'ยังไม่ได้พิมพ์ข้อความ'
+  if ((block.type === 'gallery' || block.type === 'image') && !photos(block).length) return 'ยังไม่ได้เลือกรูป'
+  return ''
+}
+
+const order = computed(() => [...props.top.map(item => item.id), ...editable.value.map(block => block.id), ...props.bottom.map(item => item.id)])
+const current = computed(() => editable.value.find(block => block.id === selected.value) || null)
+const position = computed(() => order.value.indexOf(selected.value))
+// ถ้ายังไม่ได้เลือก หรือส่วนที่เลือกถูกลบไปแล้ว ให้กลับไปรายการแรก
+watch(order, ids => {
+  if (!ids.includes(selected.value)) selected.value = ids[0] || ''
+}, { immediate: true })
+
+// ทุกส่วนแสดงเรียงกันในหน้าเดียว สารบัญใช้กระโดดไปยังส่วนนั้น
+function sectionEl(id: string) {
+  return editor.value?.querySelector<HTMLElement>('[data-section="' + CSS.escape(id) + '"]') || null
+}
+defineExpose({ select: (id: string) => select(id) })
+let spyLockUntil = 0
+function select(id: string) {
+  if (!id) return
+  spyLockUntil = Date.now() + 1500
+  selected.value = id
+  addAt.value = null
+  nextTick(() => sectionEl(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+}
+
+// ส่วนที่กำลังอยู่บนจอ (ไฮไลต์ในสารบัญ และใช้เลือกตัวอย่างการ์ด/หน้าข่าว)
+let spy: IntersectionObserver | null = null
+const visible = new Map<string, number>()
+function watchSections() {
+  spy?.disconnect()
+  visible.clear()
+  if (!editor.value || typeof IntersectionObserver === 'undefined') return
+  const root = editor.value.closest<HTMLElement>('[data-news-editor-scroll]')
+  spy = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const id = (entry.target as HTMLElement).dataset.section || ''
+      if (entry.isIntersecting) visible.set(id, entry.boundingClientRect.top)
+      else visible.delete(id)
+    }
+    const first = order.value.find(id => visible.has(id))
+    if (first && first !== selected.value && Date.now() > spyLockUntil) selected.value = first
+  }, { root, rootMargin: '-15% 0px -55% 0px' })
+  editor.value.querySelectorAll<HTMLElement>('[data-section]').forEach(el => spy?.observe(el))
+}
+onMounted(() => nextTick(watchSections))
+watch(order, () => nextTick(watchSections))
+onBeforeUnmount(() => spy?.disconnect())
+
+// ปุ่ม "+ เพิ่ม" ระหว่างส่วน: จำตำแหน่งที่จะแทรก (id บล็อกก่อนหน้า หรือ 'start' / 'end')
+const addAt = ref<string | null>(null)
+function add(type: EditableType, after?: string, parent?: T) {
   const block = props.createBlock ? props.createBlock(type) : blankBlock(type) as T
-  let position = blocks.value.length
+  let index = blocks.value.length
   if (parent) {
+    // ใส่ไว้ท้ายหัวข้อนั้น ก่อนหัวข้อถัดไป
     const start = blocks.value.indexOf(parent)
-    const next = blocks.value.findIndex((item, index) => index > start && item.visible && item.type === 'heading')
-    if (next >= 0) position = next
+    const next = blocks.value.findIndex((item, i) => i > start && item.visible && item.type === 'heading')
+    if (next >= 0) index = next
+  } else if (after === 'start') {
+    const first = editable.value[0]
+    index = first ? blocks.value.indexOf(first) : blocks.value.length
+  } else if (after && after !== 'end') {
+    const prev = blocks.value.findIndex(item => item.id === after)
+    if (prev >= 0) index = prev + 1
   }
-  blocks.value.splice(position, 0, block)
-  if (type !== 'gallery') {
-    nextTick(() => document.getElementById('news-edit-' + block.id)?.focus())
-  }
+  blocks.value.splice(index, 0, block)
+  addAt.value = null
+  selected.value = block.id
+  nextTick(() => {
+    sectionEl(block.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    if (type !== 'gallery') document.getElementById('news-edit-' + block.id)?.focus({ preventScroll: true })
+  })
 }
 
 function move(block: T, direction: number) {
@@ -80,6 +197,7 @@ function startDrag(event: PointerEvent, block: T) {
   if (uploading.value || pointerId !== null || event.button !== 0) return
   const handle = event.currentTarget as HTMLElement
   event.preventDefault()
+  event.stopPropagation()
   handle.setPointerCapture(event.pointerId)
   pointerId = event.pointerId
   dragged.value = block
@@ -126,9 +244,17 @@ onBeforeUnmount(() => {
   emit('busy', false)
 })
 
-function remove(block: T) {
+async function remove(block: T) {
+  const label = block.type === 'heading' ? 'หัวข้อ "' + rowLabel(block) + '"' : types[block.type as EditableType] + 'นี้'
+  if (!await confirmAdminAction({
+    title: 'ลบส่วนนี้',
+    message: 'ลบ' + label + 'ใช่หรือไม่? ถ้าลบผิด กดปุ่มย้อนกลับด้านบนเพื่อเอาคืนได้',
+    confirmLabel: 'ลบ'
+  })) return
+  const next = order.value[position.value + 1] ?? order.value[position.value - 1] ?? ''
   const index = blocks.value.indexOf(block)
   if (index >= 0) blocks.value.splice(index, 1)
+  if (next) selected.value = next
 }
 
 function addPhotos(event: Event, block: T) {
@@ -156,96 +282,178 @@ async function uploadPhotos(files: File[], block: T) {
     uploading.value = false
   }
 }
+
+const typeIcon = (type: string) => type === 'heading' ? Heading : type === 'paragraph' ? AlignLeft : ImageIcon
+const typeTone = (type: string) => type === 'heading'
+  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+  : type === 'paragraph'
+    ? 'bg-slate-500/10 text-slate-700 dark:text-slate-300'
+    : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
 </script>
 
 <template>
-  <div ref="editor" class="relative space-y-4" :aria-busy="uploading">
+  <div ref="editor" class="relative grid grid-cols-[minmax(0,1fr)] gap-5" :class="wide ? 'lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:items-start' : '2xl:grid-cols-[14.5rem_minmax(0,1fr)] 2xl:items-start'" :aria-busy="uploading">
     <OperationLoadingOverlay :message="uploading ? 'กำลังอัปโหลดรูปประกอบ…' : ''" />
-    <div class="flex flex-wrap items-center gap-2">
-      <button type="button" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 transition-colors cursor-pointer" @click="add('heading')">+ เพิ่มหัวข้อ</button>
-      <button type="button" :class="button" class="hover:bg-current/5 transition-colors cursor-pointer" @click="add('paragraph')">+ เพิ่มหัวข้อย่อย</button>
-      <button type="button" :class="button" class="hover:bg-current/5 transition-colors cursor-pointer" @click="add('gallery')">+ เพิ่มรูปภาพ (หลายรูป)</button>
+
+    <!-- สารบัญ: กดเพื่อกระโดดไปส่วนนั้น ลากเพื่อย้าย -->
+    <nav aria-label="สารบัญ" data-news-editor-scroll
+      class="hidden rounded-2xl border border-current/10 bg-white p-2 shadow-2xs dark:bg-[#061811]"
+      :class="wide ? 'lg:sticky lg:top-0 lg:block lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto' : '2xl:sticky 2xl:top-0 2xl:block 2xl:max-h-[calc(100vh-11rem)] 2xl:overflow-y-auto'">
+      <p class="px-2 pb-1 pt-1.5 text-[11px] font-bold opacity-60">สารบัญ · กดเพื่อไปที่ส่วนนั้น</p>
+      <button v-for="item in top" :key="item.id" type="button" :aria-current="selected === item.id ? 'true' : undefined"
+        class="flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left text-sm transition-colors"
+        :class="selected === item.id ? 'bg-emerald-500/15 font-bold text-emerald-800 dark:text-emerald-200' : 'bg-transparent hover:bg-current/5'"
+        @click="select(item.id)">
+        <span class="flex size-6 shrink-0 items-center justify-center rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300">
+          <component :is="topIcons[item.icon || 'info']" class="size-3.5" aria-hidden="true" />
+        </span>
+        <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+        <span v-if="item.warn" class="size-2 shrink-0 rounded-full bg-amber-500" :title="item.warn"><span class="sr-only">{{ item.warn }}</span></span>
+      </button>
+      <p class="px-2 pb-1 pt-3 text-[11px] font-extrabold uppercase tracking-wide opacity-55">{{ contentLabel }}</p>
+      <div v-for="row in outline" :key="row.block.id" class="relative" :data-news-block="row.block.id">
+        <p v-if="row.intro" class="px-2 py-1.5 text-sm font-semibold"><span class="mr-1 font-mono text-emerald-700 dark:text-emerald-300">01</span>ภาพรวม</p>
+        <div v-if="target?.block === row.block" class="pointer-events-none absolute inset-x-1 z-10 h-0.5 rounded bg-emerald-600" :class="target.after ? '-bottom-px' : '-top-px'" />
+        <div class="flex items-center rounded-xl transition-colors"
+          :class="[selected === row.block.id ? 'bg-emerald-500/15 font-bold text-emerald-800 dark:text-emerald-200' : 'hover:bg-current/5', { 'opacity-40': dragged === row.block }]">
+          <span class="flex h-8 w-5 shrink-0 cursor-grab touch-none items-center justify-center opacity-40 hover:opacity-90 active:cursor-grabbing"
+            title="กดค้างแล้วลากเพื่อย้าย" aria-hidden="true"
+            @pointerdown="startDrag($event, row.block)" @pointermove="moveDrag" @pointerup="dropBlock"
+            @pointercancel="endDrag" @lostpointercapture="endDrag"><GripVertical class="size-3.5" /></span>
+          <button type="button" class="flex min-w-0 flex-1 items-center gap-2 bg-transparent py-1.5 pr-2 text-left text-sm" :class="{ 'pl-3': row.parent }"
+            :aria-current="selected === row.block.id ? 'true' : undefined" @click="select(row.block.id)">
+            <component :is="typeIcon(row.block.type)" class="size-3.5 shrink-0 opacity-70" aria-hidden="true" />
+            <span class="min-w-0 flex-1 truncate" :class="{ 'font-semibold': row.block.type === 'heading' }">
+              <span v-if="row.block.type === 'heading'" class="mr-1 font-mono text-emerald-700 dark:text-emerald-300">{{ pad(row.number) }}</span>{{ rowLabel(row.block) }}
+            </span>
+            <span v-if="warnOf(row.block)" class="size-2 shrink-0 rounded-full bg-amber-500" :title="warnOf(row.block)"><span class="sr-only">{{ warnOf(row.block) }}</span></span>
+          </button>
+        </div>
+      </div>
+      <p v-if="!editable.length" class="px-2 py-1 text-xs opacity-60">ยังไม่มีเนื้อหา</p>
+      <button v-for="item in bottom" :key="item.id" type="button" class="mt-2 flex w-full items-center gap-2.5 rounded-xl bg-transparent px-2 py-1.5 text-left text-sm hover:bg-current/5" @click="select(item.id)">
+        <component :is="topIcons[item.icon || 'info']" class="size-3.5 shrink-0 opacity-70" aria-hidden="true" />
+        <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+      </button>
+    </nav>
+
+    <!-- ทุกส่วนเรียงกันในหน้าเดียว -->
+    <div class="min-w-0 space-y-6">
+      <p v-if="error" role="alert" class="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-600">{{ error }}</p>
+
+      <section v-for="item in top" :key="item.id" :data-section="item.id" class="scroll-mt-4">
+        <slot name="panel" :id="item.id" :item="item" />
+      </section>
+
+      <section data-section-group="content" class="space-y-3">
+        <div class="flex items-center gap-3 border-t border-current/10 pt-5">
+          <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"><AlignLeft class="size-5" aria-hidden="true" /></span>
+          <div class="min-w-0">
+            <h3 class="text-lg font-extrabold leading-snug">{{ contentLabel }}</h3>
+            <p class="text-xs opacity-70">เรียงจากบนลงล่างตามที่ผู้ชมอ่าน กด <b>+ เพิ่ม</b> ตรงไหนก็ได้เพื่อแทรกหัวข้อ ข้อความ หรือรูป</p>
+          </div>
+        </div>
+
+        <template v-for="(row, index) in outline" :key="row.block.id">
+          <!-- จุดแทรกก่อนบล็อกนี้ -->
+          <div class="flex items-center gap-2" :class="addAt === (index === 0 ? 'start' : outline[index - 1].block.id) ? 'py-1' : 'h-6'">
+            <template v-if="addAt === (index === 0 ? 'start' : outline[index - 1].block.id)">
+              <span class="text-xs font-bold opacity-70">เพิ่มอะไรตรงนี้?</span>
+              <button v-for="kind in (['heading', 'paragraph', 'gallery'] as const)" :key="kind" type="button" :class="button" @click="add(kind, addAt || 'end')">
+                <component :is="typeIcon(kind)" class="size-3.5" aria-hidden="true" />{{ types[kind] }}
+              </button>
+              <button type="button" class="ml-auto bg-transparent px-2 text-xs font-bold opacity-60 hover:opacity-100" @click="addAt = null">ยกเลิก</button>
+            </template>
+            <template v-else>
+              <span class="h-px flex-1 bg-current/10" />
+              <button type="button" class="inline-flex items-center gap-1 rounded-full bg-transparent px-2.5 py-0.5 text-xs font-bold text-emerald-700 opacity-60 hover:bg-emerald-500/10 hover:opacity-100 dark:text-emerald-300"
+                @click="addAt = index === 0 ? 'start' : outline[index - 1].block.id"><Plus class="size-3.5" aria-hidden="true" />เพิ่ม</button>
+              <span class="h-px flex-1 bg-current/10" />
+            </template>
+          </div>
+
+          <p v-if="row.intro" class="mb-2 flex flex-wrap items-baseline gap-x-2 text-sm font-extrabold">
+            <span class="font-mono text-emerald-700 dark:text-emerald-300">หัวข้อ 01</span>ภาพรวม
+            <span class="text-xs font-normal opacity-60">ตั้งให้อัตโนมัติ สำหรับเนื้อหาก่อนหัวข้อแรก</span>
+          </p>
+          <article :data-section="row.block.id" class="scroll-mt-4 rounded-2xl border bg-white p-4 shadow-2xs transition-shadow dark:bg-[#061811] sm:p-5"
+            :class="[selected === row.block.id ? 'border-emerald-500/50 ring-2 ring-emerald-500/20' : 'border-current/10', { 'ml-0 sm:ml-5': row.parent && row.block.type !== 'heading' }]">
+            <header class="mb-3 flex flex-wrap items-center gap-2">
+              <span class="flex size-8 shrink-0 items-center justify-center rounded-lg" :class="typeTone(row.block.type)">
+                <component :is="typeIcon(row.block.type)" class="size-4" aria-hidden="true" />
+              </span>
+              <h4 class="min-w-0 flex-1 text-sm font-extrabold">
+                <template v-if="row.block.type === 'heading'">หัวข้อ {{ pad(row.number) }}</template>
+                <template v-else-if="row.block.type === 'paragraph'">ข้อความ</template>
+                <template v-else>รูปภาพ <span class="font-normal opacity-60">({{ photos(row.block).length }} รูป)</span></template>
+              </h4>
+              <div class="flex items-center gap-1">
+                <button type="button" class="rounded-lg bg-transparent p-1.5 hover:bg-current/10 disabled:opacity-25" :disabled="index === 0 || uploading" title="ย้ายขึ้น" aria-label="ย้ายขึ้น" @click="move(row.block, -1)"><ArrowUp class="size-4" /></button>
+                <button type="button" class="rounded-lg bg-transparent p-1.5 hover:bg-current/10 disabled:opacity-25" :disabled="index === outline.length - 1 || uploading" title="ย้ายลง" aria-label="ย้ายลง" @click="move(row.block, 1)"><ArrowDown class="size-4" /></button>
+                <button type="button" class="rounded-lg bg-transparent p-1.5 text-red-600 hover:bg-red-500/10 disabled:opacity-25" :disabled="uploading || (!!cropFile && cropTarget === row.block)" title="ลบส่วนนี้" aria-label="ลบส่วนนี้" @click="remove(row.block)"><Trash2 class="size-4" /></button>
+              </div>
+            </header>
+
+            <AdminRichTextEditor v-if="row.block.type === 'heading'" :id="'news-edit-' + row.block.id" v-model="row.block.data.title" :rows="1" :maxlength="200" single-line aria-label="ชื่อหัวข้อ" placeholder="พิมพ์ชื่อหัวข้อ เช่น ความเป็นมาของโครงการ" @focusin="selected = row.block.id" />
+
+            <AdminRichTextEditor v-else-if="row.block.type === 'paragraph'" :id="'news-edit-' + row.block.id" v-model="row.block.data.text" toolbar :rows="4" :maxlength="20000" aria-label="ข้อความ" placeholder="พิมพ์เนื้อหาที่นี่" list links @focusin="selected = row.block.id" />
+
+            <template v-else>
+              <div v-if="cropFile && cropTarget === row.block" class="mb-4">
+                <p v-if="cropFiles.length > 1" class="text-xs">รูปที่ {{ cropIndex + 1 }} จาก {{ cropFiles.length }}</p>
+                <CoverImageCropper :key="cropIndex" :file="cropFile" :busy="uploading" @apply="nextCrop" @cancel="nextCrop()" />
+              </div>
+              <p v-if="photos(row.block).length > 1" class="mb-1.5 text-xs opacity-60">มี {{ photos(row.block).length }} รูป · เลื่อนซ้าย–ขวาเพื่อดูทั้งหมด</p>
+              <div class="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]">
+                <template v-for="(photo, i) in row.block.data.media" :key="photo.url + i">
+                  <div v-if="photo.url" class="w-52 shrink-0 snap-start overflow-hidden rounded-xl border border-current/10 sm:w-56">
+                    <div class="relative bg-black/[0.04] dark:bg-white/5">
+                      <img :src="resolveNewsImage(photo.url, strapiUrl)" alt="" class="h-32 w-full object-cover">
+                      <span class="absolute left-2 top-2 rounded-md bg-emerald-950/80 px-2 py-0.5 text-xs font-bold text-white">รูปที่ {{ i + 1 }}</span>
+                      <div class="absolute right-2 top-2 flex gap-1">
+                        <button type="button" class="flex size-8 items-center justify-center rounded-lg bg-white/95 text-slate-800 shadow-sm disabled:opacity-30" :disabled="i === 0 || uploading" :aria-label="'เลื่อนรูปที่ ' + (i + 1) + ' ไปก่อนหน้า'" title="เลื่อนไปก่อนหน้า" @click="movePhoto(row.block, i, -1)"><ArrowLeft class="size-4" /></button>
+                        <button type="button" class="flex size-8 items-center justify-center rounded-lg bg-white/95 text-slate-800 shadow-sm disabled:opacity-30" :disabled="i === row.block.data.media.length - 1 || uploading" :aria-label="'เลื่อนรูปที่ ' + (i + 1) + ' ไปถัดไป'" title="เลื่อนไปถัดไป" @click="movePhoto(row.block, i, 1)"><ArrowRight class="size-4" /></button>
+                        <button type="button" class="flex size-8 items-center justify-center rounded-lg bg-white/95 text-red-600 shadow-sm" :disabled="uploading" :aria-label="'ลบรูปที่ ' + (i + 1)" title="ลบรูป" @click="row.block.data.media.splice(i, 1)"><Trash2 class="size-4" /></button>
+                      </div>
+                    </div>
+                    <input v-model="photo.caption" type="text" maxlength="500" placeholder="คำบรรยาย (ไม่ใส่ก็ได้)" :aria-label="'คำบรรยายใต้ภาพ ' + (i + 1)" class="block w-full border-0 border-t border-current/10 bg-transparent px-3 py-2 text-sm outline-none focus:bg-emerald-500/5" @focusin="selected = row.block.id">
+                  </div>
+                </template>
+                <label class="flex min-h-40 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-emerald-600/30 bg-emerald-500/5 px-4 py-3 text-sm font-bold text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-200"
+                  :class="[{ 'pointer-events-none opacity-50': uploading || !!cropFile }, photos(row.block).length ? 'w-40 snap-start' : 'w-full']">
+                  <Plus class="size-5" aria-hidden="true" />{{ uploading ? 'กำลังอัปโหลด…' : 'เพิ่มรูป' }}
+                  <span class="text-xs font-normal opacity-70">เลือกได้หลายรูปพร้อมกัน</span>
+                  <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading || !!cropFile" @change="addPhotos($event, row.block)">
+                </label>
+              </div>
+            </template>
+          </article>
+        </template>
+
+        <!-- เพิ่มท้ายเนื้อหา -->
+        <div class="rounded-2xl border-2 border-dashed border-emerald-600/30 bg-emerald-500/5 p-4">
+          <p class="mb-3 flex items-center gap-2 text-sm font-bold text-emerald-800 dark:text-emerald-200"><Plus class="size-4" aria-hidden="true" />{{ editable.length ? 'เพิ่มต่อท้ายเนื้อหา' : 'เริ่มเขียนเนื้อหา' }}</p>
+          <div class="grid gap-2 sm:grid-cols-3">
+            <button v-for="kind in (['heading', 'paragraph', 'gallery'] as const)" :key="kind" type="button" class="flex items-center gap-3 rounded-xl border border-current/10 bg-white px-3 py-2.5 text-left hover:border-emerald-500 dark:bg-[#061811]" @click="add(kind, 'end')">
+              <span class="flex size-9 shrink-0 items-center justify-center rounded-lg" :class="typeTone(kind)"><component :is="typeIcon(kind)" class="size-4" aria-hidden="true" /></span>
+              <span class="min-w-0">
+                <span class="block text-sm font-bold">{{ types[kind] }}</span>
+                <span class="block text-xs opacity-65">{{ kind === 'heading' ? 'เริ่มบทใหม่ (01, 02…)' : kind === 'paragraph' ? 'ย่อหน้าเนื้อหา' : 'ได้หลายรูป + คำบรรยาย' }}</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <details v-for="item in bottom" :key="item.id" :data-section="item.id" class="scroll-mt-4 rounded-2xl border border-current/10 bg-white shadow-2xs dark:bg-[#061811]" :open="selected === item.id || undefined">
+        <summary class="flex cursor-pointer items-center gap-2.5 px-4 py-3 text-sm font-bold">
+          <component :is="topIcons[item.icon || 'info']" class="size-4 opacity-70" aria-hidden="true" />{{ item.label }}
+          <span class="text-xs font-normal opacity-60">(ไม่บังคับ · กดเพื่อเปิด)</span>
+        </summary>
+        <div class="border-t border-current/10 p-4">
+          <slot name="panel" :id="item.id" :item="item" />
+        </div>
+      </details>
     </div>
-    <p v-if="!editable.length" class="text-sm opacity-75">กดปุ่มด้านบนเพื่อเพิ่มหัวข้อ หัวข้อย่อย หรือรูปภาพ แล้วกดปุ่ม ↑ ↓ เพื่อสลับลำดับได้ทันที</p>
-    <p v-if="error" role="alert" class="text-sm text-red-600">{{ error }}</p>
-    <fieldset v-for="(block, index) in editable" :key="block.id" class="relative space-y-3 rounded-2xl border p-4 shadow-2xs transition-colors"
-      :class="[
-        block.type === 'heading'
-          ? 'border-emerald-500/30 border-l-4 border-l-emerald-600 bg-emerald-50/75 dark:bg-emerald-950/35'
-          : block.type === 'paragraph'
-            ? 'ml-3 sm:ml-6 border-slate-300/80 dark:border-white/15 border-l-4 border-l-slate-400 dark:border-l-slate-500 bg-slate-50/90 dark:bg-white/[0.04]'
-            : 'border-sky-500/30 border-l-4 border-l-sky-500 bg-sky-50/70 dark:bg-sky-950/30',
-        { 'opacity-50': dragged === block }
-      ]"
-      :data-news-block="block.id">
-      <legend
-        class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide shadow-2xs"
-        :class="block.type === 'heading'
-          ? 'bg-emerald-600 text-white'
-          : block.type === 'paragraph'
-            ? 'bg-slate-700 text-white dark:bg-slate-600'
-            : 'bg-sky-600 text-white'"
-      >{{ types[block.type as EditableType] }}</legend>
-      <div v-if="target?.block === block" class="pointer-events-none absolute inset-x-0 z-10 flex items-center"
-        :class="target.after ? '-bottom-1' : '-top-1'">
-        <span class="h-0.5 flex-1 bg-emerald-600"></span>
-        <span class="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">{{ target.after ? 'วางด้านล่าง' : 'วางด้านบน' }}</span>
-      </div>
-      <AdminRichTextEditor v-if="block.type === 'heading'" :id="'news-edit-' + block.id" v-model="block.data.title" :rows="1" :maxlength="200" single-line aria-label="ชื่อหัวข้อ" placeholder="พิมพ์ชื่อหัวข้อ" />
-      <template v-else-if="block.type === 'paragraph'">
-        <AdminRichTextEditor :id="'news-edit-' + block.id" v-model="block.data.text" :rows="4" :maxlength="20000" aria-label="ข้อความ" placeholder="พิมพ์ข้อความหรือหัวข้อย่อย" list links />
-        <p class="text-xs opacity-70">ใช้ **ตัวหนา** · *ตัวเอียง* · ขึ้นต้นบรรทัดด้วย - สำหรับข้อย่อย</p>
-      </template>
-      <template v-else>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="inline-flex cursor-pointer rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-bold transition-colors">
-            {{ uploading ? 'กำลังอัปโหลด…' : '+ เลือกรูปภาพ (เลือกได้หลายรูป)' }}
-            <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading || !!cropFile" @change="addPhotos($event, block)">
-          </label>
-          <span v-if="block.data.media.filter(m => m.url).length" class="text-xs opacity-60">
-            {{ block.data.media.filter(m => m.url).length }} รูป (กด ← → เพื่อสลับลำดับรูป)
-          </span>
-        </div>
-        <div v-if="cropFile && cropTarget === block">
-          <p v-if="cropFiles.length > 1" class="text-xs">รูปที่ {{ cropIndex + 1 }} จาก {{ cropFiles.length }}</p>
-          <CoverImageCropper :key="cropIndex" :file="cropFile" :busy="uploading" @apply="nextCrop" @cancel="nextCrop()" />
-        </div>
-        <div class="flex flex-wrap gap-3">
-          <template v-for="(photo, i) in block.data.media" :key="i">
-            <div v-if="photo.url" class="relative rounded-xl border border-current/10 p-2 bg-white/95 dark:bg-[#041810]/80 space-y-1 shadow-2xs">
-              <div class="relative">
-                <img :src="resolveNewsImage(photo.url, strapiUrl)" alt="" class="h-20 w-28 rounded-lg object-cover">
-                <button type="button" :disabled="uploading" :aria-label="'ลบรูป ' + (i + 1)" class="absolute -right-1 -top-1 rounded-full bg-black/80 w-5 h-5 flex items-center justify-center text-xs text-white hover:bg-red-600 transition-colors cursor-pointer" @click="block.data.media.splice(i, 1)">×</button>
-              </div>
-              <div class="flex items-center justify-between gap-1">
-                <button type="button" class="px-1.5 py-0.5 rounded border border-current/15 text-[11px] font-bold disabled:opacity-30 cursor-pointer" :disabled="i === 0 || uploading" aria-label="เลื่อนรูปไปทางซ้าย" @click="movePhoto(block, i, -1)">←</button>
-                <span class="text-[10px] opacity-60">{{ i + 1 }}</span>
-                <button type="button" class="px-1.5 py-0.5 rounded border border-current/15 text-[11px] font-bold disabled:opacity-30 cursor-pointer" :disabled="i === block.data.media.length - 1 || uploading" aria-label="เลื่อนรูปไปทางขวา" @click="movePhoto(block, i, 1)">→</button>
-              </div>
-              <div class="block w-36 space-y-1 px-0.5 pb-0.5 text-xs font-semibold">
-                <span>คำบรรยายใต้ภาพ {{ i + 1 }}</span>
-                <AdminRichTextEditor
-                  v-model="photo.caption"
-                  :rows="2"
-                  :maxlength="500"
-                  placeholder="พิมพ์คำบรรยาย" :aria-label="'คำบรรยายใต้ภาพ ' + (i + 1)" />
-              </div>
-            </div>
-          </template>
-        </div>
-      </template>
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="touch-none cursor-grab select-none rounded-lg border border-current/15 px-3 py-1.5 text-sm active:cursor-grabbing"
-          title="กดค้าง ลาก และหมุนลูกกลิ้งเพื่อเลื่อนฟอร์ม"
-          @pointerdown="startDrag($event, block)" @pointermove="moveDrag" @pointerup="dropBlock"
-          @pointercancel="endDrag" @lostpointercapture="endDrag">⠿ ลากย้าย</span>
-        <button v-if="block.type === 'heading'" type="button" :class="button" class="text-emerald-700 dark:text-emerald-300 cursor-pointer" @click="add('paragraph', block)">+ เพิ่มหัวข้อย่อย</button>
-        <div class="ml-auto flex items-center gap-1.5">
-          <button type="button" :class="button" class="cursor-pointer hover:bg-current/5" :disabled="index === 0 || uploading" aria-label="เลื่อนขึ้น" @click="move(block, -1)">↑ ขึ้น</button>
-          <button type="button" :class="button" class="cursor-pointer hover:bg-current/5" :disabled="index === editable.length - 1 || uploading" aria-label="เลื่อนลง" @click="move(block, 1)">↓ ลง</button>
-          <button type="button" :class="button" :disabled="uploading || (cropFile && cropTarget === block)" class="text-red-600 cursor-pointer hover:bg-red-500/10" @click="remove(block)">ลบบล็อก</button>
-        </div>
-      </div>
-    </fieldset>
   </div>
 </template>

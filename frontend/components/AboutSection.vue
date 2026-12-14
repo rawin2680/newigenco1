@@ -228,10 +228,10 @@ onBeforeUnmount(() => {
           role="dialog"
           aria-modal="true"
           :aria-label="t('companyVideo')"
-          class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#02120c]/80 backdrop-blur-md"
+          class="fixed inset-0 z-50 flex overflow-y-auto p-4 sm:p-6 bg-[#02120c]/80 backdrop-blur-md"
           @click.self="isVideoModalOpen = false"
         >
-          <div class="relative w-full max-w-3xl rounded-3xl bg-white dark:bg-[#072017] border border-emerald-200 dark:border-[#00FF88]/30 shadow-2xl overflow-hidden">
+          <div class="relative m-auto w-full max-w-3xl rounded-3xl bg-white dark:bg-[#072017] border border-emerald-200 dark:border-[#00FF88]/30 shadow-2xl overflow-hidden">
             <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/10">
               <div class="flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#00C864] dark:bg-[#00FF88]" />

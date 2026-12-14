@@ -1,0 +1,70 @@
+{
+  "dryRun": true,
+  "startedAt": "2026-12-02T10:43:11.521Z",
+  "tables": {
+    "files": {
+      "sourceRows": 1,
+      "inserted": 1,
+      "alreadyThere": 0,
+      "missing": 0
+    },
+    "products": {
+      "sourceRows": 22,
+      "sourceDocuments": 11,
+      "updated": 11
+    },
+    "news_articles": {
+      "sourceRows": 6,
+      "sourceDocuments": 3,
+      "updated": 2,
+      "inserted": 1
+    },
+    "portfolio_cases": {
+      "sourceRows": 8,
+      "sourceDocuments": 4,
+      "updated": 4
+    },
+    "inquiries": {
+      "sourceRows": 1,
+      "sourceDocuments": 1,
+      "inserted": 1
+    },
+    "contact_pages": {
+      "sourceRows": 1,
+      "sourceDocuments": 1,
+      "upserted": 1
+    },
+    "activity_logs": {
+      "sourceRows": 5,
+      "inserted": 5,
+      "alreadyThere": 0
+    },
+    "admin_users": {
+      "sourceRows": 1,
+      "skipped": [
+        "thanaponlnw007@gmail.com"
+      ]
+    }
+  },
+  "warnings": [],
+  "before": {
+    "cms_products": 11,
+    "cms_news_articles": 5,
+    "cms_portfolio_cases": 4,
+    "cms_inquiries": 1,
+    "cms_contact_page": 1,
+    "cms_media_files": 0,
+    "activity_logs": 2,
+    "cms_admin_users": 1
+  },
+  "after": {
+    "cms_products": 11,
+    "cms_news_articles": 6,
+    "cms_portfolio_cases": 4,
+    "cms_inquiries": 2,
+    "cms_contact_page": 1,
+    "cms_media_files": 1,
+    "activity_logs": 7,
+    "cms_admin_users": 1
+  }
+}

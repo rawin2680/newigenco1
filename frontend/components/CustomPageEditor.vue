@@ -123,11 +123,12 @@ defineExpose({ isDirty })
     </AdminEditorHeader>
 
     <div class="mx-auto max-w-7xl space-y-5 px-5 pb-6 sm:px-8 lg:px-10">
+      <AdminHowTo tab="custom-page" />
       <p class="text-xs opacity-60">{{ loading ? 'กำลังโหลด…' : savedFromDb ? 'แสดงข้อมูลที่บันทึกไว้ในระบบ' : 'ยังไม่เคยบันทึก: แสดงโครงสร้างเริ่มต้นของหน้าเว็บ' }}</p>
       <p v-if="loadError" role="alert" class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-300">{{ loadError }}</p>
       <p v-if="saveError" role="alert" class="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2 text-xs font-bold text-red-600 dark:text-red-400">{{ saveError }}</p>
 
-      <fieldset :disabled="loading" class="grid gap-5 xl:grid-cols-12 items-start">
+      <fieldset :disabled="loading" class="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-12 items-start">
         <div class="xl:col-span-7 space-y-4 min-w-0">
           <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" />
           <div v-show="language === 'th'" class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
@@ -146,7 +147,7 @@ defineExpose({ isDirty })
               <AdminRichTextEditor v-model="form.subtitle" :rows="2" :maxlength="1000" links aria-label="คำอธิบายใต้หัวข้อ" />
             </div>
 
-            <NewsBlockEditor v-model="form.blocks" @busy="mediaBusy = $event" />
+            <NewsBlockEditor v-model="form.blocks" :wide="false" @busy="mediaBusy = $event" />
 
             <details class="space-y-3 border-t border-current/10 pt-3">
               <summary class="cursor-pointer text-xs font-bold opacity-75">ตั้งค่า SEO (ไม่บังคับ)</summary>

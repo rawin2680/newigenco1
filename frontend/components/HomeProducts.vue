@@ -10,6 +10,12 @@ import { useLiveRefresh } from '~/composables/useLiveRefresh'
 const { t, categoryText } = useSiteText()
 const productText = useProductText()
 
+// แยกชื่อสินค้าเป็น "ชื่อหลัก" กับ "(คำอธิบายในวงเล็บ)" เพื่อให้วงเล็บเป็นสีเขียวแบบเดียวกับหัวข้ออื่นบนหน้าแรก
+function titleParts(title: string) {
+  const i = title.search(/[(（]/)
+  return i > 0 ? { main: title.slice(0, i).trimEnd(), accent: title.slice(i) } : { main: title, accent: '' }
+}
+
 const route = useRoute()
 const { getProducts } = useStrapiContent()
 const publishedProducts = await useStablePublishedData('all-products-page', getProducts)
@@ -20,6 +26,7 @@ const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('all-
 const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
 useLiveRefresh(async () => { await refreshNavbar() })
 
+// สีประจำแต่ละสินค้า (เลขลำดับ ป้ายหมวด เงาการ์ด และปุ่มรายละเอียด)
 const accents: Record<string, string> = {
   'regist-ai': '#6d28d9', 'hr-ai': '#15803d', igenq: '#2563eb', 'i-finsoft': '#b91c1c', 'i-smartsoft': '#854d0e',
   'i-smartflow': '#4b5563', 'software-ondemand': '#0e7490', 'outsource-service': '#4338ca',
@@ -68,6 +75,8 @@ const categoryCounts = computed(() => {
   return counts
 })
 
+// จำนวนหมวดที่มีสินค้าจริง (ใช้กับการ์ดตัวเลขลอยข้างแถบการ์ด)
+const usedCategoryCount = computed(() => new Set(allProducts.value.map(p => p.category).filter(Boolean)).size)
 const filteredProducts = computed(() =>
   activeCategory.value === 'ทั้งหมด'
     ? allProducts.value
@@ -140,11 +149,27 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
 <template>
   <section id="products" class="pl-page no-heading-bar relative z-10 overflow-x-clip bg-[#f6f8fb] pb-6 text-[#0b1424]">
+    <!-- พื้นหลังลายจุด + แสงสีเขียวจาง ๆ สองข้าง -->
+    <div class="pl-deco" aria-hidden="true">
+      <div class="pl-dots" />
+      <div class="pl-orb pl-orb--l" />
+      <div class="pl-orb pl-orb--r" />
+    </div>
     <div class="relative z-10">
+      <!-- การ์ดตัวเลขลอยข้าง ๆ (จอใหญ่เท่านั้น) ตัวเลขนับจากสินค้าจริงใน CMS -->
+      <div v-if="allProducts.length" class="pl-stat pl-stat--l" aria-hidden="true">
+        <b>{{ allProducts.length }}</b>
+        <span>{{ t('homeChipProducts') }}</span>
+        <small>{{ t('homeChipProductsSub') }}</small>
+      </div>
+      <div v-if="usedCategoryCount" class="pl-stat pl-stat--r" aria-hidden="true">
+        <b>{{ usedCategoryCount }}</b>
+        <span>{{ t('homeChipCategories') }}</span>
+        <small>{{ categories.filter(c => c !== 'ทั้งหมด' && categoryCounts[c]).map(categoryText).join(' · ') }}</small>
+      </div>
       <!-- หัวข้อกลางหน้า -->
       <section class="mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pt-20 text-center sm:px-10">
-        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#00a854]">{{ t('catalogEyebrow') }}</p>
-        <h2 class="mt-3 text-[clamp(2.4rem,6.6vw,5.6rem)] font-black leading-[1.02] tracking-tighter">{{ t('allProducts') }}</h2>
+        <h2 class="pl-title mt-3 text-[clamp(2.4rem,6.6vw,5.6rem)] font-black leading-[1.02] tracking-tighter">{{ t('allProducts') }}</h2>
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-2.5">
           <button v-for="cat in categories" :key="cat" type="button" class="pl-chip" :class="{ 'pl-chip--on': activeCategory === cat }" @click="activeCategory = cat">
@@ -156,9 +181,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
       <!-- แถบการ์ดเลื่อนได้ -->
       <section class="relative mt-8 select-none" aria-roledescription="carousel" :aria-label="t('allProducts')">
-        <span class="pl-note pl-note--r" aria-hidden="true">ลากเพื่อดูทุกระบบ
-          <svg viewBox="0 0 80 50" class="pl-arrow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6c26-8 52 4 62 30" /><path d="M56 32l11 6 3-12" /></svg>
-        </span>
         <div
           class="pl-stage"
           :class="{ 'pl-stage--drag': dragging }"
@@ -182,7 +204,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             @click="onCardClick($event, i)"
           >
             <div class="pl-shot relative flex-1 overflow-hidden rounded-2xl">
-              <img v-if="product.image" :src="product.image" :alt="product.title" draggable="false" class="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] object-contain" loading="lazy">
+              <img v-if="product.image" :src="product.image" :alt="product.title" draggable="false" class="pl-img" loading="lazy">
               <Cpu v-else class="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-[var(--pm)]" />
             </div>
             <div class="mt-3 flex items-end justify-between gap-2">
@@ -191,13 +213,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             </div>
           </component>
         </div>
-        <span class="pl-note pl-note--l" aria-hidden="true">แตะการ์ดเพื่อดูรายละเอียด</span>
       </section>
 
       <!-- ชื่อสินค้าที่เลือก + ปุ่มกลม -->
-      <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-12 pt-6 text-center" :style="{ '--pm': selected.accentColor }">
-        <h2 class="text-2xl font-black tracking-tight sm:text-3xl">{{ productText(selected).title }}</h2>
-        <p class="mt-3 line-clamp-2 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="productText(selected).desc" /></p>
+      <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-12 pt-6 text-center" style="--pm: #00A854">
+        <h2 class="pl-sel-title text-2xl font-black tracking-tight sm:text-3xl">{{ titleParts(productText(selected).title).main }}<template v-if="titleParts(productText(selected).title).accent">{{ ' ' }}<em>{{ titleParts(productText(selected).title).accent }}</em></template></h2>
+        <p class="pl-sel-desc mt-3 line-clamp-2 max-w-xl text-base leading-relaxed"><FormattedText :text="productText(selected).desc" /></p>
         <div class="mt-7 flex items-center gap-4">
           <button type="button" class="pl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
           <NuxtLink v-if="selected.link" :to="selected.link" class="pl-cta">{{ t('details') }}<ArrowRight class="size-4" /></NuxtLink>
@@ -222,6 +243,27 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 .pl-card { position: absolute; left: 50%; top: 0; display: flex; height: 100%; flex-direction: column; border-radius: 1.6rem; border: 1px solid rgb(15 23 42 / .08); background: rgb(255 255 255 / .96); padding: .8rem .8rem 1rem; box-shadow: 0 24px 50px -30px color-mix(in srgb, var(--pm) 70%, #0b1424); transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .5s; will-change: transform; -webkit-user-drag: none; user-select: none; }
 .pl-stage--drag .pl-card { transition: none; }
 .pl-shot { background-color: #f1f5f9; background-image: radial-gradient(rgb(15 23 42 / .09) 1px, transparent 1px); background-size: 16px 16px; border: 1px solid rgb(15 23 42 / .06); }
+/* ชื่อและคำอธิบายสินค้าที่เลือก: สีเขียวเข้มและเงานูนแบบเดียวกับหัวข้อ "ผลิตภัณฑ์และโซลูชันทั้งหมด" */
+#products .pl-sel-title {
+  background: linear-gradient(180deg, #0b1424 30%, #0a3d2a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* เผื่อที่ให้สระ/วรรณยุกต์ไทยไม่ถูกตัด โดยไม่ขยับเลย์เอาต์ */
+  padding: .18em 0 .12em;
+  margin: -.18em 0 -.12em;
+  filter:
+    drop-shadow(0 .025em 0 #c7eed9)
+    drop-shadow(0 .025em 0 #a3dcbf)
+    drop-shadow(0 .12em .16em rgb(2 44 34 / .16))
+    drop-shadow(0 .3em .5em rgb(0 168 84 / .1));
+}
+/* ส่วนในวงเล็บเป็นสีเขียวแบรนด์ เหมือน <em> ในหัวข้อ "IGENCO ..." และ "ถาม AI ..." */
+#products .pl-sel-title em { font-style: normal; color: #00a854; -webkit-text-fill-color: #00a854; }
+:root.dark #products .pl-sel-title em { color: #6eebb0; -webkit-text-fill-color: #6eebb0; }
+#products .pl-sel-desc { color: #2f5546; text-shadow: 0 1px 0 rgb(255 255 255 / .9), 0 .15em .4em rgb(0 168 84 / .12); }
+/* รูปทุกการ์ดอยู่กลางกรอบขนาดเท่ากัน ไม่ว่ารูปต้นฉบับจะกว้าง/สูงแค่ไหน */
+#products .pl-img { position: absolute; left: 50%; top: 50%; width: 78%; height: 78%; transform: translate(-50%, -50%); object-fit: contain; }
 .pl-num { font-size: 2.6rem; font-weight: 900; line-height: .9; letter-spacing: -.04em; color: var(--pm); font-variant-numeric: tabular-nums; }
 .pl-tag { max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 9999px; border: 1px solid color-mix(in srgb, var(--pm) 30%, transparent); background: color-mix(in srgb, var(--pm) 8%, white); padding: .25rem .65rem; font-size: .68rem; font-weight: 800; color: var(--pm); }
 .pl-round { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 9999px; border: 1px solid rgb(15 23 42 / .1); background: #fff; color: #0b1424; cursor: pointer; transition: border-color .2s, color .2s, transform .2s; }
@@ -229,10 +271,24 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 .pl-round:disabled { opacity: .3; cursor: not-allowed; }
 .pl-cta { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .9rem 1.8rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--pm), color-mix(in srgb, var(--pm) 72%, #0b1424)); box-shadow: 0 14px 40px -14px var(--pm), inset 0 1px 0 rgb(255 255 255 / .25); transition: transform .25s; }
 .pl-cta:hover { transform: translateY(-3px) scale(1.03); }
+.pl-cta { white-space: nowrap; }
+@media (max-width: 399px) { .pl-cta { padding: .8rem 1.25rem; } }
 .pl-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 .pl-note { position: absolute; z-index: 30; font-family: 'Bradley Hand', 'Segoe Script', 'Comic Sans MS', cursive; font-size: 1.05rem; font-weight: 700; color: #334155; transform: rotate(-6deg); pointer-events: none; }
 .pl-note--r { right: 6%; top: -2.6rem; }
 .pl-note--l { left: 8%; bottom: -1.2rem; transform: rotate(5deg); }
 .pl-arrow { display: block; width: 3.2rem; margin: .2rem 0 0 auto; }
 @media (max-width: 767px) { .pl-note { display: none; } }
+.pl-deco { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.pl-dots { position: absolute; inset: 0; background-image: radial-gradient(rgb(0 168 84 / .16) 1.2px, transparent 1.2px); background-size: 26px 26px; mask-image: radial-gradient(ellipse at center, transparent 30%, #000 75%); -webkit-mask-image: radial-gradient(ellipse at center, transparent 30%, #000 75%); }
+.pl-orb { position: absolute; border-radius: 9999px; filter: blur(90px); }
+.pl-orb--l { width: 420px; height: 420px; left: -120px; top: 280px; background: rgb(0 200 100 / .22); }
+.pl-orb--r { width: 380px; height: 380px; right: -120px; top: 420px; background: rgb(0 255 136 / .18); }
+.pl-stat { position: absolute; bottom: 4.5rem; z-index: 20; display: flex; max-width: 15rem; flex-direction: column; gap: .1rem; border-radius: 1.1rem; border: 1px solid #d3f8e4; background: rgb(255 255 255 / .85); padding: .85rem 1.1rem; box-shadow: 0 14px 40px rgb(2 44 34 / .1); backdrop-filter: blur(10px); pointer-events: none; }
+.pl-stat b { font-size: 1.75rem; font-weight: 900; line-height: 1.1; color: #00a854; }
+.pl-stat span { font-size: .875rem; color: #0a2e21; }
+.pl-stat small { font-size: .72rem; line-height: 1.4; color: #64748b; }
+.pl-stat--l { left: 4%; }
+.pl-stat--r { right: 4%; }
+@media (max-width: 1279px) { .pl-stat { display: none; } }
 </style>

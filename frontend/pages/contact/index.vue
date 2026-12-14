@@ -103,7 +103,8 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
       </nav>
       <span class="ct-rise ct-tag">{{ content.badge }}</span>
       <h1 class="ct-rise mt-5 text-[clamp(2.1rem,4.6vw,3.9rem)] font-black leading-[1.1] tracking-tight lg:max-w-[60%]" style="animation-delay:.08s">
-        {{ content.headingMain }}<br><span class="text-[#00a854]">{{ content.headingHighlight }}</span>
+        <FormattedText v-if="content.heading !== undefined" :text="content.heading" />
+        <template v-else>{{ content.headingMain }}<br><span class="text-[#00a854]">{{ content.headingHighlight }}</span></template>
       </h1>
       <p class="ct-rise mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:max-w-[50%]" style="animation-delay:.16s">
         <FormattedText :text="content.intro" links />

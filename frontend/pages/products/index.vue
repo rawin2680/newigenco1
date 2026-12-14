@@ -246,5 +246,5 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 .pl-note--r { right: 6%; top: -2.6rem; }
 .pl-note--l { left: 8%; bottom: -1.2rem; transform: rotate(5deg); }
 .pl-arrow { display: block; width: 3.2rem; margin: .2rem 0 0 auto; }
-@media (max-width: 767px) { .pl-note { display: none; } }
+@media (max-width: 1499px) { .pl-note { display: none; } }
 </style>

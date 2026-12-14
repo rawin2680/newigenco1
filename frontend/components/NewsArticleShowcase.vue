@@ -18,15 +18,15 @@ const mediaUrl = (url: string) => {
 
 type Photo = { url: string; alt: string; caption: string }
 type Block = { id: string; kind: 'paragraph'; text: string } | { id: string; kind: 'gallery'; photos: Photo[] }
-type Chapter = { id: string; title: string; blocks: Block[] }
+type Chapter = { id: string; headId?: string; title: string; blocks: Block[] }
 const content = computed(() => selectNewsBlocks(articleBlocks(props.article).filter(b => ['heading', 'paragraph', 'gallery', 'image'].includes(b.type)), [], mediaUrl))
 const chapters = computed(() => {
   const list: Chapter[] = []
   let current: Chapter | undefined
-  const open = (title: string) => { current = { id: 'c' + list.length, title, blocks: [] }; list.push(current) }
+  const open = (title: string, headId?: string) => { current = { id: 'c' + list.length, headId, title, blocks: [] }; list.push(current) }
   for (const b of content.value) {
     if (!b.visible) continue
-    if (b.type === 'heading') { if (b.data.title.trim()) open(b.data.title.trim()) }
+    if (b.type === 'heading') { if (b.data.title.trim()) open(b.data.title.trim(), b.id) }
     else if (b.type === 'paragraph') { if (b.data.text.trim()) { if (!current) open(''); current!.blocks.push({ id: b.id, kind: 'paragraph', text: b.data.text }) } }
     else {
       const photos = (b.data.media || []).map(m => ({ url: mediaUrl(m.url), alt: m.alt || '', caption: m.caption || '' })).filter(m => m.url)
@@ -36,7 +36,8 @@ const chapters = computed(() => {
   return list.filter(c => c.title || c.blocks.length)
 })
 const numbered = computed(() => chapters.value.some(c => c.title))
-const cover = computed(() => mediaUrl(props.article.image || props.article.coverGallery?.[0] || ''))
+// รูปปกแสดงเฉพาะข่าวที่ไม่มีรูปในเนื้อหา (กันรูปซ้ำด้านบน)
+const cover = computed(() => chapters.value.some(c => c.blocks.some(b => b.kind === 'gallery')) ? '' : mediaUrl(props.article.image || props.article.coverGallery?.[0] || ''))
 const parts = (text: string) => text.split(/\n\s*\n/).map(g => g.trim()).filter(Boolean).map((g) => {
   const rows = g.split('\n').map(l => l.trim()).filter(Boolean)
   return rows.every(l => /^[-•]\s/.test(l)) ? { list: rows.map(l => l.replace(/^[-•]\s*/, '')) } : { text: g }
@@ -91,14 +92,14 @@ watch(() => route.path, () => { shareStatus.value = '' })
       <nav v-if="numbered && chapters.length > 1" class="mb-12 flex flex-wrap gap-2" aria-label="สารบัญ">
         <a v-for="(chapter, index) in chapters" :key="chapter.id" :href="'#' + chapter.id" class="nd-chip" @click.prevent="jump(chapter.id)"><b>{{ String(index + 1).padStart(2, '0') }}</b>{{ chapter.title || t('productOverview') }}</a>
       </nav>
-      <article v-for="(chapter, index) in chapters" :id="chapter.id" :key="chapter.id" class="relative grid scroll-mt-28 gap-6 border-t border-slate-900/10 py-10 lg:gap-14 lg:py-14" :class="numbered ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : ''">
+      <article v-for="(chapter, index) in chapters" :id="chapter.id" :data-block-id="chapter.headId || chapter.blocks[0]?.id" :key="chapter.id" class="relative grid scroll-mt-28 gap-6 border-t border-slate-900/10 py-10 lg:gap-14 lg:py-14" :class="numbered ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : ''">
         <header v-if="numbered" class="lg:sticky lg:top-28 lg:self-start">
           <span class="nd-num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
           <h2 class="text-[clamp(1.5rem,2.6vw,2.2rem)] font-black leading-[1.2] tracking-tight">{{ chapter.title || t('productOverview') }}</h2>
         </header>
         <div class="min-w-0 space-y-6">
           <template v-for="block in chapter.blocks" :key="block.id">
-            <div v-if="block.kind === 'paragraph'" class="space-y-5">
+            <div v-if="block.kind === 'paragraph'" :data-block-id="block.id" class="space-y-5">
               <template v-for="(part, pIndex) in parts(block.text)" :key="pIndex">
                 <ul v-if="part.list" class="grid gap-3 sm:grid-cols-2">
                   <li v-for="(line, lIndex) in part.list" :key="lIndex" class="nd-tile flex gap-3 rounded-2xl p-4 text-base leading-relaxed">
@@ -109,7 +110,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
                 <p v-else class="nd-prose whitespace-pre-wrap"><FormattedText :text="part.text" links /></p>
               </template>
             </div>
-            <ProductMediaFrame v-else :photos="block.photos" :label="chapter.title || article.title" />
+            <ProductMediaFrame v-else :data-block-id="block.id" :photos="block.photos" :label="chapter.title || article.title" />
           </template>
         </div>
       </article>
@@ -178,6 +179,7 @@ article > div > div:first-child > .nd-prose:first-child { font-size: 1.25rem; li
 .nd-share:hover { border-color: var(--pm); color: var(--pm); }
 .nd-nav a { max-width: 46%; border-radius: 1rem; border: 1px solid rgb(15 23 42 / .1); background: #fff; padding: .9rem 1.2rem; font-size: .9rem; font-weight: 800; transition: border-color .2s, color .2s, transform .2s; }
 .nd-nav a:hover { border-color: var(--pm); color: var(--pm); transform: translateY(-2px); }
+@media (max-width: 479px) { .nd-nav a { max-width: 100%; flex: 1 1 100%; } }
 .nd-card { border-radius: 1.6rem; border: 1px solid rgb(15 23 42 / .08); background: rgb(255 255 255 / .96); padding: .8rem .8rem 1.2rem; box-shadow: 0 24px 50px -34px color-mix(in srgb, var(--pm) 70%, #0b1424); transition: transform .3s, box-shadow .3s; }
 .nd-card:hover { transform: translateY(-6px); box-shadow: 0 30px 60px -32px var(--pm); }
 .pd-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }

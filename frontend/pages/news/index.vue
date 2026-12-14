@@ -207,5 +207,5 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 .nl-note--r { right: 6%; top: -2.6rem; }
 .nl-note--l { left: 8%; bottom: -1.2rem; transform: rotate(5deg); }
 .nl-arrow { display: block; width: 3.2rem; margin: .2rem 0 0 auto; }
-@media (max-width: 767px) { .nl-note { display: none; } }
+@media (max-width: 1499px) { .nl-note { display: none; } }
 </style>

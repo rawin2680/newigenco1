@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ArrowDown, ArrowUpRight } from 'lucide-vue-next'
+import { ArrowDown, ArrowUpRight, Calendar, IdCard, Landmark, ShieldCheck } from 'lucide-vue-next'
+
+// ไอคอนของการ์ดตัวเลข 4 ใบ (เรียงตาม companyFacts)
+const kpiIcons = [Calendar, IdCard, Landmark, ShieldCheck]
 import { useLocale } from '~/composables/useLocale'
 
 const { locale } = useLocale()
@@ -14,7 +17,7 @@ const heroCopy = computed(() => {
       subtitle: 'Developing and delivering enterprise software and digital solutions to support management and elevate organizational efficiency.',
       ctaProducts: 'Explore Solutions',
       ctaContact: 'Free Consultation',
-      statLabels: ['Free Consultation', 'Products & Solutions', 'System Reliability', 'Support & Service']
+      statLabels: ['Year founded', 'Consultant registration no.', 'Investment promotion', 'Software development standard']
     }
   }
   if (locale.value === 'zh') {
@@ -25,7 +28,7 @@ const heroCopy = computed(() => {
       subtitle: '开发并提供企业级软件与数字化解决方案，助力管理决策并全面提升组织工作效率。',
       ctaProducts: '浏览产品与服务',
       ctaContact: '免费咨询',
-      statLabels: ['免费技术咨询', '产品与解决方案', '系统稳定性', '全天候支持']
+      statLabels: ['成立年份', '顾问注册编号', '投资促进支持', '软件开发标准']
     }
   }
   return {
@@ -35,15 +38,15 @@ const heroCopy = computed(() => {
     subtitle: 'พัฒนาและให้บริการซอฟต์แวร์และโซลูชันดิจิทัล เพื่อสนับสนุนการบริหารจัดการและยกระดับประสิทธิภาพการทำงานขององค์กร',
     ctaProducts: 'เลือกชมสินค้าและบริการ',
     ctaContact: 'ติดต่อขอคำปรึกษา',
-    statLabels: ['บริการให้คำปรึกษาฟรี', 'ผลิตภัณฑ์และโซลูชัน', 'ความเสถียรของระบบ', 'รับเรื่องและประสานงาน']
+    statLabels: ['ปีก่อตั้งบริษัท', 'เลขทะเบียนที่ปรึกษา', 'ได้รับการส่งเสริมการลงทุน', 'มาตรฐานด้านการพัฒนาซอฟต์แวร์']
   }
 })
 
-const stats = ref([
-  { val: 0, target: 100, suffix: '%', label: 'บริการให้คำปรึกษาฟรี' },
-  { val: 0, target: 50, suffix: '+', label: 'ผลิตภัณฑ์และโซลูชัน' },
-  { val: 0, target: 99, suffix: '.9%', label: 'ความเสถียรของระบบ' },
-  { val: 0, target: 24, suffix: '/7', label: 'รับเรื่องและประสานงาน' }
+const companyFacts = computed(() => [
+  locale.value === 'th' ? 'พ.ศ. 2553' : '2010',
+  '4232',
+  'BOI',
+  'ISO/IEC 29110'
 ])
 
 // 1. Interactive Radial Spotlight Mask Coordinates
@@ -89,22 +92,11 @@ onMounted(() => {
       isEntered.value = true
     }, 60)
 
-    // KPI Numbers count-up
-    stats.value.forEach((s) => {
-      let current = 0
-      const step = Math.max(1, Math.floor(s.target / 30))
-      const timer = setInterval(() => {
-        current += step
-        if (current >= s.target) {
-          s.val = s.target
-          clearInterval(timer)
-        } else {
-          s.val = current
-        }
-      }, 35)
-    })
   }
 })
+
+// Responsive: แบ่งหัวข้อตามช่องว่าง แล้วห้ามตัดกลางคำ (กันคำไทยอย่าง "ไอเจนโก้" ถูกตัดเป็น "ไอ / เจนโก้" บนจอเล็ก)
+const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boolean)
 </script>
 
 <template>
@@ -133,7 +125,7 @@ onMounted(() => {
           transition: isHovering ? 'transform 0.12s ease-out' : 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)'
         }"
       >
-        <h1 class="font-display font-black tracking-tight leading-[1.18] text-[clamp(2.3rem,5.2vw,4.5rem)] text-white">
+        <h1 class="font-display font-black tracking-tight leading-[1.18] text-[clamp(2rem,5.2vw,4.5rem)] text-white">
           <span class="block">
             <span
               :class="[
@@ -141,7 +133,7 @@ onMounted(() => {
                 isEntered ? 'translate-y-0 opacity-100' : 'translate-y-[0.3em] opacity-0'
               ]"
             >
-              {{ heroCopy.title }}
+              <span class="hero-title-3d"><template v-for="(word, i) in heroWords(heroCopy.title)" :key="i"><span :class="word.length <= 14 && 'whitespace-nowrap'">{{ word }}</span>{{ ' ' }}</template></span>
             </span>
           </span>
 
@@ -152,9 +144,7 @@ onMounted(() => {
                 isEntered ? 'translate-y-0 opacity-100' : 'translate-y-[0.3em] opacity-0'
               ]"
             >
-              <span class="text-emerald-300">
-                {{ heroCopy.tagline }}
-              </span>
+              <span class="hero-tagline-3d text-emerald-300"><template v-for="(word, i) in heroWords(heroCopy.tagline)" :key="i"><span :class="word.length <= 18 && 'whitespace-nowrap'">{{ word }}</span>{{ ' ' }}</template></span>
 
               <span
                 v-if="isHovering"
@@ -206,22 +196,41 @@ onMounted(() => {
         </a>
       </div>
 
-      <!-- Animated Smooth KPI Numbers Bar (Same 4-column structure) -->
+      <!-- การ์ดตัวเลขบริษัท 4 ใบ (แบบ A: การ์ดกระจกแยก + ไอคอน + เส้นแสงบนหัว) -->
       <div
         :class="[
-          'bg-[#042b1c]/70 backdrop-blur-md border border-emerald-400/20 rounded-3xl p-6 sm:p-8 mt-16 grid grid-cols-2 sm:grid-cols-4 gap-6 relative z-10 hover-lift transition-all duration-1000 delay-500 ease-out shadow-xl',
+          'hero-kpi-grid mt-16 relative z-10 transition-all duration-1000 delay-500 ease-out',
           isEntered ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-8 opacity-0 scale-95'
         ]"
       >
-        <div v-for="(st, idx) in stats" :key="st.label" class="space-y-1">
-          <div class="text-3xl sm:text-4xl font-display font-extrabold text-[#00FF88] tracking-tight">
-            {{ st.val }}{{ st.suffix }}
-          </div>
-          <div class="text-xs sm:text-sm text-emerald-100/75 font-medium">
-            {{ heroCopy.statLabels[idx] || st.label }}
-          </div>
+        <div v-for="(value, idx) in companyFacts" :key="idx" class="hero-kpi-card">
+          <span class="hero-kpi-icon"><component :is="kpiIcons[idx % kpiIcons.length]" class="size-5" /></span>
+          <div class="hero-kpi-value font-display">{{ value }}</div>
+          <div class="hero-kpi-label">{{ heroCopy.statLabels[idx] }}</div>
         </div>
       </div>
     </div>
   </section>
 </template>
+
+<style>
+.hero-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.hero-kpi-card { position: relative; min-width: 0; overflow: hidden; border-radius: 1.4rem; border: 1px solid rgb(110 235 176 / .18); padding: 1.4rem 1.4rem 1.3rem;
+  background: linear-gradient(160deg, rgb(6 61 41 / .72), rgb(2 24 16 / .72)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 20px 40px -24px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .06); transition: transform .3s, border-color .3s; }
+.hero-kpi-card:hover { transform: translateY(-4px); border-color: rgb(0 255 136 / .4); }
+.hero-kpi-card::before { content: ""; position: absolute; left: 1.4rem; right: 1.4rem; top: 0; height: 2px; background: linear-gradient(90deg, transparent, #00ff88, transparent); opacity: .8; }
+.hero-kpi-card::after { content: ""; position: absolute; right: -30%; top: -60%; width: 70%; height: 140%; background: radial-gradient(closest-side, rgb(0 255 136 / .16), transparent); pointer-events: none; }
+.hero-kpi-icon { display: grid; width: 2.6rem; height: 2.6rem; place-items: center; margin-bottom: 1rem; border-radius: .9rem; border: 1px solid rgb(0 255 136 / .3); background: rgb(0 255 136 / .12); color: #6effb6; }
+.hero-kpi-value { font-size: clamp(1.3rem, 2.3vw, 2rem); font-weight: 900; line-height: 1.15; letter-spacing: -.02em; color: #fff; overflow-wrap: anywhere; }
+.hero-kpi-label { margin-top: .35rem; font-size: .85rem; line-height: 1.45; color: rgb(209 250 229 / .72); }
+@media (max-width: 899px) {
+  .hero-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+}
+@media (max-width: 767px) {
+  .hero-kpi-card { padding: 1.1rem 1rem 1rem; border-radius: 1.2rem; }
+  .hero-kpi-icon { width: 2.3rem; height: 2.3rem; margin-bottom: .75rem; }
+  .hero-kpi-label { font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-kpi-card { transition: none; } .hero-kpi-card:hover { transform: none; } }
+</style>

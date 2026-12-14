@@ -6,6 +6,7 @@ export type ContactPhone = { number: string; label: string }
 export type ContactEmail = { address: string; label: string }
 export type ContactPageContent = {
   badge: string
+  heading?: string
   headingMain: string
   headingHighlight: string
   intro: string
@@ -88,6 +89,7 @@ export function mergeContactPage(raw: unknown): ContactPageContent {
   const base = defaultContactPage()
   const data = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {}
   const merged = { ...base }
+  if (typeof data.heading === 'string') merged.heading = data.heading
   for (const key of contactTextFields) {
     const value = text(data[key]).trim()
     if (value) merged[key] = value

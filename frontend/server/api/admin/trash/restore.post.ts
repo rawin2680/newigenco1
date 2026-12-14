@@ -3,14 +3,28 @@ import { TRASH_RETENTION_MS } from '../../../../shared/trash'
 import { logActivity } from '../../../utils/activityLog'
 import { requireAdminUser } from '../../../utils/auth'
 import { getPrisma } from '../../../utils/prisma'
+import { updateContactDirectory } from '../../../utils/contactPageDirectory'
+import { directoryPages } from '../../../../shared/contactPageDirectory'
 
 export default defineEventHandler(async event => {
   const actor = requireAdminUser(event)
   const body = await readBody<{ kind?: unknown; documentId?: unknown }>(event)
   const kind = body?.kind
   const documentId = typeof body?.documentId === 'string' ? body.documentId.trim() : ''
-  if ((kind !== 'product' && kind !== 'news') || !documentId) {
+  if ((kind !== 'product' && kind !== 'news' && kind !== 'contact-page' && kind !== 'about-page') || !documentId) {
     throw createError({ statusCode: 400, statusMessage: 'กรุณาระบุรายการที่จะกู้คืน' })
+  }
+  if (kind === 'contact-page' || kind === 'about-page') {
+    const section = kind === 'about-page' ? 'about' : 'contact'
+    await updateContactDirectory(async config => {
+      const page = directoryPages(config, section).find(page => page.href === documentId)
+      if (!page?.deletedAt || Date.now() - Date.parse(page.deletedAt) >= TRASH_RETENTION_MS) {
+        throw createError({ statusCode: 404, message: 'ไม่พบรายการในถังขยะหรือรายการหมดอายุแล้ว' })
+      }
+      config.contactDirectory.state[documentId] = { published: false, deletedAt: null }
+    })
+    await logActivity(event, { actor, action: 'RESTORE', entity: kind, entityId: documentId, summary: kind === 'about-page' ? 'กู้คืนหน้าเกี่ยวกับเราเป็นฉบับร่าง' : 'กู้คืนหน้าติดต่อเราเป็นฉบับร่าง' })
+    return { ok: true }
   }
 
   const prisma = await getPrisma()
