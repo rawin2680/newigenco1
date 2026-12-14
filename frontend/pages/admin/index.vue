@@ -2414,40 +2414,38 @@ onMounted(() => {
                           <div class="min-w-0"><h3 class="text-lg font-extrabold leading-snug">หมวดหมู่ วันที่ ผู้เขียน</h3><p class="text-xs opacity-70">ข้อมูลประกอบที่แสดงบนการ์ดและด้านบนหน้าข่าว</p></div>
                         </div>
                   <section class="space-y-3 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
-                  <h5 class="text-sm font-extrabold">ข้อมูลประกอบข่าว</h5>
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label class="block text-xs font-bold mb-1">หมวดหมู่ <span class="apc-ref">C</span></label>
-                      <AdminFieldWhere :places="['บนการ์ด', 'ป้ายเหนือหัวข้อหน้าข่าว']" />
+                  <div class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+                    <label class="block">
+                      <span class="block text-sm font-bold">หมวดหมู่</span>
+                      <span class="mb-1.5 block text-xs opacity-60">บนการ์ด และเหนือหัวข้อข่าว</span>
                       <select v-model="newsForm.category" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm">
                         <option value="ข่าวประชาสัมพันธ์">ข่าวประชาสัมพันธ์</option>
                         <option value="Enterprise Software">Enterprise Software</option>
                         <option value="Service Development">Service Development</option>
                         <option value="กิจกรรมองค์กร">กิจกรรมองค์กร</option>
                       </select>
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold mb-1">วันที่แสดงผล <span class="apc-ref">B</span></label>
-                      <AdminFieldWhere :places="['ป้ายวันที่บนการ์ด', 'เหนือหัวข้อหน้าข่าว']" />
-                      <input v-model="newsForm.dateText" type="text" placeholder="เช่น 25 พฤศจิกายน 2569" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm">
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold mb-1">เวลาในการอ่าน</label>
-                      <AdminFieldWhere warn="หน้าเว็บแบบใหม่ยังไม่แสดงช่องนี้" />
+                    </label>
+                    <label class="block">
+                      <span class="block text-sm font-bold">วันที่ของข่าว</span>
+                      <span class="mb-1.5 block text-xs opacity-60">เช่น 25 พฤศจิกายน 2569</span>
+                      <input v-model="newsForm.dateText" type="text" placeholder="25 พฤศจิกายน 2569" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm">
+                    </label>
+                    <label class="block">
+                      <span class="block text-sm font-bold">ชื่อผู้เขียน <span class="font-normal opacity-60">(ไม่ใส่ก็ได้)</span></span>
+                      <span class="mb-1.5 block text-xs opacity-60">แสดงข้างวันที่บนหน้าข่าว</span>
+                      <input v-model="newsForm.authorName" :class="detailInputCls" maxlength="150" placeholder="เช่น ฝ่ายประชาสัมพันธ์">
+                    </label>
+                    <label class="block">
+                      <span class="block text-sm font-bold">เวลาอ่าน <span class="font-normal opacity-60">(ไม่ใส่ก็ได้)</span></span>
+                      <span class="mb-1.5 block text-xs opacity-60">แสดงบนการ์ดข่าวหน้าแรก</span>
                       <input v-model="newsForm.readTime" type="text" placeholder="3 นาทีในการอ่าน" :class="detailInputCls">
-                    </div>
+                    </label>
                   </div>
-
-                  <label class="block text-xs font-bold">
-                    <span class="mb-1 block">ชื่อผู้เขียน (ไม่บังคับ)</span>
-                    <AdminFieldWhere :places="['ข้าง ๆ วันที่ ด้านบนหน้าข่าว']" />
-                    <input v-model="newsForm.authorName" :class="detailInputCls" maxlength="150" placeholder="ระบุชื่อผู้เขียนข่าว">
-                  </label>
                   </section>
                   <section class="space-y-1.5 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs text-xs font-bold">
-                    <h5 class="text-sm font-extrabold">ชื่อบนหน้าข่าว <span class="font-normal text-xs opacity-60">(ไม่บังคับ)</span></h5>
-                    <AdminFieldWhere :places="['หัวข้อใหญ่สุดบนหน้าข่าว']" />
-                    <AdminRichTextEditor v-model="newsForm.originalDetail.detailHeading" toolbar :rows="1" :maxlength="200" single-line aria-label="ชื่อบนหน้ารายละเอียด" placeholder="เว้นว่างเพื่อใช้หัวข้อข่าวจากการ์ดข่าว" />
+                    <h5 class="text-sm font-bold">ชื่อบนหน้าข่าว <span class="font-normal opacity-60">(ไม่ใส่ก็ได้)</span></h5>
+                    <p class="text-xs font-normal opacity-60">ใส่เมื่ออยากให้หัวข้อใหญ่บนหน้าข่าวต่างจากหัวข้อบนการ์ด</p>
+                    <AdminRichTextEditor v-model="newsForm.originalDetail.detailHeading" :rows="1" :maxlength="200" single-line aria-label="ชื่อบนหน้ารายละเอียด" placeholder="เว้นว่างเพื่อใช้หัวข้อข่าวจากการ์ดข่าว" />
                   </section>
                       </template>
                       <template v-else-if="id === 'seo'">
