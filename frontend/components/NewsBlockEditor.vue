@@ -50,16 +50,23 @@ const topIcons = { card: CreditCard, info: Settings2, seo: Search, title: Type }
 
 const photos = (block: T) => block.data.media.filter(media => media.url)
 // เลขหัวข้อ 01, 02, … และหัวข้อที่บล็อกนั้นอยู่ข้างใต้
+// เนื้อหาก่อนหัวข้อแรก หน้าเว็บจะจัดเป็นบท "01 ภาพรวม" ให้อัตโนมัติ จึงนับเลขให้ตรงกัน
+const hasContent = (block: T) => block.visible !== false && (block.type === 'paragraph' ? !!plain(block.data.text) : block.type === 'heading' ? false : photos(block).length > 0)
+const introCount = computed(() => {
+  const first = editable.value.findIndex(block => block.type === 'heading')
+  if (first < 0) return 0
+  return editable.value.slice(0, first).some(hasContent) ? first : 0
+})
 const outline = computed(() => {
-  let number = 0
-  let parent: { number: number; title: string } | null = null
-  return editable.value.map(block => {
+  let number = introCount.value ? 1 : 0
+  let parent: { number: number; title: string } | null = introCount.value ? { number: 1, title: 'ภาพรวม' } : null
+  return editable.value.map((block, i) => {
     if (block.type === 'heading') {
       number += 1
       parent = { number, title: plain(block.data.title) }
-      return { block, number, parent: null as typeof parent }
+      return { block, number, parent: null as typeof parent, intro: false }
     }
-    return { block, number: 0, parent }
+    return { block, number: 0, parent, intro: i === 0 && introCount.value > 0 }
   })
 })
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -302,6 +309,7 @@ const typeTone = (type: string) => type === 'heading'
       </button>
       <p class="px-2 pb-1 pt-3 text-[11px] font-extrabold uppercase tracking-wide opacity-55">{{ contentLabel }}</p>
       <div v-for="row in outline" :key="row.block.id" class="relative" :data-news-block="row.block.id">
+        <p v-if="row.intro" class="px-2 py-1.5 text-sm font-semibold"><span class="mr-1 font-mono text-emerald-700 dark:text-emerald-300">01</span>ภาพรวม</p>
         <div v-if="target?.block === row.block" class="pointer-events-none absolute inset-x-1 z-10 h-0.5 rounded bg-emerald-600" :class="target.after ? '-bottom-px' : '-top-px'" />
         <div class="flex items-center rounded-xl transition-colors"
           :class="[selected === row.block.id ? 'bg-emerald-500/15 font-bold text-emerald-800 dark:text-emerald-200' : 'hover:bg-current/5', { 'opacity-40': dragged === row.block }]">
@@ -361,6 +369,10 @@ const typeTone = (type: string) => type === 'heading'
             </template>
           </div>
 
+          <p v-if="row.intro" class="mb-2 flex flex-wrap items-baseline gap-x-2 text-sm font-extrabold">
+            <span class="font-mono text-emerald-700 dark:text-emerald-300">หัวข้อ 01</span>ภาพรวม
+            <span class="text-xs font-normal opacity-60">ตั้งให้อัตโนมัติ สำหรับเนื้อหาก่อนหัวข้อแรก</span>
+          </p>
           <article :data-section="row.block.id" class="scroll-mt-4 rounded-2xl border bg-white p-4 shadow-2xs transition-shadow dark:bg-[#061811] sm:p-5"
             :class="[selected === row.block.id ? 'border-emerald-500/50 ring-2 ring-emerald-500/20' : 'border-current/10', { 'ml-0 sm:ml-5': row.parent && row.block.type !== 'heading' }]">
             <header class="mb-3 flex flex-wrap items-center gap-2">
