@@ -1363,13 +1363,13 @@ const productFeatures = computed(() => productForm.value.featuresText.split('\n'
 // หน้าแปลภาษาแสดงทุกช่องในหน้าเดียว (การ์ด + หน้ารายละเอียด)
 const productTranslationSource = computed(() => ({
   name: productForm.value.name, shortDesc: productForm.value.shortDesc,
-  fullDetails: productForm.value.fullDetails, features: productFeatures.value,
+  features: productFeatures.value,
   blocks: productForm.value.blocks
 }))
 const productOutlineTop = computed(() => [
   { id: 'image', icon: 'card' as const, label: 'รูปภาพสินค้า', warn: productForm.value.previewUrl || productForm.value.fallbackImageUrl ? '' : 'ยังไม่มีรูปสินค้า' },
   { id: 'card', icon: 'title' as const, label: 'ชื่อ หมวดหมู่ คำอธิบายย่อ', warn: !productForm.value.name?.trim() ? 'ยังไม่ได้ใส่ชื่อสินค้า' : !productForm.value.shortDesc?.trim() ? 'ยังไม่ได้ใส่คำอธิบายย่อ' : '' },
-  { id: 'popup', icon: 'info' as const, label: 'หน้าต่างดูรายละเอียด' },
+  { id: 'popup', icon: 'info' as const, label: 'จุดเด่น' },
   { id: 'heading', icon: 'title' as const, label: 'ชื่อบนหน้ารายละเอียด' }
 ])
 const productOutlineBottom = [{ id: 'seo', icon: 'seo' as const, label: 'ลิงก์และ Google (SEO)' }]
@@ -3091,16 +3091,11 @@ onMounted(() => {
                       <template v-else-if="id === 'popup'">
                         <div class="flex items-center gap-3">
                           <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Settings2 class="size-5" aria-hidden="true" /></span>
-                          <div class="min-w-0"><h3 class="text-lg font-extrabold leading-snug">หน้าต่างดูรายละเอียด</h3><p class="text-xs opacity-70">รายละเอียดเต็มและจุดเด่น แสดงเมื่อผู้ชมเปิดหน้าต่างจากแคตตาล็อก</p></div>
+                          <div class="min-w-0"><h3 class="text-lg font-extrabold leading-snug">จุดเด่น</h3><p class="text-xs opacity-70">คำสั้น ๆ ที่วิ่งเป็นแถบบนหน้าสินค้า (ใช้ 3 ข้อแรก)</p></div>
                         </div>
                   <section class="space-y-4 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs focus-within:border-emerald-600">
                   <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
-                    <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">รายละเอียดเต็ม <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
-                    <AdminRichTextEditor toolbar v-model="productForm.fullDetails" :rows="3" aria-label="รายละเอียดสินค้า" links />
-                  </div>
-
-                  <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
-                    <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">จุดเด่น / คุณสมบัติ (บรรทัดละ 1 ข้อ) <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
+                    <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">จุดเด่น (บรรทัดละ 1 ข้อ) <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
                     <AdminRichTextEditor toolbar v-model="productForm.featuresText" :rows="3" placeholder="รองรับการใช้งานผ่านเว็บเบราว์เซอร์&#10;เชื่อมต่อฐานข้อมูลองค์กรได้" aria-label="จุดเด่นสินค้า" />
                   </div>
                   </section>
