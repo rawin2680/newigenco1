@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Bold, ChevronUp, Highlighter, Italic, Link2, List, Pin, SlidersHorizontal, Type } from 'lucide-vue-next'
+import { AlignCenter, AlignLeft, AlignRight, Bold, ChevronUp, Highlighter, Italic, Link2, List, Pin, SlidersHorizontal, Type } from 'lucide-vue-next'
 import { useId } from 'vue'
-import { inlineNewsText, RICH_TEXT_SIZES, safeNewsUrl, type InlineText, type RichTextSizeCode } from '~/shared/newsBlocks'
+import { inlineNewsText, paragraphTextStyle, RICH_TEXT_SIZES, safeNewsUrl, type InlineText, type ParagraphFormat, type RichTextSizeCode } from '~/shared/newsBlocks'
 
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<{
@@ -13,8 +13,15 @@ const props = withDefaults(defineProps<{
   singleLine?: boolean
   // แสดงแถบจัดรูปแบบไว้ด้านบนตลอด (ไม่ต้องกดปุ่ม "เครื่องมือ")
   toolbar?: boolean
+  paragraphTools?: boolean
 }>(), { rows: 3, maxlength: 20000 })
 const model = defineModel<string>({ default: '' })
+const paragraphFormat = defineModel<ParagraphFormat | undefined>('paragraphFormat')
+const alignmentOptions = [
+  { value: 'left', label: 'ชิดซ้าย', icon: AlignLeft },
+  { value: 'center', label: 'กึ่งกลาง', icon: AlignCenter },
+  { value: 'right', label: 'ชิดขวา', icon: AlignRight }
+] as const
 const editor = ref<HTMLDivElement>()
 const toolsButton = ref<HTMLButtonElement>()
 const toolsId = useId()
@@ -368,7 +375,7 @@ function insertTranscript(text: string) {
         :aria-disabled="props.disabled"
         :aria-required="$attrs.required !== undefined"
         :data-placeholder="$attrs.placeholder"
-        :style="{ minHeight: (rows * 1.5 + 1.25) + 'rem' }"
+        :style="{ minHeight: (rows * 1.5 + 1.25) + 'rem', ...paragraphTextStyle(paragraphFormat) }"
         role="textbox"
         :aria-multiline="!singleLine"
         class="min-w-0 grow basis-64 max-h-80 overflow-y-auto whitespace-pre-wrap break-words px-1.5 py-2 text-sm leading-relaxed font-normal outline-none empty:before:pointer-events-none empty:before:text-current/40 empty:before:content-[attr(data-placeholder)] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5"
@@ -426,6 +433,15 @@ function insertTranscript(text: string) {
           <button type="button" class="p-1.5 text-xs font-bold" @click="editingLink = false">ยกเลิก</button>
         </div>
       </div>
+    </div>
+    <div v-if="paragraphTools" role="group" aria-label="จัดแนวข้อความ" class="flex flex-wrap gap-1 border-t border-current/10 p-2">
+      <button v-for="option in alignmentOptions" :key="option.value" type="button" :disabled="props.disabled"
+        :aria-pressed="(paragraphFormat?.alignment || 'left') === option.value"
+        class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold hover:bg-current/10 aria-pressed:bg-emerald-500/15 disabled:opacity-50"
+        @click="paragraphFormat = { ...paragraphFormat, alignment: option.value }">
+        <component :is="option.icon" class="size-4" aria-hidden="true" />
+        {{ option.label }}
+      </button>
     </div>
 <p v-if="limitReached" role="status" class="border-t border-current/10 px-3 py-1.5 text-xs text-red-700 dark:text-red-300">ข้อความและรูปแบบเกินขนาดที่ช่องนี้รองรับ</p>
   </div>

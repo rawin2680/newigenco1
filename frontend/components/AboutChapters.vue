@@ -2,7 +2,7 @@
 import { Check } from 'lucide-vue-next'
 import { resolveNewsImage } from '~/composables/useNews'
 import type { StripItem } from '~/components/CardStrip.vue'
-import { safeNewsUrl, selectNewsBlocks, type NewsBlock } from '~/shared/newsBlocks'
+import { safeNewsUrl, selectNewsBlocks, type NewsBlock, paragraphGapStyle, paragraphTextStyle, type ParagraphFormat } from '~/shared/newsBlocks'
 
 // แปลงบล็อกเนื้อหาเดิม (หัวข้อ/ย่อหน้า/แกลเลอรี) เป็นบทที่มีเลขใหญ่ ชื่อบทติดซ้าย เนื้อหาอ่านง่ายขวา
 const props = defineProps<{ blocks: NewsBlock[]; label?: string; overview?: string }>()
@@ -12,7 +12,7 @@ const mediaUrl = (url: string) => {
   return /^(https?:\/\/|\/)/.test(value) ? value : ''
 }
 type Photo = { url: string; alt: string; caption: string }
-type Block = { id: string; kind: 'paragraph'; text: string } | { id: string; kind: 'gallery'; photos: Photo[] }
+type Block = { id: string; kind: 'paragraph'; text: string; format?: ParagraphFormat } | { id: string; kind: 'gallery'; photos: Photo[] }
 type Chapter = { id: string; headId?: string; title: string; blocks: Block[] }
 const cleanTitle = (s: string) => s.replace(/^\s*\d+\s*[·.:\-–)]\s*/, '').trim()
 const content = computed(() => selectNewsBlocks((props.blocks || []).filter(b => ['heading', 'paragraph', 'gallery', 'image'].includes(b.type)), [], mediaUrl))
@@ -23,7 +23,7 @@ const chapters = computed(() => {
   for (const b of content.value) {
     if (!b.visible) continue
     if (b.type === 'heading') { if (b.data.title.trim()) open(cleanTitle(b.data.title), b.id) }
-    else if (b.type === 'paragraph') { if (b.data.text.trim()) { if (!current) open(''); current!.blocks.push({ id: b.id, kind: 'paragraph', text: b.data.text }) } }
+    else if (b.type === 'paragraph') { if (b.data.text.trim()) { if (!current) open(''); current!.blocks.push({ id: b.id, kind: 'paragraph', text: b.data.text, format: b.data.paragraphFormat }) } }
     else {
       const photos = (b.data.media || []).map(m => ({ url: mediaUrl(m.url), alt: m.alt || '', caption: m.caption || '' })).filter(m => m.url)
       if (photos.length) { if (!current) open(''); current!.blocks.push({ id: b.id, kind: 'gallery', photos }) }
@@ -67,16 +67,16 @@ const stripItems = (list: string[], base: string): StripItem[] => list.map((line
       </header>
       <div class="min-w-0 space-y-6">
         <template v-for="block in chapter.blocks" :key="block.id">
-          <div v-if="block.kind === 'paragraph'" :data-block-id="block.id" class="space-y-5">
+          <div v-if="block.kind === 'paragraph'" :data-block-id="block.id" :class="paragraphGapStyle(block.format) ? 'space-y-[var(--paragraph-gap)]' : 'space-y-5'" :style="paragraphGapStyle(block.format)">
             <template v-for="(part, pIndex) in parts(block.text)" :key="pIndex">
               <CardStrip v-if="part.list && part.list.length >= 3" :items="stripItems(part.list, chapter.id + '-' + pIndex + '-')" :label="chapter.title" :height="320" class="py-4" />
               <ul v-else-if="part.list" class="grid gap-3 sm:grid-cols-2">
                 <li v-for="(line, lIndex) in part.list" :key="lIndex" class="ab-tile flex gap-3 rounded-2xl p-4 text-base leading-relaxed">
                   <span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#00a854]/15 text-[#00a854]"><Check class="size-3.5" stroke-width="3" /></span>
-                  <span class="min-w-0"><FormattedText :text="line" links /></span>
+                  <span class="min-w-0 flex-1" :style="paragraphTextStyle(block.format)"><FormattedText :text="line" links /></span>
                 </li>
               </ul>
-              <p v-else class="ab-prose whitespace-pre-wrap" :class="{ 'ab-prose--lead': index === 0 && pIndex === 0 }"><FormattedText :text="part.text" links /></p>
+              <p v-else class="ab-prose whitespace-pre-wrap" :style="paragraphTextStyle(block.format)" :class="{ 'max-w-none': block.format?.alignment, 'ab-prose--lead': index === 0 && pIndex === 0 }"><FormattedText :text="part.text" links /></p>
             </template>
           </div>
           <ProductMediaFrame v-else :data-block-id="block.id" :photos="block.photos" :label="chapter.title || label || ''" />

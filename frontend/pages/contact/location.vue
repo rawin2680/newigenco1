@@ -8,6 +8,7 @@ import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { mergeContactPage, telDigits } from '~/shared/contactPage'
 import { mergeLocationPage } from '~/shared/locationPage'
+import { paragraphTextStyle } from '~/shared/newsBlocks'
 
 const { t } = useSiteText()
 const { locale } = useLocale()
@@ -93,10 +94,11 @@ const copyAddress = () => {
         <div class="min-w-0 space-y-6">
           <div>
             <span v-if="locationContent.badge" class="lc-rise lc-tag"><FormattedText :text="locationContent.badge" links /></span>
-            <h1 class="lc-rise mt-5 text-[clamp(2rem,4vw,3.4rem)] font-black leading-[1.1] tracking-tight" style="animation-delay:.08s">
-              <FormattedText :text="locationContent.headingMain" links /><template v-if="locationContent.headingHighlight"><br><span class="text-[#00a854]"><FormattedText :text="locationContent.headingHighlight" links /></span></template>
+            <h1 class="lc-rise mt-5 text-[clamp(2rem,4vw,3.4rem)] font-black leading-[1.1] tracking-tight" :style="{ animationDelay: '.08s', ...paragraphTextStyle(locationContent.headingFormat) }">
+              <FormattedText v-if="locationContent.heading !== undefined" :text="locationContent.heading" links />
+              <template v-else><FormattedText :text="locationContent.headingMain" links /><template v-if="locationContent.headingHighlight"><br><span class="text-[#00a854]"><FormattedText :text="locationContent.headingHighlight" links /></span></template></template>
             </h1>
-            <p v-if="locationContent.intro" class="lc-rise mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg" style="animation-delay:.16s">
+            <p v-if="locationContent.intro" class="lc-rise mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg" :style="{ animationDelay: '.16s', ...paragraphTextStyle(locationContent.introFormat) }">
               <FormattedText :text="locationContent.intro" links />
             </p>
           </div>

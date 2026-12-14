@@ -3,7 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { ArrowRight, ChevronLeft, ChevronRight, Box, Cpu, LayoutGrid, Code2, ShoppingBag, Layers } from 'lucide-vue-next'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
-import { productPath } from '~/shared/productBlocks'
+import { productCardFormatting, productPath } from '~/shared/productBlocks'
 import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
@@ -47,6 +47,7 @@ const allProducts = computed(() => {
       translations: sp.translations,
       category: sp.category || 'Enterprise Software',
       desc: sp.shortDesc || '',
+      cardFormat: productCardFormatting(sp.blocks),
       badge: sp.badge || 'ENTERPRISE GRADE',
       image: sp.image,
       link,
@@ -110,7 +111,7 @@ const cardStyle = (i: number) => {
     width: cardW.value + 'px',
     marginLeft: -cardW.value / 2 + 'px',
     transform: `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${(-a * 180 / Math.PI).toFixed(2)}deg)`,
-    opacity: ad > 3.6 ? 0 : Math.max(0.25, 1 - ad * 0.17),
+    opacity: ad > 3.6 ? 0 : Math.max(0.82, 1 - ad * 0.05),
     pointerEvents: ad > 3.6 ? 'none' : 'auto',
     zIndex: 100 - Math.round(ad * 10)
   } as Record<string, string | number>
@@ -192,7 +193,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             @click="onCardClick($event, i)"
           >
             <div class="pl-shot relative flex-1 overflow-hidden rounded-2xl">
-              <img v-if="product.image" :src="product.image" :alt="product.title" draggable="false" class="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] object-contain" loading="lazy">
+              <img v-if="product.image" :src="product.image" :alt="product.title" draggable="false" loading="lazy"
+                class="absolute inset-0 h-full w-full object-cover object-center">
               <Cpu v-else class="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-[var(--pm)]" />
             </div>
             <div class="mt-3 flex items-end justify-between gap-2">
@@ -206,8 +208,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
       <!-- ชื่อสินค้าที่เลือก + ปุ่มกลม -->
       <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-28 pt-6 text-center" :style="{ '--pm': selected.accentColor }">
-        <h2 class="text-2xl font-black tracking-tight sm:text-3xl">{{ productText(selected).title }}</h2>
-        <p class="mt-3 line-clamp-2 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="productText(selected).desc" /></p>
+        <h2 class="text-2xl font-black tracking-tight sm:text-3xl" :class="{ 'w-full': selected.cardFormat.title?.alignment }" :style="{ textAlign: selected.cardFormat.title?.alignment }">{{ productText(selected).title }}</h2>
+        <p class="mt-3 line-clamp-2 max-w-xl text-base leading-relaxed text-slate-600" :class="{ 'w-full': selected.cardFormat.description?.alignment }" :style="{ textAlign: selected.cardFormat.description?.alignment }"><FormattedText :text="productText(selected).desc" /></p>
         <div class="mt-7 flex items-center gap-4">
           <button type="button" class="pl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
           <NuxtLink v-if="selected.link" :to="selected.link" class="pl-cta">{{ t('details') }}<ArrowRight class="size-4" /></NuxtLink>

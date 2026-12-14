@@ -3,7 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { ArrowRight, ChevronLeft, ChevronRight, Box, Cpu, LayoutGrid, Code2, ShoppingBag, Layers } from 'lucide-vue-next'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
-import { productPath } from '~/shared/productBlocks'
+import { productCardFormatting, productPath } from '~/shared/productBlocks'
 import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
@@ -47,6 +47,7 @@ const allProducts = computed(() => {
       translations: sp.translations,
       category: sp.category || 'Enterprise Software',
       desc: sp.shortDesc || '',
+      cardFormat: productCardFormatting(sp.blocks),
       badge: sp.badge || 'ENTERPRISE GRADE',
       image: sp.image,
       link,
@@ -112,7 +113,7 @@ const cardStyle = (i: number) => {
     width: cardW.value + 'px',
     marginLeft: -cardW.value / 2 + 'px',
     transform: `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${(-a * 180 / Math.PI).toFixed(2)}deg)`,
-    opacity: ad > 3.6 ? 0 : Math.max(0.25, 1 - ad * 0.17),
+    opacity: ad > 3.6 ? 0 : Math.max(0.82, 1 - ad * 0.05),
     pointerEvents: ad > 3.6 ? 'none' : 'auto',
     zIndex: 100 - Math.round(ad * 10)
   } as Record<string, string | number>
@@ -204,7 +205,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             @click="onCardClick($event, i)"
           >
             <div class="pl-shot relative flex-1 overflow-hidden rounded-2xl">
-              <img v-if="product.image" :src="product.image" :alt="product.title" draggable="false" class="pl-img" loading="lazy">
+              <img v-if="product.image" :src="product.image" :alt="product.title" draggable="false" loading="lazy"
+                class="absolute inset-0 h-full w-full object-cover object-center">
               <Cpu v-else class="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-[var(--pm)]" />
             </div>
             <div class="mt-3 flex items-end justify-between gap-2">
@@ -217,8 +219,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
       <!-- ชื่อสินค้าที่เลือก + ปุ่มกลม -->
       <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-12 pt-6 text-center" style="--pm: #00A854">
-        <h2 class="pl-sel-title text-2xl font-black tracking-tight sm:text-3xl">{{ titleParts(productText(selected).title).main }}<template v-if="titleParts(productText(selected).title).accent">{{ ' ' }}<em>{{ titleParts(productText(selected).title).accent }}</em></template></h2>
-        <p class="pl-sel-desc mt-3 line-clamp-2 max-w-xl text-base leading-relaxed"><FormattedText :text="productText(selected).desc" /></p>
+        <h2 class="pl-sel-title text-2xl font-black tracking-tight sm:text-3xl" :class="{ 'w-full': selected.cardFormat.title?.alignment }" :style="{ textAlign: selected.cardFormat.title?.alignment }">{{ titleParts(productText(selected).title).main }}<template v-if="titleParts(productText(selected).title).accent">{{ ' ' }}<em>{{ titleParts(productText(selected).title).accent }}</em></template></h2>
+        <p class="pl-sel-desc mt-3 line-clamp-2 max-w-xl text-base leading-relaxed" :class="{ 'w-full': selected.cardFormat.description?.alignment }" :style="{ textAlign: selected.cardFormat.description?.alignment }"><FormattedText :text="productText(selected).desc" /></p>
         <div class="mt-7 flex items-center gap-4">
           <button type="button" class="pl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
           <NuxtLink v-if="selected.link" :to="selected.link" class="pl-cta">{{ t('details') }}<ArrowRight class="size-4" /></NuxtLink>
@@ -263,7 +265,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 :root.dark #products .pl-sel-title em { color: #6eebb0; -webkit-text-fill-color: #6eebb0; }
 #products .pl-sel-desc { color: #2f5546; text-shadow: 0 1px 0 rgb(255 255 255 / .9), 0 .15em .4em rgb(0 168 84 / .12); }
 /* รูปทุกการ์ดอยู่กลางกรอบขนาดเท่ากัน ไม่ว่ารูปต้นฉบับจะกว้าง/สูงแค่ไหน */
-#products .pl-img { position: absolute; left: 50%; top: 50%; width: 78%; height: 78%; transform: translate(-50%, -50%); object-fit: contain; }
 .pl-num { font-size: 2.6rem; font-weight: 900; line-height: .9; letter-spacing: -.04em; color: var(--pm); font-variant-numeric: tabular-nums; }
 .pl-tag { max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 9999px; border: 1px solid color-mix(in srgb, var(--pm) 30%, transparent); background: color-mix(in srgb, var(--pm) 8%, white); padding: .25rem .65rem; font-size: .68rem; font-weight: 800; color: var(--pm); }
 .pl-round { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 9999px; border: 1px solid rgb(15 23 42 / .1); background: #fff; color: #0b1424; cursor: pointer; transition: border-color .2s, color .2s, transform .2s; }

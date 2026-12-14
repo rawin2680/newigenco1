@@ -1,4 +1,4 @@
-import type { NewsBlock } from './newsBlocks'
+import { normalizeParagraphFormat, type NewsBlock, type ParagraphFormat } from './newsBlocks'
 
 export type LocationPageContent = {
   badge: string
@@ -6,6 +6,8 @@ export type LocationPageContent = {
   headingMain: string
   headingHighlight: string
   intro: string
+  headingFormat?: ParagraphFormat
+  introFormat?: ParagraphFormat
   blocks: NewsBlock[]
 }
 
@@ -137,6 +139,8 @@ export function mergeLocationPage(raw: unknown): LocationPageContent {
     headingMain: str('headingMain'),
     headingHighlight: str('headingHighlight'),
     intro: str('intro'),
+    headingFormat: normalizeParagraphFormat(obj?.headingFormat),
+    introFormat: normalizeParagraphFormat(obj?.introFormat),
     blocks
   }
 }

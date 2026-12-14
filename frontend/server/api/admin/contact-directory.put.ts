@@ -1,5 +1,5 @@
 import { createError, defineEventHandler, readBody } from 'h3'
-import { directoryPages } from '../../../shared/contactPageDirectory'
+import { directoryPages, isWebsiteSection, websiteNavigationOrder, websiteSectionLabels, type WebsiteSection } from '../../../shared/contactPageDirectory'
 import { defaultCustomPage, normalizeCustomPageSlug } from '../../../shared/customPage'
 import { requireAdminUser } from '../../utils/auth'
 import { logActivity } from '../../utils/activityLog'
@@ -8,10 +8,50 @@ import type { Prisma } from '@prisma/client'
 
 export default defineEventHandler(async event => {
   const actor = requireAdminUser(event)
-  const body = await readBody<{ section?: 'contact' | 'about'; action?: string; href?: string; title?: string; slug?: string; published?: boolean; order?: string[] }>(event)
+  const body = await readBody<{ section?: WebsiteSection; action?: string; href?: string; title?: string; slug?: string; published?: boolean; order?: string[]; targetSection?: WebsiteSection }>(event)
   const section = body?.section ?? 'contact'
-  if (section !== 'contact' && section !== 'about') throw createError({ statusCode: 400, message: 'หมวดหน้าเว็บไม่ถูกต้อง' })
-  const sectionLabel = section === 'about' ? 'เกี่ยวกับเรา' : 'ติดต่อเรา'
+  if (body?.action === 'rename-section' || body?.action === 'section-visibility' || body?.action === 'delete-section' || body?.action === 'reorder-section') {
+    if (!isWebsiteSection(section)) throw createError({ statusCode: 400, message: 'หมวดหน้าเว็บไม่ถูกต้อง' })
+    const action = body.action
+    const title = typeof body.title === 'string' ? body.title.trim() : ''
+    const published = body.published
+    if ((action === 'rename-section' && (!title || title.length > 80)) ||
+      (action === 'section-visibility' && typeof published !== 'boolean')) {
+      throw createError({ statusCode: 400, message: 'ชื่อเมนูต้องไม่เกิน 80 ตัวอักษร และสถานะต้องถูกต้อง' })
+    }
+    await updateContactDirectory(async config => {
+      const sections = config.contactDirectory.sections ??= {}
+      if (sections[section]?.deletedAt) throw createError({ statusCode: 409, message: 'กรุณากู้คืนหมวดจากถังขยะก่อน' })
+      if (action === 'reorder-section') {
+        const target = body.targetSection
+        if (!isWebsiteSection(target) || sections[target]?.deletedAt) throw createError({ statusCode: 400, message: 'หมวดปลายทางไม่ถูกต้อง' })
+        const order = websiteNavigationOrder(config.items, config.contactDirectory)
+        const index = order.indexOf(target)
+        order.splice(order.indexOf(section), 1)
+        order.splice(index, 0, section)
+        config.contactDirectory.sectionOrder = order
+        return
+      }
+      sections[section] = {
+        ...sections[section],
+        ...(action === 'rename-section' ? { label: title }
+          : action === 'delete-section' ? { hidden: true, deletedAt: new Date().toISOString() }
+            : { hidden: !published })
+      }
+      if (action === 'section-visibility' && published && section !== 'website') {
+        const root = config.items.find(node => node.sectionId === section || node.id === 'nav-' + section)
+        if (root) root.pagePublished = true
+      }
+    })
+    await logActivity(event, {
+      actor, action: action === 'delete-section' ? 'DELETE'
+        : action === 'section-visibility' ? published ? 'PUBLISH' : 'UNPUBLISH' : 'UPDATE',
+      entity: 'navbar-config', entityId: section, summary: 'จัดการเมนูหลัก ' + websiteSectionLabels[section]
+    })
+    return { ok: true }
+  }
+  if (section !== 'contact' && section !== 'about' && section !== 'website') throw createError({ statusCode: 400, message: 'หมวดหน้าเว็บไม่ถูกต้อง' })
+  const sectionLabel = section === 'about' ? 'เกี่ยวกับเรา' : section === 'website' ? 'หัวข้อหลัก' : 'ติดต่อเรา'
   const result = await updateContactDirectory(async (config, tx) => {
     const pages = directoryPages(config, section)
     const directory = config.contactDirectory
@@ -21,13 +61,15 @@ export default defineEventHandler(async event => {
       if (!title || title.length > 200 || !slug || slug !== body.slug) throw createError({ statusCode: 400, message: 'กรุณากรอกชื่อและ URL ภาษาอังกฤษให้ถูกต้อง' })
       const href = '/pages/' + slug
       const parent = config.items.find(node => node.sectionId === section || node.id === 'nav-' + section)
-      if (!parent) throw createError({ statusCode: 409, message: 'ไม่พบเมนู' + sectionLabel + 'ใน Navbar' })
+      if (!parent && section !== 'website') throw createError({ statusCode: 409, message: 'ไม่พบเมนู' + sectionLabel + 'ใน Navbar' })
       const hasHref = (nodes: typeof config.items): boolean => nodes.some(node => node.href === href || hasHref(node.children ?? []))
       if (hasHref(config.items) || await tx.cmsCustomPage.findUnique({ where: { slug }, select: { slug: true } })) {
         throw createError({ statusCode: 409, message: 'URL นี้ถูกใช้งานแล้ว' })
       }
       await tx.cmsCustomPage.create({ data: { slug, title, data: defaultCustomPage(title) as unknown as Prisma.InputJsonValue } })
-      parent.children = [...(parent.children ?? []), { id: section + '-page-' + slug, label: title, href, visible: true, children: [] }]
+      const node = { id: section + '-page-' + slug, label: title, href, visible: true, children: [] }
+      if (parent) parent.children = [...(parent.children ?? []), node]
+      else config.items.push(node)
       directory.state[href] = { published: false, deletedAt: null }
       return { href, slug, action: 'CREATE', title }
     }
@@ -60,6 +102,6 @@ export default defineEventHandler(async event => {
     }
     throw createError({ statusCode: 400, message: 'คำขอไม่ถูกต้อง' })
   })
-  await logActivity(event, { actor, action: result.action, entity: section === 'about' ? 'about-page' : 'contact-page', entityId: result.href, summary: 'จัดการหน้า' + sectionLabel + ': ' + result.title })
+  await logActivity(event, { actor, action: result.action, entity: section === 'about' ? 'about-page' : section === 'website' ? 'custom-page' : 'contact-page', entityId: result.href, summary: 'จัดการหน้า' + sectionLabel + ': ' + result.title })
   return { slug: result.slug }
 })

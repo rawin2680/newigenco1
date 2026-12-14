@@ -8,7 +8,7 @@ import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { productPath } from '~/shared/productBlocks'
-import { mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
+import { isPathPublished, mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
 
 const route = useRoute()
 const { toggleTheme } = useTheme()
@@ -140,7 +140,7 @@ const productsByCategory = computed(() => {
   const map = new Map<string, NavSubChildItem[]>()
   for (const product of publishedProducts.value || []) {
     const href = productPath(product)
-    if (!href) continue
+    if (!href || !isPathPublished(navbarConfig.value.items, href)) continue
     const list = map.get(product.category) ?? []
     list.push({ name: shortProductName(product.name), href })
     map.set(product.category, list)
@@ -166,6 +166,10 @@ function mapSubNodes(nodes?: NavbarMenuNode[]): NavSubItem[] {
   const out: NavSubItem[] = []
   for (const node of nodes || []) {
     if (!node.visible || node.pagePublished === false) continue
+    if (/^\/products\/[^/?#]+$/.test(node.href)) {
+      const path = node.href === '/products/igenq-portfolio' ? '/products/igenq' : node.href
+      if (!publishedProductPaths.value.has(path)) continue
+    }
     const savedChildren = mapSubNodes(node.children)
     let combined: NavSubItem[] = savedChildren
     if (node.categoryKey) {
@@ -184,6 +188,10 @@ function mapSubNodes(nodes?: NavbarMenuNode[]): NavSubItem[] {
   }
   return out
 }
+
+const publishedProductPaths = computed(() => new Set(
+  [...productsByCategory.value.values()].flat().map(product => product.href)
+))
 
 const navLinks = computed<NavItem[]>(() => {
   return navbarConfig.value.items
@@ -540,7 +548,7 @@ onBeforeUnmount(() => {
                 @mouseenter="activeSubmenu = null"
                 @click="closeAllDropdowns"
               >
-                <span>{{ headerCopy.allProducts }} ({{ publishedProducts?.length || 0 }})</span>
+                <span>{{ headerCopy.allProducts }} ({{ [...productsByCategory.values()].reduce((total, products) => total + products.length, 0) }})</span>
                 <ArrowRight class="w-3.5 h-3.5" />
               </NuxtLink>
             </div>

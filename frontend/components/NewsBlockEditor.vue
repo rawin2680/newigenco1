@@ -17,6 +17,7 @@ export type OutlineItem = {
 const props = withDefaults(defineProps<{
   createBlock?: (type: EditableType) => T
   top?: OutlineItem[]
+  beforeBlocks?: OutlineItem
   bottom?: OutlineItem[]
   topLabel?: string
   contentLabel?: string
@@ -86,7 +87,12 @@ function warnOf(block: T) {
   return ''
 }
 
-const order = computed(() => [...props.top.map(item => item.id), ...editable.value.map(block => block.id), ...props.bottom.map(item => item.id)])
+const order = computed(() => [
+  ...props.top.map(item => item.id),
+  ...(props.beforeBlocks ? [props.beforeBlocks.id] : []),
+  ...editable.value.map(block => block.id),
+  ...props.bottom.map(item => item.id)
+])
 const current = computed(() => editable.value.find(block => block.id === selected.value) || null)
 const position = computed(() => order.value.indexOf(selected.value))
 // ถ้ายังไม่ได้เลือก หรือส่วนที่เลือกถูกลบไปแล้ว ให้กลับไปรายการแรก
@@ -311,6 +317,12 @@ const typeTone = (type: string) => type === 'heading'
         <span v-if="item.warn" class="size-2 shrink-0 rounded-full bg-amber-500" :title="item.warn"><span class="sr-only">{{ item.warn }}</span></span>
       </button>
       <p class="px-2 pb-1 pt-3 text-[11px] font-extrabold uppercase tracking-wide opacity-55">{{ contentLabel }}</p>
+      <button v-if="beforeBlocks" type="button" class="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left text-sm hover:bg-current/5"
+        :class="{ 'bg-emerald-500/15 font-bold': selected === beforeBlocks.id }"
+        :aria-current="selected === beforeBlocks.id ? 'true' : undefined" @click="select(beforeBlocks.id)">
+        <component :is="topIcons[beforeBlocks.icon || 'info']" class="size-4 shrink-0" aria-hidden="true" />
+        {{ beforeBlocks.label }}
+      </button>
       <div v-for="row in outline" :key="row.block.id" class="relative" :data-news-block="row.block.id">
         <p v-if="row.intro" class="px-2 py-1.5 text-sm font-semibold"><span class="mr-1 font-mono text-emerald-700 dark:text-emerald-300">01</span>ภาพรวม</p>
         <div v-if="target?.block === row.block" class="pointer-events-none absolute inset-x-1 z-10 h-0.5 rounded bg-emerald-600" :class="target.after ? '-bottom-px' : '-top-px'" />
@@ -352,6 +364,10 @@ const typeTone = (type: string) => type === 'heading'
             <h3 class="text-lg font-extrabold leading-snug">{{ contentLabel }}</h3>
             <p class="text-xs opacity-70">เรียงจากบนลงล่างตามที่ผู้ชมอ่าน กด <b>+ เพิ่ม</b> ตรงไหนก็ได้เพื่อแทรกหัวข้อ ข้อความ หรือรูป</p>
           </div>
+        </div>
+
+        <div v-if="beforeBlocks" :data-section="beforeBlocks.id" class="scroll-mt-4">
+          <slot name="before-blocks" />
         </div>
 
         <template v-for="(row, index) in outline" :key="row.block.id">
@@ -396,7 +412,7 @@ const typeTone = (type: string) => type === 'heading'
 
             <AdminRichTextEditor v-if="row.block.type === 'heading'" :id="'news-edit-' + row.block.id" v-model="row.block.data.title" :rows="1" :maxlength="200" single-line aria-label="ชื่อหัวข้อ" placeholder="พิมพ์ชื่อหัวข้อ เช่น ความเป็นมาของโครงการ" @focusin="selected = row.block.id" />
 
-            <AdminRichTextEditor v-else-if="row.block.type === 'paragraph'" :id="'news-edit-' + row.block.id" v-model="row.block.data.text" toolbar :rows="4" :maxlength="20000" aria-label="ข้อความ" placeholder="พิมพ์เนื้อหาที่นี่" list links @focusin="selected = row.block.id" />
+            <AdminRichTextEditor v-else-if="row.block.type === 'paragraph'" :id="'news-edit-' + row.block.id" v-model="row.block.data.text" v-model:paragraph-format="row.block.data.paragraphFormat" toolbar paragraph-tools :rows="4" :maxlength="20000" aria-label="ข้อความ" placeholder="พิมพ์เนื้อหาที่นี่" list links @focusin="selected = row.block.id" />
 
             <template v-else>
               <div v-if="cropFile && cropTarget === row.block" class="mb-4">
