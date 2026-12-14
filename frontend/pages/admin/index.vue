@@ -52,7 +52,6 @@ import { blankProductSection, normalizeProductSections, productDetailHeading, pr
 import { extractCustomPageLinks, normalizeCustomPageSlug } from '~/shared/customPage'
 import { directoryPages, readContactDirectory } from '~/shared/contactPageDirectory'
 import { mergeNavbarConfig, type NavbarConfigData } from '~/shared/navbarConfig'
-import { originalProductDetailBlocks, productDetailBlocks } from '~/shared/productDetailDefaults'
 import { productAccent } from '~/shared/productAccents'
 import { matchesStaticNews, mergeStrapiNews, resolveNewsImage, useNews } from '~/composables/useNews'
 
@@ -1267,14 +1266,6 @@ const blankProductForm = () => ({
   fallbackImageUrl: '/images/products/software-ondemand.svg'
 })
 const productForm = ref<any>(blankProductForm())
-const restorableProductBlocks = computed(() => productForm.value.documentId && !productForm.value.blocks.length
-  ? originalProductDetailBlocks(productForm.value)
-  : null)
-const restoreProductDetails = () => {
-  if (restorableProductBlocks.value) {
-    productForm.value.blocks = normalizeProductSections(JSON.parse(JSON.stringify(restorableProductBlocks.value)))
-  }
-}
 const detailHeading = computed({
   get: () => productDetailHeading(productForm.value.blocks),
   set: (title: string) => {
@@ -1319,7 +1310,7 @@ const openProductModal = (item?: any) => {
         detailRoute: item.detailRoute || '',
         seoTitle: item.seoTitle || '',
         seoDescription: item.seoDescription || '',
-        blocks: normalizeProductSections(JSON.parse(JSON.stringify(productDetailBlocks(item) ?? []))),
+        blocks: normalizeProductSections(JSON.parse(JSON.stringify(item.blocks ?? []))),
         imageId: item.image?.id || null,
         previewUrl: resolveImage(item.image, item.fallbackImageUrl),
         fallbackImageUrl: item.fallbackImageUrl || ''
@@ -3105,10 +3096,6 @@ onMounted(() => {
                           <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Box class="size-5" aria-hidden="true" /></span>
                           <div class="min-w-0"><h3 class="text-lg font-extrabold leading-snug">ชื่อบนหน้ารายละเอียด</h3><p class="text-xs opacity-70">หัวข้อใหญ่สุดบนหน้าสินค้า</p></div>
                         </div>
-                  <div v-if="restorableProductBlocks" class="flex flex-wrap items-center gap-3 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
-                    <button type="button" class="rounded-xl bg-emerald-500/15 px-3.5 py-2 text-xs font-bold cursor-pointer" @click="restoreProductDetails">โหลดรายละเอียดเดิม</button>
-                    <p class="text-xs opacity-75">นำหัวข้อ ข้อความ และรูปเดิมมาใส่ในฟอร์ม ตรวจแก้ก่อนบันทึกและเผยแพร่ได้</p>
-                  </div>
                   <section class="space-y-1.5 text-xs font-bold rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
                     <h5 class="text-sm font-extrabold">ชื่อบนหน้ารายละเอียด <span class="font-normal text-xs opacity-60">(ไม่บังคับ)</span></h5>
                     <AdminFieldWhere :places="['หัวข้อใหญ่สุดบนหน้ารายละเอียด']" />
