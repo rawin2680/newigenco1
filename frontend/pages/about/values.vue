@@ -1,0 +1,77 @@
+<script setup lang="ts">
+const { t } = useSiteText()
+import AppHeader from '~/components/AppHeader.vue'
+import ContactFooter from '~/components/ContactFooter.vue'
+import {
+  Sparkles,
+  ArrowLeft,
+  ArrowUpRight,
+  RefreshCw,
+  Home,
+  Zap,
+  Users2
+} from 'lucide-vue-next'
+import { mergeValuesPage } from '~/shared/valuesPage'
+import { localizedPageContent } from '~/shared/contentTranslations'
+import { useLiveRefresh } from '~/composables/useLiveRefresh'
+
+const { data: fetchedValues, refresh: refreshValues } = await useAsyncData('values-page-content', () =>
+  $fetch<{ data: unknown }>('/api/values-page')
+)
+const { locale } = useLocale()
+const valuesSource = computed(() => mergeValuesPage(fetchedValues.value?.data))
+const valuesContent = computed(() => localizedPageContent(valuesSource.value, locale.value))
+useLiveRefresh(async () => { await refreshValues() })
+
+useHead({
+  title: 'ค่านิยมและวัฒนธรรมองค์กร (Small & Smart) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  meta: [
+    {
+      name: 'description',
+      content: 'ค่านิยมและวัฒนธรรมองค์กร บริษัท ไอเจนโก้ จำกัด ยึดถือแนวคิด Small & Smart บนหลักการรองรับการเปลี่ยนแปลง และค่านิยมหลัก SMART: Synergy, Morality, Accountability, Responsibility, Transparency'
+    }
+  ]
+})
+
+const quickHighlights = [
+  {
+    icon: RefreshCw,
+    value: 'AGILE',
+    label: 'รองรับการเปลี่ยนแปลงทางเทคโนโลยี',
+    accent: false
+  },
+  {
+    icon: Home,
+    value: 'SMALL',
+    label: 'บ้านหลังที่สอง & ความคล่องตัว',
+    accent: true
+  },
+  {
+    icon: Zap,
+    value: 'SMART',
+    label: 'ค่านิยมหลัก 5 เสาหลักขององค์กร',
+    accent: false
+  },
+  {
+    icon: Users2,
+    value: '100% TEAM',
+    label: 'พลังร่วม คุณธรรม และความโปร่งใส',
+    accent: true
+  }
+]
+</script>
+
+<template>
+  <AboutLayout
+    eyebrow="CULTURE & CORE VALUES · ค่านิยมและวัฒนธรรมองค์กร"
+    :title="t('companyCulture')"
+    :accent="'แนวคิด Small & SMART'"
+    lead="หล่อหลอมด้วยวิถีคิดแบบ &quot;Technical Guys&quot; บนหลักการรองรับการเปลี่ยนแปลง และค่านิยมหลัก SMART เพื่อการเติบโตอย่างมั่นคง"
+    :crumb="t('companyCulture')"
+    :stats="quickHighlights"
+    :next="{ to: '/about/organization', label: 'ดูแผนผังและโครงสร้างการบริหารงานต่อไป' }"
+    :prev="{ to: '/about/policy', label: 'ย้อนกลับไปนโยบายบริษัท' }"
+  >
+    <AboutChapters :blocks="valuesContent.blocks" :label="t('companyCulture')" overview="ค่านิยมและวัฒนธรรมองค์กร · เลื่อนดู" />
+  </AboutLayout>
+</template>
