@@ -165,7 +165,7 @@ defineExpose({ isDirty })
               <li>กล่อง "เส้นทางขับรถทีละขั้น", "การเดินทางสาธารณะและที่จอดรถ" และ "การเชื่อมต่อการเดินทาง" ที่มีป้าย <b>ตัวอย่าง</b> ยังเขียนไว้ในโค้ด แก้จากหลังบ้านไม่ได้</li>
             </ul>
           </div>
-          <NewsBlockEditor v-model="form.blocks" @busy="mediaBusy = $event" />
+          <NewsBlockEditor v-model="form.blocks" :wide="false" @busy="mediaBusy = $event" />
           </div>
         </div>
 

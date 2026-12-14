@@ -147,7 +147,7 @@ defineExpose({ isDirty })
               <AdminRichTextEditor v-model="form.subtitle" :rows="2" :maxlength="1000" links aria-label="คำอธิบายใต้หัวข้อ" />
             </div>
 
-            <NewsBlockEditor v-model="form.blocks" @busy="mediaBusy = $event" />
+            <NewsBlockEditor v-model="form.blocks" :wide="false" @busy="mediaBusy = $event" />
 
             <details class="space-y-3 border-t border-current/10 pt-3">
               <summary class="cursor-pointer text-xs font-bold opacity-75">ตั้งค่า SEO (ไม่บังคับ)</summary>

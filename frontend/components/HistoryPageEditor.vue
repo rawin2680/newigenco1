@@ -130,7 +130,7 @@ defineExpose({ isDirty })
 
           <AdminBlockGuide />
           <AdminFieldWhere warn="ตัวเลขเด่น 4 กล่องบนสุด, แถบ “การรับรองและการขึ้นทะเบียน” และแถบ “พันธมิตร” ยังเขียนไว้ในโค้ด แก้จากที่นี่ไม่ได้" />
-          <NewsBlockEditor v-model="form.blocks" @busy="mediaBusy = $event" />
+          <NewsBlockEditor v-model="form.blocks" :wide="false" @busy="mediaBusy = $event" />
         </div>
 
         <div class="xl:col-span-5 xl:sticky xl:top-32 rounded-2xl border border-current/10 bg-white/80 dark:bg-[#071c14]/90 p-5 sm:p-6 space-y-4">
