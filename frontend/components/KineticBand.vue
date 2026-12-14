@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { t } = useSiteText()
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { clientLogos } from '~/shared/clientLogos'
 
 type LogoItem = {
   id: string
@@ -8,54 +9,41 @@ type LogoItem = {
   image: string
 }
 
-const logoPool: LogoItem[] = [
-  { id: 'tat', name: 'การท่องเที่ยวแห่งประเทศไทย (ททท.)', image: '/images/clients/tat.png' },
-  { id: 'tceb', name: 'TCEB', image: '/images/clients/tceb.png' },
-  { id: 'sju', name: 'มหาวิทยาลัยเซนต์จอห์น', image: '/images/clients/sju.png' },
-  { id: 'pcru', name: 'มหาวิทยาลัยราชภัฏเพชรบูรณ์', image: '/images/clients/pcru.png' },
-  { id: 'guts', name: 'GUTS Security', image: '/images/clients/guts.png' },
-  { id: 'ktbgs', name: 'KTBGS', image: '/images/clients/ktbgs.png' },
-  { id: 'thairung', name: 'Thairung Group', image: '/images/clients/thairung.png' },
-  { id: 'anutint', name: 'Anutint', image: '/images/clients/anutint.png' },
-  { id: 'fj', name: 'FootJoy (FJ)', image: '/images/clients/fj.png' },
-  { id: 'chiangmai-nightsafari', name: 'เชียงใหม่ไนท์ซาฟารี', image: '/images/clients/chiangmai-nightsafari.jpg' },
-  { id: 'tla', name: 'สมาคมห้องสมุดแห่งประเทศไทยฯ', image: '/images/clients/tla.png' },
-  { id: 'tsccm', name: 'สมาคมเวชบำบัดวิกฤตแห่งประเทศไทย', image: '/images/clients/tsccm.png' },
-  { id: 'tsmfm', name: 'สมาคมเวชศาสตร์มารดาและทารกในครรภ์(ไทย)', image: '/images/clients/tsmfm.jpg' },
-  { id: 'tpna', name: 'สมาคมพยาบาลห้องผ่าตัดแห่งประเทศไทย', image: '/images/clients/tpna.png' },
-  { id: 'pmat', name: 'สมาคมการจัดการงานบุคคลแห่งประเทศไทย (PMAT)', image: '/images/clients/pmat.png' },
-  { id: 'onep', name: 'สำนักงานนโยบายและแผนทรัพยากรธรรมชาติและสิ่งแวดล้อม', image: '/images/clients/onep.png' },
-  { id: 'ieat', name: 'การนิคมอุตสาหกรรมแห่งประเทศไทย', image: '/images/clients/ieat.png' },
-  { id: 'rtarf', name: 'กองทัพไทย', image: '/images/clients/rtarf.png' },
-  { id: 'sat', name: 'การกีฬาแห่งประเทศไทย (กกท.)', image: '/images/clients/sat.png' },
-  { id: 'flame', name: 'Partner Logo', image: '/images/clients/flame.png' },
-  { id: 'mcru', name: 'มหาวิทยาลัยราชภัฏหมู่บ้านจอมบึง', image: '/images/clients/mcru.png' },
-  { id: 'navy', name: 'กองทัพเรือ', image: '/images/clients/navy.png' },
-  { id: 'ttt', name: 'TT&T Public Company Limited', image: '/images/clients/ttt.png' },
-  { id: 'dpa', name: 'สถาบันคุ้มครองเงินฝาก (สคฝ.)', image: '/images/clients/dpa.png' },
-  { id: 'prowaste', name: 'PROWASTE', image: '/images/clients/prowaste.png' },
-  { id: 'business-coach', name: 'Business Coach & Consulting', image: '/images/clients/business-coach.png' }
-]
+const logoPool: LogoItem[] = clientLogos
+// ตัวเลขนับจากรายชื่อจริง: เพิ่มลูกค้าใน shared/clientLogos.ts แล้วเลขเพิ่มเอง
+const clientCount = computed(() => logoPool.length)
 
-const SLOT_COUNT = 5
-const batchOffset = ref(0)
-const batchCounter = ref(0)
+// แบบโมเสก: 10 ช่อง (ช่อง 0 และ 5 เป็นช่องใหญ่ มีชื่อองค์กร)
+const SLOT_COUNT = Math.min(10, logoPool.length)
+const BIG_SLOTS = [0, 5]
 const slots = ref<LogoItem[]>(logoPool.slice(0, SLOT_COUNT))
+const slotKeys = ref<number[]>(Array.from({ length: SLOT_COUNT }, () => 0))
 
+// สลับทีละช่องเป็นโลโก้ถัดไปในคิว วนจนครบทุกองค์กร (ไม่ซ้ำกับที่โชว์อยู่)
+let nextIndex = SLOT_COUNT % Math.max(1, logoPool.length)
+const SWAP_ORDER = [3, 7, 0, 9, 2, 6, 5, 1, 8, 4].filter(i => i < SLOT_COUNT)
+let orderPos = 0
 let swapTimer: ReturnType<typeof setInterval> | null = null
 
-const advanceBatch = () => {
-  batchOffset.value = (batchOffset.value + SLOT_COUNT) % logoPool.length
-  const nextSlots: LogoItem[] = []
-  for (let i = 0; i < SLOT_COUNT; i++) {
-    nextSlots.push(logoPool[(batchOffset.value + i) % logoPool.length])
+const swapOne = () => {
+  if (logoPool.length <= SLOT_COUNT) return
+  const slot = SWAP_ORDER[orderPos % SWAP_ORDER.length]
+  orderPos += 1
+  const shown = new Set(slots.value.map(item => item.id))
+  for (let tries = 0; tries < logoPool.length; tries++) {
+    const candidate = logoPool[nextIndex]
+    nextIndex = (nextIndex + 1) % logoPool.length
+    if (!shown.has(candidate.id)) {
+      slots.value[slot] = candidate
+      slotKeys.value[slot] += 1
+      break
+    }
   }
-  slots.value = nextSlots
-  batchCounter.value += 1
 }
 
 onMounted(() => {
-  swapTimer = setInterval(advanceBatch, 3500)
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  swapTimer = setInterval(swapOne, 1800)
 })
 
 onUnmounted(() => {
@@ -94,33 +82,58 @@ onUnmounted(() => {
       </svg>
     </div>
 
-    <!-- Floating Frosted Showcase Tray Straddling the Wave -->
+    <!-- โมเสกโลโก้ลูกค้า (แบบ O): ช่องใหญ่ 2 + ช่องเล็ก 8 + การ์ดตัวเลข สลับโลโก้ทีละช่อง -->
     <div class="relative z-20 max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 -mt-20 sm:-mt-24 pb-16 sm:pb-20">
-      <div class="rounded-3xl bg-white/85 dark:bg-[#0a1914]/90 backdrop-blur-xl border border-[#00C864]/30 dark:border-[#00FF88]/25 shadow-[0_20px_50px_rgba(0,168,84,0.14)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.55)] p-4 sm:p-6">
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 items-center justify-items-center gap-4 sm:gap-5">
-          <div
-            v-for="(item, idx) in slots"
-            :key="idx"
-            class="relative w-full h-32 sm:h-36 lg:h-40 rounded-2xl bg-white border border-slate-100 shadow-[0_4px_16px_rgba(15,23,42,0.05)] p-4 flex items-center justify-center overflow-hidden"
-          >
+      <div class="kb-mosaic">
+        <template v-for="(item, idx) in slots" :key="idx">
+          <div class="kb-tile" :class="{ 'kb-tile--big': BIG_SLOTS.includes(idx) }" :title="item.name">
             <Transition name="blur-focus" mode="out-in">
-              <img
-                :key="`${item.id}-${batchCounter}`"
-                :src="item.image"
-                :alt="item.name"
-                :title="item.name"
-                class="max-h-24 sm:max-h-28 lg:max-h-32 max-w-full w-auto object-contain select-none transition-transform duration-300 hover:scale-105"
-                loading="lazy"
-              />
+              <div :key="`${item.id}-${slotKeys[idx]}`" class="kb-tile-inner">
+                <div class="kb-logo"><img :src="item.image" :alt="item.name" loading="lazy" draggable="false"></div>
+                <span v-if="BIG_SLOTS.includes(idx)" class="kb-name">{{ item.name }}</span>
+              </div>
             </Transition>
           </div>
-        </div>
+          <div v-if="idx === 7" class="kb-stat">
+            <b>{{ clientCount }}+</b>
+            <span>{{ t('hlClientsText') }}</span>
+          </div>
+        </template>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
+.kb-mosaic { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 7.5rem; grid-auto-flow: dense; gap: .9rem; }
+.kb-tile { position: relative; min-width: 0; overflow: hidden; border-radius: 1.25rem; border: 1px solid #e2e8f0; background: #fff; box-shadow: 0 10px 26px rgb(15 23 42 / .07); transition: transform .3s, box-shadow .3s, border-color .3s; }
+.kb-tile:hover { transform: translateY(-4px); border-color: #6eebb0; box-shadow: 0 18px 36px -14px rgb(0 168 84 / .45); }
+.kb-tile--big { grid-column: span 2; grid-row: span 2; }
+.kb-tile-inner { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; padding: .9rem; }
+.kb-logo { display: flex; width: 100%; height: 4.6rem; align-items: center; justify-content: center; }
+.kb-tile--big .kb-logo { height: 10rem; }
+.kb-logo img { display: block; max-width: 100%; max-height: 100%; width: auto; object-fit: contain; user-select: none; }
+.kb-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; font-weight: 700; color: #2f5546; }
+.kb-stat { grid-column: span 2; display: flex; align-items: center; gap: 1rem; min-width: 0; border-radius: 1.25rem; padding: 0 1.5rem; color: #ecfdf4; border: 1px solid rgb(110 235 176 / .28);
+  background: radial-gradient(70% 110% at 105% -5%, rgb(0 230 118 / .85), transparent 58%), linear-gradient(160deg, #03261b, #063d29); box-shadow: 0 20px 40px -22px rgb(0 60 35 / .7); }
+.kb-stat b { flex: none; font-size: 3rem; font-weight: 900; line-height: 1; background: linear-gradient(180deg, #fff, #6eebb0); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgb(0 200 100 / .45)); }
+.kb-stat span { font-size: .85rem; line-height: 1.45; color: rgb(232 245 238 / .8); }
+:root.dark .kb-tile { border-color: rgb(110 235 176 / .18); box-shadow: none; }
+@media (max-width: 1023px) {
+  .kb-mosaic { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 6.5rem; }
+  .kb-tile--big .kb-logo { height: 8rem; }
+  .kb-stat { grid-column: 1 / -1; }
+}
+@media (max-width: 639px) {
+  .kb-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 5.75rem; gap: .65rem; }
+  .kb-tile--big .kb-logo { height: 7rem; }
+  .kb-logo { height: 3.6rem; }
+  .kb-stat { padding: 0 1.1rem; }
+  .kb-stat b { font-size: 2.3rem; }
+  .kb-stat span { font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) { .kb-tile { transition: none; } .kb-tile:hover { transform: none; } }
+
 /* Blur-to-Focus Crossfade Transition */
 .blur-focus-enter-active {
   transition:

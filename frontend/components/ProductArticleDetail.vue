@@ -2,21 +2,17 @@
 import { translatedContent } from '~/shared/contentTranslations'
 import type { StrapiProductItem } from '~/types/strapi'
 import { normalizeProductSections } from '~/shared/productBlocks'
-import { productDetailBlocks } from '~/shared/productDetailDefaults'
 
 const props = defineProps<{ product: StrapiProductItem; catalog?: StrapiProductItem[]; preview?: boolean }>()
 
 const { locale } = useLocale()
 const displayProduct = computed(() => props.preview ? props.product : translatedContent(props.product, props.product.translations, locale.value))
 
-const detailBlocks = computed(() => productDetailBlocks(displayProduct.value))
+const detailBlocks = computed(() => displayProduct.value.blocks ?? null)
 const sections = computed(() => normalizeProductSections(detailBlocks.value))
 
-// ชื่อที่แสดง: ใช้ชื่อในส่วนหัวสินค้าถ้าตั้งไว้ต่างจากชื่อการ์ด และแปลตามภาษาที่เลือก
 const productText = useProductText()
 const title = computed(() => {
-  const heroTitle = sections.value.find(section => section.type === 'hero' && section.visible)?.data.title?.trim()
-  if (heroTitle && heroTitle !== props.product.name.trim()) return heroTitle
   if (props.preview || displayProduct.value.name !== props.product.name) return displayProduct.value.name
   return productText({ title: props.product.name, desc: props.product.shortDesc || '', link: '/products/' + (props.product.slug || ''), translations: props.product.translations }).title
 })

@@ -99,7 +99,7 @@ defineExpose({ isDirty })
 
 <template>
   <div class="space-y-5">
-    <AdminEditorHeader hide-back notifications section="เกี่ยวกับเรา" title="สมัครงาน" @back="$emit('back')">
+    <AdminEditorHeader back-label="กลับหน้ารายการ" notifications section="เกี่ยวกับเรา" title="สมัครงาน" @back="$emit('back')">
       <template #actions>
         <ContentLanguagePicker v-model="language" />
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undo"><Undo2 class="w-4 h-4" /></button>
@@ -112,32 +112,24 @@ defineExpose({ isDirty })
       </template>
     </AdminEditorHeader>
     <div class="mx-auto max-w-7xl space-y-5 px-5 pb-6 sm:px-8 lg:px-10">
+      <AdminHowTo tab="about-careers" />
       <p class="text-xs opacity-60">{{ loading ? 'กำลังโหลด…' : savedFromDb ? 'แสดงข้อมูลที่บันทึกไว้ในระบบ' : 'ยังไม่เคยบันทึก: แสดงข้อมูลเริ่มต้นของหน้าเว็บ' }}</p>
       <p v-if="loadError" role="alert" class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-300">{{ loadError }}</p>
       <p v-if="saveError" role="alert" class="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2 text-xs font-bold text-red-600 dark:text-red-400">{{ saveError }}</p>
 
-      <fieldset :disabled="loading" class="grid gap-5 xl:grid-cols-12 items-start">
-        <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" class="xl:col-span-7 min-w-0" />
-        <div v-show="language === 'th'" class="xl:col-span-7 space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-current/10">
-            <div>
-              <h3 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">เนื้อหาหน้าสมัครงาน (Block Editor)</h3>
-              <p class="text-[11px] opacity-60 mt-0.5">เพิ่มหัวข้อ หัวข้อย่อย หรือรูปภาพ และลากหรือกดลูกศรเพื่อจัดลำดับบน-ล่างได้ตามต้องการ</p>
-            </div>
-            <span class="text-[11px] font-mono opacity-60">{{ form.blocks.length }} บล็อก</span>
+      <AdminContentEditorLayout :loading="loading" preview-label="ABOUT / CAREERS">
+        <template #default="{ wide }">
+          <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" />
+          <div v-show="language === 'th'" class="min-w-0 space-y-4">
+            <p class="rounded-xl border border-current/10 bg-white p-3 text-xs dark:bg-[#061811]">แต่ละหัวข้อจะแสดงเป็นการ์ดสมัครงาน เมื่อกดการ์ดจะเห็นข้อความและรูปที่อยู่ใต้หัวข้อนั้น</p>
+            <NewsBlockEditor v-model="form.blocks" :wide="wide" content-label="เนื้อหาหน้าเว็บ" @busy="mediaBusy = $event" />
           </div>
-
-          <NewsBlockEditor v-model="form.blocks" @busy="mediaBusy = $event" />
-        </div>
-
-        <div class="xl:col-span-5 xl:sticky xl:top-32 rounded-2xl border border-current/10 bg-white/80 dark:bg-[#071c14]/90 p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-current/10 pb-3">
-            <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างการแสดงผล (Live Preview)</span>
-            <span class="text-[10px] font-mono opacity-55">ABOUT / CAREERS</span>
-          </div>
+        </template>
+        <template #preview>
           <NewsBlockArticle :blocks="preview.blocks" />
-        </div>
-      </fieldset>
+          <a href="/about/careers" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
+        </template>
+      </AdminContentEditorLayout>
     </div>
   </div>
 </template>

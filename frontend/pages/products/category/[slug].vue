@@ -5,7 +5,7 @@ import ContactFooter from '~/components/ContactFooter.vue'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
-import { productPath } from '~/shared/productBlocks'
+import { productCardFormatting, productPath } from '~/shared/productBlocks'
 import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
 import { mergeCustomPage } from '~/shared/customPage'
 import { localizedPageContent } from '~/shared/contentTranslations'
@@ -83,6 +83,7 @@ const categoryProducts = computed(() => {
       translations: sp.translations,
       category: sp.category || catName,
       desc: sp.shortDesc || '',
+      cardFormat: productCardFormatting(sp.blocks),
       badge: sp.badge || 'ENTERPRISE GRADE',
       image: sp.image,
       link: productPath(sp) || '',
@@ -159,15 +160,16 @@ const categoryIcon = computed(() => {
             <NuxtLink
               v-if="product.link"
               :to="product.link"
+              :style="{ textAlign: product.cardFormat.title?.alignment }"
               class="block text-base font-extrabold leading-snug text-[#022C22] transition-colors group-hover:text-[#00C864] dark:text-white dark:group-hover:text-[#00FF88] sm:text-lg"
             >
               {{ productText(product).title }}
             </NuxtLink>
-            <h2 v-else class="text-base font-extrabold leading-snug text-[#022C22] dark:text-white sm:text-lg">
+            <h2 v-else :style="{ textAlign: product.cardFormat.title?.alignment }" class="text-base font-extrabold leading-snug text-[#022C22] dark:text-white sm:text-lg">
               {{ productText(product).title }}
             </h2>
 
-            <p class="line-clamp-2 min-h-[2.5rem] text-xs leading-relaxed text-slate-600 dark:text-emerald-100/75 sm:text-sm">
+            <p :style="{ textAlign: product.cardFormat.description?.alignment }" class="line-clamp-2 min-h-[2.5rem] text-xs leading-relaxed text-slate-600 dark:text-emerald-100/75 sm:text-sm">
               <FormattedText :text="productText(product).desc" />
             </p>
           </div>

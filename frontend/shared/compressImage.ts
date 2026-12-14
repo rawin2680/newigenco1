@@ -1,5 +1,5 @@
-// Leave room for multipart headers under Vercel's 4.5 MB payload limit.
-export const MAX_IMAGE_UPLOAD_MIB = 4
+// Shared image limit for the admin uploader and the self-hosted API.
+export const MAX_IMAGE_UPLOAD_MIB = 12
 export const MAX_IMAGE_UPLOAD_BYTES = MAX_IMAGE_UPLOAD_MIB * 1024 * 1024
 
 export async function compressImageIfNeeded(file: File, maxBytes = MAX_IMAGE_UPLOAD_BYTES): Promise<File> {

@@ -1,15 +1,38 @@
 <script setup lang="ts">
 const confirmAdminAction = useAdminConfirmation()
-import { Redo2, Undo2, Save, RefreshCw, ExternalLink, Phone, Mail, Clock, MapPin, ShieldCheck, Send } from 'lucide-vue-next'
+import { Redo2, Undo2, Save, RefreshCw, ExternalLink, Phone, Mail, Clock, MapPin, ShieldCheck, Send, Settings2 } from 'lucide-vue-next'
 import { mergeContactPage, isValidEmail, isValidPhone, type ContactPageContent } from '~/shared/contactPage'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
 
 // แก้ไขหน้าติดต่อเรา (/contact) — ข้อมูลเบอร์โทร ที่อยู่ และแผนที่ ใช้ร่วมกับหน้า /contact/location และส่วนท้ายเว็บ
+import { editablePageHeading, paragraphTextStyle } from '~/shared/newsBlocks'
+
 const { showToast } = useTheme()
 const form = ref<ContactPageContent>(mergeContactPage(null))
-const activeSection = ref<'intro' | 'channels' | 'form'>('intro')
+const heading = computed({
+  get: () => form.value.heading ?? editablePageHeading(form.value.headingMain, form.value.headingHighlight),
+  set: (value: string) => { form.value.heading = value }
+})
+const previewFields = { badge: 'ป้ายเล็กด้านบน', heading: 'หัวข้อ', intro: 'ข้อความแนะนำ' }
+const contactOutline = [
+  { id: 'contact-heading', label: 'หัวเรื่อง' },
+  { id: 'contact-hours', label: 'เวลาทำการ' },
+  { id: 'contact-trust', label: 'มาตรฐานและการรับรอง' },
+  { id: 'contact-channels', label: 'ช่องทางติดต่อ' },
+  { id: 'contact-address', label: 'ที่ตั้งและแผนที่' },
+  { id: 'contact-inquiry', label: 'แบบฟอร์มติดต่อ' },
+  { id: 'contact-seo', label: 'ลิงก์และ Google (SEO)' }
+]
+const editorContent = ref<HTMLElement | null>(null)
+function goToSection(id: string) {
+  const section = editorContent.value?.querySelector<HTMLElement>('#' + id)
+  section?.scrollIntoView({ block: 'start' })
+  section?.focus({ preventScroll: true })
+}
+const activePreviewField = ref<keyof typeof previewFields>()
+const previewHighlight = 'rounded-sm bg-emerald-500/15 ring-2 ring-emerald-600 dark:ring-emerald-400'
 const loading = ref(true)
 const saving = ref(false)
 const loadError = ref('')
@@ -121,7 +144,7 @@ defineExpose({ isDirty })
 
 <template>
   <div class="space-y-5">
-    <AdminEditorHeader hide-back notifications section="หน้าติดต่อเรา" title="ติดต่อสอบถามหรือขอคำปรึกษา" description="ปรับปรุงข้อมูลหน้าติดต่อเรา ช่องทางติดต่อ และแบบฟอร์มขอรับคำปรึกษา" @back="$emit('back')">
+    <AdminEditorHeader back-label="กลับหน้ารายการ" notifications section="หน้าติดต่อเรา" title="ติดต่อสอบถามหรือขอคำปรึกษา" description="ปรับปรุงข้อมูลหน้าติดต่อเรา ช่องทางติดต่อ และแบบฟอร์มขอรับคำปรึกษา" @back="$emit('back')">
       <template #actions>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undo"><Undo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redo"><Redo2 class="w-4 h-4" /></button>
@@ -132,74 +155,59 @@ defineExpose({ isDirty })
         </button>
       </template>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 rounded-2xl sm:rounded-full bg-emerald-950/[0.04] dark:bg-white/[0.06] p-1" aria-label="หมวดแก้ไขหน้าติดต่อเรา">
-        <button
-          type="button"
-          class="flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-bold cursor-pointer transition-all"
-          :class="activeSection === 'intro' ? 'bg-[#00A854] text-white shadow-sm' : 'opacity-75 hover:opacity-100'"
-          @click="activeSection = 'intro'"
-        >
-          <span class="inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold" :class="activeSection === 'intro' ? 'bg-white/20 text-white' : 'bg-black/10 dark:bg-white/10'">1</span>
-          <span>หัวเรื่อง &amp; มาตรฐาน</span>
-        </button>
-        <button
-          type="button"
-          class="flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-bold cursor-pointer transition-all"
-          :class="activeSection === 'channels' ? 'bg-[#00A854] text-white shadow-sm' : 'opacity-75 hover:opacity-100'"
-          @click="activeSection = 'channels'"
-        >
-          <span class="inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold" :class="activeSection === 'channels' ? 'bg-white/20 text-white' : 'bg-black/10 dark:bg-white/10'">2</span>
-          <span>ช่องทางติดต่อ &amp; แผนที่</span>
-        </button>
-        <button
-          type="button"
-          class="flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-bold cursor-pointer transition-all"
-          :class="activeSection === 'form' ? 'bg-[#00A854] text-white shadow-sm' : 'opacity-75 hover:opacity-100'"
-          @click="activeSection = 'form'"
-        >
-          <span class="inline-flex size-5 items-center justify-center rounded-full text-[11px] font-extrabold" :class="activeSection === 'form' ? 'bg-white/20 text-white' : 'bg-black/10 dark:bg-white/10'">3</span>
-          <span>แบบฟอร์ม &amp; SEO</span>
-        </button>
-      </div>
     </AdminEditorHeader>
     <div class="mx-auto max-w-7xl space-y-5 px-5 pb-6 sm:px-8 lg:px-10">
+      <AdminHowTo tab="contact" />
       <p class="text-xs opacity-60">{{ loading ? 'กำลังโหลด…' : savedFromStrapi ? 'แสดงข้อมูลที่บันทึกไว้ในระบบ' : 'ยังไม่เคยบันทึก: แสดงข้อความเดิมของหน้าเว็บ' }}</p>
       <p v-if="loadError" role="alert" class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-300">{{ loadError }}</p>
       <p v-if="saveError" role="alert" class="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2 text-xs font-bold text-red-600 dark:text-red-400">{{ saveError }}</p>
 
-      <fieldset :disabled="loading" class="grid gap-5 xl:grid-cols-12 items-start">
-        <!-- Left: Focused Section Cards -->
-        <div class="space-y-5 xl:col-span-7 min-w-0">
-          <!-- TAB 1: หัวเรื่อง & เวลาทำการ & มาตรฐาน -->
-          <template v-if="activeSection === 'intro'">
-            <section class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
+      <AdminContentEditorLayout :loading="loading" preview-label="/contact">
+        <template #default="{ wide }">
+          <div class="grid min-w-0 items-start gap-5" :class="wide ? 'lg:grid-cols-[14.5rem_minmax(0,1fr)]' : '2xl:grid-cols-[14.5rem_minmax(0,1fr)]'">
+            <nav aria-label="สารบัญ" class="flex flex-wrap gap-1 rounded-2xl border border-current/10 bg-white p-2 dark:bg-[#061811]"
+              :class="wide ? 'lg:sticky lg:top-0 lg:flex-col' : '2xl:sticky 2xl:top-0 2xl:flex-col'">
+              <button v-for="item in contactOutline" :key="item.id" type="button"
+                class="rounded-xl px-2.5 py-1.5 text-left text-xs font-semibold hover:bg-emerald-500/10"
+                @click="goToSection(item.id)">{{ item.label }}</button>
+            </nav>
+          <div ref="editorContent" class="min-w-0 space-y-5" @focusin="activePreviewField = undefined">
+          <template v-if="true">
+          <div class="flex items-center gap-3 pt-2">
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Settings2 class="size-5" aria-hidden="true" /></span>
+            <div class="min-w-0"><h2 class="text-lg font-extrabold leading-snug">หัวเรื่องและมาตรฐาน</h2><p class="text-xs opacity-70">ส่วนบนสุดของหน้าติดต่อเรา เวลาทำการ และข้อความรับรอง</p></div>
+          </div>
+            <section id="contact-heading" tabindex="-1" class="scroll-mt-4 space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">1</span>
                 <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">หัวเรื่องหน้าติดต่อเรา</h3>
+                <AdminFieldWhere class="mt-1" :places="['ส่วนบนสุดของหน้า /contact (ป้าย หัวข้อ 2 บรรทัด คำแนะนำ)']" />
               </div>
-              <div class="block text-xs font-bold"><span class="mb-1 block">ป้ายเล็กด้านบน</span><AdminRichTextEditor v-model="form.badge" :rows="1" :maxlength="500" single-line links aria-label="ป้ายเล็กด้านบน" /></div>
-              <div class="grid gap-3 sm:grid-cols-2">
-                <div class="block text-xs font-bold"><span class="mb-1 block">หัวข้อ (ส่วนแรก)</span><AdminRichTextEditor v-model="form.headingMain" :rows="1" :maxlength="500" single-line links aria-label="หัวข้อ (ส่วนแรก)" /></div>
-                <div class="block text-xs font-bold"><span class="mb-1 block">หัวข้อ (ส่วนสีเขียว)</span><AdminRichTextEditor v-model="form.headingHighlight" :rows="1" :maxlength="500" single-line links aria-label="หัวข้อ (ส่วนสีเขียว)" /></div>
+              <div class="block text-xs font-bold" @focusin.stop="activePreviewField = 'badge'"><span class="mb-1 block">ป้ายเล็กด้านบน</span><AdminRichTextEditor v-model="form.badge" :rows="1" :maxlength="500" single-line links aria-label="ป้ายเล็กด้านบน" /></div>
+              <div class="block text-xs font-bold" @focusin.stop="activePreviewField = 'heading'">
+                <span class="mb-1 block">หัวข้อ</span>
+                <AdminRichTextEditor v-model="heading" v-model:paragraph-format="form.headingFormat" paragraph-tools :rows="1" :maxlength="4000" single-line links aria-label="หัวข้อ" />
               </div>
-              <div class="block text-xs font-bold"><span class="mb-1 block">ข้อความแนะนำ</span><AdminRichTextEditor v-model="form.intro" :rows="3" :maxlength="2000" aria-label="ข้อความแนะนำ" links /></div>
+              <div class="block text-xs font-bold" @focusin.stop="activePreviewField = 'intro'"><span class="mb-1 block">ข้อความแนะนำ</span><AdminRichTextEditor v-model="form.intro" v-model:paragraph-format="form.introFormat" paragraph-tools :rows="3" :maxlength="2000" aria-label="ข้อความแนะนำ" links /></div>
             </section>
 
-            <section class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
+            <section id="contact-hours" tabindex="-1" class="scroll-mt-4 space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">2</span>
                 <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">เวลาทำการ</h3>
+                <AdminFieldWhere class="mt-1" :places="['กล่องช่องทางติดต่อหน้า /contact', 'หน้าตำแหน่งที่ตั้ง']" />
               </div>
               <div class="block text-xs font-bold"><span class="mb-1 block">หัวข้อ</span><AdminRichTextEditor v-model="form.officeHoursTitle" :rows="1" :maxlength="500" single-line links aria-label="หัวข้อเวลาทำการ" /></div>
               <div class="block text-xs font-bold"><span class="mb-1 block">รายละเอียด</span><AdminRichTextEditor v-model="form.officeHours" :rows="2" :maxlength="2000" aria-label="รายละเอียดเวลาทำการ" links /></div>
             </section>
 
-            <section class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
+            <section id="contact-trust" tabindex="-1" class="scroll-mt-4 space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
               <div class="flex items-center justify-between border-b border-current/10 pb-3">
                 <div class="flex items-center gap-2.5">
                   <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">3</span>
                   <div>
                     <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">มาตรฐานและการรับรอง (กล่องใต้แผนที่)</h3>
+                    <AdminFieldWhere class="mt-1" :places="['กล่องรายการมีเครื่องหมายถูก คอลัมน์ซ้ายหน้า /contact']" />
                     <p class="text-[11px] opacity-60">บรรทัดละ 1 ข้อ ใช้ **ข้อความ** เพื่อทำตัวหนา</p>
                   </div>
                 </div>
@@ -216,12 +224,16 @@ defineExpose({ isDirty })
             </section>
           </template>
 
-          <!-- TAB 2: ช่องทางติดต่อ & แผนที่ -->
-          <template v-else-if="activeSection === 'channels'">
-            <section class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
+          <template v-if="true">
+          <div class="flex items-center gap-3 pt-2">
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Settings2 class="size-5" aria-hidden="true" /></span>
+            <div class="min-w-0"><h2 class="text-lg font-extrabold leading-snug">ช่องทางติดต่อและแผนที่</h2><p class="text-xs opacity-70">เบอร์โทร อีเมล และที่อยู่สำนักงาน</p></div>
+          </div>
+            <section id="contact-channels" tabindex="-1" class="scroll-mt-4 space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">1</span>
                 <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">ช่องทางการติดต่อโดยตรง</h3>
+                <AdminFieldWhere class="mt-1" :places="['กล่องช่องทางติดต่อหน้า /contact', 'หน้าตำแหน่งที่ตั้ง', 'ส่วนท้ายเว็บทุกหน้า (เบอร์โทร)']" />
               </div>
               <div class="block text-xs font-bold"><span class="mb-1 block">หัวข้อกล่อง</span><AdminRichTextEditor v-model="form.channelsTitle" :rows="1" :maxlength="500" single-line links aria-label="หัวข้อกล่องช่องทางติดต่อ" /></div>
               <div class="space-y-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.03] p-3.5 border border-current/10">
@@ -251,11 +263,12 @@ defineExpose({ isDirty })
               </div>
             </section>
 
-            <section class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
+            <section id="contact-address" tabindex="-1" class="scroll-mt-4 space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">2</span>
                 <div>
                   <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">ตำแหน่งที่ตั้งสำนักงาน</h3>
+                <AdminFieldWhere class="mt-1" :places="['ปุ่มแผนที่หน้า /contact', 'หน้าตำแหน่งที่ตั้ง (ที่อยู่ + แผนที่)', 'ส่วนท้ายเว็บทุกหน้า (ที่อยู่)']" />
                   <p class="text-[11px] opacity-60">ที่อยู่และลิงก์แผนที่ใช้ร่วมกับหน้า "ตำแหน่งที่ตั้ง" และส่วนท้ายเว็บ</p>
                 </div>
               </div>
@@ -269,12 +282,16 @@ defineExpose({ isDirty })
             </section>
           </template>
 
-          <!-- TAB 3: แบบฟอร์ม & SEO -->
-          <template v-else>
-            <section class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
+          <template v-if="true">
+          <div class="flex items-center gap-3 pt-2">
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300"><Settings2 class="size-5" aria-hidden="true" /></span>
+            <div class="min-w-0"><h2 class="text-lg font-extrabold leading-snug">แบบฟอร์มและ Google</h2><p class="text-xs opacity-70">ฟอร์มขอรับคำปรึกษา และชื่อหน้าที่ขึ้นใน Google</p></div>
+          </div>
+            <section id="contact-inquiry" tabindex="-1" class="scroll-mt-4 space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">1</span>
                 <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">แบบฟอร์มขอรับคำปรึกษา</h3>
+                <AdminFieldWhere class="mt-1" :places="['ฟอร์มคอลัมน์ขวาหน้า /contact (หัวข้อ คำอธิบาย ตัวเลือกหัวข้อเรื่อง)']" />
               </div>
               <div class="block text-xs font-bold"><span class="mb-1 block">หัวข้อแบบฟอร์ม</span><AdminRichTextEditor v-model="form.formTitle" :rows="1" :maxlength="500" single-line links aria-label="หัวข้อแบบฟอร์ม" /></div>
               <div class="block text-xs font-bold"><span class="mb-1 block">คำอธิบาย</span><AdminRichTextEditor v-model="form.formSubtitle" :rows="2" :maxlength="2000" aria-label="คำอธิบายแบบฟอร์ม" links /></div>
@@ -291,35 +308,32 @@ defineExpose({ isDirty })
               </div>
             </section>
 
-            <section class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
+            <section id="contact-seo" tabindex="-1" class="scroll-mt-4 space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
               <div class="flex items-center gap-2.5 border-b border-current/10 pb-3">
                 <span class="inline-flex size-6 items-center justify-center rounded-lg bg-[#00A854] text-xs font-extrabold text-white">2</span>
                 <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">SEO (ชื่อหน้าและคำอธิบายบน Google)</h3>
+                <AdminFieldWhere class="mt-1" :places="['ผลค้นหา Google', 'แท็บเบราว์เซอร์']" />
               </div>
               <label class="block text-xs font-bold">หัวข้อ SEO<input v-model="form.seoTitle" :class="field" class="mt-1" maxlength="120"></label>
               <label class="block text-xs font-bold">คำอธิบาย SEO<textarea v-model="form.seoDescription" :class="field" class="mt-1" rows="2" maxlength="320" /></label>
             </section>
           </template>
-        </div>
-
-        <!-- Right: Live Preview -->
-        <div class="xl:col-span-5 xl:sticky xl:top-32 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 space-y-4 shadow-sm min-w-0">
-          <div class="flex items-center justify-between border-b border-current/10 pb-3">
-            <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างหน้าติดต่อเรา (Live Preview)</span>
-            <span class="text-[10px] font-mono opacity-55">/contact</span>
           </div>
+          </div>
+        </template>
+        <template #preview>
+          <a href="/contact" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
 
-          <!-- Header Preview -->
+          <p v-if="activePreviewField" class="text-xs font-bold text-emerald-900 dark:text-emerald-200">กำลังแก้ไข · {{ previewFields[activePreviewField] }}</p>
           <div class="rounded-2xl border border-current/10 bg-emerald-950/[0.02] dark:bg-white/[0.03] p-4 space-y-2">
-            <span v-if="form.badge" class="inline-block rounded-full bg-[#00C864]/15 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#008A45] dark:text-[#00FF88]">
-              {{ form.badge }}
+            <span v-if="form.badge || activePreviewField === 'badge'" class="inline-block rounded-full bg-[#00C864]/15 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#008A45] dark:text-[#00FF88]" :class="activePreviewField === 'badge' && previewHighlight">
+              <FormattedText :text="form.badge || 'ยังไม่ได้กรอกป้าย'" />
             </span>
-            <h4 class="text-lg font-extrabold leading-snug">
-              {{ form.headingMain }}
-              <span class="text-[#00A854] dark:text-[#00FF88]">{{ form.headingHighlight }}</span>
+            <h4 class="text-lg font-extrabold leading-snug" :class="activePreviewField === 'heading' && previewHighlight" :style="paragraphTextStyle(form.headingFormat)">
+              <FormattedText :text="heading || (activePreviewField === 'heading' ? 'ยังไม่ได้กรอกหัวข้อ' : '')" links />
             </h4>
-            <div v-if="form.intro" class="text-xs opacity-75 leading-relaxed">
-              <FormattedText :text="form.intro" links />
+            <div v-if="form.intro || activePreviewField === 'intro'" class="text-xs leading-relaxed" :class="activePreviewField === 'intro' ? previewHighlight : 'opacity-75'" :style="paragraphTextStyle(form.introFormat)">
+              <FormattedText :text="form.intro || 'ยังไม่ได้กรอกข้อความแนะนำ'" links />
             </div>
           </div>
 
@@ -380,8 +394,8 @@ defineExpose({ isDirty })
               <span class="font-bold">{{ form.topicOptions.find(t => t.trim()) || '—' }}</span>
             </div>
           </div>
-        </div>
-      </fieldset>
+        </template>
+      </AdminContentEditorLayout>
     </div>
   </div>
 </template>

@@ -3,6 +3,7 @@ import type { StrapiProductItem } from '~/types/strapi'
 
 // หน้าดูตัวอย่างหน้าสินค้าในหน้าต่างแก้ไข (รับข้อมูลจากหน้าแอดมินผ่าน postMessage เหมือนตัวอย่างข่าว)
 definePageMeta({ layout: false })
+usePreviewLink()
 useSeoMeta({ robots: 'noindex, nofollow' })
 
 const product = ref<StrapiProductItem>()

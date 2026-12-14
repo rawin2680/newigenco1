@@ -1,10 +1,13 @@
-import type { NewsBlock } from './newsBlocks'
+import { normalizeParagraphFormat, type NewsBlock, type ParagraphFormat } from './newsBlocks'
 
 export type LocationPageContent = {
   badge: string
+  heading?: string
   headingMain: string
   headingHighlight: string
   intro: string
+  headingFormat?: ParagraphFormat
+  introFormat?: ParagraphFormat
   blocks: NewsBlock[]
 }
 
@@ -57,7 +60,7 @@ export function defaultLocationBlocks(): NewsBlock[] {
         text: '',
         media: [
           {
-            url: '/images/contact/igenco-office-map.jpg',
+            url: '/images/contact/igenco-office-map-modern.jpg',
             alt: 'แผนที่เส้นทางเข้าสู่อาคารจูเคี่ยวเล้ง บริษัท ไอเจนโก้ จำกัด',
             caption: 'แผนที่ภาพเส้นทางเข้าสู่อาคารจูเคี่ยวเล้ง ชั้น 3 ถนนวิภาวดีรังสิต'
           }
@@ -132,9 +135,12 @@ export function mergeLocationPage(raw: unknown): LocationPageContent {
     typeof obj?.[key] === 'string' ? (obj[key] as string) : defaultLocationHeader[key]
   return {
     badge: str('badge'),
+    heading: typeof obj?.heading === 'string' ? obj.heading : undefined,
     headingMain: str('headingMain'),
     headingHighlight: str('headingHighlight'),
     intro: str('intro'),
+    headingFormat: normalizeParagraphFormat(obj?.headingFormat),
+    introFormat: normalizeParagraphFormat(obj?.introFormat),
     blocks
   }
 }

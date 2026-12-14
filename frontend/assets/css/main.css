@@ -313,3 +313,8 @@ html.dark .public-headings {
 .public-headings :where(h3, h4, h5, h6) {
   font-weight: 700;
 }
+
+/* หน้าตัวอย่างในหลังบ้าน: กดส่วนไหนก็ไปแก้ส่วนนั้น (ดู composables/usePreviewLink.ts) */
+html.pv-edit [data-block-id] { cursor: pointer; }
+html.pv-edit [data-block-id]:hover { outline: 2px dashed rgb(0 168 84 / .55); outline-offset: 6px; border-radius: 12px; }
+html.pv-edit .pv-focus, html.pv-edit .pv-focus:hover { outline: 3px solid #00a854; outline-offset: 6px; border-radius: 12px; }

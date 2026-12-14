@@ -3,23 +3,10 @@ import { plainFormattedText } from '~/shared/newsBlocks'
 import type { Component } from 'vue'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
-import { productDetailBlocks } from '~/shared/productDetailDefaults'
 
-// หน้าสินค้าที่ทำมือไว้เดิม ใช้เป็นค่าสำรองเมื่อสินค้ายังไม่มีเนื้อหาหน้ารายละเอียดใน Strapi
+// หน้าเดิมที่ยังไม่มีข้อมูลในหลังบ้าน (เหลือหน้าเดียว)
 const legacyPages: Record<string, () => Promise<{ default: Component }>> = {
-  'bio-grid-solar': () => import('~/components/products/legacy/bio-grid-solar.vue'),
-  'hr-ai': () => import('~/components/products/legacy/hr-ai.vue'),
-  'i-finsoft': () => import('~/components/products/legacy/i-finsoft.vue'),
-  'i-realestate': () => import('~/components/products/legacy/i-realestate.vue'),
-  'i-smartflow': () => import('~/components/products/legacy/i-smartflow.vue'),
-  'i-smartsoft': () => import('~/components/products/legacy/i-smartsoft.vue'),
-  'igenq-portfolio': () => import('~/components/products/legacy/igenq-portfolio.vue'),
-  'igenq': () => import('~/components/products/legacy/igenq.vue'),
-  'imme-application': () => import('~/components/products/legacy/imme-application.vue'),
-  'ipos': () => import('~/components/products/legacy/ipos.vue'),
-  'outsource-service': () => import('~/components/products/legacy/outsource-service.vue'),
-  'smart-edge-iot': () => import('~/components/products/legacy/smart-edge-iot.vue'),
-  'software-ondemand': () => import('~/components/products/legacy/software-ondemand.vue')
+  'igenq-portfolio': () => import('~/components/products/legacy/igenq-portfolio.vue')
 }
 
 const route = useRoute()
@@ -31,9 +18,7 @@ const product = computed(() => (products.value || []).find(item =>
 const legacyLoader = computed(() => legacyPages[slug.value])
 const legacy = computed(() => legacyLoader.value ? defineAsyncComponent(legacyLoader.value) : null)
 const useLegacyDetail = computed(() => Boolean(legacyLoader.value) && (
-  product.value
-    ? productDetailBlocks(product.value) == null && !product.value.fullDetails?.trim()
-    : slug.value === 'igenq-portfolio' && products.value?.some(item => item.slug === 'igenq')
+  !product.value && slug.value === 'igenq-portfolio' && products.value?.some(item => item.slug === 'igenq')
 ))
 
 if (!useLegacyDetail.value && !product.value) {

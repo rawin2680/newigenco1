@@ -19,9 +19,12 @@ import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useTheme } from '~/composables/useTheme'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { mergeContactPage, telDigits } from '~/shared/contactPage'
-import { inlineNewsText } from '~/shared/newsBlocks'
+import { defaultContactPage } from '~/shared/contactPage'
+import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
+import { productPath } from '~/shared/productBlocks'
+import { inlineNewsText, paragraphTextStyle } from '~/shared/newsBlocks'
 
-const { submitInquiry, getContactPage } = useStrapiContent()
+const { submitInquiry, getContactPage, getProducts } = useStrapiContent()
 const { showToast } = useTheme()
 
 // เนื้อหาหน้า (แก้ได้จากแอดมิน แท็บ "หน้าติดต่อเรา") ถ้า Strapi ยังไม่มีข้อมูลจะใช้ข้อความเดิม
@@ -30,6 +33,30 @@ const { t } = useSiteText()
 const contactText = useContactText()
 const content = computed(() => contactText(fetchedContent.value || mergeContactPage(null)))
 useLiveRefresh(async () => { await refreshContent() })
+const products = await useStablePublishedData('contact-topic-products', getProducts)
+const requestFetch = useRequestFetch()
+const { data: navbar, refresh: refreshNavbar } = await useAsyncData('contact-topic-navbar', () =>
+  requestFetch<{ data: unknown }>('/api/navbar-config')
+)
+useLiveRefresh(async () => { await refreshNavbar() })
+const showLocation = computed(() => isPathPublished(mergeNavbarConfig(navbar.value?.data).items, '/contact/location'))
+const normalizeTopic = (text: string) => text.split('(')[0]!.toLowerCase().replace(/[^a-z0-9ก-๙]/g, '')
+const defaultTopics = defaultContactPage().topicOptions
+const legacyProductTopics = new Set(defaultTopics.slice(1, -1).map(normalizeTopic))
+const topicOptions = computed(() => {
+  const config = mergeNavbarConfig(navbar.value?.data)
+  const published = (products.value || []).filter(product => {
+    const path = productPath(product)
+    return path && isPathPublished(config.items, path)
+  })
+  const names = new Set(published.map(product => normalizeTopic(product.name)))
+  const configured = content.value.topicOptions.filter(topic => {
+    const key = normalizeTopic(topic)
+    return !legacyProductTopics.has(key) || names.has(key)
+  })
+  const configuredNames = new Set(configured.map(normalizeTopic))
+  return [...configured, ...published.map(product => product.name).filter(name => !configuredNames.has(normalizeTopic(name)))]
+})
 const badgeIcons = [ShieldCheck, Award, Sparkles]
 
 useSeoMeta({
@@ -101,11 +128,12 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
         <NuxtLink to="/" aria-label="หน้าแรก"><House class="size-4" /></NuxtLink><ChevronRight class="size-3 shrink-0" />
         <span aria-current="page">{{ t('contactUs') }}</span>
       </nav>
-      <span class="ct-rise ct-tag">{{ content.badge }}</span>
-      <h1 class="ct-rise mt-5 text-[clamp(2.1rem,4.6vw,3.9rem)] font-black leading-[1.1] tracking-tight lg:max-w-[60%]" style="animation-delay:.08s">
-        {{ content.headingMain }}<br><span class="text-[#00a854]">{{ content.headingHighlight }}</span>
+      <span class="ct-rise ct-tag"><FormattedText :text="content.badge" /></span>
+      <h1 class="ct-rise mt-5 text-[clamp(2.1rem,4.6vw,3.9rem)] font-black leading-[1.1] tracking-tight lg:max-w-[60%]" :style="{ animationDelay: '.08s', ...paragraphTextStyle(content.headingFormat) }">
+        <FormattedText v-if="content.heading !== undefined" :text="content.heading" />
+        <template v-else>{{ content.headingMain }}<br><span class="text-[#00a854]">{{ content.headingHighlight }}</span></template>
       </h1>
-      <p class="ct-rise mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:max-w-[50%]" style="animation-delay:.16s">
+      <p class="ct-rise mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:max-w-[50%]" :style="{ animationDelay: '.16s', ...paragraphTextStyle(content.introFormat) }">
         <FormattedText :text="content.intro" links />
       </p>
     </header>
@@ -148,7 +176,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
             </div>
           </div>
 
-          <NuxtLink to="/contact/location" class="ct-card ct-loc group flex items-center justify-between gap-4">
+          <NuxtLink v-if="showLocation" to="/contact/location" class="ct-card ct-loc group flex items-center justify-between gap-4">
             <div class="flex items-center gap-4">
               <div class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#00a854]/10 text-[#00a854] transition-transform group-hover:scale-110"><BrandIcon name="pin" class="size-6" /></div>
               <div>
@@ -196,7 +224,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
                   <div class="relative">
                     <select v-model="form.projectSummary" required class="ct-in appearance-none pr-10">
                       <option value="" disabled selected>{{ t('chooseTopic') }}</option>
-                      <option v-for="opt in content.topicOptions" :key="opt" :value="opt">{{ opt }}</option>
+                      <option v-for="opt in topicOptions" :key="opt" :value="opt">{{ opt }}</option>
                     </select>
                     <ChevronDown class="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 opacity-60" />
                   </div>

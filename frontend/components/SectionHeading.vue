@@ -5,6 +5,7 @@ import { Cpu } from 'lucide-vue-next'
 interface Props {
   eyebrow: string
   titlePrefix: string
+  formattedTitle?: string
   titleHighlight?: string
   titleSuffix?: string
   subtitle?: string
@@ -47,7 +48,8 @@ const titleSizes = {
     </div>
 
     <component :is="as" class="heading-title font-display font-extrabold leading-[1.22] text-[#022C22] dark:text-[#F4FBF7]" :class="titleSizes[size]">
-      {{ titlePrefix }}<span v-if="titleHighlight" class="heading-highlight">{{ titleSeparator + titleHighlight }}</span><template v-if="titleSuffix">{{ ' ' + titleSuffix }}</template>
+      <FormattedText v-if="formattedTitle !== undefined" :text="formattedTitle" />
+      <template v-else>{{ titlePrefix }}<span v-if="titleHighlight" class="heading-highlight">{{ titleSeparator + titleHighlight }}</span><template v-if="titleSuffix">{{ ' ' + titleSuffix }}</template></template>
     </component>
 
     <p v-if="subtitle" class="mt-2 max-w-2xl text-sm leading-relaxed opacity-75 sm:text-base">

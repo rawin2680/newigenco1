@@ -1,4 +1,5 @@
 import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
+import { readContactDirectory } from '~/shared/contactPageDirectory'
 
 export default defineNuxtRouteMiddleware(async (to) => {
   if (to.path === '/' || to.path.startsWith('/admin') || to.path.startsWith('/api')) {
@@ -15,7 +16,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
   }
 
   const config = mergeNavbarConfig(data)
-  if (!isPathPublished(config.items, to.path)) {
+  const contact = readContactDirectory(data).state[to.path.replace(/\/+$/, '')]
+  if ((contact && (!contact.published || contact.deletedAt)) || !isPathPublished(config.items, to.path)) {
     throw createError({
       statusCode: 404,
       statusMessage: 'หน้านี้ยังไม่เปิดเผยแพร่',

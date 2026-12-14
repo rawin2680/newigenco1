@@ -6,7 +6,7 @@ export const activityCategories = [
   { id: 'news', label: 'ข่าวสาร', entities: ['news'] },
   { id: 'products', label: 'สินค้าและบริการ', entities: ['product'] },
   { id: 'inquiries', label: 'ข้อความติดต่อลูกค้า', entities: ['inquiry', 'inquiry-email-template'] },
-  { id: 'website', label: 'เนื้อหาเว็บไซต์', entities: ['portfolio', 'navbar-config', 'contact-page', 'location-page', 'history-page', 'careers-page', 'policy-page', 'values-page', 'pdpa-page'] },
+  { id: 'website', label: 'เนื้อหาเว็บไซต์', entities: ['portfolio', 'navbar-config', 'contact-page', 'about-page', 'location-page', 'history-page', 'careers-page', 'policy-page', 'values-page', 'pdpa-page'] },
   { id: 'media', label: 'ไฟล์และรูปภาพ', entities: ['media'] },
   { id: 'other', label: 'อื่น ๆ', entities: [] }
 ]

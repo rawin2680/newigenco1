@@ -1,0 +1,19 @@
+import { Prisma } from '@prisma/client'
+import { getPrisma } from './prisma'
+import { mergeNavbarConfig } from '../../shared/navbarConfig'
+import { readContactDirectory } from '../../shared/contactPageDirectory'
+
+export async function updateContactDirectory<T>(
+  update: (config: ReturnType<typeof mergeNavbarConfig> & { contactDirectory: ReturnType<typeof readContactDirectory> }, tx: Prisma.TransactionClient) => Promise<T>
+) {
+  const prisma = await getPrisma()
+  return prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(32210731)`
+    const row = await tx.cmsNavbarConfig.findUnique({ where: { id: 1 } })
+    const config = { ...mergeNavbarConfig(row?.data), contactDirectory: readContactDirectory(row?.data) }
+    const result = await update(config, tx)
+    const data = config as unknown as Prisma.InputJsonValue
+    await tx.cmsNavbarConfig.upsert({ where: { id: 1 }, create: { id: 1, data }, update: { data, updatedAt: new Date() } })
+    return result
+  })
+}

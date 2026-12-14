@@ -19,6 +19,20 @@ const labels: Record<string, string> = {
 const richFields = new Set(['excerpt', 'shortDesc', 'fullDetails', 'text', 'features', 'caption', 'content', 'fullContent', 'detailHeading'])
 const fields = computed(() => [...contentTranslationFields(props.source)])
 const bySource = computed(() => new Map(translations.value.map(item => [item.source.trim(), item])))
+const textareas = new Map<string, HTMLTextAreaElement>()
+
+async function insertTranslation(source: string, text: string) {
+  const field = textareas.get(source)
+  if (!field || field.matches(':disabled')) return
+  const start = field.selectionStart
+  const end = field.selectionEnd
+  const value = field.value
+  updateTranslation(source, value.slice(0, start) + text + value.slice(end))
+  await nextTick()
+  if (textareas.get(source) !== field) return
+  field.focus()
+  field.setSelectionRange(start + text.length, start + text.length)
+}
 
 function updateTranslation(source: string, value: string) {
   const current = bySource.value.get(source)
@@ -50,7 +64,11 @@ function updateTranslation(source: string, value: string) {
         :links="field === 'text' || field === 'fullDetails'"
         @update:model-value="updateTranslation(original, $event)"
       />
-      <textarea v-else
+      <div v-else class="space-y-1">
+        <VoiceInputButton :lang="language === 'zh' ? 'zh-CN' : 'en-US'" :disabled="disabled"
+          @transcript="insertTranslation(original, $event)" />
+        <textarea
+        :ref="element => element instanceof HTMLTextAreaElement ? textareas.set(original, element) : textareas.delete(original)"
         :value="bySource.get(original)?.[language] ?? ''"
         :lang="language === 'zh' ? 'zh-CN' : 'en'"
         :rows="original.length > 120 ? 4 : 2"
@@ -58,7 +76,8 @@ function updateTranslation(source: string, value: string) {
         :placeholder="language === 'en' ? 'กรอกคำแปลภาษาอังกฤษ...' : 'กรอกคำแปลภาษาจีน...'"
         class="w-full rounded-xl border border-current/15 bg-white dark:bg-black/50 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#00A854]"
         @input="updateTranslation(original, ($event.target as HTMLTextAreaElement).value)"
-      />
+        />
+      </div>
     </div>
   </section>
 </template>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import {
-  ChevronDown,
   Contrast,
   ExternalLink,
+  GripVertical,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -20,12 +20,51 @@ const props = defineProps<{
     role?: string
   }
   userRoleLabel: string
+  reorderableIds?: string[]
+  reorderBusy?: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'toggle-theme'): void
   (e: 'logout'): void
+  (e: 'reorder', from: string, to: string): void
 }>()
+
+const draggedItemId = ref('')
+const dropItemId = ref('')
+const canReorder = (id: string) => !props.reorderBusy && (props.reorderableIds?.includes(id) ?? false)
+
+function startReorder(event: DragEvent, id: string) {
+  if (!canReorder(id) || !event.dataTransfer) return
+  draggedItemId.value = id
+  event.dataTransfer.effectAllowed = 'move'
+  event.dataTransfer.setData('text/plain', id)
+}
+
+function dragOverItem(event: DragEvent, id: string) {
+  if (!draggedItemId.value || draggedItemId.value === id || !canReorder(id)) return
+  event.preventDefault()
+  dropItemId.value = id
+}
+
+function clearReorder() {
+  draggedItemId.value = ''
+  dropItemId.value = ''
+}
+
+function dropReorder(event: DragEvent, id: string) {
+  if (!draggedItemId.value || !canReorder(id)) return
+  event.preventDefault()
+  if (draggedItemId.value !== id) emit('reorder', draggedItemId.value, id)
+  clearReorder()
+}
+
+function reorderWithKeyboard(id: string, direction: number) {
+  if (!canReorder(id)) return
+  const ids = props.items.filter(item => canReorder(item.id)).map(item => item.id)
+  const target = ids[ids.indexOf(id) + direction]
+  if (target) emit('reorder', id, target)
+}
 
 const isCollapsed = ref(false)
 const isMobileOpen = ref(false)
@@ -47,6 +86,14 @@ const setTriggerRef = (id: string, el: any) => {
 }
 
 const hasChildren = (item: AdminMenuItem) => Array.isArray(item.children) && item.children.length > 0
+// เมนูที่มีหน้าย่อย (เช่น ติดต่อเรา เกี่ยวกับเรา) แสดงจำนวนหน้าย่อยเป็นตัวเลขแทนลูกศร แบบเดียวกับผลิตภัณฑ์และข่าวสาร
+const leafCount = (item: AdminMenuItem): number => hasChildren(item)
+  ? (item.children || []).reduce((sum, child) => sum + leafCount(child), 0)
+  : 1
+const badgeOf = (item: AdminMenuItem) => {
+  if (item.badge !== undefined && item.badge !== null && item.badge !== '') return item.badge
+  return hasChildren(item) ? leafCount(item) : undefined
+}
 
 const isItemHighlighted = (item: AdminMenuItem): boolean => {
   if (item.isActive) return true
@@ -99,7 +146,14 @@ const onMainItemClick = (item: AdminMenuItem, event: MouseEvent) => {
   }
 
   // Mobile or Expanded Desktop: Accordion toggle
+  // เมนูกลุ่มที่มีหน้ารวม (เช่น ติดต่อเรา เกี่ยวกับเรา): กดแล้วเปิดหน้ารวมรายการหน้าย่อย และกางเมนูย่อยไว้
   if (!isCollapsed.value || window.innerWidth < 1024) {
+    if (item.onSelect) {
+      expandedIds.value[item.id] = true
+      item.onSelect()
+      isMobileOpen.value = false
+      return
+    }
     expandedIds.value[item.id] = !expandedIds.value[item.id]
     return
   }
@@ -215,7 +269,7 @@ onBeforeUnmount(() => {
       isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
       isCollapsed ? 'lg:w-20 lg:px-3' : 'lg:w-72'
     ]"
-    aria-label="Admin Navigation"
+    aria-label="เมนูจัดการเว็บไซต์"
   >
     <div class="space-y-4 min-h-0 flex-1 flex flex-col">
       <!-- Brand + Collapse Toggle -->
@@ -267,14 +321,27 @@ onBeforeUnmount(() => {
 
       <!-- Main Navigation List -->
       <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-0.5" role="menubar" @scroll="closePopover(false)">
-        <div v-for="item in items" :key="item.id">
+        <div v-for="(item, index) in items" :key="item.id" @dragover="dragOverItem($event, item.id)" @drop="dropReorder($event, item.id)">
+          <div v-if="item.section && item.section !== items[index - 1]?.section"
+            :class="['pb-1', index === 0 ? 'pt-0' : 'mt-3 border-t border-current/10 pt-3']">
+            <p :class="['px-3.5 text-[10px] font-extrabold uppercase tracking-wider text-[#008A45] dark:text-[#00FF88] opacity-80', isCollapsed && 'lg:hidden']">{{ item.section }}</p>
+          </div>
+          <div class="flex items-center gap-1 rounded-xl" :class="dropItemId === item.id && 'ring-2 ring-emerald-600 ring-inset'">
+          <button v-if="!isCollapsed && reorderableIds?.includes(item.id)" type="button"
+            class="shrink-0 cursor-grab rounded-md p-1 text-current/65 hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-emerald-600 active:cursor-grabbing disabled:cursor-not-allowed"
+            :disabled="reorderBusy" :draggable="canReorder(item.id)" :aria-label="'ย้ายลำดับ ' + item.label"
+            title="ลากเพื่อสลับลำดับ หรือใช้ปุ่มลูกศรขึ้นลง"
+            @dragstart="startReorder($event, item.id)" @dragend="clearReorder"
+            @keydown.up.prevent="reorderWithKeyboard(item.id, -1)" @keydown.down.prevent="reorderWithKeyboard(item.id, 1)">
+            <GripVertical class="size-4" aria-hidden="true" />
+          </button>
           <button
             :ref="el => setTriggerRef(item.id, el)"
             type="button"
             role="menuitem"
             :aria-expanded="hasChildren(item) ? Boolean(isCollapsed ? activePopoverItem?.id === item.id : expandedIds[item.id]) : undefined"
             :aria-haspopup="hasChildren(item) ? 'menu' : undefined"
-            :aria-label="isCollapsed && item.badge ? `${item.label} (${item.badge})` : undefined"
+            :aria-label="isCollapsed && badgeOf(item) ? `${item.label} (${badgeOf(item)})` : undefined"
             :title="isCollapsed ? item.label : undefined"
             :class="[
               'relative w-full rounded-xl text-xs sm:text-sm font-bold flex items-center transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00C864]',
@@ -292,20 +359,20 @@ onBeforeUnmount(() => {
 
             <!-- Collapsed count -->
             <span
-              v-if="isCollapsed && item.badge !== undefined && item.badge !== null && item.badge !== '' && item.badge !== 0"
+              v-if="isCollapsed && badgeOf(item) !== undefined && badgeOf(item) !== 0"
               :class="[
                 'hidden lg:inline-flex pointer-events-none absolute right-0.5 top-0.5 h-[17px] min-w-[17px] whitespace-nowrap rounded-full px-1 items-center justify-center text-[10px] font-bold leading-none tabular-nums',
                 item.badgeTone === 'warning' ? 'bg-amber-100 text-amber-950 dark:bg-amber-900 dark:text-amber-50' : 'bg-[#022C22] text-white dark:bg-emerald-100 dark:text-emerald-950'
               ]"
               aria-hidden="true"
             >
-              {{ item.badge }}
+              {{ badgeOf(item) }}
             </span>
 
-            <!-- Expanded Badge + Chevron -->
+            <!-- Expanded Badge (เมนูที่มีหน้าย่อยแสดงจำนวนหน้าย่อยแทนลูกศร) -->
             <span :class="['flex items-center gap-1.5 shrink-0', isCollapsed ? 'lg:hidden' : '']">
               <span
-                v-if="item.badge !== undefined && item.badge !== null && item.badge !== ''"
+                v-if="badgeOf(item) !== undefined"
                 :class="[
                   'px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums',
                   item.badgeTone === 'warning'
@@ -315,17 +382,11 @@ onBeforeUnmount(() => {
                       : 'opacity-65'
                 ]"
               >
-                {{ item.badge }}
+                {{ badgeOf(item) }}
               </span>
-              <ChevronDown
-                v-if="hasChildren(item)"
-                :class="[
-                  'w-4 h-4 shrink-0 transition-transform duration-250',
-                  expandedIds[item.id] ? 'rotate-180' : ''
-                ]"
-              />
             </span>
           </button>
+          </div>
 
           <!-- Expanded Mode: Smooth Accordion Submenu -->
           <div

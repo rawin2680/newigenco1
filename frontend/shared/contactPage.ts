@@ -2,13 +2,18 @@
 // ค่าเริ่มต้นด้านล่างคือข้อความเดิมของหน้าเว็บ ใช้เมื่อ Strapi ยังไม่มีข้อมูลหรือเชื่อมต่อไม่ได้
 // และใช้เป็นค่าตั้งต้นในหน้าแอดมินครั้งแรก
 
+import { normalizeParagraphFormat, type ParagraphFormat } from './newsBlocks'
+
 export type ContactPhone = { number: string; label: string }
 export type ContactEmail = { address: string; label: string }
 export type ContactPageContent = {
   badge: string
+  heading?: string
   headingMain: string
   headingHighlight: string
   intro: string
+  headingFormat?: ParagraphFormat
+  introFormat?: ParagraphFormat
   channelsTitle: string
   phonesLabel: string
   phones: ContactPhone[]
@@ -88,6 +93,11 @@ export function mergeContactPage(raw: unknown): ContactPageContent {
   const base = defaultContactPage()
   const data = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {}
   const merged = { ...base }
+  if (typeof data.heading === 'string') merged.heading = data.heading
+  const headingFormat = normalizeParagraphFormat(data.headingFormat)
+  const introFormat = normalizeParagraphFormat(data.introFormat)
+  if (headingFormat) merged.headingFormat = headingFormat
+  if (introFormat) merged.introFormat = introFormat
   for (const key of contactTextFields) {
     const value = text(data[key]).trim()
     if (value) merged[key] = value

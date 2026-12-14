@@ -5,6 +5,39 @@ export const blockTypes = {
 }
 
 export type Media = { id?: number; url: string; alt: string; caption: string }
+export type ParagraphFormat = {
+  alignment?: 'left' | 'center' | 'right'
+  lineSpacing?: 'compact' | 'normal' | 'loose'
+  paragraphSpacing?: 'compact' | 'normal' | 'loose'
+}
+
+const lineSpacing = { compact: '1.4', normal: '1.65', loose: '2' }
+const paragraphSpacing = { compact: '0.5rem', normal: '1rem', loose: '1.75rem' }
+
+export function normalizeParagraphFormat(value: unknown): ParagraphFormat | undefined {
+  if (!value || typeof value !== 'object') return
+  const { alignment, lineSpacing: line, paragraphSpacing: gap } = value as ParagraphFormat
+  const format: ParagraphFormat = {}
+  if (alignment === 'left' || alignment === 'center' || alignment === 'right') format.alignment = alignment
+  if (typeof line === 'string' && Object.hasOwn(lineSpacing, line)) format.lineSpacing = line
+  if (typeof gap === 'string' && Object.hasOwn(paragraphSpacing, gap)) format.paragraphSpacing = gap
+  if (Object.keys(format).length) return format
+}
+
+export function paragraphTextStyle(value?: ParagraphFormat) {
+  const format = normalizeParagraphFormat(value)
+  return {
+    textAlign: format?.alignment,
+    maxWidth: format?.alignment ? 'none' : undefined,
+    lineHeight: format?.lineSpacing ? lineSpacing[format.lineSpacing] : undefined
+  }
+}
+
+export function paragraphGapStyle(value?: ParagraphFormat) {
+  const gap = normalizeParagraphFormat(value)?.paragraphSpacing
+  return gap ? { '--paragraph-gap': paragraphSpacing[gap] } : undefined
+}
+
 export type NewsBlock = {
   id: string
   type: keyof typeof blockTypes
@@ -12,6 +45,7 @@ export type NewsBlock = {
   data: {
     title: string; text: string; level: 'h2' | 'h3'; url: string
     media: Media[]; columns: string[]; rows: string[][]
+    paragraphFormat?: ParagraphFormat
   }
 }
 
@@ -112,6 +146,17 @@ export function inlineNewsText(text: string): InlineText[] {
       return { tag: 'span', text: part }
     })
   })
+}
+
+export function editablePageHeading(main: string, highlight: string) {
+  const accent = inlineNewsText(highlight).filter(part => part.text).map(part => {
+    const style = part.style
+    const size = Object.entries(RICH_TEXT_SIZES).find(([, value]) => value === style?.fontSize)?.[0] ?? ''
+    const flags = (part.tag === 'strong' || style?.fontWeight ? 'b' : '')
+      + (part.tag === 'em' || style?.fontStyle ? 'i' : '') + size
+    return `[[r|${flags}|${style?.color?.slice(1) || '008a45'}|${style?.backgroundColor?.slice(1) || ''}|${encodeURIComponent(part.href ?? '')}|${encodeURIComponent(part.text)}]]`
+  }).join('')
+  return [main, accent].filter(Boolean).join(' ')
 }
 
 export function plainFormattedText(text?: string | null) {

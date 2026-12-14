@@ -65,7 +65,7 @@ useHead({
 
     <!-- Toast Notification -->
     <div
-      class="fixed top-20 right-6 z-50 transition-transform duration-300 pointer-events-none"
+      class="fixed top-20 right-4 sm:right-6 z-50 max-w-[calc(100vw-2rem)] transition-transform duration-300 pointer-events-none"
       :class="isToastVisible ? 'translate-x-0' : 'translate-x-[140%]'"
     >
       <div class="spatial-glass px-5 py-3.5 rounded-2xl border-[#00C864] dark:border-[#00FF88] flex items-center gap-3 shadow-2xl">

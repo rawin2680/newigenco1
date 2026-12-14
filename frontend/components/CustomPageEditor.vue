@@ -20,6 +20,13 @@ const form = ref<CustomPageData>(mergeCustomPage(null, props.defaultTitle || pro
 const language = ref<'th' | 'en' | 'zh'>('th')
 const translationSource = computed(() => localizedPageContent(form.value, 'th'))
 const preview = computed(() => localizedPageContent(form.value, language.value))
+const outlineTop = computed(() => [{
+  id: 'page-heading',
+  icon: 'title' as const,
+  label: 'หัวข้อและคำอธิบาย',
+  warn: form.value.title.trim() ? '' : 'ยังไม่ได้ใส่หัวข้อหน้า'
+}])
+const outlineBottom = [{ id: 'page-seo', icon: 'seo' as const, label: 'ลิงก์และ Google (SEO)' }]
 const loading = ref(true)
 const saving = ref(false)
 const mediaBusy = ref(false)
@@ -123,55 +130,40 @@ defineExpose({ isDirty })
     </AdminEditorHeader>
 
     <div class="mx-auto max-w-7xl space-y-5 px-5 pb-6 sm:px-8 lg:px-10">
+      <AdminHowTo tab="custom-page" />
       <p class="text-xs opacity-60">{{ loading ? 'กำลังโหลด…' : savedFromDb ? 'แสดงข้อมูลที่บันทึกไว้ในระบบ' : 'ยังไม่เคยบันทึก: แสดงโครงสร้างเริ่มต้นของหน้าเว็บ' }}</p>
       <p v-if="loadError" role="alert" class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-300">{{ loadError }}</p>
       <p v-if="saveError" role="alert" class="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2 text-xs font-bold text-red-600 dark:text-red-400">{{ saveError }}</p>
 
-      <fieldset :disabled="loading" class="grid gap-5 xl:grid-cols-12 items-start">
-        <div class="xl:col-span-7 space-y-4 min-w-0">
+      <AdminContentEditorLayout :loading="loading" :preview-label="props.publicUrl || `/pages/${slug}`">
+        <template #default="{ wide }">
           <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" />
-          <div v-show="language === 'th'" class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
-            <div class="border-b border-current/10 pb-3">
-              <h3 class="text-sm font-extrabold text-[#008A45] dark:text-[#00FF88]">ข้อมูลและเนื้อหาหน้าเว็บ ({{ props.publicUrl || `/pages/${slug}` }})</h3>
-              <p class="text-[11px] opacity-60 mt-0.5">ตั้งชื่อหน้า คำอธิบาย และเพิ่มหัวข้อ ข้อความ หรือรูปภาพได้ตามต้องการ</p>
-            </div>
-
-            <div class="block text-xs font-bold">
-              <span class="mb-1 block">หัวข้อหน้า *</span>
-              <AdminRichTextEditor v-model="form.title" :rows="1" :maxlength="200" single-line links aria-label="หัวข้อหน้า" />
-            </div>
-
-            <div class="block text-xs font-bold">
-              <span class="mb-1 block">คำอธิบายใต้หัวข้อ (ไม่บังคับ)</span>
-              <AdminRichTextEditor v-model="form.subtitle" :rows="2" :maxlength="1000" links aria-label="คำอธิบายใต้หัวข้อ" />
-            </div>
-
-            <NewsBlockEditor v-model="form.blocks" @busy="mediaBusy = $event" />
-
-            <details class="space-y-3 border-t border-current/10 pt-3">
-              <summary class="cursor-pointer text-xs font-bold opacity-75">ตั้งค่า SEO (ไม่บังคับ)</summary>
-              <label class="block text-xs font-bold">หัวข้อ SEO<input v-model="form.seoTitle" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm" maxlength="120"></label>
-              <label class="block text-xs font-bold">คำอธิบาย SEO<textarea v-model="form.seoDescription" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm" rows="2" maxlength="320" /></label>
-            </details>
-          </div>
-        </div>
-
-        <div class="xl:col-span-5 xl:sticky xl:top-24 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 space-y-4 shadow-sm min-w-0">
-          <div class="flex items-center justify-between border-b border-current/10 pb-3">
-            <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างการแสดงผล (Live Preview)</span>
-            <span class="text-[10px] font-mono opacity-55">{{ props.publicUrl || `/pages/${slug}` }}</span>
-          </div>
-          <div class="space-y-2 border-b border-current/10 pb-3">
-            <h4 class="text-xl font-extrabold leading-snug text-[#022C22] dark:text-white">
-              <FormattedText :text="preview.title" />
-            </h4>
-            <p v-if="preview.subtitle" class="text-xs opacity-75">
-              <FormattedText :text="preview.subtitle" links />
-            </p>
-          </div>
-          <NewsBlockArticle :blocks="preview.blocks" />
-        </div>
-      </fieldset>
+          <NewsBlockEditor v-show="language === 'th'" v-model="form.blocks" :wide="wide"
+            :top="outlineTop" :bottom="outlineBottom" top-label="ข้อมูลหลัก" content-label="เนื้อหาหน้าเว็บ"
+            @busy="mediaBusy = $event">
+            <template #panel="{ id }">
+              <section v-if="id === 'page-heading'" class="space-y-4 rounded-2xl border border-current/10 bg-white p-4 sm:p-5 dark:bg-[#061811]">
+                <h3 class="text-base font-extrabold">หัวข้อและคำอธิบาย</h3>
+                <div class="text-xs font-bold">
+                  <span class="mb-1 block">หัวข้อหน้า *</span>
+                  <AdminRichTextEditor v-model="form.title" v-model:paragraph-format="form.titleFormat" paragraph-tools :rows="1" :maxlength="200" single-line links aria-label="หัวข้อหน้า" />
+                </div>
+                <div class="text-xs font-bold">
+                  <span class="mb-1 block">คำอธิบายใต้หัวข้อ (ไม่บังคับ)</span>
+                  <AdminRichTextEditor v-model="form.subtitle" v-model:paragraph-format="form.subtitleFormat" paragraph-tools :rows="2" :maxlength="1000" links aria-label="คำอธิบายใต้หัวข้อ" />
+                </div>
+              </section>
+              <div v-else-if="id === 'page-seo'" class="space-y-3">
+                <label class="block text-xs font-bold">หัวข้อ SEO<input v-model="form.seoTitle" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm" maxlength="120"></label>
+                <label class="block text-xs font-bold">คำอธิบาย SEO<textarea v-model="form.seoDescription" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm" rows="2" maxlength="320" /></label>
+              </div>
+            </template>
+          </NewsBlockEditor>
+        </template>
+        <template #preview>
+          <NewsArticleShowcase class="rounded-xl" :custom-page="preview" preview />
+        </template>
+      </AdminContentEditorLayout>
     </div>
   </div>
 </template>
