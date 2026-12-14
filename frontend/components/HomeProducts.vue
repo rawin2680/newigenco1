@@ -157,17 +157,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       <div class="pl-orb pl-orb--r" />
     </div>
     <div class="relative z-10">
-      <!-- การ์ดตัวเลขลอยข้าง ๆ (จอใหญ่เท่านั้น) ตัวเลขนับจากสินค้าจริงใน CMS -->
-      <div v-if="allProducts.length" class="pl-stat pl-stat--l" aria-hidden="true">
-        <b>{{ allProducts.length }}</b>
-        <span>{{ t('homeChipProducts') }}</span>
-        <small>{{ t('homeChipProductsSub') }}</small>
-      </div>
-      <div v-if="usedCategoryCount" class="pl-stat pl-stat--r" aria-hidden="true">
-        <b>{{ usedCategoryCount }}</b>
-        <span>{{ t('homeChipCategories') }}</span>
-        <small>{{ categories.filter(c => c !== 'ทั้งหมด' && categoryCounts[c]).map(categoryText).join(' · ') }}</small>
-      </div>
       <!-- หัวข้อกลางหน้า -->
       <section class="mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pt-20 text-center sm:px-10">
         <h2 class="pl-title mt-3 text-[clamp(2.4rem,6.6vw,5.6rem)] font-black leading-[1.02] tracking-tighter">{{ t('allProducts') }}</h2>
