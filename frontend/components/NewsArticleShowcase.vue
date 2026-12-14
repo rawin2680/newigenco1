@@ -36,7 +36,8 @@ const chapters = computed(() => {
   return list.filter(c => c.title || c.blocks.length)
 })
 const numbered = computed(() => chapters.value.some(c => c.title))
-const cover = computed(() => mediaUrl(props.article.image || props.article.coverGallery?.[0] || ''))
+// รูปปกแสดงเฉพาะข่าวที่ไม่มีรูปในเนื้อหา (กันรูปซ้ำด้านบน)
+const cover = computed(() => chapters.value.some(c => c.blocks.some(b => b.kind === 'gallery')) ? '' : mediaUrl(props.article.image || props.article.coverGallery?.[0] || ''))
 const parts = (text: string) => text.split(/\n\s*\n/).map(g => g.trim()).filter(Boolean).map((g) => {
   const rows = g.split('\n').map(l => l.trim()).filter(Boolean)
   return rows.every(l => /^[-•]\s/.test(l)) ? { list: rows.map(l => l.replace(/^[-•]\s*/, '')) } : { text: g }
