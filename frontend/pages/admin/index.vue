@@ -45,7 +45,6 @@ import type { AdminMenuItem } from '~/components/AdminSidebarSubmenu.vue'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { newsEditorFields } from '~/shared/newsEditorFields'
-import { parseNewsTimestamp } from '~/shared/newsDate'
 import { articleBlocks } from '~/composables/articleBlocks'
 import { compressImageIfNeeded, MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from '~/shared/compressImage'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
@@ -843,19 +842,6 @@ const newsSaveError = ref('')
 const newsEditorBody = ref<HTMLElement | null>(null)
 const { newsList: originalNews } = useNews()
 const newsMediaBusy = ref(false)
-// ช่องวันที่แบบปฏิทิน: เก็บเป็นข้อความไทยเหมือนเดิม เช่น "27 พฤศจิกายน 2569"
-const thaiMonthNames = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม']
-const newsDateIso = computed({
-  get() {
-    const time = parseNewsTimestamp({ date: newsForm.value.dateText })
-    return time ? new Date(time).toISOString().slice(0, 10) : ''
-  },
-  set(value: string) {
-    const [y, m, d] = (value || '').split('-').map(Number)
-    if (y && m && d) newsForm.value.dateText = `${d} ${thaiMonthNames[m - 1]} ${y + 543}`
-  }
-})
-const openDatePicker = (event: Event) => { try { (event.target as HTMLInputElement).showPicker?.() } catch {} }
 const newsForm = ref<any>({
   documentId: null,
   title: '',
@@ -2439,12 +2425,11 @@ onMounted(() => {
                         <option value="กิจกรรมองค์กร">กิจกรรมองค์กร</option>
                       </select>
                     </label>
-                    <label class="block">
+                    <div>
                       <span class="block text-sm font-bold">วันที่ของข่าว</span>
                       <span class="mb-1.5 block text-xs opacity-60">กดเพื่อเลือกจากปฏิทิน</span>
-                      <input v-model="newsDateIso" type="date" class="w-full cursor-pointer px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm dark:[color-scheme:dark]" @click="openDatePicker">
-                      <span v-if="newsForm.dateText" class="mt-1 block text-xs opacity-70">แสดงบนเว็บว่า “{{ newsForm.dateText }}”</span>
-                    </label>
+                      <AdminThaiDatePicker v-model="newsForm.dateText" />
+                    </div>
                     <label class="block">
                       <span class="block text-sm font-bold">ชื่อผู้เขียน <span class="font-normal opacity-60">(ไม่ใส่ก็ได้)</span></span>
                       <span class="mb-1.5 block text-xs opacity-60">แสดงข้างวันที่บนหน้าข่าว</span>
