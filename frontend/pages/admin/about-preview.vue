@@ -4,6 +4,7 @@ import type { NewsBlock } from '~/shared/newsBlocks'
 // หน้าดูตัวอย่างเนื้อหาหน้า "เกี่ยวกับเรา" (ประวัติ ค่านิยม นโยบาย PDPA) ในหน้าต่างแก้ไข
 // รับบล็อกที่กำลังแก้จากหลังบ้านผ่าน postMessage แล้ววาดด้วย AboutChapters ตัวเดียวกับหน้าเว็บจริง
 definePageMeta({ layout: false })
+usePreviewLink()
 useSeoMeta({ robots: 'noindex, nofollow' })
 
 const blocks = ref<NewsBlock[]>()

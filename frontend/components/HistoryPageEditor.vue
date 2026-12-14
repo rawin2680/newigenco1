@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const selectedBlock = ref('')
+const blockEditor = ref<{ select: (id: string) => void } | null>(null)
 const confirmAdminAction = useAdminConfirmation()
 import { Redo2, Undo2, Save, RefreshCw, ExternalLink } from 'lucide-vue-next'
 import { mergeHistoryPage, type HistoryPageContent } from '~/shared/historyPage'
@@ -130,7 +132,7 @@ defineExpose({ isDirty })
 
           <AdminBlockGuide />
           <AdminFieldWhere warn="ตัวเลขเด่น 4 กล่องบนสุด, แถบ “การรับรองและการขึ้นทะเบียน” และแถบ “พันธมิตร” ยังเขียนไว้ในโค้ด แก้จากที่นี่ไม่ได้" />
-          <NewsBlockEditor v-model="form.blocks" :wide="false" @busy="mediaBusy = $event" />
+          <NewsBlockEditor ref="blockEditor" v-model="form.blocks" v-model:selected="selectedBlock" :wide="false" @busy="mediaBusy = $event" />
         </div>
 
         <div class="xl:col-span-5 xl:sticky xl:top-32 rounded-2xl border border-current/10 bg-white/80 dark:bg-[#071c14]/90 p-5 sm:p-6 space-y-4">
@@ -138,7 +140,7 @@ defineExpose({ isDirty })
             <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างการแสดงผล (Live Preview)</span>
             <span class="text-[10px] font-mono opacity-55">ABOUT / HISTORY</span>
           </div>
-          <AdminSitePreviewFrame src="/admin/about-preview" title="พรีวิวหน้าประวัติความเป็นมา" message-type="igenco-about-preview"
+          <AdminSitePreviewFrame :focus-id="selectedBlock" @pick="blockEditor?.select($event)" src="/admin/about-preview" title="พรีวิวหน้าประวัติความเป็นมา" message-type="igenco-about-preview"
             :payload="{ blocks: preview.blocks, label: 'ประวัติความเป็นมา' }" fit :height="1600" />
           <a href="/about/history" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
         </div>

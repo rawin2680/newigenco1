@@ -2,6 +2,7 @@
 import { mergePublishedNews, useNews, type NewsItem } from '~/composables/useNews'
 
 definePageMeta({ layout: false })
+usePreviewLink()
 useSeoMeta({ robots: 'noindex, nofollow' })
 
 const article = ref<NewsItem>()

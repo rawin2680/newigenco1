@@ -9,7 +9,9 @@ const props = defineProps<{
   fit?: boolean
   height?: number
   initialViewport?: number
+  focusId?: string
 }>()
+const emit = defineEmits<{ pick: [blockId: string] }>()
 const frame = ref<HTMLIFrameElement | null>(null)
 const box = ref<HTMLElement | null>(null)
 const viewport = ref(props.initialViewport || 1280)
@@ -22,8 +24,13 @@ function send() {
     type: props.messageType, ...JSON.parse(JSON.stringify(props.payload)), theme
   }, window.location.origin)
 }
+function sendFocus() {
+  frame.value?.contentWindow?.postMessage({ type: 'igenco-preview-focus', blockId: props.focusId || '' }, window.location.origin)
+}
 function ready(event: MessageEvent) {
-  if (event.origin === window.location.origin && event.source === frame.value?.contentWindow && event.data === props.messageType + '-ready') send()
+  if (event.origin !== window.location.origin || event.source !== frame.value?.contentWindow) return
+  if (event.data === props.messageType + '-ready') { send(); setTimeout(sendFocus, 400) }
+  else if (event.data?.type === 'igenco-preview-pick' && event.data.blockId) emit('pick', String(event.data.blockId))
 }
 let observer: ResizeObserver | undefined
 onMounted(() => {
@@ -38,6 +45,7 @@ onBeforeUnmount(() => {
   observer?.disconnect()
 })
 watch(() => props.payload, send, { deep: true })
+watch(() => props.focusId, sendFocus)
 </script>
 
 <template>
@@ -47,6 +55,7 @@ watch(() => props.payload, send, { deep: true })
         type="button" :aria-pressed="viewport === device.width" class="rounded-xl border border-current/15 px-3 py-1.5 text-xs font-bold"
         :class="viewport === device.width ? 'bg-emerald-600 text-white' : ''" @click="viewport = device.width">{{ device.name }}</button>
     </div>
+    <p v-if="focusId !== undefined" class="text-[11px] opacity-60">กดส่วนไหนในตัวอย่าง เพื่อไปแก้ส่วนนั้นทางซ้าย</p>
     <div ref="box" class="rounded-xl border border-current/15 bg-white" :class="fit ? 'overflow-hidden' : 'overflow-x-auto'"
       :style="fit ? { height: Math.round(frameHeight * scale) + 'px' } : undefined">
       <iframe ref="frame" :src="src" :title="title" class="block max-w-none origin-top-left"

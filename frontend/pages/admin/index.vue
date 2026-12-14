@@ -841,6 +841,8 @@ const newsSaveError = ref('')
 const newsEditorBody = ref<HTMLElement | null>(null)
 const { newsList: originalNews } = useNews()
 const newsMediaBusy = ref(false)
+const newsBlockEditor = ref<{ select: (id: string) => void } | null>(null)
+const productBlockEditor = ref<{ select: (id: string) => void } | null>(null)
 const newsForm = ref<any>({
   documentId: null,
   title: '',
@@ -2347,6 +2349,7 @@ onMounted(() => {
                   :disabled="savingNews"
                 />
                 <NewsBlockEditor
+                  ref="newsBlockEditor"
                   v-show="newsLanguage === 'th'"
                   v-model="newsForm.blocks"
                   v-model:selected="newsSection"
@@ -2494,7 +2497,7 @@ onMounted(() => {
 
                   <!-- Step 2 Preview: หน้าข่าวจริง (ย่อส่วน) -->
                   <div v-else class="space-y-2">
-                    <NewsBlockPreview :article="previewArticleLocalized" fit :height="1400" />
+                    <NewsBlockPreview :article="previewArticleLocalized" fit :height="1400" :focus-id="newsSection" @pick="newsBlockEditor?.select($event)" />
                     <p class="text-[11px] opacity-60">ตัวอย่างนี้ใช้หน้าเดียวกับเว็บจริง เลื่อนดูในกรอบได้ ยังไม่บันทึกจนกว่าจะกดบันทึก</p>
                   </div>
                 </div>
@@ -3010,6 +3013,7 @@ onMounted(() => {
                   :disabled="savingProduct"
                 />
                 <NewsBlockEditor
+                  ref="productBlockEditor"
                   v-show="productLanguage === 'th'"
                   v-model="productForm.blocks"
                   v-model:selected="productSection"
@@ -3155,7 +3159,7 @@ onMounted(() => {
 
                   <!-- Step 2 Preview: หน้ารายละเอียดจริง (ย่อส่วน) -->
                   <div v-else class="space-y-2">
-                    <ProductBlockPreview :product="(previewProduct as any)" fit :height="1400" />
+                    <ProductBlockPreview :product="(previewProduct as any)" fit :height="1400" :focus-id="productSection" @pick="productBlockEditor?.select($event)" />
                     <p class="text-[11px] opacity-60">ตัวอย่างนี้ใช้หน้าเดียวกับเว็บจริง เลื่อนดูในกรอบได้ ยังไม่บันทึกจนกว่าจะกดบันทึก</p>
                   </div>
                 

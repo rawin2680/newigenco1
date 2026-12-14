@@ -35,18 +35,18 @@ const accent = computed(() => props.accent && /^#[0-9a-f]{6}$/i.test(props.accen
 // บทเนื้อหา: หัวข้อแต่ละอันเริ่มบทใหม่ ย่อหน้า/รูปในบทเก็บตามลำดับเดิม (ไม่แก้ข้อความ)
 type Photo = { url: string; alt: string; caption: string }
 type Block = { id: string; kind: 'paragraph'; text: string } | { id: string; kind: 'gallery'; photos: Photo[] }
-type Chapter = { id: string; title: string; blocks: Block[] }
+type Chapter = { id: string; headId?: string; title: string; blocks: Block[] }
 const photosOf = (media: { url: string; alt?: string; caption?: string }[] = []) =>
   media.map(m => ({ url: mediaUrl(m.url), alt: m.alt || '', caption: m.caption || '' })).filter(m => m.url)
 const chapters = computed(() => {
   const list: Chapter[] = []
   let current: Chapter | undefined
-  const open = (title: string) => { current = { id: 'c' + list.length, title, blocks: [] }; list.push(current) }
+  const open = (title: string, headId?: string) => { current = { id: 'c' + list.length, headId, title, blocks: [] }; list.push(current) }
   const source = props.sections
     ? props.sections.filter(x => x.visible && ['heading', 'paragraph', 'gallery'].includes(x.type))
     : [{ id: 'desc', type: 'paragraph', visible: true, data: { text: props.product.fullDetails?.trim() || '' } } as unknown as ProductSection]
   for (const sec of source) {
-    if (sec.type === 'heading') { if (sec.data.title.trim()) open(sec.data.title.trim()) }
+    if (sec.type === 'heading') { if (sec.data.title.trim()) open(sec.data.title.trim(), sec.id) }
     else if (sec.type === 'paragraph') { if (sec.data.text.trim()) { if (!current) open(''); current!.blocks.push({ id: sec.id, kind: 'paragraph', text: sec.data.text }) } }
     else {
       const photos = photosOf(sec.data.media)
@@ -142,14 +142,14 @@ onBeforeUnmount(() => ctx?.revert())
       <nav v-if="chapters.length > 1" class="mb-14 flex flex-wrap gap-2" aria-label="สารบัญ">
         <a v-for="(chapter, index) in chapters" :key="chapter.id" :href="'#' + chapter.id" class="pm-chip" @click.prevent="jump(chapter.id)"><b>{{ String(index + 1).padStart(2, '0') }}</b>{{ chapter.title || t('productOverview') }}</a>
       </nav>
-      <article v-for="(chapter, index) in chapters" :id="chapter.id" :key="chapter.id" class="pm-chapter relative grid scroll-mt-28 gap-6 border-t border-slate-900/10 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:py-16">
+      <article v-for="(chapter, index) in chapters" :id="chapter.id" :data-block-id="chapter.headId || chapter.blocks[0]?.id" :key="chapter.id" class="pm-chapter relative grid scroll-mt-28 gap-6 border-t border-slate-900/10 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:py-16">
         <header class="lg:sticky lg:top-28 lg:self-start">
           <span class="pm-num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
           <h2 class="pm-ch-title text-[clamp(1.6rem,2.8vw,2.4rem)] font-black leading-[1.15] tracking-tight text-[color-mix(in_srgb,var(--pm)_32%,#0b1424)]">{{ chapter.title || t('productOverview') }}</h2>
         </header>
         <div class="min-w-0 space-y-6">
           <template v-for="block in chapter.blocks" :key="block.id">
-            <div v-if="block.kind === 'paragraph'" class="pm-block space-y-5">
+            <div v-if="block.kind === 'paragraph'" :data-block-id="block.id" class="pm-block space-y-5">
               <template v-for="(part, pIndex) in parts(block.text)" :key="pIndex">
                 <ul v-if="part.list" class="grid gap-3 sm:grid-cols-2">
                   <li v-for="(line, lIndex) in part.list" :key="lIndex" class="pm-tile flex gap-3 rounded-2xl p-4 text-base leading-relaxed">

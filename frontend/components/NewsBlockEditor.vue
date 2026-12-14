@@ -98,8 +98,11 @@ watch(order, ids => {
 function sectionEl(id: string) {
   return editor.value?.querySelector<HTMLElement>('[data-section="' + CSS.escape(id) + '"]') || null
 }
+defineExpose({ select: (id: string) => select(id) })
+let spyLockUntil = 0
 function select(id: string) {
   if (!id) return
+  spyLockUntil = Date.now() + 1500
   selected.value = id
   addAt.value = null
   nextTick(() => sectionEl(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
@@ -120,7 +123,7 @@ function watchSections() {
       else visible.delete(id)
     }
     const first = order.value.find(id => visible.has(id))
-    if (first && first !== selected.value) selected.value = first
+    if (first && first !== selected.value && Date.now() > spyLockUntil) selected.value = first
   }, { root, rootMargin: '-15% 0px -55% 0px' })
   editor.value.querySelectorAll<HTMLElement>('[data-section]').forEach(el => spy?.observe(el))
 }
