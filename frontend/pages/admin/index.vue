@@ -38,7 +38,8 @@ import {
   Trash2,
   ExternalLink,
   CreditCard,
-  Settings2
+  Settings2,
+  LayoutTemplate
 } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import AdminSidebar from '~/components/AdminSidebar.vue'
@@ -147,7 +148,7 @@ provide('admin:account', {
 // 2. COLLECTIONS DATA & FETCHING
 // =========================================================================
 const adminTabs = [
-  'dashboard', 'activity', 'inquiries', 'news', 'products', 'website-pages', 'topic', 'contact-pages', 'about-pages', 'contact', 'contact-location',
+  'dashboard', 'activity', 'inquiries', 'news', 'products', 'website-pages', 'topic', 'site-cover', 'contact-pages', 'about-pages', 'contact', 'contact-location',
   'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
   'about-pdpa', 'email-template', 'trash', 'users'
 ] as const
@@ -1801,6 +1802,7 @@ const locationEditor = ref<{ isDirty: () => boolean } | null>(null)
 const navbarEditor = ref<{ isDirty: () => boolean } | null>(null)
 const customPageEditor = ref<{ isDirty: () => boolean } | null>(null)
 const historyEditor = ref<{ isDirty: () => boolean } | null>(null)
+const siteCoverEditor = ref<{ isDirty: () => boolean } | null>(null)
 const policyEditor = ref<{ isDirty: () => boolean } | null>(null)
 const valuesEditor = ref<{ isDirty: () => boolean } | null>(null)
 const careersEditor = ref<{ isDirty: () => boolean } | null>(null)
@@ -1852,7 +1854,8 @@ function hasUnsavedAdminChanges() {
     'about-policy': policyEditor,
     'about-values': valuesEditor,
     'about-careers': careersEditor,
-    'about-pdpa': pdpaEditor
+    'about-pdpa': pdpaEditor,
+    'site-cover': siteCoverEditor
   }
   return Boolean(sectionEditors[activeTab.value]?.value?.isDirty() ||
     (newsModalOpen.value && (newsIsDirty() || newsTranslationsDirty())) ||
@@ -1975,6 +1978,7 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
         !websiteDirectoryRows.value.some(page => page.slug === cp.slug) && !topicChildSlugs.value.has(cp.slug))
 
       return [
+        { id: 'site-cover', label: 'หน้าปกเว็บ', icon: LayoutTemplate, isActive: activeTab.value === 'site-cover', onSelect: () => goTab('site-cover') },
         { id: 'add-website-topic', label: 'เพิ่มหัวข้อ', icon: Plus, onSelect: addWebsiteTopic },
         // แต่ละหัวข้อที่เพิ่มเองเป็นเมนูใหญ่ของตัวเอง มีแถวของตัวเองในแถบซ้าย
         ...websiteDirectoryRows.value.filter(page => !page.deletedAt && page.slug).map(page => ({
@@ -3202,6 +3206,8 @@ onMounted(() => {
           :public-url="activeCustomPagePublicUrl"
           @back="editorDirectoryTab ? returnFromSectionEditor() : goTab('dashboard')"
         />
+
+        <SiteCoverEditor v-if="activeTab === 'site-cover'" ref="siteCoverEditor" />
 
         <HistoryPageEditor v-if="activeTab === 'history'" ref="historyEditor" @back="returnFromSectionEditor" />
 
