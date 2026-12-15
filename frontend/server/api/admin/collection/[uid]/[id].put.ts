@@ -3,6 +3,8 @@ import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
 import { requireAdminUser } from '../../../../utils/auth'
 import { getPrisma } from '../../../../utils/prisma'
 import { logActivity } from '../../../../utils/activityLog'
+import { updateContactDirectory } from '../../../../utils/contactPageDirectory'
+import type { NavbarMenuNode } from '../../../../../shared/navbarConfig'
 import { mapInquiryRow, mapNewsRow, mapPortfolioRow, mapProductRow, resolveMediaFieldUrl } from '../../../../utils/mappers'
 
 const whereByDocOrId = (idParam: string) =>
@@ -49,6 +51,19 @@ export default defineEventHandler(async (event) => {
         updatedAt: new Date()
       }
     })
+    if (cur.name !== updated.name && updated.slug) {
+      // ชื่อในเมนูเป็นสำเนา: ถ้ายังเป็นชื่อสินค้าเดิม ให้เปลี่ยนตามชื่อใหม่ (ถ้าผู้ดูแลตั้งชื่อเมนูเองไว้ จะไม่แตะ)
+      const short = (name: string) => name.replace(/\s*\([^)]*[\u0E00-\u0E7F][^)]*\)\s*/g, ' ').trim() || name
+      const oldLabels = new Set([cur.name, short(cur.name)])
+      const href = '/products/' + updated.slug
+      const rename = (nodes?: NavbarMenuNode[]) => {
+        for (const node of nodes || []) {
+          if (node.href === href && oldLabels.has(node.label)) node.label = short(updated.name)
+          rename(node.children)
+        }
+      }
+      await updateContactDirectory(async config => { rename(config.items) }).catch(() => undefined)
+    }
     await logActivity(event, {
       actor,
       action: 'UPDATE',

@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends NewsBlock | ProductSection">
 import { AlignLeft, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CreditCard, GripVertical, Heading, Image as ImageIcon, Plus, Search, Settings2, Trash2, Type } from 'lucide-vue-next'
-import { blankBlock, blankMedia, type NewsBlock } from '~/shared/newsBlocks'
+import { blankBlock, blankMedia, plainFormattedText, type NewsBlock } from '~/shared/newsBlocks'
 import type { ProductSection } from '~/shared/productBlocks'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { resolveNewsImage } from '~/composables/useNews'
@@ -17,6 +17,7 @@ export type OutlineItem = {
 const props = withDefaults(defineProps<{
   createBlock?: (type: EditableType) => T
   top?: OutlineItem[]
+  beforeBlocks?: OutlineItem
   bottom?: OutlineItem[]
   topLabel?: string
   contentLabel?: string
@@ -71,7 +72,7 @@ const outline = computed(() => {
 })
 const pad = (n: number) => String(n).padStart(2, '0')
 function plain(value: string) {
-  return (value || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\{[^}]*\}/g, '').replace(/[*_~`#>]/g, '').replace(/\s+/g, ' ').trim()
+  return plainFormattedText(value || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\{[^}]*\}/g, '').replace(/[*_~`#>]/g, '').replace(/\s+/g, ' ').trim()
 }
 function rowLabel(block: T) {
   if (block.type === 'heading') return plain(block.data.title) || 'หัวข้อยังไม่มีชื่อ'
@@ -86,7 +87,12 @@ function warnOf(block: T) {
   return ''
 }
 
-const order = computed(() => [...props.top.map(item => item.id), ...editable.value.map(block => block.id), ...props.bottom.map(item => item.id)])
+const order = computed(() => [
+  ...props.top.map(item => item.id),
+  ...(props.beforeBlocks ? [props.beforeBlocks.id] : []),
+  ...editable.value.map(block => block.id),
+  ...props.bottom.map(item => item.id)
+])
 const current = computed(() => editable.value.find(block => block.id === selected.value) || null)
 const position = computed(() => order.value.indexOf(selected.value))
 // ถ้ายังไม่ได้เลือก หรือส่วนที่เลือกถูกลบไปแล้ว ให้กลับไปรายการแรก
@@ -311,6 +317,12 @@ const typeTone = (type: string) => type === 'heading'
         <span v-if="item.warn" class="size-2 shrink-0 rounded-full bg-amber-500" :title="item.warn"><span class="sr-only">{{ item.warn }}</span></span>
       </button>
       <p class="px-2 pb-1 pt-3 text-[11px] font-extrabold uppercase tracking-wide opacity-55">{{ contentLabel }}</p>
+      <button v-if="beforeBlocks" type="button" class="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left text-sm hover:bg-current/5"
+        :class="{ 'bg-emerald-500/15 font-bold': selected === beforeBlocks.id }"
+        :aria-current="selected === beforeBlocks.id ? 'true' : undefined" @click="select(beforeBlocks.id)">
+        <component :is="topIcons[beforeBlocks.icon || 'info']" class="size-4 shrink-0" aria-hidden="true" />
+        {{ beforeBlocks.label }}
+      </button>
       <div v-for="row in outline" :key="row.block.id" class="relative" :data-news-block="row.block.id">
         <p v-if="row.intro" class="px-2 py-1.5 text-sm font-semibold"><span class="mr-1 font-mono text-emerald-700 dark:text-emerald-300">01</span>ภาพรวม</p>
         <div v-if="target?.block === row.block" class="pointer-events-none absolute inset-x-1 z-10 h-0.5 rounded bg-emerald-600" :class="target.after ? '-bottom-px' : '-top-px'" />
@@ -354,6 +366,10 @@ const typeTone = (type: string) => type === 'heading'
           </div>
         </div>
 
+        <div v-if="beforeBlocks" :data-section="beforeBlocks.id" class="scroll-mt-4">
+          <slot name="before-blocks" />
+        </div>
+
         <template v-for="(row, index) in outline" :key="row.block.id">
           <!-- จุดแทรกก่อนบล็อกนี้ -->
           <div class="flex items-center gap-2" :class="addAt === (index === 0 ? 'start' : outline[index - 1].block.id) ? 'py-1' : 'h-6'">
@@ -394,14 +410,16 @@ const typeTone = (type: string) => type === 'heading'
               </div>
             </header>
 
-            <AdminRichTextEditor v-if="row.block.type === 'heading'" :id="'news-edit-' + row.block.id" v-model="row.block.data.title" :rows="1" :maxlength="200" single-line aria-label="ชื่อหัวข้อ" placeholder="พิมพ์ชื่อหัวข้อ เช่น ความเป็นมาของโครงการ" @focusin="selected = row.block.id" />
+            <p v-if="row.block.type === 'heading'" class="mb-2 text-xs opacity-70">หัวข้อคือการเริ่มบทใหม่ ชื่อนี้จะขึ้นเป็นตัวใหญ่ในหน้าเว็บ และอยู่ในสารบัญด้านบน ข้อความและรูปที่ตามมาจะอยู่ใต้หัวข้อนี้</p>
+            <p v-else-if="row.block.type === 'paragraph'" class="mb-2 text-xs opacity-70">พิมพ์เนื้อหาได้เลย ขึ้นบรรทัดใหม่ได้ ข้อความนี้จะอยู่ใต้หัวข้อด้านบน</p>
+            <AdminRichTextEditor v-if="row.block.type === 'heading'" :id="'news-edit-' + row.block.id" v-model="row.block.data.title" no-tools :rows="1" :maxlength="200" single-line aria-label="ชื่อหัวข้อ" placeholder="พิมพ์ชื่อหัวข้อ เช่น ความเป็นมาของโครงการ" @focusin="selected = row.block.id" />
 
-            <AdminRichTextEditor v-else-if="row.block.type === 'paragraph'" :id="'news-edit-' + row.block.id" v-model="row.block.data.text" toolbar :rows="4" :maxlength="20000" aria-label="ข้อความ" placeholder="พิมพ์เนื้อหาที่นี่" list links @focusin="selected = row.block.id" />
+            <AdminRichTextEditor v-else-if="row.block.type === 'paragraph'" :id="'news-edit-' + row.block.id" v-model="row.block.data.text" v-model:paragraph-format="row.block.data.paragraphFormat" toolbar paragraph-tools :rows="4" :maxlength="20000" aria-label="ข้อความ" placeholder="พิมพ์เนื้อหาที่นี่" list links @focusin="selected = row.block.id" />
 
             <template v-else>
               <div v-if="cropFile && cropTarget === row.block" class="mb-4">
                 <p v-if="cropFiles.length > 1" class="text-xs">รูปที่ {{ cropIndex + 1 }} จาก {{ cropFiles.length }}</p>
-                <CoverImageCropper :key="cropIndex" :file="cropFile" :busy="uploading" @apply="nextCrop" @cancel="nextCrop()" />
+                <AdminPhotoCropDialog :key="cropIndex" :file="cropFile" :busy="uploading" :title="cropFiles.length > 1 ? 'จัดรูปที่ ' + (cropIndex + 1) + ' จาก ' + cropFiles.length : 'ตัดและจัดตำแหน่งรูป'" @apply="nextCrop" @cancel="nextCrop()" />
               </div>
               <p v-if="photos(row.block).length > 1" class="mb-1.5 text-xs opacity-60">มี {{ photos(row.block).length }} รูป · เลื่อนซ้าย–ขวาเพื่อดูทั้งหมด</p>
               <div class="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]">

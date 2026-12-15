@@ -21,7 +21,13 @@ export default defineEventHandler(async (event) => {
 
   for (const part of parts) {
     if (part.name === 'files' && part.data) {
-      const mime = part.type || 'image/jpeg'
+      // ตรวจชนิดไฟล์จากเนื้อไฟล์จริง (ไม่เชื่อชื่อ/ชนิดที่ผู้ใช้ส่งมา) รับเฉพาะ JPEG PNG GIF WebP
+      const head = part.data.subarray(0, 12)
+      const mime = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff ? 'image/jpeg'
+        : head.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? 'image/png'
+          : head.subarray(0, 4).toString('latin1') === 'GIF8' ? 'image/gif'
+            : head.subarray(0, 4).toString('latin1') === 'RIFF' && head.subarray(8, 12).toString('latin1') === 'WEBP' ? 'image/webp' : ''
+      if (!mime) throw createError({ statusCode: 415, statusMessage: 'รองรับเฉพาะไฟล์รูปภาพ JPG, PNG, GIF หรือ WebP' })
       if (part.data.length > MAX_IMAGE_UPLOAD_BYTES) {
         const mb = (part.data.length / (1024 * 1024)).toFixed(1)
         throw createError({

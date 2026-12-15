@@ -8,6 +8,7 @@ export interface NavbarMenuNode {
   visible: boolean
   pagePublished?: boolean
   categoryKey?: string
+  viewAllLabel?: string
   children?: NavbarMenuNode[]
 }
 
@@ -202,6 +203,7 @@ function normalizeNode(raw: any): NavbarMenuNode | null {
     visible: raw.visible !== false,
     pagePublished: raw.pagePublished !== false,
     categoryKey: typeof raw.categoryKey === 'string' ? raw.categoryKey : undefined,
+    viewAllLabel: typeof raw.viewAllLabel === 'string' && raw.viewAllLabel.trim() ? raw.viewAllLabel.trim().slice(0, 80) : undefined,
     children
   }
 }
@@ -222,9 +224,16 @@ function cleanRoutePath(href: string): string {
   return (withoutQuery || '/').replace(/\/+$/, '') || '/'
 }
 
+export function isSectionPublished(items: NavbarMenuNode[], section: string): boolean {
+  return !items.some(node => node.sectionId === section && node.pagePublished === false)
+}
+
 export function isPathPublished(items: NavbarMenuNode[], targetPath: string): boolean {
   const normalized = cleanRoutePath(targetPath)
   if (normalized === '/' || normalized.startsWith('/admin')) return true
+
+  const section = normalized === '/careers' ? 'about' : normalized.split('/')[1]
+  if (section && ['products', 'news', 'about', 'contact'].includes(section) && !isSectionPublished(items, section)) return false
 
   let matched = false
   let allowed = true

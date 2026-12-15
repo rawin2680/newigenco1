@@ -63,7 +63,25 @@ test('admin can edit content and read history, but cannot manage adminsystem', a
     const itemPath = collection + '/' + item.documentId
     const { data: edited } = await request('PUT', itemPath, 200, { [field]: marker + ' edited' })
     assert.equal(edited[field], marker + ' edited')
+    const publicPath = field === 'name' ? 'products' : 'news'
+    const apiPath = field === 'name' ? 'products' : 'news-articles'
+    async function assertPublicVisibility(visible) {
+      const response = await fetch(new URL('/api/' + apiPath, base))
+      assert.equal(response.status, 200)
+      const { data } = await response.json()
+      assert.equal(data.some(entry => entry.documentId === item.documentId), visible)
+      const detail = await fetch(new URL('/' + publicPath + '/' + marker, base))
+      assert.equal(detail.status, visible ? 200 : 404)
+    }
+
+    await assertPublicVisibility(false)
+    await request('POST', itemPath + '/publish', 200, { action: 'publish' })
+    await assertPublicVisibility(true)
+    await request('POST', itemPath + '/publish', 200, { action: 'unpublish' })
+    await assertPublicVisibility(false)
+    await request('POST', itemPath + '/publish', 200, { action: 'publish' })
     await request('DELETE', itemPath, 200)
+    await assertPublicVisibility(false)
     await request('PUT', itemPath, 404, { [field]: marker })
     const kind = field === 'name' ? 'product' : 'news'
     const trashed = await request('GET', '/trash', 200)
@@ -71,6 +89,7 @@ test('admin can edit content and read history, but cannot manage adminsystem', a
     await request('POST', '/trash/restore', 200, { kind, documentId: item.documentId })
     const restored = await request('PUT', itemPath, 200, { [field]: marker + ' restored' })
     assert.equal(restored.data.publishedAt, null)
+    await assertPublicVisibility(false)
   }
 
   const { results } = await request('GET', '/activity-logs?limit=100', 200)

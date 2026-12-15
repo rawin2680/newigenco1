@@ -3,7 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { ArrowRight, ChevronLeft, ChevronRight, Box, Cpu, LayoutGrid, Code2, ShoppingBag, Layers } from 'lucide-vue-next'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
-import { productPath } from '~/shared/productBlocks'
+import { productCardFormatting, productPath } from '~/shared/productBlocks'
 import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
@@ -47,6 +47,7 @@ const allProducts = computed(() => {
       translations: sp.translations,
       category: sp.category || 'Enterprise Software',
       desc: sp.shortDesc || '',
+      cardFormat: productCardFormatting(sp.blocks),
       badge: sp.badge || 'ENTERPRISE GRADE',
       image: sp.image,
       link,
@@ -90,6 +91,7 @@ const categoryIcon = (cat: string) => {
 }
 
 // ---- แถบการ์ด 3D เลื่อนได้ (ทรงกระบอก) ----
+const NuxtLinkComp = resolveComponent('NuxtLink')
 const pos = ref(2)
 const dragging = ref(false)
 const cardW = ref(230)
@@ -110,7 +112,7 @@ const cardStyle = (i: number) => {
     width: cardW.value + 'px',
     marginLeft: -cardW.value / 2 + 'px',
     transform: `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${(-a * 180 / Math.PI).toFixed(2)}deg)`,
-    opacity: ad > 3.6 ? 0 : Math.max(0.25, 1 - ad * 0.17),
+    opacity: ad > 3.6 ? 0 : Math.max(0.82, 1 - ad * 0.05),
     pointerEvents: ad > 3.6 ? 'none' : 'auto',
     zIndex: 100 - Math.round(ad * 10)
   } as Record<string, string | number>
@@ -118,14 +120,15 @@ const cardStyle = (i: number) => {
 let startX = 0
 let startPos = 0
 let moved = false
+let stageEl: HTMLElement | null = null
 const onDown = (e: PointerEvent) => {
   dragging.value = true; moved = false; startX = e.clientX; startPos = pos.value
-  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+  stageEl = e.currentTarget as HTMLElement
 }
 const onMove = (e: PointerEvent) => {
   if (!dragging.value) return
   const dx = e.clientX - startX
-  if (Math.abs(dx) > 6) moved = true
+  if (!moved && Math.abs(dx) > 6) { moved = true; stageEl?.setPointerCapture?.(e.pointerId) } // จับ pointer เมื่อลากจริงเท่านั้น เพื่อให้คลิกการ์ดเปิดลิงก์ได้
   pos.value = clampPos(startPos - dx / (cardW.value * 1.05))
 }
 const onUp = () => {
@@ -138,7 +141,8 @@ const onWheel = (e: WheelEvent) => {
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 8) { e.preventDefault(); go(e.deltaX > 0 ? 1 : -1) }
 }
 const onCardClick = (e: Event, i: number) => {
-  if (moved || i !== current.value) { e.preventDefault(); if (!moved) pos.value = i }
+  // ลากแล้วปล่อยไม่ให้เปิดหน้า นอกนั้นกดการ์ดไหนก็เข้าหน้าสินค้านั้นเลย
+  if (moved) e.preventDefault()
 }
 const onResize = () => { cardW.value = window.innerWidth < 640 ? 190 : window.innerWidth < 1024 ? 215 : 230 }
 onMounted(() => { onResize(); window.addEventListener('resize', onResize) })
@@ -153,8 +157,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
     <main class="pm-chapter relative z-10 flex-1">
       <!-- หัวข้อกลางหน้า -->
       <section class="mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pt-28 text-center sm:px-10">
-        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#00a854]">{{ t('catalogEyebrow') }}</p>
-        <h1 class="mt-4 text-[clamp(2.4rem,6.6vw,5.6rem)] font-black leading-[1.02] tracking-tighter">{{ t('allProducts') }}</h1>
+        <p class="pl-eyebrow">{{ t('catalogEyebrow') }}</p>
+        <SectionHeading as="h1" unified align="center" size="xl" eyebrow="" :title-prefix="t('allProductsPrefix')" :title-highlight="t('allProductsHighlight')" title-separator="" class="pl-title mt-4" />
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-2.5">
           <button v-for="cat in categories" :key="cat" type="button" class="pl-chip" :class="{ 'pl-chip--on': activeCategory === cat }" @click="activeCategory = cat">
@@ -182,7 +186,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
           tabindex="0"
         >
           <component
-            :is="product.link ? 'NuxtLink' : 'div'"
+            :is="product.link ? NuxtLinkComp : 'div'"
             v-for="(product, i) in filteredProducts"
             :key="product.link || product.title"
             :to="product.link || undefined"
@@ -192,7 +196,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             @click="onCardClick($event, i)"
           >
             <div class="pl-shot relative flex-1 overflow-hidden rounded-2xl">
-              <img v-if="product.image" :src="product.image" :alt="product.title" draggable="false" class="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] object-contain" loading="lazy">
+              <FramedImage v-if="product.image" :src="product.image" :alt="product.title" />
               <Cpu v-else class="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-[var(--pm)]" />
             </div>
             <div class="mt-3 flex items-end justify-between gap-2">
@@ -206,8 +210,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
       <!-- ชื่อสินค้าที่เลือก + ปุ่มกลม -->
       <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-28 pt-6 text-center" :style="{ '--pm': selected.accentColor }">
-        <h2 class="text-2xl font-black tracking-tight sm:text-3xl">{{ productText(selected).title }}</h2>
-        <p class="mt-3 line-clamp-2 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="productText(selected).desc" /></p>
+        <h2 class="text-2xl font-black tracking-tight sm:text-3xl" :class="{ 'w-full': selected.cardFormat.title?.alignment }" :style="{ textAlign: selected.cardFormat.title?.alignment }"><FormattedText :text="productText(selected).title" /></h2>
+        <p class="mt-3 line-clamp-2 max-w-xl text-base leading-relaxed text-slate-600" :class="{ 'w-full': selected.cardFormat.description?.alignment }" :style="{ textAlign: selected.cardFormat.description?.alignment }"><FormattedText :text="productText(selected).desc" /></p>
         <div class="mt-7 flex items-center gap-4">
           <button type="button" class="pl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
           <NuxtLink v-if="selected.link" :to="selected.link" class="pl-cta">{{ t('details') }}<ArrowRight class="size-4" /></NuxtLink>
@@ -222,11 +226,18 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 </template>
 
 <style>
+/* หัวข้อหน้าสินค้าใช้สไตล์เดียวกับหัวข้อส่วนติดต่อ (ตัวเข้ม + คำท้ายไล่สีเขียว) แต่คงขนาดใหญ่เท่าเดิม */
+.pl-title { --heading-accent: #047857; --heading-accent-end: #34d399; }
+.pl-title .heading-highlight { background-image: linear-gradient(100deg, #047857, #059669 45%, #34d399) !important; filter: drop-shadow(0 .05em .08em rgb(4 120 87 / .25)) !important; }
+.pl-eyebrow { display: inline-flex; align-items: center; gap: .6rem; font-family: ui-monospace, Menlo, monospace; font-size: .75rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #047857; }
+.pl-eyebrow::before, .pl-eyebrow::after { content: ''; width: 1.6rem; height: 2px; border-radius: 9999px; background: linear-gradient(90deg, transparent, #34d399); }
+.pl-eyebrow::after { transform: scaleX(-1); } /* หน้านี้พื้นสว่างเสมอ จึงล็อกสีเขียวเข้มไว้ทั้งโหมดสว่าง/มืด */
+.pl-title .heading-title { font-size: clamp(2.4rem, 6.6vw, 5.6rem); line-height: 1.12; letter-spacing: -0.02em; max-inline-size: none; color: #0b1424; }
 .pl-pill { border-radius: 9999px; border: 1px solid rgb(15 23 42 / .08); background: color-mix(in srgb, #00c864 14%, white); padding: .4rem 1rem; font-size: .8rem; font-weight: 700; color: #05663f; }
 .pl-chip { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; border: 1px solid rgb(15 23 42 / .1); background: #fff; padding: .5rem 1rem; font-size: .85rem; font-weight: 700; color: rgb(51 65 85); cursor: pointer; transition: border-color .2s, color .2s, transform .2s; }
 .pl-chip b { border-radius: 9999px; background: rgb(15 23 42 / .06); padding: .05rem .5rem; font-size: .7rem; font-family: ui-monospace, Menlo, monospace; }
-.pl-chip:hover { border-color: #00a854; color: #00a854; transform: translateY(-2px); }
-.pl-chip--on { border-color: transparent; color: #fff; background: linear-gradient(135deg, #00a854, #00c864); box-shadow: 0 12px 30px -14px #00a854; }
+.pl-chip:hover { border-color: #059669; color: #047857; transform: translateY(-2px); }
+.pl-chip--on { border-color: transparent; color: #fff; background: linear-gradient(135deg, #047857, #059669 60%, #10b981); box-shadow: 0 12px 30px -14px #047857; }
 .pl-chip--on b { background: rgb(255 255 255 / .25); }
 .pl-chip--on:hover { color: #fff; }
 .pl-stage { position: relative; height: clamp(300px, 28vw, 350px); perspective: 1500px; cursor: grab; touch-action: pan-y; outline: none; }

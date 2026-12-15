@@ -1,10 +1,12 @@
-import { blankBlock, type NewsBlock } from './newsBlocks'
+import { blankBlock, normalizeParagraphFormat, type NewsBlock, type ParagraphFormat } from './newsBlocks'
 import type { NavbarMenuNode } from './navbarConfig'
 import { readContentTranslations, type ContentTranslation } from './contentTranslations'
 
 export interface CustomPageData {
   title: string
   subtitle: string
+  titleFormat?: ParagraphFormat
+  subtitleFormat?: ParagraphFormat
   blocks: NewsBlock[]
   seoTitle: string
   seoDescription: string
@@ -59,14 +61,10 @@ export function extractCustomPageLinks(nodes: NavbarMenuNode[]): CustomPageNavLi
 }
 
 export function defaultCustomPage(title = 'หน้าใหม่'): CustomPageData {
-  const heading = blankBlock('heading')
-  heading.data.title = title
-  const para = blankBlock('paragraph')
-  para.data.text = 'เพิ่มเนื้อหาของหน้านี้ได้จากระบบจัดการเว็บไซต์'
   return {
     title,
     subtitle: '',
-    blocks: [heading, para],
+    blocks: [],
     seoTitle: title,
     seoDescription: '',
     translations: []
@@ -99,7 +97,9 @@ export function mergeCustomPage(raw: unknown, fallbackTitle = 'หน้าใ�
   return {
     title,
     subtitle,
-    blocks: blocks.length ? blocks : base.blocks,
+    titleFormat: normalizeParagraphFormat(obj.titleFormat),
+    subtitleFormat: normalizeParagraphFormat(obj.subtitleFormat),
+    blocks,
     seoTitle: typeof obj.seoTitle === 'string' && obj.seoTitle.trim() ? obj.seoTitle.trim() : title,
     seoDescription: typeof obj.seoDescription === 'string' ? obj.seoDescription : '',
     translations: readContentTranslations(obj.translations)

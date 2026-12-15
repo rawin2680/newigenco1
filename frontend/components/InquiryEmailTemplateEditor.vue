@@ -172,7 +172,7 @@ onMounted(load)
                 <span class="opacity-75">PNG หรือ JPG ไม่เกิน 512 KB</span>
                 <button v-if="form.logoUrl" type="button" class="ml-auto underline" @click="form.logoUrl = ''">เอาโลโก้ออก</button>
               </div>
-              <CoverImageCropper v-if="pendingLogo" :file="pendingLogo" :busy="uploadingLogo" output-type="image/png" :max-width="320"
+              <AdminPhotoCropDialog v-if="pendingLogo" :file="pendingLogo" :busy="uploadingLogo" output-type="image/png" :max-width="320" background="" frame-name="โลโก้ในอีเมล" where="ของโลโก้ในอีเมลตอบกลับ" title="จัดโลโก้"
                 @apply="uploadLogo" @cancel="pendingLogo = null; error = ''" />
             </div>
             <div class="block space-y-1 sm:col-span-2">

@@ -1,4 +1,4 @@
-import { safeNewsUrl, youtubeEmbed, type Media } from './newsBlocks'
+import { normalizeParagraphFormat, safeNewsUrl, youtubeEmbed, type Media, type ParagraphFormat } from './newsBlocks'
 
 // ส่วนต่าง ๆ ของหน้ารายละเอียดสินค้า (แก้ได้จากหน้าแอดมิน เรียงลำดับ/ซ่อนได้)
 export const productSectionTypes = {
@@ -31,6 +31,10 @@ export type ProductSection = {
     text: string
     url: string
     accent: string
+    coverImage?: string
+    paragraphFormat?: ParagraphFormat
+    cardTitleFormat?: ParagraphFormat
+    cardDescriptionFormat?: ParagraphFormat
     media: Media[]
     buttons: ProductButton[]
     items: ProductEntry[]
@@ -127,6 +131,17 @@ export function normalizeProductSections(value: unknown): ProductSection[] {
 }
 
 export const paragraphs = (text: string) => text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+
+export function productCardFormatting(blocks?: unknown[] | null) {
+  const hero = blocks?.find((block): block is ProductSection => {
+    const section = block as Partial<ProductSection> | null
+    return section?.type === 'hero' && section.visible !== false
+  })
+  return {
+    title: normalizeParagraphFormat(hero?.data?.cardTitleFormat),
+    description: normalizeParagraphFormat(hero?.data?.cardDescriptionFormat)
+  }
+}
 export const lines = (text: string) => text.split('\n').map(l => l.replace(/^\s*[-•]\s*/, '').trim()).filter(Boolean)
 
 // ส่วนที่มีเนื้อหาจริงเท่านั้นจึงแสดงบนหน้าเว็บ
@@ -166,9 +181,4 @@ export function productPath(product: { slug?: string | null; detailRoute?: strin
   if (/^https?:\/\//.test(route)) return route
   if (product.slug) return '/products/' + encodeURIComponent(product.slug)
   return route.startsWith('/') ? route : ''
-}
-
-
-export function productDetailHeading(sections: ProductSection[]) {
-  return sections.find(section => section.type === 'hero' && section.visible)?.data.title || ''
 }
