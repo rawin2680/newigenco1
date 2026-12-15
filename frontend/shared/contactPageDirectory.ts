@@ -77,6 +77,18 @@ export function readContactDirectory(raw: unknown): ContactDirectory {
   }
 }
 
+function orderDirectoryRows<T extends { href: string }>(items: NavbarMenuNode[], directory: ContactDirectory, pages: T[]) {
+  const ordered = new Map(pages.map(page => [page.href, page]))
+  return [...new Set([...directory.order, ...ordered.keys()])].flatMap(href => {
+    const page = ordered.get(href)
+    return page ? [{
+      ...page,
+      published: isPathPublished(items, href) && (directory.state[href]?.published ?? true),
+      deletedAt: directory.state[href]?.deletedAt ?? null
+    }] : []
+  })
+}
+
 export function directoryPages(raw: unknown, section: DirectorySection) {
   const { items } = mergeNavbarConfig(raw)
   const directory = readContactDirectory(raw)
@@ -88,15 +100,7 @@ export function directoryPages(raw: unknown, section: DirectorySection) {
       href: page.href, title: page.label, description: 'หน้าเว็บกำหนดเอง', tab: 'custom-page' as const, slug: page.slug
     }))
   ]
-  const ordered = new Map(pages.map(page => [page.href as string, page]))
-  return [...new Set([...directory.order, ...ordered.keys()])].flatMap(href => {
-    const page = ordered.get(href)
-    return page ? [{
-      ...page,
-      published: isPathPublished(items, href) && (directory.state[href]?.published ?? true),
-      deletedAt: directory.state[href]?.deletedAt ?? null
-    }] : []
-  })
+  return orderDirectoryRows(items, directory, pages)
 }
 
 /** รายการย่อยที่สร้างไว้ในหัวข้อหนึ่ง (ลูกของเมนูหลัก /pages/<parentSlug>) */
@@ -107,15 +111,7 @@ export function topicChildPages(raw: unknown, parentSlug: string) {
   const pages = (parent?.children ?? []).filter(node => node.href.startsWith('/pages/')).map(node => ({
     href: node.href, title: node.label, description: 'หน้าในหัวข้อนี้', tab: 'custom-page' as const, slug: node.href.slice('/pages/'.length)
   }))
-  const ordered = new Map(pages.map(page => [page.href as string, page]))
-  return [...new Set([...directory.order, ...ordered.keys()])].flatMap(href => {
-    const page = ordered.get(href)
-    return page ? [{
-      ...page,
-      published: isPathPublished(items, href) && (directory.state[href]?.published ?? true),
-      deletedAt: directory.state[href]?.deletedAt ?? null
-    }] : []
-  })
+  return orderDirectoryRows(items, directory, pages)
 }
 
 export function applyContactDirectory(items: NavbarMenuNode[], directory: ContactDirectory): NavbarMenuNode[] {
