@@ -36,7 +36,6 @@ import {
   KeyRound,
   Building2,
   Trash2,
-  PanelTop,
   ExternalLink,
   CreditCard,
   Settings2
@@ -1998,13 +1997,6 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
     })
   }
   items.push({
-    id: 'navbar',
-    label: 'จัดการเมนู Navbar',
-    icon: PanelTop,
-    isActive: activeTab.value === 'navbar',
-    onSelect: () => goTab('navbar')
-  })
-  items.push({
     id: 'trash',
     label: 'ถังขยะ',
     icon: Trash2,
@@ -2026,7 +2018,7 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
   // จัดเป็นกลุ่ม มีหัวข้อและเส้นคั่น: ภาพรวม / ลูกค้า / เนื้อหาเว็บไซต์ / ระบบ
   const sectionOf = (id: string) => ['dashboard', 'activity'].includes(id) ? 0
     : ['inquiries', 'email-template'].includes(id) ? 1
-    : ['navbar', 'trash', 'users'].includes(id) ? 3 : 2
+    : ['trash', 'users'].includes(id) ? 3 : 2
   const sectionNames = ['ภาพรวม', 'ลูกค้า', 'เนื้อหาเว็บไซต์', 'ระบบ']
   const visibleItems = items.filter(item => {
     const section = sidebarWebsiteSection(item.id)
