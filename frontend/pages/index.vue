@@ -4,7 +4,6 @@ import HeroSection from '~/components/HeroSection.vue'
 import AboutSection from '~/components/AboutSection.vue'
 import KineticBand from '~/components/KineticBand.vue'
 import HomeProducts from '~/components/HomeProducts.vue'
-import HomeHighlights from '~/components/HomeHighlights.vue'
 import NewsSection from '~/components/NewsSection.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import { isPathPublished, isSectionPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
@@ -34,8 +33,7 @@ useLiveRefresh(async () => { await refreshNavbar() })
     <!-- 4. แคตตาล็อกสินค้าและผลิตภัณฑ์ (Product Catalog) -->
     <HomeProducts v-if="showSection('products')" />
 
-    <!-- 4.1 กล่องไฮไลต์บริษัทแบบ Bento (รางวัล มาตรฐาน ลูกค้า ผลงานจริง) -->
-    <HomeHighlights />
+    <!-- 4.1 ส่วน "IGENCO ในภาพเดียว" (HomeHighlights) ถูกซ่อนจากหน้าแรกตามคำขอ คืนได้โดยเพิ่ม <HomeHighlights /> กลับตรงนี้ -->
 
     <!-- 5. ข่าวสารและกิจกรรมล่าสุด (News & Updates) -->
     <NewsSection v-if="showSection('news')" />
