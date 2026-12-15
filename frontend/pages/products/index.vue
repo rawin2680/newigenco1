@@ -91,6 +91,7 @@ const categoryIcon = (cat: string) => {
 }
 
 // ---- แถบการ์ด 3D เลื่อนได้ (ทรงกระบอก) ----
+const NuxtLinkComp = resolveComponent('NuxtLink')
 const pos = ref(2)
 const dragging = ref(false)
 const cardW = ref(230)
@@ -119,14 +120,15 @@ const cardStyle = (i: number) => {
 let startX = 0
 let startPos = 0
 let moved = false
+let stageEl: HTMLElement | null = null
 const onDown = (e: PointerEvent) => {
   dragging.value = true; moved = false; startX = e.clientX; startPos = pos.value
-  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+  stageEl = e.currentTarget as HTMLElement
 }
 const onMove = (e: PointerEvent) => {
   if (!dragging.value) return
   const dx = e.clientX - startX
-  if (Math.abs(dx) > 6) moved = true
+  if (!moved && Math.abs(dx) > 6) { moved = true; stageEl?.setPointerCapture?.(e.pointerId) } // จับ pointer เมื่อลากจริงเท่านั้น เพื่อให้คลิกการ์ดเปิดลิงก์ได้
   pos.value = clampPos(startPos - dx / (cardW.value * 1.05))
 }
 const onUp = () => {
@@ -139,7 +141,8 @@ const onWheel = (e: WheelEvent) => {
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 8) { e.preventDefault(); go(e.deltaX > 0 ? 1 : -1) }
 }
 const onCardClick = (e: Event, i: number) => {
-  if (moved || i !== current.value) { e.preventDefault(); if (!moved) pos.value = i }
+  // ลากแล้วปล่อยไม่ให้เปิดหน้า นอกนั้นกดการ์ดไหนก็เข้าหน้าสินค้านั้นเลย
+  if (moved) e.preventDefault()
 }
 const onResize = () => { cardW.value = window.innerWidth < 640 ? 190 : window.innerWidth < 1024 ? 215 : 230 }
 onMounted(() => { onResize(); window.addEventListener('resize', onResize) })
@@ -183,7 +186,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
           tabindex="0"
         >
           <component
-            :is="product.link ? 'NuxtLink' : 'div'"
+            :is="product.link ? NuxtLinkComp : 'div'"
             v-for="(product, i) in filteredProducts"
             :key="product.link || product.title"
             :to="product.link || undefined"
