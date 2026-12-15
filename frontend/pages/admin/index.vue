@@ -2669,7 +2669,7 @@ onMounted(() => {
                         <button v-if="newsForm.previousImage" type="button" class="rounded-xl border border-current/20 px-4 py-2.5" @click="restorePreviousImage('news')">กลับไปใช้รูปเดิม</button>
                       </div>
                     </div>
-                    <AdminImageFrameDialog :open="!!pendingNewsCover || newsFrameOpen" :model-value="pendingNewsCover ? pendingNewsCoverUrl : newsForm.previewUrl" :ratio="16 / 10" ratio-label="16:10" frame-name="ปกการ์ดข่าว" where="ของรูปปกบนการ์ดข่าวในหน้าแรกและหน้ารวมข่าว" :busy="uploadingImage" :confirm-label="pendingNewsCover ? 'ใช้รูปนี้' : 'บันทึกตำแหน่ง'" @save="onNewsFrameSave" @cancel="pendingNewsCover = null; newsFrameOpen = false; imageUploadError = ''" />
+                    <AdminImageFrameDialog :open="!!pendingNewsCover || newsFrameOpen" :model-value="pendingNewsCover ? pendingNewsCoverUrl : newsForm.previewUrl" :ratio="16 / 10" ratio-label="16:10" frame-name="ปกการ์ดข่าว" where="ของรูปปกบนการ์ดข่าวในหน้าแรกและหน้ารวมข่าว" :busy="uploadingImage" :confirm-label="pendingNewsCover ? 'ใช้รูปนี้' : 'บันทึกตำแหน่ง'" :cancel-label="pendingNewsCover ? 'ไม่เอารูปนี้' : 'ยกเลิก'" @save="onNewsFrameSave" @cancel="pendingNewsCover = null; newsFrameOpen = false; imageUploadError = ''" />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </section>
                   <section class="space-y-4 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
@@ -3327,7 +3327,7 @@ onMounted(() => {
                         <button v-if="productDetailCover" type="button" class="rounded-xl border border-current/15 px-4 py-2.5 text-xs font-bold disabled:opacity-50" :disabled="uploadingImage || savingProduct" @click="productDetailFrameOpen = true">จัดตำแหน่งรูปในกรอบ</button>
                         <button v-if="productDetailCover" type="button" class="rounded-xl border border-current/15 px-4 py-2.5 text-xs font-bold text-red-600 disabled:opacity-50" :disabled="uploadingImage || savingProduct || loadingProductImage" @click="removeProductDetailCover">นำรูปออก</button>
                       </div>
-                      <AdminImageFrameDialog :open="!!pendingProductDetailCover || productDetailFrameOpen" :model-value="pendingProductDetailCover ? pendingProductDetailCoverUrl : productDetailCover" :ratio="9 / 4" ratio-label="9:4 แนวนอน" frame-name="รูปหลักหน้ารายละเอียดสินค้า" where="ของรูปหลักใต้หัวข้อในหน้ารายละเอียดสินค้า" default-fit="contain" :busy="uploadingImage" :confirm-label="pendingProductDetailCover ? 'ใช้รูปนี้' : 'บันทึกตำแหน่ง'" @save="onProductDetailFrameSave" @cancel="pendingProductDetailCover = null; productDetailFrameOpen = false; imageUploadError = ''" />
+                      <AdminImageFrameDialog :open="!!pendingProductDetailCover || productDetailFrameOpen" :model-value="pendingProductDetailCover ? pendingProductDetailCoverUrl : productDetailCover" :ratio="9 / 4" ratio-label="9:4 แนวนอน" frame-name="รูปหลักหน้ารายละเอียดสินค้า" where="ของรูปหลักใต้หัวข้อในหน้ารายละเอียดสินค้า" default-fit="contain" :busy="uploadingImage" :confirm-label="pendingProductDetailCover ? 'ใช้รูปนี้' : 'บันทึกตำแหน่ง'" :cancel-label="pendingProductDetailCover ? 'ไม่เอารูปนี้' : 'ยกเลิก'" @save="onProductDetailFrameSave" @cancel="pendingProductDetailCover = null; productDetailFrameOpen = false; imageUploadError = ''" />
                       <p v-if="imageUploadError && productSection === 'detail-cover'" role="alert" class="text-xs text-red-600">{{ imageUploadError }}</p>
                     </section>
                   </template>
@@ -3353,7 +3353,7 @@ onMounted(() => {
                         <button v-if="productForm.previousImage" type="button" class="rounded-xl border border-current/20 px-4 py-2.5" @click="restorePreviousImage('product')">กลับไปใช้รูปเดิม</button>
                       </div>
                     </div>
-                    <AdminImageFrameDialog :open="!!pendingProductImage || productFrameOpen" :model-value="pendingProductImage ? pendingProductImageUrl : productForm.previewUrl" :ratio="23 / 25" ratio-label="23:25 เกือบจัตุรัส" frame-name="รูปการ์ดสินค้า" where="ของรูปบนการ์ดสินค้าในหน้าแรกและหน้ารวมสินค้า" :busy="uploadingImage" :confirm-label="pendingProductImage ? 'ใช้รูปนี้' : 'บันทึกตำแหน่ง'" @save="onProductFrameSave" @cancel="pendingProductImage = null; productFrameOpen = false; imageUploadError = ''" />
+                    <AdminImageFrameDialog :open="!!pendingProductImage || productFrameOpen" :model-value="pendingProductImage ? pendingProductImageUrl : productForm.previewUrl" :ratio="23 / 25" ratio-label="23:25 เกือบจัตุรัส" frame-name="รูปการ์ดสินค้า" where="ของรูปบนการ์ดสินค้าในหน้าแรกและหน้ารวมสินค้า" :busy="uploadingImage" :confirm-label="pendingProductImage ? 'ใช้รูปนี้' : 'บันทึกตำแหน่ง'" :cancel-label="pendingProductImage ? 'ไม่เอารูปนี้' : 'ยกเลิก'" @save="onProductFrameSave" @cancel="pendingProductImage = null; productFrameOpen = false; imageUploadError = ''" />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </section>
                       </template>

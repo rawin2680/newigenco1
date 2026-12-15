@@ -419,7 +419,7 @@ const typeTone = (type: string) => type === 'heading'
             <template v-else>
               <div v-if="cropFile && cropTarget === row.block" class="mb-4">
                 <p v-if="cropFiles.length > 1" class="text-xs">รูปที่ {{ cropIndex + 1 }} จาก {{ cropFiles.length }}</p>
-                <CoverImageCropper :key="cropIndex" :file="cropFile" :busy="uploading" @apply="nextCrop" @cancel="nextCrop()" />
+                <AdminPhotoCropDialog :key="cropIndex" :file="cropFile" :busy="uploading" :title="cropFiles.length > 1 ? 'จัดรูปที่ ' + (cropIndex + 1) + ' จาก ' + cropFiles.length : 'ตัดและจัดตำแหน่งรูป'" @apply="nextCrop" @cancel="nextCrop()" />
               </div>
               <p v-if="photos(row.block).length > 1" class="mb-1.5 text-xs opacity-60">มี {{ photos(row.block).length }} รูป · เลื่อนซ้าย–ขวาเพื่อดูทั้งหมด</p>
               <div class="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]">

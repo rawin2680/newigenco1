@@ -6,8 +6,8 @@ import { Minus, Move, Plus, RotateCcw, X } from 'lucide-vue-next'
 // รูปทั้งใบแสดงจาง ช่องสว่างคือส่วนที่จะขึ้นบนเว็บ เก็บค่าต่อท้ายลิงก์รูปตามเดิม (#pos=x,y,zoom[,c])
 const props = withDefaults(defineProps<{
   open: boolean; modelValue: string; ratio: number; ratioLabel: string; frameName: string; where: string
-  title?: string; confirmLabel?: string; busy?: boolean; defaultFit?: 'cover' | 'contain'
-}>(), { defaultFit: 'cover', title: 'จัดตำแหน่งรูปในกรอบ', confirmLabel: 'ใช้รูปนี้' })
+  title?: string; confirmLabel?: string; busy?: boolean; defaultFit?: 'cover' | 'contain'; cancelLabel?: string
+}>(), { cancelLabel: 'ยกเลิก', defaultFit: 'cover', title: 'จัดตำแหน่งรูปในกรอบ', confirmLabel: 'ใช้รูปนี้' })
 const emit = defineEmits<{ save: [url: string]; cancel: [] }>()
 
 const draft = ref('')
@@ -130,7 +130,7 @@ const close = () => { if (!props.busy) emit('cancel') }
           </div>
         </div>
         <footer class="flex items-center justify-end gap-2 border-t border-current/10 px-4 py-3">
-          <button type="button" class="rounded-lg px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-500/10 disabled:opacity-50 dark:text-emerald-300" :disabled="busy" @click="close">ยกเลิก</button>
+          <button type="button" class="rounded-lg px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-500/10 disabled:opacity-50 dark:text-emerald-300" :disabled="busy" @click="close">{{ cancelLabel }}</button>
           <button type="button" class="rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60" :disabled="busy || !src" @click="emit('save', draft)">{{ busy ? 'กำลังอัปโหลด...' : confirmLabel }}</button>
         </footer>
       </div>
