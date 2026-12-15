@@ -8,6 +8,7 @@ export interface NavbarMenuNode {
   visible: boolean
   pagePublished?: boolean
   categoryKey?: string
+  viewAllLabel?: string
   children?: NavbarMenuNode[]
 }
 
@@ -202,6 +203,7 @@ function normalizeNode(raw: any): NavbarMenuNode | null {
     visible: raw.visible !== false,
     pagePublished: raw.pagePublished !== false,
     categoryKey: typeof raw.categoryKey === 'string' ? raw.categoryKey : undefined,
+    viewAllLabel: typeof raw.viewAllLabel === 'string' && raw.viewAllLabel.trim() ? raw.viewAllLabel.trim().slice(0, 80) : undefined,
     children
   }
 }

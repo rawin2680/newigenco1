@@ -180,6 +180,16 @@ function onDragEnd() {
               placeholder="/path หรือ /#section"
               class="px-2.5 py-1.5 rounded-lg border border-current/20 bg-white dark:bg-black/40 text-xs font-mono"
             >
+            <label v-if="item.id === 'nav-products'" class="sm:col-span-2 block text-[11px] font-bold opacity-80">
+              ข้อความปุ่มท้ายเมนูสินค้า (เว้นว่าง = "ดูผลิตภัณฑ์ทั้งหมด" ตามภาษา)
+              <input
+                v-model="item.viewAllLabel"
+                type="text"
+                maxlength="80"
+                placeholder="ดูผลิตภัณฑ์ทั้งหมด"
+                class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-current/20 bg-white dark:bg-black/40 text-xs font-bold"
+              >
+            </label>
           </div>
           <div v-else class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <span class="min-w-0 max-w-full break-words" :class="depth === 0 ? 'text-sm font-extrabold text-emerald-950 dark:text-emerald-100' : 'text-xs font-bold sm:text-sm'">{{ item.label || '(ไม่มีชื่อ)' }}</span>

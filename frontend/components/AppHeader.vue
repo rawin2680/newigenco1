@@ -8,7 +8,7 @@ import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { productPath } from '~/shared/productBlocks'
-import { isPathPublished, mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
+import { defaultNavbarItems, isPathPublished, mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
 
 const route = useRoute()
 const { toggleTheme } = useTheme()
@@ -25,6 +25,34 @@ const langOptions: { code: SiteLocale; label: string }[] = [
   { code: 'zh', label: 'ZH' }
 ]
 const activeLangIndex = computed(() => Math.max(0, langOptions.findIndex(l => l.code === locale.value)))
+
+const thCopy: Record<string, string> = {
+    companySub: 'บริษัท ไอเจนโก้ จำกัด',
+    home: 'หน้าแรก',
+    products: 'ผลิตภัณฑ์และบริการ',
+    news: 'ข่าวสาร',
+    about: 'เกี่ยวกับเรา',
+    contact: 'ติดต่อเรา',
+    allProducts: 'ดูผลิตภัณฑ์ทั้งหมด',
+    catEnterprise: 'Enterprise Software',
+    catService: 'Service Development',
+    catEcommerce: 'B2B/B2C E-Commerce',
+    aboutHistory: 'ประวัติความเป็นมา',
+    aboutPolicy: 'นโยบายบริษัท',
+    aboutValues: 'ค่านิยมและวัฒนธรรมองค์กร',
+    aboutOrg: 'แผนผังการบริหาร',
+    aboutCareers: 'สมัครงาน',
+    aboutPrivacy: 'การคุ้มครองข้อมูลส่วนบุคคล',
+    privacyPolicy: 'นโยบายความเป็นส่วนตัว',
+    cookiePolicy: 'นโยบายการใช้คุกกี้',
+    contactLocation: 'ติดต่อบริษัท (สถานที่ & แผนที่)',
+    contactSales: 'ติดต่อฝ่ายขาย / นัดสาธิตระบบ',
+    consult: 'สอบถาม / ขอคำปรึกษา'
+}
+
+const defaultLabelById = new Map<string, string>()
+const collectDefaultLabels = (nodes: NavbarMenuNode[]) => { for (const n of nodes) { defaultLabelById.set(n.id, n.label); collectDefaultLabels(n.children || []) } }
+collectDefaultLabels(defaultNavbarItems())
 
 const headerCopy = computed(() => {
   if (locale.value === 'en') {
@@ -77,29 +105,7 @@ const headerCopy = computed(() => {
       consult: '免费咨询'
     }
   }
-  return {
-    companySub: 'บริษัท ไอเจนโก้ จำกัด',
-    home: 'หน้าแรก',
-    products: 'ผลิตภัณฑ์และบริการ',
-    news: 'ข่าวสาร',
-    about: 'เกี่ยวกับเรา',
-    contact: 'ติดต่อเรา',
-    allProducts: 'ดูผลิตภัณฑ์ทั้งหมด',
-    catEnterprise: 'Enterprise Software',
-    catService: 'Service Development',
-    catEcommerce: 'B2B/B2C E-Commerce',
-    aboutHistory: 'ประวัติความเป็นมา',
-    aboutPolicy: 'นโยบายบริษัท',
-    aboutValues: 'ค่านิยมและวัฒนธรรมองค์กร',
-    aboutOrg: 'แผนผังการบริหาร',
-    aboutCareers: 'สมัครงาน',
-    aboutPrivacy: 'การคุ้มครองข้อมูลส่วนบุคคล',
-    privacyPolicy: 'นโยบายความเป็นส่วนตัว',
-    cookiePolicy: 'นโยบายการใช้คุกกี้',
-    contactLocation: 'ติดต่อบริษัท (สถานที่ & แผนที่)',
-    contactSales: 'ติดต่อฝ่ายขาย / นัดสาธิตระบบ',
-    consult: 'สอบถาม / ขอคำปรึกษา'
-  }
+  return thCopy
 })
 
 interface NavSubChildItem {
@@ -158,7 +164,13 @@ const iconByKey: Record<string, any> = {
 
 function resolveNodeLabel(node: NavbarMenuNode): string {
   const copy = headerCopy.value as Record<string, string>
-  if (node.labelKey && copy[node.labelKey]) return copy[node.labelKey]
+  if (node.labelKey && copy[node.labelKey]) {
+    // ชื่อที่ผู้ดูแลแก้เองในหน้าจัดการเมนูต้องชนะ ถ้ายังเป็นชื่อเดิมก็ใช้ชื่อตามภาษา
+    const label = node.label?.trim()
+    const original = label === thCopy[node.labelKey] || label === defaultLabelById.get(node.id)
+    if (label && !original) return label
+    return copy[node.labelKey]
+  }
   return node.label
 }
 
@@ -192,6 +204,8 @@ function mapSubNodes(nodes?: NavbarMenuNode[]): NavSubItem[] {
 const publishedProductPaths = computed(() => new Set(
   [...productsByCategory.value.values()].flat().map(product => product.href)
 ))
+
+const viewAllText = computed(() => navbarConfig.value.items.find(item => item.id === 'nav-products')?.viewAllLabel || headerCopy.value.allProducts)
 
 const navLinks = computed<NavItem[]>(() => {
   return navbarConfig.value.items
@@ -519,7 +533,7 @@ onBeforeUnmount(() => {
                       class="block rounded-xl border-t border-current/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
                       @click="closeAllDropdowns"
                     >
-                      {{ headerCopy.allProducts }} ({{ sub.children?.length || 0 }})
+                      {{ viewAllText }} ({{ sub.children?.length || 0 }})
                     </NuxtLink>
                     </div>
                   </div>
@@ -548,7 +562,7 @@ onBeforeUnmount(() => {
                 @mouseenter="activeSubmenu = null"
                 @click="closeAllDropdowns"
               >
-                <span>{{ headerCopy.allProducts }} ({{ [...productsByCategory.values()].reduce((total, products) => total + products.length, 0) }})</span>
+                <span>{{ viewAllText }} ({{ [...productsByCategory.values()].reduce((total, products) => total + products.length, 0) }})</span>
                 <ArrowRight class="w-3.5 h-3.5" />
               </NuxtLink>
             </div>
