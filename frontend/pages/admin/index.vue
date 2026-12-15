@@ -1097,10 +1097,23 @@ const onNewsImageSelect = (event: Event) => {
   pendingNewsCover.value = file
 }
 
-const confirmPendingImage = async (kind: 'product' | 'news') => {
+const productFrameOpen = ref(false)
+const newsFrameOpen = ref(false)
+const onProductFrameSave = async (url: string) => {
+  if (pendingProductImage.value) await confirmPendingImage('product', url)
+  else setProductImageFrame(url)
+  if (!pendingProductImage.value) productFrameOpen.value = false
+}
+const onNewsFrameSave = async (url: string) => {
+  if (pendingNewsCover.value) await confirmPendingImage('news', url)
+  else setNewsImageFrame(url)
+  if (!pendingNewsCover.value) newsFrameOpen.value = false
+}
+
+const confirmPendingImage = async (kind: 'product' | 'news', draftUrl: string) => {
   const file = kind === 'product' ? pendingProductImage.value : pendingNewsCover.value
   if (!file || uploadingImage.value) return
-  const frame = splitImageFrame(kind === 'product' ? pendingProductImageUrl.value : pendingNewsCoverUrl.value).frame
+  const frame = splitImageFrame(draftUrl).frame
   const uploaded = await uploadSelectedImage(file)
   if (!uploaded) return
   const url = joinImageFrame(uploaded.url, frame)
@@ -2622,12 +2635,14 @@ onMounted(() => {
                         <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage" @change="onNewsImageSelect">
                       </label>
                     </div>
-                    <AdminImageFrameEditor v-if="pendingNewsCover" v-model="pendingNewsCoverUrl" :ratio="16 / 10" ratio-label="16:10" frame-name="ปกการ์ดข่าว" where="ของรูปปกบนการ์ดข่าวในหน้าแรกและหน้ารวมข่าว">
-                      <button type="button" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60" :disabled="uploadingImage" @click="confirmPendingImage('news')">{{ uploadingImage ? 'กำลังอัปโหลด...' : 'ใช้รูปนี้' }}</button>
-                      <button type="button" class="rounded-xl border border-current/20 px-4 py-2.5 text-xs font-bold disabled:opacity-60" :disabled="uploadingImage" @click="pendingNewsCover = null; imageUploadError = ''">ยกเลิก</button>
-                    </AdminImageFrameEditor>
-                    <AdminImageFrameEditor v-else-if="newsForm.previewUrl" :model-value="newsForm.previewUrl" :ratio="16 / 10" ratio-label="16:10" frame-name="ปกการ์ดข่าว" where="ของรูปปกบนการ์ดข่าวในหน้าแรกและหน้ารวมข่าว" @update:model-value="setNewsImageFrame" />
-                    <button v-if="newsForm.previousImage && !pendingNewsCover" type="button" class="rounded-xl border border-current/20 px-4 py-2.5 text-xs font-bold" @click="restorePreviousImage('news')">กลับไปใช้รูปเดิม</button>
+                    <div v-if="newsForm.previewUrl" class="flex flex-wrap items-center gap-4">
+                      <div class="relative w-40 shrink-0 overflow-hidden rounded-xl border border-current/15 bg-slate-100" :style="{ aspectRatio: String(16 / 10) }"><FramedImage :src="newsForm.previewUrl" loading="eager" /></div>
+                      <div class="flex flex-col items-start gap-2 text-xs font-bold">
+                        <button type="button" class="rounded-xl border border-current/20 px-4 py-2.5" @click="newsFrameOpen = true">จัดตำแหน่งรูปในกรอบ</button>
+                        <button v-if="newsForm.previousImage" type="button" class="rounded-xl border border-current/20 px-4 py-2.5" @click="restorePreviousImage('news')">กลับไปใช้รูปเดิม</button>
+                      </div>
+                    </div>
+                    <AdminImageFrameDialog :open="!!pendingNewsCover || newsFrameOpen" :model-value="pendingNewsCover ? pendingNewsCoverUrl : newsForm.previewUrl" :ratio="16 / 10" ratio-label="16:10" frame-name="ปกการ์ดข่าว" where="ของรูปปกบนการ์ดข่าวในหน้าแรกและหน้ารวมข่าว" :busy="uploadingImage" :confirm-label="pendingNewsCover ? 'ใช้รูปนี้' : 'บันทึกตำแหน่ง'" @save="onNewsFrameSave" @cancel="pendingNewsCover = null; newsFrameOpen = false; imageUploadError = ''" />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </section>
                   <section class="space-y-4 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
@@ -3305,12 +3320,14 @@ onMounted(() => {
                         <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage || loadingProductImage" @change="onProductImageSelect">
                       </label>
                     </div>
-                    <AdminImageFrameEditor v-if="pendingProductImage" v-model="pendingProductImageUrl" :ratio="23 / 25" ratio-label="23:25 เกือบจัตุรัส" frame-name="รูปการ์ดสินค้า" where="ของรูปบนการ์ดสินค้าในหน้าแรกและหน้ารวมสินค้า">
-                      <button type="button" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60" :disabled="uploadingImage" @click="confirmPendingImage('product')">{{ uploadingImage ? 'กำลังอัปโหลด...' : 'ใช้รูปนี้' }}</button>
-                      <button type="button" class="rounded-xl border border-current/20 px-4 py-2.5 text-xs font-bold disabled:opacity-60" :disabled="uploadingImage" @click="pendingProductImage = null; imageUploadError = ''">ยกเลิก</button>
-                    </AdminImageFrameEditor>
-                    <AdminImageFrameEditor v-else-if="productForm.previewUrl" :model-value="productForm.previewUrl" :ratio="23 / 25" ratio-label="23:25 เกือบจัตุรัส" frame-name="รูปการ์ดสินค้า" where="ของรูปบนการ์ดสินค้าในหน้าแรกและหน้ารวมสินค้า" @update:model-value="setProductImageFrame" />
-                    <button v-if="productForm.previousImage && !pendingProductImage" type="button" class="rounded-xl border border-current/20 px-4 py-2.5 text-xs font-bold" @click="restorePreviousImage('product')">กลับไปใช้รูปเดิม</button>
+                    <div v-if="productForm.previewUrl" class="flex flex-wrap items-center gap-4">
+                      <div class="relative w-32 shrink-0 overflow-hidden rounded-xl border border-current/15 bg-slate-100" :style="{ aspectRatio: String(23 / 25) }"><FramedImage :src="productForm.previewUrl" loading="eager" /></div>
+                      <div class="flex flex-col items-start gap-2 text-xs font-bold">
+                        <button type="button" class="rounded-xl border border-current/20 px-4 py-2.5" @click="productFrameOpen = true">จัดตำแหน่งรูปในกรอบ</button>
+                        <button v-if="productForm.previousImage" type="button" class="rounded-xl border border-current/20 px-4 py-2.5" @click="restorePreviousImage('product')">กลับไปใช้รูปเดิม</button>
+                      </div>
+                    </div>
+                    <AdminImageFrameDialog :open="!!pendingProductImage || productFrameOpen" :model-value="pendingProductImage ? pendingProductImageUrl : productForm.previewUrl" :ratio="23 / 25" ratio-label="23:25 เกือบจัตุรัส" frame-name="รูปการ์ดสินค้า" where="ของรูปบนการ์ดสินค้าในหน้าแรกและหน้ารวมสินค้า" :busy="uploadingImage" :confirm-label="pendingProductImage ? 'ใช้รูปนี้' : 'บันทึกตำแหน่ง'" @save="onProductFrameSave" @cancel="pendingProductImage = null; productFrameOpen = false; imageUploadError = ''" />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </section>
                       </template>
