@@ -219,7 +219,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
       <!-- ชื่อสินค้าที่เลือก + ปุ่มกลม -->
       <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-12 pt-6 text-center" style="--pm: #00A854">
-        <h2 class="pl-sel-title text-2xl font-black tracking-tight sm:text-3xl" :class="{ 'w-full': selected.cardFormat.title?.alignment }" :style="{ textAlign: selected.cardFormat.title?.alignment }">{{ titleParts(productText(selected).title).main }}<template v-if="titleParts(productText(selected).title).accent">{{ ' ' }}<em>{{ titleParts(productText(selected).title).accent }}</em></template></h2>
+        <h2 class="pl-sel-title text-2xl font-black tracking-tight sm:text-3xl" :class="{ 'w-full': selected.cardFormat.title?.alignment }" :style="{ textAlign: selected.cardFormat.title?.alignment }"><FormattedText :text="titleParts(productText(selected).title).main" /><template v-if="titleParts(productText(selected).title).accent">{{ ' ' }}<em><FormattedText :text="titleParts(productText(selected).title).accent" /></em></template></h2>
         <p class="pl-sel-desc mt-3 line-clamp-2 max-w-xl text-base leading-relaxed" :class="{ 'w-full': selected.cardFormat.description?.alignment }" :style="{ textAlign: selected.cardFormat.description?.alignment }"><FormattedText :text="productText(selected).desc" /></p>
         <div class="mt-7 flex items-center gap-4">
           <button type="button" class="pl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>

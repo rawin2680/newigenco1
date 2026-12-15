@@ -30,7 +30,7 @@ const localizedArticle = computed(() => article.value ? newsText(article.value) 
 useSeoMeta({
   title: () => localizedArticle.value?.title === article.value?.title && article.value?.seoTitle
     ? article.value.seoTitle
-    : (localizedArticle.value?.title || t('news')) + ' | IGENCO',
+    : plainFormattedText(localizedArticle.value?.title || t('news')) + ' | IGENCO',
   description: () => localizedArticle.value?.summary === article.value?.summary && article.value?.seoDescription
     ? article.value.seoDescription
     : plainFormattedText(localizedArticle.value?.summary || t('newsIntro'))
@@ -44,8 +44,8 @@ useSeoMeta({
     :catalog="catalog"
   >
     <template v-if="previous || next" #navigation>
-      <NuxtLink v-if="previous" :to="newsPath(previous)">← {{ newsText(previous).title }}</NuxtLink>
-      <NuxtLink v-if="next" :to="newsPath(next)" class="ml-auto">{{ newsText(next).title }} →</NuxtLink>
+      <NuxtLink v-if="previous" :to="newsPath(previous)">← <FormattedText :text="newsText(previous).title" /></NuxtLink>
+      <NuxtLink v-if="next" :to="newsPath(next)" class="ml-auto"><FormattedText :text="newsText(next).title" /> →</NuxtLink>
     </template>
   </NewsArticleShowcase>
   <div v-else class="min-h-screen">

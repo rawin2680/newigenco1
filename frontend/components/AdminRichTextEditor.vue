@@ -13,6 +13,8 @@ const props = withDefaults(defineProps<{
   singleLine?: boolean
   // แสดงแถบจัดรูปแบบไว้ด้านบนตลอด (ไม่ต้องกดปุ่ม "เครื่องมือ")
   toolbar?: boolean
+  // ช่องสั้นๆ ที่ไม่ต้องจัดรูปแบบ: ไม่มีปุ่มเครื่องมือเลย
+  noTools?: boolean
   paragraphTools?: boolean
 }>(), { rows: 3, maxlength: 20000 })
 const model = defineModel<string>({ default: '' })
@@ -35,11 +37,11 @@ function setToolbarHidden(hidden: boolean) {
   editingLink.value = false
   localStorage.setItem('admin:rte-toolbar', hidden ? 'hidden' : 'shown')
 }
-const pinned = computed(() => props.toolbar && !toolbarHidden.value)
+const pinned = computed(() => props.toolbar && !props.noTools)
 // แถบแบบปักไว้โชว์แค่ปุ่มหลัก (หนา เอียง รายการ ลิงก์) ที่เหลืออยู่ใต้ปุ่ม "เพิ่มเติม"
 const moreOpen = ref(false)
 const showExtra = computed(() => !pinned.value || moreOpen.value)
-const showTools = computed(() => pinned.value || toolsOpen.value)
+const showTools = computed(() => !props.noTools && (pinned.value || toolsOpen.value))
 const editingLink = ref(false)
 const linkUrl = ref('')
 const textColor = ref('#087653')
@@ -388,7 +390,7 @@ function insertTranscript(text: string) {
         @click.prevent
       />
       <button
-        v-if="!pinned"
+        v-if="!pinned && !noTools"
         ref="toolsButton"
         type="button"
         :aria-expanded="toolsOpen"
@@ -405,27 +407,25 @@ function insertTranscript(text: string) {
     <div :id="toolsId" class="overflow-hidden" :class="pinned ? 'order-first rounded-t-xl' : 'rounded-b-xl'" :hidden="!showTools">
       <div v-if="showTools" :class="pinned ? 'border-b border-current/10' : 'border-t border-current/10'">
     <div role="group" aria-label="จัดรูปแบบข้อความ" class="flex flex-wrap items-center gap-1 bg-slate-50 px-2 py-1 dark:bg-white/5">
-          <button type="button" :disabled="props.disabled" aria-label="ตัวหนา" title="ตัวหนา" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('bold')"><Bold class="size-4" /></button>
-          <button type="button" :disabled="props.disabled" aria-label="ตัวเอียง" title="ตัวเอียง" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('italic')"><Italic class="size-4" /></button>
+          <button type="button" :disabled="props.disabled" aria-label="ตัวหนา" title="ตัวหนา" class="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 hover:bg-current/10" @mousedown.prevent @click="format('bold')"><Bold class="size-4" aria-hidden="true" /><span class="text-xs font-bold">ตัวหนา</span></button>
+          <button v-if="showExtra" type="button" :disabled="props.disabled" aria-label="ตัวเอียง" title="ตัวเอียง" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('italic')"><Italic class="size-4" /></button>
           <div v-if="showExtra" class="inline-flex items-center rounded-lg border border-current/10 bg-black/[0.02] dark:bg-white/5 px-1">
             <button type="button" :disabled="props.disabled" aria-label="ลดขนาดตัวอักษร" title="ลดขนาดตัวอักษร (คลุมข้อความก่อนกด)" class="rounded-md px-1.5 py-1 text-xs font-extrabold hover:bg-current/10 cursor-pointer" @mousedown.prevent @click="changeFontSize(-1)">A-</button>
             <span class="min-w-[2.75rem] text-center text-[11px] font-mono font-bold opacity-75" title="ขนาดตัวอักษรปัจจุบัน">{{ sizeLabels[activeSize] }}</span>
             <button type="button" :disabled="props.disabled" aria-label="เพิ่มขนาดตัวอักษร" title="เพิ่มขนาดตัวอักษร (คลุมข้อความก่อนกด)" class="rounded-md px-1.5 py-1 text-xs font-extrabold hover:bg-current/10 cursor-pointer" @mousedown.prevent @click="changeFontSize(1)">A+</button>
           </div>
           <button v-if="list" type="button" :disabled="props.disabled" aria-label="รายการหัวข้อย่อย" title="รายการหัวข้อย่อย" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="format('insertUnorderedList')"><List class="size-4" /></button>
-          <button v-if="links" type="button" :disabled="props.disabled" aria-label="แทรกลิงก์" title="แทรกลิงก์" class="rounded-lg p-2 hover:bg-current/10" @mousedown.prevent @click="rememberSelection(); editingLink = !editingLink; linkUrl = ''"><Link2 class="size-4" /></button>
-          <label v-if="showExtra" class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 hover:bg-current/10" title="สีตัวอักษร" @pointerdown="rememberSelection">
-            <Type class="size-4" aria-hidden="true" />
+          <button v-if="links" type="button" :disabled="props.disabled" aria-label="แทรกลิงก์" title="แทรกลิงก์ (คลุมข้อความก่อนกด)" class="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 hover:bg-current/10" @mousedown.prevent @click="rememberSelection(); editingLink = !editingLink; linkUrl = ''"><Link2 class="size-4" aria-hidden="true" /><span class="text-xs font-bold">ลิงก์</span></button>
+          <label class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 hover:bg-current/10" title="สีตัวอักษร (คลุมข้อความก่อนกด)" @pointerdown="rememberSelection">
+            <Type class="size-4" aria-hidden="true" /><span class="text-xs font-bold">สีตัวอักษร</span>
             <input v-model="textColor" type="color" :disabled="props.disabled" aria-label="สีตัวอักษร" class="size-5 cursor-pointer" @change="format('foreColor', textColor)">
           </label>
           <label v-if="showExtra" class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 hover:bg-current/10" title="สีไฮไลต์" @pointerdown="rememberSelection">
             <Highlighter class="size-4" aria-hidden="true" />
             <input v-model="highlightColor" type="color" :disabled="props.disabled" aria-label="สีไฮไลต์" class="size-5 cursor-pointer" @change="format('hiliteColor', highlightColor)">
           </label>
-          <button v-if="pinned" type="button" class="rounded-lg bg-transparent px-2 py-1.5 text-xs font-bold opacity-75 hover:bg-current/10 hover:opacity-100" :aria-expanded="moreOpen" @mousedown.prevent @click="moreOpen = !moreOpen">{{ moreOpen ? 'น้อยลง' : 'เพิ่มเติม…' }}</button>
+          <button v-if="pinned" type="button" class="rounded-lg bg-transparent px-2 py-1.5 text-xs font-bold opacity-75 hover:bg-current/10 hover:opacity-100" :aria-expanded="moreOpen" @mousedown.prevent @click="moreOpen = !moreOpen">{{ moreOpen ? 'ซ่อนตัวเลือกอื่น' : 'ตัวเลือกอื่น' }}</button>
           <VoiceInputButton v-if="showExtra" show-label class="ml-auto" :lang="typeof $attrs.lang === 'string' ? $attrs.lang : 'th-TH'" :disabled="props.disabled" @transcript="insertTranscript" />
-          <button v-if="pinned" type="button" :class="{ 'ml-auto': !showExtra }" title="ซ่อนแถบเครื่องมือทุกช่อง (กดปุ่ม เครื่องมือ เพื่อเปิดอีกครั้ง)" class="inline-flex items-center gap-1 rounded-lg bg-transparent px-2 py-1.5 text-xs font-bold opacity-70 hover:bg-current/10 hover:opacity-100" @mousedown.prevent @click="setToolbarHidden(true)"><ChevronUp class="size-4" aria-hidden="true" />ซ่อน</button>
-          <button v-else-if="toolbar" type="button" title="แสดงแถบเครื่องมือไว้ตลอดทุกช่อง" class="inline-flex items-center gap-1 rounded-lg bg-transparent px-2 py-1.5 text-xs font-bold opacity-70 hover:bg-current/10 hover:opacity-100" @mousedown.prevent @click="setToolbarHidden(false)"><Pin class="size-4" aria-hidden="true" />แสดงตลอด</button>
         </div>
         <div v-if="editingLink" class="flex flex-wrap items-center gap-2 border-b border-current/10 p-2">
           <input v-model="linkUrl" aria-label="URL ของลิงก์" placeholder="https://example.com" class="min-w-0 flex-1 rounded-md border border-current/15 bg-transparent px-2 py-1.5 text-sm" @keydown.enter.prevent="insertLink">

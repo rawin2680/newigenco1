@@ -117,7 +117,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             <span class="nl-tag">{{ newsText(article).date }}</span>
           </div>
           <p class="nl-mono mt-2 text-[11px] font-bold tracking-widest text-slate-500">{{ categoryText(article.category) }}</p>
-          <h2 class="mt-1 line-clamp-2 text-base font-extrabold leading-snug">{{ newsText(article).title }}</h2>
+          <h2 class="mt-1 line-clamp-2 text-base font-extrabold leading-snug"><FormattedText :text="newsText(article).title" /></h2>
           <p v-if="article.summary" class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600"><FormattedText :text="newsText(article).summary" /></p>
           <span class="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-extrabold text-[var(--pm)]">{{ t('details') }}<ArrowRight class="size-4" /></span>
         </NuxtLink>
@@ -156,7 +156,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
               <span class="nl-num">{{ String(i + 1).padStart(2, '0') }}</span>
               <span class="nl-tag">{{ newsText(article).date }}</span>
             </div>
-            <h2 class="mt-2 line-clamp-3 text-[0.95rem] font-extrabold leading-snug">{{ newsText(article).title }}</h2>
+            <h2 class="mt-2 line-clamp-3 text-[0.95rem] font-extrabold leading-snug"><FormattedText :text="newsText(article).title" /></h2>
           </NuxtLink>
         </div>
         <span class="nl-note nl-note--l" aria-hidden="true">แตะการ์ดเพื่ออ่านข่าว</span>
@@ -166,7 +166,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       <!-- ข่าวที่เลือก + ปุ่มกลม -->
       <section v-if="selected && view === 'strip'" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-28 pt-8 text-center" :style="{ '--pm': accentOf(current) }">
         <p class="nl-mono text-xs font-bold tracking-widest text-slate-500">{{ categoryText(selected.category) }} · {{ newsText(selected).date }}</p>
-        <h2 class="mt-3 text-2xl font-black tracking-tight sm:text-3xl">{{ newsText(selected).title }}</h2>
+        <h2 class="mt-3 text-2xl font-black tracking-tight sm:text-3xl"><FormattedText :text="newsText(selected).title" /></h2>
         <p v-if="selected.summary" class="mt-3 line-clamp-3 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="newsText(selected).summary" /></p>
         <div class="mt-7 flex items-center gap-4">
           <button type="button" class="nl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>

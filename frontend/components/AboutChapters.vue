@@ -2,7 +2,7 @@
 import { Check } from 'lucide-vue-next'
 import { resolveNewsImage } from '~/composables/useNews'
 import type { StripItem } from '~/components/CardStrip.vue'
-import { safeNewsUrl, selectNewsBlocks, type NewsBlock, paragraphGapStyle, paragraphTextStyle, type ParagraphFormat } from '~/shared/newsBlocks'
+import { plainFormattedText, safeNewsUrl, selectNewsBlocks, type NewsBlock, paragraphGapStyle, paragraphTextStyle, type ParagraphFormat } from '~/shared/newsBlocks'
 
 // แปลงบล็อกเนื้อหาเดิม (หัวข้อ/ย่อหน้า/แกลเลอรี) เป็นบทที่มีเลขใหญ่ ชื่อบทติดซ้าย เนื้อหาอ่านง่ายขวา
 const props = defineProps<{ blocks: NewsBlock[]; label?: string; overview?: string }>()
@@ -36,7 +36,7 @@ const parts = (text: string) => text.split(/\n\s*\n/).map(g => g.trim()).filter(
   const rows = g.split('\n').map(l => l.trim()).filter(Boolean)
   return rows.every(l => /^[-•]\s/.test(l)) ? { list: rows.map(l => l.replace(/^[-•]\s*/, '')) } : { text: g }
 })
-const plain = (text: string) => text.replace(/\*\*|\*/g, '').replace(/\s+/g, ' ').trim()
+const plain = (text: string) => plainFormattedText(text).replace(/\*\*|\*/g, '').replace(/\s+/g, ' ').trim()
 const cut = (text: string, n = 150) => (text.length > n ? text.slice(0, n).trim() + '…' : text)
 const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 // ภาพรวมบททั้งหมดเป็นแถบการ์ดเลื่อน (ใช้ชื่อบท รูปแรก และย่อหน้าแรกของบทนั้น)
@@ -63,13 +63,13 @@ const stripItems = (list: string[], base: string): StripItem[] => list.map((line
     <article v-for="(chapter, index) in chapters" :id="chapter.id" :data-block-id="chapter.headId || chapter.blocks[0]?.id" :key="chapter.id" class="relative grid scroll-mt-28 gap-6 border-t border-slate-900/10 py-10 lg:gap-14 lg:py-14" :class="numbered ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : ''">
       <header v-if="numbered" class="lg:sticky lg:top-28 lg:self-start">
         <span class="ab-num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
-        <h2 class="text-[clamp(1.5rem,2.6vw,2.2rem)] font-black leading-[1.2] tracking-tight">{{ chapter.title }}</h2>
+        <h2 class="text-[clamp(1.5rem,2.6vw,2.2rem)] font-black leading-[1.2] tracking-tight"><FormattedText :text="chapter.title" /></h2>
       </header>
       <div class="min-w-0 space-y-6">
         <template v-for="block in chapter.blocks" :key="block.id">
           <div v-if="block.kind === 'paragraph'" :data-block-id="block.id" :class="paragraphGapStyle(block.format) ? 'space-y-[var(--paragraph-gap)]' : 'space-y-5'" :style="paragraphGapStyle(block.format)">
             <template v-for="(part, pIndex) in parts(block.text)" :key="pIndex">
-              <CardStrip v-if="part.list && part.list.length >= 3" :items="stripItems(part.list, chapter.id + '-' + pIndex + '-')" :label="chapter.title" :height="320" class="py-4" />
+              <CardStrip v-if="part.list && part.list.length >= 3" :items="stripItems(part.list, chapter.id + '-' + pIndex + '-')" :label="plainFormattedText(chapter.title)" :height="320" class="py-4" />
               <ul v-else-if="part.list" class="grid gap-3 sm:grid-cols-2">
                 <li v-for="(line, lIndex) in part.list" :key="lIndex" class="ab-tile flex gap-3 rounded-2xl p-4 text-base leading-relaxed">
                   <span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#00a854]/15 text-[#00a854]"><Check class="size-3.5" stroke-width="3" /></span>
@@ -79,7 +79,7 @@ const stripItems = (list: string[], base: string): StripItem[] => list.map((line
               <p v-else class="ab-prose whitespace-pre-wrap" :style="paragraphTextStyle(block.format)" :class="{ 'max-w-none': block.format?.alignment, 'ab-prose--lead': index === 0 && pIndex === 0 }"><FormattedText :text="part.text" links /></p>
             </template>
           </div>
-          <ProductMediaFrame v-else :data-block-id="block.id" :photos="block.photos" :label="chapter.title || label || ''" />
+          <ProductMediaFrame v-else :data-block-id="block.id" :photos="block.photos" :label="plainFormattedText(chapter.title) || label || ''" />
         </template>
       </div>
     </article>

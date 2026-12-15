@@ -208,7 +208,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
       <!-- ชื่อสินค้าที่เลือก + ปุ่มกลม -->
       <section v-if="selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pb-28 pt-6 text-center" :style="{ '--pm': selected.accentColor }">
-        <h2 class="text-2xl font-black tracking-tight sm:text-3xl" :class="{ 'w-full': selected.cardFormat.title?.alignment }" :style="{ textAlign: selected.cardFormat.title?.alignment }">{{ productText(selected).title }}</h2>
+        <h2 class="text-2xl font-black tracking-tight sm:text-3xl" :class="{ 'w-full': selected.cardFormat.title?.alignment }" :style="{ textAlign: selected.cardFormat.title?.alignment }"><FormattedText :text="productText(selected).title" /></h2>
         <p class="mt-3 line-clamp-2 max-w-xl text-base leading-relaxed text-slate-600" :class="{ 'w-full': selected.cardFormat.description?.alignment }" :style="{ textAlign: selected.cardFormat.description?.alignment }"><FormattedText :text="productText(selected).desc" /></p>
         <div class="mt-7 flex items-center gap-4">
           <button type="button" class="pl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>

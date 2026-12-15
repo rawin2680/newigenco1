@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends NewsBlock | ProductSection">
 import { AlignLeft, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CreditCard, GripVertical, Heading, Image as ImageIcon, Plus, Search, Settings2, Trash2, Type } from 'lucide-vue-next'
-import { blankBlock, blankMedia, type NewsBlock } from '~/shared/newsBlocks'
+import { blankBlock, blankMedia, plainFormattedText, type NewsBlock } from '~/shared/newsBlocks'
 import type { ProductSection } from '~/shared/productBlocks'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { resolveNewsImage } from '~/composables/useNews'
@@ -72,7 +72,7 @@ const outline = computed(() => {
 })
 const pad = (n: number) => String(n).padStart(2, '0')
 function plain(value: string) {
-  return (value || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\{[^}]*\}/g, '').replace(/[*_~`#>]/g, '').replace(/\s+/g, ' ').trim()
+  return plainFormattedText(value || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\{[^}]*\}/g, '').replace(/[*_~`#>]/g, '').replace(/\s+/g, ' ').trim()
 }
 function rowLabel(block: T) {
   if (block.type === 'heading') return plain(block.data.title) || 'หัวข้อยังไม่มีชื่อ'
@@ -410,7 +410,9 @@ const typeTone = (type: string) => type === 'heading'
               </div>
             </header>
 
-            <AdminRichTextEditor v-if="row.block.type === 'heading'" :id="'news-edit-' + row.block.id" v-model="row.block.data.title" :rows="1" :maxlength="200" single-line aria-label="ชื่อหัวข้อ" placeholder="พิมพ์ชื่อหัวข้อ เช่น ความเป็นมาของโครงการ" @focusin="selected = row.block.id" />
+            <p v-if="row.block.type === 'heading'" class="mb-2 text-xs opacity-70">หัวข้อคือการเริ่มบทใหม่ ชื่อนี้จะขึ้นเป็นตัวใหญ่ในหน้าเว็บ และอยู่ในสารบัญด้านบน ข้อความและรูปที่ตามมาจะอยู่ใต้หัวข้อนี้</p>
+            <p v-else-if="row.block.type === 'paragraph'" class="mb-2 text-xs opacity-70">พิมพ์เนื้อหาได้เลย ขึ้นบรรทัดใหม่ได้ ข้อความนี้จะอยู่ใต้หัวข้อด้านบน</p>
+            <AdminRichTextEditor v-if="row.block.type === 'heading'" :id="'news-edit-' + row.block.id" v-model="row.block.data.title" no-tools :rows="1" :maxlength="200" single-line aria-label="ชื่อหัวข้อ" placeholder="พิมพ์ชื่อหัวข้อ เช่น ความเป็นมาของโครงการ" @focusin="selected = row.block.id" />
 
             <AdminRichTextEditor v-else-if="row.block.type === 'paragraph'" :id="'news-edit-' + row.block.id" v-model="row.block.data.text" v-model:paragraph-format="row.block.data.paragraphFormat" toolbar paragraph-tools :rows="4" :maxlength="20000" aria-label="ข้อความ" placeholder="พิมพ์เนื้อหาที่นี่" list links @focusin="selected = row.block.id" />
 

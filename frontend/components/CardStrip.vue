@@ -105,14 +105,14 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
           <span class="cs-num">{{ String(i + 1).padStart(2, '0') }}</span>
           <span v-if="item.tag" class="cs-tag">{{ item.tag }}</span>
         </div>
-        <h3 class="mt-2 line-clamp-2 text-[0.95rem] font-extrabold leading-snug">{{ item.title }}</h3>
-        <p v-if="item.desc" class="mt-1 line-clamp-2 text-xs leading-snug text-slate-500">{{ item.desc }}</p>
+        <h3 class="mt-2 line-clamp-2 text-[0.95rem] font-extrabold leading-snug"><FormattedText :text="item.title" /></h3>
+        <p v-if="item.desc" class="mt-1 line-clamp-2 text-xs leading-snug text-slate-500"><FormattedText :text="item.desc" /></p>
       </component>
     </div>
 
     <div v-if="detail && selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pt-8 text-center" :style="{ '--pm': accentOf(current) }">
-      <h3 class="text-xl font-black tracking-tight sm:text-2xl">{{ selected.title }}</h3>
-      <p v-if="selected.desc" class="mt-3 line-clamp-4 max-w-xl text-base leading-relaxed text-slate-600">{{ selected.desc }}</p>
+      <h3 class="text-xl font-black tracking-tight sm:text-2xl"><FormattedText :text="selected.title" /></h3>
+      <p v-if="selected.desc" class="mt-3 line-clamp-4 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="selected.desc" /></p>
       <div class="mt-6 flex items-center gap-4">
         <button type="button" class="cs-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
         <NuxtLink v-if="selected.to" :to="selected.to" class="cs-cta">{{ cta }}<ArrowRight class="size-4" /></NuxtLink>

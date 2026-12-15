@@ -2,7 +2,7 @@
 import { ArrowRight, ChevronRight, House, Link2, UserRound, Check } from 'lucide-vue-next'
 import { newsPath, resolveNewsImage, type NewsItem } from '~/composables/useNews'
 import { articleBlocks } from '~/composables/articleBlocks'
-import { safeNewsUrl, selectNewsBlocks, paragraphGapStyle, paragraphTextStyle, type ParagraphFormat } from '~/shared/newsBlocks'
+import { plainFormattedText, safeNewsUrl, selectNewsBlocks, paragraphGapStyle, paragraphTextStyle, type ParagraphFormat } from '~/shared/newsBlocks'
 import type { CustomPageData } from '~/shared/customPage'
 
 // หน้าข่าวด้านใน: ธีมเดียวกับหน้าสินค้า (พื้นขาว อนุภาค 3D ฮีโร่ใหญ่ บทมีเลขชัด) ใช้ข้อมูลข่าวเดิม
@@ -100,7 +100,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
     <!-- เนื้อหา: ชื่อบทติดซ้าย เลขใหญ่ชัด เนื้อหาอ่านง่ายขวา -->
     <component :is="preview ? 'div' : 'main'" class="pm-chapter relative z-10 mx-auto max-w-[1180px]" :class="preview ? 'px-4 pb-4' : 'px-5 pb-16 sm:px-10 lg:px-14'">
       <nav v-if="!preview && numbered && chapters.length > 1" class="mb-12 flex flex-wrap gap-2" aria-label="สารบัญ">
-        <a v-for="(chapter, index) in chapters" :key="chapter.id" :href="'#' + chapter.id" class="nd-chip" @click.prevent="jump(chapter.id)"><b>{{ String(index + 1).padStart(2, '0') }}</b>{{ chapter.title || t('productOverview') }}</a>
+        <a v-for="(chapter, index) in chapters" :key="chapter.id" :href="'#' + chapter.id" class="nd-chip" @click.prevent="jump(chapter.id)"><b>{{ String(index + 1).padStart(2, '0') }}</b>{{ plainFormattedText(chapter.title) || t('productOverview') }}</a>
       </nav>
       <article v-for="(chapter, index) in chapters" :id="preview ? undefined : chapter.id" :data-block-id="chapter.headId || chapter.blocks[0]?.id" :key="chapter.id" class="relative grid scroll-mt-28 gap-6 border-t border-slate-900/10" :class="[preview ? 'py-4' : 'py-10 lg:gap-14 lg:py-14', numbered && !preview && 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]']">
         <header v-if="numbered" :class="{ 'lg:sticky lg:top-28 lg:self-start': !preview }">
@@ -120,7 +120,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
                 <p v-else class="nd-prose whitespace-pre-wrap" :style="paragraphTextStyle(block.format)" :class="{ 'max-w-none': block.format?.alignment }"><FormattedText :text="part.text" links /></p>
               </template>
             </div>
-            <ProductMediaFrame v-else :data-block-id="block.id" :photos="block.photos" :label="chapter.title || title" />
+            <ProductMediaFrame v-else :data-block-id="block.id" :photos="block.photos" :label="plainFormattedText(chapter.title) || title" />
           </template>
         </div>
       </article>
@@ -149,7 +149,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
             <span class="nd-num nd-num--sm">{{ String(i + 1).padStart(2, '0') }}</span>
             <span class="nd-tag">{{ newsText(item).date }}</span>
           </div>
-          <h3 class="mt-2 line-clamp-3 text-base font-extrabold leading-snug">{{ newsText(item).title }}</h3>
+          <h3 class="mt-2 line-clamp-3 text-base font-extrabold leading-snug"><FormattedText :text="newsText(item).title" /></h3>
           <span class="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-extrabold text-[var(--pm)]">{{ t('details') }}<ArrowRight class="size-4" /></span>
         </NuxtLink>
       </div>

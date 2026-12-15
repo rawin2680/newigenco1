@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { plainFormattedText } from '~/shared/newsBlocks'
 import { parseNewsTimestamp } from '~/shared/newsDate'
 
 const { t } = useSiteText()
@@ -170,7 +171,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                           : 'text-slate-700 dark:text-emerald-100/80'
                       ]"
                     >
-                      {{ newsText(item).title }}
+                      <FormattedText :text="newsText(item).title" />
                     </NuxtLink>
                   </div>
                 </div>
@@ -247,7 +248,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                     <img
                       :key="featuredNews.image"
                       :src="featuredNews.image"
-                      :alt="newsText(featuredNews).title"
+                      :alt="plainFormattedText(newsText(featuredNews).title)"
                       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                     >
                   </Transition>
@@ -261,7 +262,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                         {{ newsText(featuredNews).category }}
                       </span>
                       <h3 class="text-lg sm:text-2xl font-extrabold text-white leading-snug line-clamp-2 drop-shadow-sm">
-                        {{ newsText(featuredNews).title }}
+                        <FormattedText :text="newsText(featuredNews).title" />
                       </h3>
                     </div>
                     <span class="w-10 h-10 rounded-full border border-white/60 bg-white/15 group-hover:bg-[#00C864] group-hover:border-[#00C864] text-white group-hover:text-[#022C22] flex items-center justify-center shrink-0 transition-all backdrop-blur-sm">
@@ -315,7 +316,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                   <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
                     <img
                       :src="item.image"
-                      :alt="newsText(item).title"
+                      :alt="plainFormattedText(newsText(item).title)"
                       class="w-full h-full object-cover brightness-[1.04] contrast-[1.02] group-hover:scale-105 transition-transform duration-500"
                       loading="lazy"
                     >
@@ -325,7 +326,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                   </div>
                   <div class="p-3 sm:p-3.5 border-t border-slate-100 dark:border-white/10">
                     <p class="text-xs sm:text-sm font-bold text-[#022C22] dark:text-white group-hover:text-[#00C864] dark:group-hover:text-[#00FF88] line-clamp-1 transition-colors">
-                      {{ newsText(item).title }}
+                      <FormattedText :text="newsText(item).title" />
                     </p>
                   </div>
                 </NuxtLink>
@@ -368,7 +369,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
                   <img
                     :src="item.image"
-                    :alt="newsText(item).title"
+                    :alt="plainFormattedText(newsText(item).title)"
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                   >
@@ -381,7 +382,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                     {{ newsText(item).date }} • {{ newsText(item).readTime }}
                   </div>
                   <h3 class="text-base sm:text-lg font-extrabold text-[#022C22] dark:text-white group-hover:text-[#00C864] dark:group-hover:text-[#00FF88] transition-colors leading-snug">
-                    {{ newsText(item).title }}
+                    <FormattedText :text="newsText(item).title" />
                   </h3>
                   <p class="text-xs text-slate-600 dark:text-emerald-100/75 line-clamp-2 leading-relaxed">
                     <FormattedText :text="newsText(item).summary" />

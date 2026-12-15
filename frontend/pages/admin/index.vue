@@ -1346,6 +1346,22 @@ const blankProductForm = () => ({
   fallbackImageUrl: '/images/products/software-ondemand.svg'
 })
 const productForm = ref<any>(blankProductForm())
+// ชื่อสินค้าเก็บเป็นข้อความเดียวรูปแบบเดิม "ชื่อ (คำอธิบายใต้ชื่อ)" หน้าจอแยกเป็น 2 ช่องให้กรอกง่าย
+const productNameParts = computed(() => {
+  const name = String(productForm.value.name ?? '')
+  if (name.includes('[[r|')) return null
+  const m = name.match(/^([^(（]*?)\s*[(（]([^)）]*)[)）]?\s*$/)
+  return m ? { main: m[1] ?? '', sub: m[2] ?? '' } : { main: name, sub: '' }
+})
+const joinProductName = (main: string, sub: string) => (sub.trim() ? `${main.trim()} (${sub.trim()})` : main)
+const productNameMain = computed({
+  get: () => productNameParts.value?.main ?? '',
+  set: (v: string) => { productForm.value.name = joinProductName(v, productNameParts.value?.sub ?? '') }
+})
+const productNameSub = computed({
+  get: () => productNameParts.value?.sub ?? '',
+  set: (v: string) => { productForm.value.name = joinProductName(productNameParts.value?.main ?? '', v) }
+})
 function productCardFormatField(field: 'title' | 'description', key: 'cardTitleFormat' | 'cardDescriptionFormat') {
   return computed({
     get: () => productCardFormatting(productForm.value.blocks)[field],
@@ -2570,7 +2586,7 @@ onMounted(() => {
                     <div class="space-y-1.5" @focusin="newsPreviewField = 'title'">
                       <p class="flex items-center gap-2 text-xs font-bold"><span class="rounded bg-emerald-700 px-1.5 py-0.5 text-white">A</span> หัวข้อข่าว <span class="text-red-700 dark:text-red-300">(จำเป็น)</span></p>
                       <p class="text-xs opacity-75">แสดงเป็นหัวข้อใต้รูปในการ์ดข่าว</p>
-                      <AdminRichTextEditor v-model="newsForm.title" toolbar :rows="1" :maxlength="200" single-line links placeholder="ระบุหัวข้อข่าว..." aria-label="หัวข้อข่าว" />
+                      <AdminRichTextEditor v-model="newsForm.title" no-tools :rows="1" :maxlength="200" single-line placeholder="ระบุหัวข้อข่าว..." aria-label="หัวข้อข่าว" />
                     </div>
                     <div class="space-y-1.5" @focusin="newsPreviewField = 'excerpt'">
                       <p class="flex items-center gap-2 text-xs font-bold"><span class="rounded bg-emerald-700 px-1.5 py-0.5 text-white">B</span> เนื้อหาย่อ <span class="text-red-700 dark:text-red-300">(จำเป็น)</span></p>
@@ -2663,7 +2679,7 @@ onMounted(() => {
                       </div>
                       <div class="space-y-1 rounded-lg p-1.5" :class="{ 'ring-2 ring-emerald-600': newsPreviewField === 'title' }">
                         <p class="text-[11px] font-bold text-emerald-800 dark:text-emerald-200">A · หัวข้อข่าว</p>
-                        <h4 class="text-base font-extrabold leading-snug">{{ newsTranslationPreview.title || 'หัวข้อข่าวสาร...' }}</h4>
+                        <h4 class="text-base font-extrabold leading-snug"><FormattedText :text="newsTranslationPreview.title || 'หัวข้อข่าวสาร...'" /></h4>
                       </div>
                       <div class="space-y-1 rounded-lg p-1.5" :class="{ 'ring-2 ring-emerald-600': newsPreviewField === 'excerpt' }">
                         <p class="text-[11px] font-bold text-emerald-800 dark:text-emerald-200">B · เนื้อหาย่อ</p>
@@ -2783,7 +2799,7 @@ onMounted(() => {
 
                 <div class="min-w-0 flex-1 space-y-1">
                   <h3 class="font-bold text-sm sm:text-base truncate max-w-full sm:max-w-xl">
-                    {{ item.title }}
+                    <FormattedText :text="item.title" />
                   </h3>
 
                   <div class="text-xs opacity-75 flex flex-wrap items-center gap-2.5">
@@ -2932,7 +2948,7 @@ onMounted(() => {
                   <component :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
                 </div>
                 <div class="min-w-0 flex-1 space-y-1">
-                  <h2 class="break-words text-sm font-bold sm:text-base">{{ page.title }}</h2>
+                  <h2 class="break-words text-sm font-bold sm:text-base"><FormattedText :text="page.title" /></h2>
                   <p class="flex flex-wrap items-center gap-x-2 text-xs">
                     <span class="opacity-75">{{ page.published ? 'แสดงบนเว็บ' : 'ซ่อนจากเว็บ' }}</span>
                     <a v-if="page.published" :href="page.href" target="_blank" rel="noopener" class="break-all font-semibold text-[#00A854] hover:underline dark:text-[#00FF88]">{{ page.href }}</a>
@@ -3261,8 +3277,14 @@ onMounted(() => {
                   <section class="space-y-4 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs focus-within:border-emerald-600">
                   <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
                     <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">ชื่อสินค้า / บริการ (จำเป็น) <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
-                    <AdminRichTextEditor toolbar v-model="productForm.name" v-model:paragraph-format="productCardTitleFormat" paragraph-tools :rows="1" :maxlength="200" single-line links placeholder="เช่น Smart Queue Pro" aria-label="ชื่อสินค้า / บริการ" />
-                    <p class="mt-1 text-[11px] opacity-60">เคล็ดลับ: ข้อความในวงเล็บ เช่น "Regist.ai (ระบบลงทะเบียน)" จะแยกเป็นบรรทัดรองตัวเล็กใต้ชื่อในหน้ารายละเอียด</p>
+                    <p class="mb-1.5 text-xs opacity-75">แสดงเป็นชื่อใหญ่บนการ์ดสินค้า และเป็นหัวข้อบนสุดของหน้ารายละเอียดสินค้า</p>
+                    <AdminRichTextEditor v-if="productNameParts" v-model="productNameMain" no-tools :rows="1" :maxlength="200" single-line placeholder="เช่น Regist.ai" aria-label="ชื่อสินค้า / บริการ" />
+                    <AdminRichTextEditor v-else v-model="productForm.name" toolbar v-model:paragraph-format="productCardTitleFormat" :rows="1" :maxlength="200" single-line placeholder="เช่น Regist.ai" aria-label="ชื่อสินค้า / บริการ" />
+                    <template v-if="productNameParts">
+                      <div class="mb-1.5 mt-4 text-sm font-bold">บรรทัดเล็กใต้ชื่อ <span class="font-normal opacity-60">(ไม่ใส่ก็ได้)</span></div>
+                      <p class="mb-1.5 text-xs opacity-75">แสดงเป็นตัวหนังสือเล็กใต้ชื่อสินค้า เช่น บอกว่าสินค้านี้คืออะไรสั้นๆ</p>
+                      <AdminRichTextEditor v-model="productNameSub" no-tools :rows="1" :maxlength="150" single-line placeholder="เช่น ระบบบริหารการลงทะเบียนอัจฉริยะ" aria-label="บรรทัดเล็กใต้ชื่อสินค้า" />
+                    </template>
                   </div>
 
                   <div>
@@ -3279,7 +3301,7 @@ onMounted(() => {
                   <div class="group rounded-lg p-2 focus-within:bg-emerald-500/10 focus-within:ring-2 focus-within:ring-emerald-600">
                     <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold">คำอธิบายย่อ (จำเป็น) <span aria-hidden="true" class="hidden rounded bg-emerald-500/15 px-2 py-0.5 text-xs group-focus-within:inline">กำลังแก้ไข</span></div>
                     <p class="mb-1.5 text-xs opacity-75">แสดงใต้ชื่อสินค้าในการ์ดแคตตาล็อก</p>
-                    <AdminRichTextEditor toolbar v-model="productForm.shortDesc" v-model:paragraph-format="productCardDescriptionFormat" paragraph-tools :rows="2" aria-label="คำอธิบายย่อสินค้า" />
+                    <AdminRichTextEditor toolbar v-model="productForm.shortDesc" :rows="2" aria-label="คำอธิบายย่อสินค้า" />
                   </div>
                   </section>
                       </template>
@@ -3338,7 +3360,7 @@ onMounted(() => {
                       <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
                         <span class="px-2 py-0.5 rounded-full bg-[#00C864]/15 text-[#00A854] dark:text-[#00FF88] font-bold">{{ productForm.category || 'Enterprise Software' }}</span>
                       </div>
-                      <h4 class="text-base font-extrabold leading-snug" :style="{ textAlign: productCardTitleFormat?.alignment }">{{ productTranslationPreview.name || 'ชื่อสินค้า / บริการ...' }}</h4>
+                      <h4 class="text-base font-extrabold leading-snug" :style="{ textAlign: productCardTitleFormat?.alignment }"><FormattedText :text="productTranslationPreview.name || 'ชื่อสินค้า / บริการ...'" /></h4>
                       <p class="text-xs opacity-75 leading-relaxed" :style="{ textAlign: productCardDescriptionFormat?.alignment }"><FormattedText :text="productTranslationPreview.shortDesc || 'คำอธิบายย่อที่แสดงบนการ์ดแคตตาล็อก...'" /></p>
                       <ul v-if="productForm.featuresText.trim()" class="pt-2 border-t border-current/10 space-y-1 text-xs opacity-80 list-disc pl-4">
                         <li v-for="(feat, i) in productTranslationPreview.features.slice(0, 5)" :key="i"><FormattedText :text="feat.trim()" /></li>
@@ -3455,7 +3477,7 @@ onMounted(() => {
 
                 <div class="min-w-0 flex-1 space-y-1">
                   <h3 class="font-bold text-sm sm:text-base truncate max-w-full sm:max-w-xl">
-                    {{ item.name }}
+                    <FormattedText :text="item.name" />
                   </h3>
 
                   <div class="text-xs opacity-75 flex flex-wrap items-center gap-2.5">

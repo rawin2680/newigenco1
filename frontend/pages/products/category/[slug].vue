@@ -163,10 +163,10 @@ const categoryIcon = computed(() => {
               :style="{ textAlign: product.cardFormat.title?.alignment }"
               class="block text-base font-extrabold leading-snug text-[#022C22] transition-colors group-hover:text-[#00C864] dark:text-white dark:group-hover:text-[#00FF88] sm:text-lg"
             >
-              {{ productText(product).title }}
+              <FormattedText :text="productText(product).title" />
             </NuxtLink>
             <h2 v-else :style="{ textAlign: product.cardFormat.title?.alignment }" class="text-base font-extrabold leading-snug text-[#022C22] dark:text-white sm:text-lg">
-              {{ productText(product).title }}
+              <FormattedText :text="productText(product).title" />
             </h2>
 
             <p :style="{ textAlign: product.cardFormat.description?.alignment }" class="line-clamp-2 min-h-[2.5rem] text-xs leading-relaxed text-slate-600 dark:text-emerald-100/75 sm:text-sm">
