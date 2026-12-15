@@ -3,7 +3,6 @@ import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import {
   Contrast,
   ExternalLink,
-  GripVertical,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -20,51 +19,12 @@ const props = defineProps<{
     role?: string
   }
   userRoleLabel: string
-  reorderableIds?: string[]
-  reorderBusy?: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'toggle-theme'): void
   (e: 'logout'): void
-  (e: 'reorder', from: string, to: string): void
 }>()
-
-const draggedItemId = ref('')
-const dropItemId = ref('')
-const canReorder = (id: string) => !props.reorderBusy && (props.reorderableIds?.includes(id) ?? false)
-
-function startReorder(event: DragEvent, id: string) {
-  if (!canReorder(id) || !event.dataTransfer) return
-  draggedItemId.value = id
-  event.dataTransfer.effectAllowed = 'move'
-  event.dataTransfer.setData('text/plain', id)
-}
-
-function dragOverItem(event: DragEvent, id: string) {
-  if (!draggedItemId.value || draggedItemId.value === id || !canReorder(id)) return
-  event.preventDefault()
-  dropItemId.value = id
-}
-
-function clearReorder() {
-  draggedItemId.value = ''
-  dropItemId.value = ''
-}
-
-function dropReorder(event: DragEvent, id: string) {
-  if (!draggedItemId.value || !canReorder(id)) return
-  event.preventDefault()
-  if (draggedItemId.value !== id) emit('reorder', draggedItemId.value, id)
-  clearReorder()
-}
-
-function reorderWithKeyboard(id: string, direction: number) {
-  if (!canReorder(id)) return
-  const ids = props.items.filter(item => canReorder(item.id)).map(item => item.id)
-  const target = ids[ids.indexOf(id) + direction]
-  if (target) emit('reorder', id, target)
-}
 
 const isCollapsed = ref(false)
 const isMobileOpen = ref(false)
@@ -321,20 +281,11 @@ onBeforeUnmount(() => {
 
       <!-- Main Navigation List -->
       <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-0.5" role="menubar" @scroll="closePopover(false)">
-        <div v-for="(item, index) in items" :key="item.id" @dragover="dragOverItem($event, item.id)" @drop="dropReorder($event, item.id)">
+        <div v-for="(item, index) in items" :key="item.id">
           <div v-if="item.section && item.section !== items[index - 1]?.section"
             :class="['pb-1', index === 0 ? 'pt-0' : 'mt-3 border-t border-current/10 pt-3']">
             <p :class="['px-3.5 text-[10px] font-extrabold uppercase tracking-wider text-[#008A45] dark:text-[#00FF88] opacity-80', isCollapsed && 'lg:hidden']">{{ item.section }}</p>
           </div>
-          <div class="flex items-center gap-1 rounded-xl" :class="dropItemId === item.id && 'ring-2 ring-emerald-600 ring-inset'">
-          <button v-if="!isCollapsed && reorderableIds?.includes(item.id)" type="button"
-            class="shrink-0 cursor-grab rounded-md p-1 text-current/65 hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-emerald-600 active:cursor-grabbing disabled:cursor-not-allowed"
-            :disabled="reorderBusy" :draggable="canReorder(item.id)" :aria-label="'ย้ายลำดับ ' + item.label"
-            title="ลากเพื่อสลับลำดับ หรือใช้ปุ่มลูกศรขึ้นลง"
-            @dragstart="startReorder($event, item.id)" @dragend="clearReorder"
-            @keydown.up.prevent="reorderWithKeyboard(item.id, -1)" @keydown.down.prevent="reorderWithKeyboard(item.id, 1)">
-            <GripVertical class="size-4" aria-hidden="true" />
-          </button>
           <button
             :ref="el => setTriggerRef(item.id, el)"
             type="button"
@@ -386,7 +337,6 @@ onBeforeUnmount(() => {
               </span>
             </span>
           </button>
-          </div>
 
           <!-- Expanded Mode: Smooth Accordion Submenu -->
           <div

@@ -24,10 +24,9 @@ let nextIndex = SLOT_COUNT % Math.max(1, logoPool.length)
 const SWAP_ORDER = [3, 7, 0, 9, 2, 6, 5, 1, 8, 4].filter(i => i < SLOT_COUNT)
 let orderPos = 0
 let swapTimer: ReturnType<typeof setInterval> | null = null
-const isPaused = ref(false)
 
 const swapOne = () => {
-  if (isPaused.value || logoPool.length <= SLOT_COUNT) return
+  if (logoPool.length <= SLOT_COUNT) return
   const slot = SWAP_ORDER[orderPos % SWAP_ORDER.length]
   orderPos += 1
   const shown = new Set(slots.value.map(item => item.id))
@@ -43,13 +42,8 @@ const swapOne = () => {
 }
 
 onMounted(() => {
-  // Preload all logos so swaps never flash blank while decoding
-  for (const item of logoPool) {
-    const img = new Image()
-    img.src = item.image
-  }
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-  swapTimer = setInterval(swapOne, 2800)
+  swapTimer = setInterval(swapOne, 1800)
 })
 
 onUnmounted(() => {
@@ -90,12 +84,12 @@ onUnmounted(() => {
 
     <!-- โมเสกโลโก้ลูกค้า (แบบ O): ช่องใหญ่ 2 + ช่องเล็ก 8 + การ์ดตัวเลข สลับโลโก้ทีละช่อง -->
     <div class="relative z-20 max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 -mt-20 sm:-mt-24 pb-16 sm:pb-20">
-      <div class="kb-mosaic" @mouseenter="isPaused = true" @mouseleave="isPaused = false">
+      <div class="kb-mosaic">
         <template v-for="(item, idx) in slots" :key="idx">
           <div class="kb-tile" :class="{ 'kb-tile--big': BIG_SLOTS.includes(idx) }" :title="item.name">
-            <Transition name="blur-focus">
+            <Transition name="blur-focus" mode="out-in">
               <div :key="`${item.id}-${slotKeys[idx]}`" class="kb-tile-inner">
-                <div class="kb-logo"><img :src="item.image" :alt="item.name" draggable="false"></div>
+                <div class="kb-logo"><img :src="item.image" :alt="item.name" loading="lazy" draggable="false"></div>
                 <span v-if="BIG_SLOTS.includes(idx)" class="kb-name">{{ item.name }}</span>
               </div>
             </Transition>
@@ -140,7 +134,7 @@ onUnmounted(() => {
 }
 @media (prefers-reduced-motion: reduce) { .kb-tile { transition: none; } .kb-tile:hover { transform: none; } }
 
-/* Smooth Overlap Crossfade Transition (no blank flash) */
+/* Blur-to-Focus Crossfade Transition */
 .blur-focus-enter-active {
   transition:
     opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
@@ -149,18 +143,16 @@ onUnmounted(() => {
 }
 
 .blur-focus-leave-active {
-  position: absolute;
-  inset: 0;
   transition:
-    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.45s ease-in,
+    transform 0.45s ease-in,
+    filter 0.45s ease-in;
 }
 
 .blur-focus-enter-from {
   opacity: 0;
-  transform: scale(0.96);
-  filter: blur(4px);
+  transform: scale(0.92);
+  filter: blur(8px);
 }
 
 .blur-focus-enter-to {
@@ -177,7 +169,7 @@ onUnmounted(() => {
 
 .blur-focus-leave-to {
   opacity: 0;
-  transform: scale(0.96);
-  filter: blur(4px);
+  transform: scale(0.94);
+  filter: blur(8px);
 }
 </style>

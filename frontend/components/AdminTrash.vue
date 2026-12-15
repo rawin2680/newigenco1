@@ -15,11 +15,9 @@ const filters = [
   { value: 'news', label: 'ข่าวสาร' },
   { value: 'product', label: 'สินค้า' },
   { value: 'contact-page', label: 'หน้าติดต่อเรา' },
-  { value: 'about-page', label: 'หน้าเกี่ยวกับเรา' },
-  { value: 'website-page', label: 'หัวข้อเว็บไซต์' },
-  { value: 'website-section', label: 'หมวดเว็บไซต์' }
+  { value: 'about-page', label: 'หน้าเกี่ยวกับเรา' }
 ] as const
-const labels = { product: 'สินค้า', news: 'ข่าวสาร', 'contact-page': 'หน้าติดต่อเรา', 'about-page': 'หน้าเกี่ยวกับเรา', 'website-page': 'หัวข้อเว็บไซต์', 'website-section': 'หมวดเว็บไซต์' }
+const labels = { product: 'สินค้า', news: 'ข่าวสาร', 'contact-page': 'หน้าติดต่อเรา', 'about-page': 'หน้าเกี่ยวกับเรา' }
 const filteredItems = computed(() => items.value.filter(item => filter.value === 'all' || item.kind === filter.value))
 const dateFormat = new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' })
 
@@ -39,9 +37,7 @@ async function load() {
 async function restore(item: TrashItem) {
   if (restoringId.value || !await confirmAdminAction({
     title: 'กู้คืนรายการ',
-    message: item.kind === 'website-section'
-      ? `กู้คืนหมวด “${item.title}” เป็นหมวดที่ซ่อนอยู่ใช่หรือไม่?`
-      : `กู้คืน “${item.title}” เป็นฉบับร่างใช่หรือไม่? คุณสามารถเผยแพร่ภายหลังจากหน้าจัดการรายการได้`,
+    message: `กู้คืน “${item.title}” เป็นฉบับร่างใช่หรือไม่? คุณสามารถเผยแพร่ภายหลังจากหน้าจัดการรายการได้`,
     confirmLabel: 'ยืนยันการกู้คืน'
   })) return
   restoringId.value = item.documentId
@@ -49,7 +45,7 @@ async function restore(item: TrashItem) {
     await $fetch('/api/admin/trash/restore', { method: 'POST', body: { kind: item.kind, documentId: item.documentId } })
     items.value = items.value.filter(row => row.kind !== item.kind || row.documentId !== item.documentId)
     emit('restored', item.kind)
-    showToast(item.kind === 'website-section' ? 'กู้คืนหมวดแล้ว หมวดยังซ่อนอยู่' : 'กู้คืนเป็นฉบับร่างแล้ว')
+    showToast('กู้คืนเป็นฉบับร่างแล้ว')
   } catch {
     showToast('กู้คืนไม่สำเร็จ รายการอาจหมดอายุหรือถูกกู้คืนแล้ว')
     await load()

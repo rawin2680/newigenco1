@@ -119,20 +119,32 @@ defineExpose({ isDirty })
       <p v-if="loadError" role="alert" class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-300">{{ loadError }}</p>
       <p v-if="saveError" role="alert" class="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2 text-xs font-bold text-red-600 dark:text-red-400">{{ saveError }}</p>
 
-      <AdminContentEditorLayout :loading="loading" preview-label="ABOUT / HISTORY">
-        <template #default="{ wide }">
-          <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" />
-          <div v-show="language === 'th'" class="min-w-0 space-y-4">
-            <AdminFieldWhere warn="ตัวเลขเด่น 4 กล่องบนสุด, แถบ “การรับรองและการขึ้นทะเบียน” และแถบ “พันธมิตร” ยังเขียนไว้ในโค้ด แก้จากที่นี่ไม่ได้" />
-            <NewsBlockEditor ref="blockEditor" v-model="form.blocks" v-model:selected="selectedBlock" :wide="wide" content-label="เนื้อหาหน้าเว็บ" @busy="mediaBusy = $event" />
+      <fieldset :disabled="loading" class="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-12 items-start">
+        <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" class="xl:col-span-7 min-w-0" />
+        <div v-show="language === 'th'" class="xl:col-span-7 space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-current/10">
+            <div>
+              <h3 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">เนื้อหาหน้าประวัติความเป็นมา (Block Editor)</h3>
+              <p class="text-[11px] opacity-60 mt-0.5">ทั้งหมดนี้คือเนื้อหาหลักของหน้า /about/history ดูหน้าตาจริงได้ที่ตัวอย่างด้านขวา</p>
+            </div>
+            <span class="text-[11px] font-mono opacity-60">{{ form.blocks.length }} บล็อก</span>
           </div>
-        </template>
-        <template #preview>
+
+          <AdminBlockGuide />
+          <AdminFieldWhere warn="ตัวเลขเด่น 4 กล่องบนสุด, แถบ “การรับรองและการขึ้นทะเบียน” และแถบ “พันธมิตร” ยังเขียนไว้ในโค้ด แก้จากที่นี่ไม่ได้" />
+          <NewsBlockEditor ref="blockEditor" v-model="form.blocks" v-model:selected="selectedBlock" :wide="false" @busy="mediaBusy = $event" />
+        </div>
+
+        <div class="xl:col-span-5 xl:sticky xl:top-32 rounded-2xl border border-current/10 bg-white/80 dark:bg-[#071c14]/90 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-current/10 pb-3">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างการแสดงผล (Live Preview)</span>
+            <span class="text-[10px] font-mono opacity-55">ABOUT / HISTORY</span>
+          </div>
           <AdminSitePreviewFrame :focus-id="selectedBlock" @pick="blockEditor?.select($event)" src="/admin/about-preview" title="พรีวิวหน้าประวัติความเป็นมา" message-type="igenco-about-preview"
             :payload="{ blocks: preview.blocks, label: 'ประวัติความเป็นมา' }" fit :height="1600" />
           <a href="/about/history" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
-        </template>
-      </AdminContentEditorLayout>
+        </div>
+      </fieldset>
     </div>
   </div>
 </template>

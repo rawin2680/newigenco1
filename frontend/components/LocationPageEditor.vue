@@ -6,7 +6,7 @@ import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
 
-import { editablePageHeading, paragraphTextStyle } from '~/shared/newsBlocks'
+import { editablePageHeading } from '~/shared/newsBlocks'
 
 const { showToast } = useTheme()
 const form = ref<LocationPageContent>(mergeLocationPage(null))
@@ -26,7 +26,6 @@ const previewFields = {
   intro: 'คำอธิบายใต้หัวข้อ'
 } as const
 const activePreviewField = ref<keyof typeof previewFields>()
-const selectedBlock = ref('')
 const previewHighlight = 'rounded-sm bg-emerald-500/15 ring-2 ring-emerald-600 ring-offset-2 dark:ring-emerald-400 dark:ring-offset-[#071c14]'
 const { canUndo, canRedo, undo, redo, reset, isDirty } = useUndoHistory(form)
 
@@ -127,8 +126,8 @@ defineExpose({ isDirty })
       <p v-if="loadError" role="alert" class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-300">{{ loadError }}</p>
       <p v-if="saveError" role="alert" class="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2 text-xs font-bold text-red-600 dark:text-red-400">{{ saveError }}</p>
 
-      <AdminContentEditorLayout :loading="loading" preview-label="/contact/location">
-        <template #default="{ wide }">
+      <fieldset :disabled="loading" class="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-12 items-start">
+        <div class="xl:col-span-7 space-y-5">
           <div class="space-y-4 rounded-2xl border border-emerald-950/10 dark:border-white/10 bg-white dark:bg-[#061811] p-5 sm:p-6 shadow-sm">
             <div class="pb-2 border-b border-current/10">
               <h3 class="text-sm font-extrabold text-[#00A854] dark:text-[#00FF88]">ส่วนหัวเรื่องหน้าตำแหน่งที่ตั้ง</h3>
@@ -141,11 +140,11 @@ defineExpose({ isDirty })
             </div>
             <div class="block text-xs font-bold" @focusin="activePreviewField = 'heading'">
                 <span class="mb-1 block">หัวข้อ</span>
-                <AdminRichTextEditor v-model="heading" v-model:paragraph-format="form.headingFormat" paragraph-tools :rows="1" :maxlength="4000" single-line links aria-label="หัวข้อ" />
+                <AdminRichTextEditor v-model="heading" :rows="1" :maxlength="4000" single-line links aria-label="หัวข้อ" />
               </div>
             <div class="block text-xs font-bold" @focusin="activePreviewField = 'intro'">
               <span class="mb-1 block">คำอธิบายใต้หัวข้อ</span>
-              <AdminRichTextEditor v-model="form.intro" v-model:paragraph-format="form.introFormat" paragraph-tools :rows="2" :maxlength="1000" links aria-label="คำอธิบายใต้หัวข้อ" />
+              <AdminRichTextEditor v-model="form.intro" :rows="2" :maxlength="1000" links aria-label="คำอธิบายใต้หัวข้อ" />
             </div>
           </div>
 
@@ -166,10 +165,15 @@ defineExpose({ isDirty })
               <li>กล่อง "เส้นทางขับรถทีละขั้น", "การเดินทางสาธารณะและที่จอดรถ" และ "การเชื่อมต่อการเดินทาง" ที่มีป้าย <b>ตัวอย่าง</b> ยังเขียนไว้ในโค้ด แก้จากหลังบ้านไม่ได้</li>
             </ul>
           </div>
-          <NewsBlockEditor v-model="form.blocks" v-model:selected="selectedBlock" :wide="wide" content-label="เนื้อหาหน้าเว็บ" @busy="mediaBusy = $event" />
+          <NewsBlockEditor v-model="form.blocks" :wide="false" @busy="mediaBusy = $event" />
           </div>
-        </template>
-        <template #preview>
+        </div>
+
+        <div class="xl:col-span-5 xl:sticky xl:top-32 rounded-2xl border border-current/10 bg-white/80 dark:bg-[#071c14]/90 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-current/10 pb-3">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">ตัวอย่างการแสดงผล (Live Preview)</span>
+            <span class="text-[10px] font-mono opacity-55">CONTACT / LOCATION</span>
+          </div>
           <p v-if="activePreviewField" class="text-xs font-bold text-emerald-900 dark:text-emerald-200">
             กำลังดูตัวอย่าง · {{ previewFields[activePreviewField] }}
           </p>
@@ -179,17 +183,17 @@ defineExpose({ isDirty })
               <FormattedText v-if="form.badge" :text="form.badge" links />
               <span v-else>ยังไม่ได้กรอกป้าย</span>
             </span>
-            <h4 class="text-lg font-extrabold leading-snug" :class="activePreviewField === 'heading' && previewHighlight" :style="paragraphTextStyle(form.headingFormat)">
+            <h4 class="text-lg font-extrabold leading-snug" :class="activePreviewField === 'heading' && 'rounded-sm bg-emerald-500/15 ring-2 ring-emerald-600 dark:ring-emerald-400'">
               <FormattedText :text="heading || (activePreviewField === 'heading' ? 'ยังไม่ได้กรอกหัวข้อ' : '')" links />
             </h4>
-            <p v-if="form.intro || activePreviewField === 'intro'" class="text-xs leading-relaxed" :class="activePreviewField === 'intro' ? previewHighlight : 'opacity-75'" :style="paragraphTextStyle(form.introFormat)">
+            <p v-if="form.intro || activePreviewField === 'intro'" class="text-xs leading-relaxed" :class="activePreviewField === 'intro' ? previewHighlight : 'opacity-75'">
               <FormattedText :text="form.intro || 'ยังไม่ได้กรอกคำอธิบาย'" links />
             </p>
           </div>
-          <NewsBlockArticle :blocks="form.blocks" :focus-id="activePreviewField ? undefined : selectedBlock" />
+          <NewsBlockArticle :blocks="form.blocks" />
           <a href="/contact/location" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
-        </template>
-      </AdminContentEditorLayout>
+        </div>
+      </fieldset>
     </div>
   </div>
 </template>

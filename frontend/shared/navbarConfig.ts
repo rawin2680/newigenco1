@@ -222,16 +222,9 @@ function cleanRoutePath(href: string): string {
   return (withoutQuery || '/').replace(/\/+$/, '') || '/'
 }
 
-export function isSectionPublished(items: NavbarMenuNode[], section: string): boolean {
-  return !items.some(node => node.sectionId === section && node.pagePublished === false)
-}
-
 export function isPathPublished(items: NavbarMenuNode[], targetPath: string): boolean {
   const normalized = cleanRoutePath(targetPath)
   if (normalized === '/' || normalized.startsWith('/admin')) return true
-
-  const section = normalized === '/careers' ? 'about' : normalized.split('/')[1]
-  if (section && ['products', 'news', 'about', 'contact'].includes(section) && !isSectionPublished(items, section)) return false
 
   let matched = false
   let allowed = true

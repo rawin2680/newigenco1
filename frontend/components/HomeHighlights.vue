@@ -7,20 +7,9 @@ import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { clientLogos } from '~/shared/clientLogos'
 
-import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
-
 const { t } = useSiteText()
-const { getPortfolioCases, getProducts } = useStrapiContent()
+const { getPortfolioCases } = useStrapiContent()
 const cases = await useStablePublishedData('home-highlight-cases', getPortfolioCases)
-
-const products = await useStablePublishedData('home-highlight-products', getProducts)
-const requestFetch = useRequestFetch()
-const { data: navbar, refresh: refreshNavbar } = await useAsyncData('home-highlight-navbar', () =>
-  requestFetch<{ data: unknown }>('/api/navbar-config')
-)
-useLiveRefresh(async () => { await refreshNavbar() })
-const showHrAi = computed(() => products.value?.some(product => product.slug === 'hr-ai')
-  && isPathPublished(mergeNavbarConfig(navbar.value?.data).items, '/products/hr-ai'))
 
 const caseList = computed(() => (cases.value || []).filter(c => c.clientName))
 const logoPreview = clientLogos.slice(0, 6)
@@ -37,7 +26,7 @@ const fill = (text: string, count: number) => text.replace('{count}', String(cou
 
       <div class="hh-grid">
         <!-- รางวัล HR.ai -->
-        <NuxtLink v-if="showHrAi" to="/products/hr-ai" class="hh-tile hh-tile--photo hh-span2 hh-row2">
+        <NuxtLink to="/products/hr-ai" class="hh-tile hh-tile--photo hh-span2 hh-row2">
           <img src="/images/products/hr-ai-award-ceremony.jpg" alt="" loading="lazy" class="hh-photo">
           <div class="hh-photo-shade" />
           <div class="hh-photo-body">
