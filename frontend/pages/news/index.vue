@@ -110,7 +110,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       <section v-if="visibleArticles.length && view === 'all'" class="mx-auto mt-10 grid w-full max-w-[1180px] gap-6 px-5 pb-28 sm:grid-cols-2 sm:px-10 lg:grid-cols-3">
         <NuxtLink v-for="(article, i) in visibleArticles" :key="'all-' + newsPath(article)" :to="newsPath(article)" class="nl-gcard group" :style="{ '--pm': accentOf(i) }">
           <div class="nl-gshot relative aspect-[16/10] overflow-hidden rounded-2xl">
-            <img v-if="article.image" :src="article.image" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <FramedImage v-if="article.image" :src="article.image" img-class="transition-transform duration-500 group-hover:scale-105" />
           </div>
           <div class="mt-3 flex items-center justify-between gap-2">
             <span class="nl-num">{{ String(i + 1).padStart(2, '0') }}</span>
@@ -150,7 +150,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             @click="onCardClick($event, i)"
           >
             <div class="nl-shot relative overflow-hidden rounded-2xl">
-              <img v-if="article.image" :src="article.image" alt="" draggable="false" class="absolute inset-0 h-full w-full object-cover" loading="lazy">
+              <FramedImage v-if="article.image" :src="article.image" />
             </div>
             <div class="mt-3 flex items-center justify-between gap-2">
               <span class="nl-num">{{ String(i + 1).padStart(2, '0') }}</span>

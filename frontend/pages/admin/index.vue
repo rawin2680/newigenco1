@@ -1093,7 +1093,7 @@ const onNewsImageSelect = (event: Event) => {
   input.value = ''
   if (!file || uploadingImage.value) return
   imageUploadError.value = ''
-  pendingNewsCover.value = file
+  void applyNewsCover(file)
 }
 
 const applyNewsCover = async (file: File) => {
@@ -1102,6 +1102,7 @@ const applyNewsCover = async (file: File) => {
   if (uploaded) {
     newsForm.value.coverImageId = uploaded.id
     newsForm.value.previewUrl = uploaded.url
+    newsForm.value.imageFrameDirty = false
     pendingNewsCover.value = null
   }
 }
@@ -1156,8 +1157,8 @@ const saveNews = async (publish: boolean) => {
     }
     const detail = newsDetailPayload()
     payload.detail = detail
-    if (newsForm.value.coverImageId) {
-      payload.coverImage = newsForm.value.coverImageId
+    if (newsForm.value.coverImageId || newsForm.value.imageFrameDirty) {
+      payload.coverImage = { url: newsForm.value.previewUrl }
     }
 
     let saved: ContentSaveResult
@@ -1511,8 +1512,12 @@ const onProductImageSelect = (event: Event) => {
   input.value = ''
   if (!file || uploadingImage.value || loadingProductImage.value) return
   imageUploadError.value = ''
-  pendingProductImage.value = file
+  void applyProductImage(file)
 }
+
+// ค่าตำแหน่งรูปเก็บต่อท้ายลิงก์รูป จึงต้องส่งลิงก์ทั้งหมดตอนบันทึกเมื่อมีการจัดตำแหน่ง
+const setProductImageFrame = (url: string) => { productForm.value.previewUrl = url; productForm.value.imageFrameDirty = true }
+const setNewsImageFrame = (url: string) => { newsForm.value.previewUrl = url; newsForm.value.imageFrameDirty = true }
 
 const editCurrentProductImage = async (detailCover = false) => {
   const form = productForm.value
@@ -1545,6 +1550,7 @@ const applyProductImage = async (file: File) => {
   if (uploaded) {
     productForm.value.imageId = uploaded.id
     productForm.value.previewUrl = uploaded.url
+    productForm.value.imageFrameDirty = false
     pendingProductImage.value = null
   }
 }
@@ -1600,7 +1606,7 @@ const saveProduct = async (publish: boolean) => {
       fallbackImageUrl: productForm.value.fallbackImageUrl || '/images/products/software-ondemand.svg',
       _publish: publish
     }
-    if (productForm.value.imageId) payload.image = productForm.value.imageId
+    if (productForm.value.imageId || productForm.value.imageFrameDirty) payload.image = { url: productForm.value.previewUrl }
 
     if (productForm.value.documentId) {
       await $fetch(`/api/admin/collection/${uid}/${productForm.value.documentId}`, { method: 'PUT', body: payload })
@@ -2562,23 +2568,13 @@ onMounted(() => {
                   <section class="space-y-3 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
                     <h5 class="text-sm font-extrabold">รูปหน้าปก</h5>
                     <div class="flex flex-wrap items-center gap-4">
-                      <div class="w-32 h-20 rounded-xl overflow-hidden bg-black/10 border border-current/15 shrink-0 flex items-center justify-center">
-                        <img v-if="newsForm.previewUrl" :src="newsForm.previewUrl" class="w-full h-full object-cover" @error="onNewsCoverPreviewError">
-                        <ImageIcon v-else class="w-6 h-6 opacity-40" />
-                      </div>
                       <label class="px-4 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] hover:text-white text-xs font-bold cursor-pointer flex items-center gap-2 transition-all">
                         <Upload class="w-4 h-4" />
-                        <span>{{ uploadingImage ? 'กำลังอัปโหลด...' : 'เลือกรูปภาพจากเครื่อง' }}</span>
-                        <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage || !!pendingNewsCover" @change="onNewsImageSelect">
+                        <span>{{ uploadingImage ? 'กำลังอัปโหลด...' : newsForm.previewUrl ? 'เปลี่ยนรูปภาพ' : 'เลือกรูปภาพจากเครื่อง' }}</span>
+                        <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage" @change="onNewsImageSelect">
                       </label>
                     </div>
-                    <CoverImageCropper
-                      v-if="pendingNewsCover"
-                      :file="pendingNewsCover"
-                      :busy="uploadingImage"
-                      @apply="applyNewsCover"
-                      @cancel="pendingNewsCover = null; imageUploadError = ''"
-                    />
+                    <AdminImageFrameEditor v-if="newsForm.previewUrl" :model-value="newsForm.previewUrl" :ratio="16 / 10" ratio-label="16:10" where="ของรูปปกบนการ์ดข่าวในหน้าแรกและหน้ารวมข่าว" @update:model-value="setNewsImageFrame" />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </section>
                   <section class="space-y-4 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
@@ -2667,8 +2663,8 @@ onMounted(() => {
 
                   <!-- Step 1 Preview: Card -->
                   <div v-if="newsStep === 'main'" class="rounded-2xl overflow-hidden border border-current/10 bg-white dark:bg-[#041810] shadow-sm">
-                    <div class="aspect-[16/9] bg-black/10 flex items-center justify-center overflow-hidden">
-                      <img v-if="newsForm.previewUrl" :src="newsForm.previewUrl" class="w-full h-full object-cover">
+                    <div class="relative aspect-[16/10] bg-black/10 flex items-center justify-center overflow-hidden">
+                      <FramedImage v-if="newsForm.previewUrl" :src="newsForm.previewUrl" />
                       <ImageIcon v-else class="w-8 h-8 opacity-30" />
                     </div>
                     <div class="p-4 space-y-2">
@@ -3250,22 +3246,13 @@ onMounted(() => {
                         </div>
                   <section class="space-y-4 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs focus-within:border-emerald-600">
                     <div class="flex flex-wrap items-center gap-4">
-                      <div class="w-32 h-20 rounded-xl overflow-hidden bg-black/10 border border-current/15 shrink-0 flex items-center justify-center">
-                        <img v-if="productForm.previewUrl" :src="productForm.previewUrl" class="w-full h-full object-cover">
-                        <ImageIcon v-else class="w-6 h-6 opacity-40" />
-                      </div>
                       <label class="px-4 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00C864] text-[#00A854] hover:text-white text-xs font-bold cursor-pointer flex items-center gap-2 transition-all">
                         <Upload class="w-4 h-4" />
-                        <span>{{ uploadingImage ? 'กำลังอัปโหลด...' : 'เลือกรูปภาพจากเครื่อง' }}</span>
-                        <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage || loadingProductImage || !!pendingProductImage" @change="onProductImageSelect">
+                        <span>{{ uploadingImage ? 'กำลังอัปโหลด...' : productForm.previewUrl ? 'เปลี่ยนรูปภาพ' : 'เลือกรูปภาพจากเครื่อง' }}</span>
+                        <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage || loadingProductImage" @change="onProductImageSelect">
                       </label>
-                      <button v-if="productForm.previewUrl && !pendingProductImage" type="button" class="rounded-xl border border-current/20 px-3 py-2 text-xs font-bold disabled:opacity-60"
-                        :disabled="uploadingImage || loadingProductImage" @click="editCurrentProductImage()">
-                        {{ loadingProductImage ? 'กำลังเปิดรูป...' : 'จัดกรอบรูปเดิม' }}
-                      </button>
                     </div>
-                    <CoverImageCropper v-if="pendingProductImage" :file="pendingProductImage" :busy="uploadingImage" product-card
-                      @apply="applyProductImage" @cancel="pendingProductImage = null; imageUploadError = ''" />
+                    <AdminImageFrameEditor v-if="productForm.previewUrl" :model-value="productForm.previewUrl" :ratio="23 / 25" ratio-label="23:25 (เกือบจัตุรัส)" where="ของรูปบนการ์ดสินค้าในหน้าแรกและหน้ารวมสินค้า" @update:model-value="setProductImageFrame" />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </section>
                       </template>
@@ -3352,8 +3339,8 @@ onMounted(() => {
                   </div>
                   <!-- Step 1 Preview: Card -->
                   <div v-if="productStep === 'main'" class="rounded-2xl overflow-hidden border border-current/10 bg-white dark:bg-[#041810] shadow-sm">
-                    <div class="aspect-[16/9] bg-black/10 flex items-center justify-center overflow-hidden">
-                      <img v-if="productForm.previewUrl" :src="productForm.previewUrl" class="w-full h-full object-cover">
+                    <div class="relative aspect-[23/25] bg-black/10 flex items-center justify-center overflow-hidden">
+                      <FramedImage v-if="productForm.previewUrl" :src="productForm.previewUrl" />
                       <ImageIcon v-else class="w-8 h-8 opacity-30" />
                     </div>
                     <div class="p-4 space-y-2.5">

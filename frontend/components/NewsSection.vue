@@ -245,12 +245,12 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                   class="block relative aspect-[16/10] rounded-2xl sm:rounded-3xl overflow-hidden ring-1 ring-slate-200/80 dark:ring-white/15 shadow-[0_20px_50px_rgba(15,23,42,0.16)] group"
                 >
                   <Transition name="news-page" mode="out-in">
-                    <img
+                    <FramedImage
                       :key="featuredNews.image"
                       :src="featuredNews.image"
                       :alt="plainFormattedText(newsText(featuredNews).title)"
-                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                    >
+                      img-class="group-hover:scale-105 transition-transform duration-700 ease-out"
+                    />
                   </Transition>
                   <div
                     class="absolute inset-0 pointer-events-none"
@@ -314,12 +314,11 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                   class="rounded-2xl overflow-hidden bg-white dark:bg-[#0a1914] ring-1 ring-slate-200/90 dark:ring-white/15 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all group flex flex-col"
                 >
                   <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
-                    <img
+                    <FramedImage
                       :src="item.image"
                       :alt="plainFormattedText(newsText(item).title)"
-                      class="w-full h-full object-cover brightness-[1.04] contrast-[1.02] group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                    >
+                      img-class="brightness-[1.04] contrast-[1.02] group-hover:scale-105 transition-transform duration-500"
+                    />
                     <span class="absolute top-2.5 left-2.5 w-6 h-6 rounded-full bg-[#022C22]/80 text-white text-[11px] font-mono font-bold flex items-center justify-center backdrop-blur-sm">
                       {{ filteredNews.indexOf(item) + 1 }}
                     </span>
@@ -367,12 +366,11 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
             >
               <div>
                 <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                  <img
+                  <FramedImage
                     :src="item.image"
                     :alt="plainFormattedText(newsText(item).title)"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  >
+                    img-class="group-hover:scale-105 transition-transform duration-500"
+                  />
                   <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-[#022C22]/85 text-white">
                     {{ newsText(item).category }}
                   </span>

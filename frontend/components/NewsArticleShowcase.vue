@@ -143,7 +143,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
       <div class="grid gap-6 md:grid-cols-3">
         <NuxtLink v-for="(item, i) in latest" :key="newsPath(item)" :to="newsPath(item)" class="nd-card group flex flex-col" :style="{ '--pm': palette[i % palette.length] }">
           <div class="relative aspect-[16/10] overflow-hidden rounded-2xl bg-slate-200">
-            <img v-if="mediaUrl(item.image)" :src="mediaUrl(item.image)" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <FramedImage v-if="mediaUrl(item.image)" :src="mediaUrl(item.image)" img-class="transition-transform duration-500 group-hover:scale-105" />
           </div>
           <div class="mt-3 flex items-center justify-between gap-2">
             <span class="nd-num nd-num--sm">{{ String(i + 1).padStart(2, '0') }}</span>

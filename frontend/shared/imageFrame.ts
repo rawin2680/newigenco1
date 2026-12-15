@@ -1,0 +1,50 @@
+// ตำแหน่งรูปในกรอบ เก็บต่อท้ายลิงก์รูป เช่น /api/media/12#pos=40,60,1.5
+// (ตำแหน่งแนวนอน %, ตำแหน่งแนวตั้ง %, ซูม) ส่วนหลัง # ไม่ถูกส่งไปเซิร์ฟเวอร์
+// รูปเก่าที่ไม่มีค่านี้จะแสดงกึ่งกลางเหมือนเดิมทุกประการ
+export type ImageFrame = { x: number; y: number; zoom: number }
+
+export const MIN_FRAME_ZOOM = 1
+export const MAX_FRAME_ZOOM = 3
+const PREFIX = '#pos='
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
+
+export function normalizeFrame(frame: Partial<ImageFrame>): ImageFrame {
+  const n = (value: unknown, fallback: number) => (typeof value === 'number' && Number.isFinite(value) ? value : fallback)
+  return {
+    x: clamp(n(frame.x, 50), 0, 100),
+    y: clamp(n(frame.y, 50), 0, 100),
+    zoom: clamp(n(frame.zoom, 1), MIN_FRAME_ZOOM, MAX_FRAME_ZOOM)
+  }
+}
+
+export const isDefaultFrame = (frame: ImageFrame) => frame.x === 50 && frame.y === 50 && frame.zoom === 1
+
+export function splitImageFrame(url?: string | null): { src: string; frame: ImageFrame | null } {
+  const text = url || ''
+  const at = text.indexOf(PREFIX)
+  if (at < 0) return { src: text, frame: null }
+  const [x, y, zoom] = text.slice(at + PREFIX.length).split(',').map(Number)
+  const frame = normalizeFrame({ x, y, zoom })
+  return { src: text.slice(0, at), frame: isDefaultFrame(frame) ? null : frame }
+}
+
+export function joinImageFrame(src: string, frame: ImageFrame | null): string {
+  const base = splitImageFrame(src).src
+  if (!frame) return base
+  const f = normalizeFrame(frame)
+  if (isDefaultFrame(f)) return base
+  const r = (value: number) => String(Math.round(value * 100) / 100)
+  return `${base}${PREFIX}${r(f.x)},${r(f.y)},${r(f.zoom)}`
+}
+
+// ขนาดกล่องที่ซูมแล้ว: ขยายเป็น zoom เท่า แล้วเลื่อนตามตำแหน่ง รูปจึงเต็มกรอบเสมอ ไม่มีช่องว่าง
+export function frameBoxStyle(frame: ImageFrame) {
+  const extra = frame.zoom - 1
+  return {
+    width: frame.zoom * 100 + '%',
+    height: frame.zoom * 100 + '%',
+    left: -extra * frame.x + '%',
+    top: -extra * frame.y + '%'
+  }
+}
