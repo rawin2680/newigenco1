@@ -455,6 +455,16 @@ async function createContactPage() {
   const result = await changeContactPage({ action: 'create', title: newContactTitle.value, slug: newContactSlug.value })
   if (result?.slug) {
     newContactDialog.value?.close()
+    // หน้าใหม่เป็นฉบับร่างและไม่ขึ้นบนเว็บ ถามเลยว่าจะเผยแพร่ตอนนี้ไหม จะได้ไม่งงว่าทำไมไม่เห็นบนเว็บ
+    const href = '/pages/' + result.slug
+    if (href && await confirmAdminAction({
+      title: 'เผยแพร่ขึ้นหน้าเว็บเลยไหม',
+      message: 'สร้างหัวข้อแล้ว ตอนนี้เป็นฉบับร่าง ยังไม่ขึ้นบนเว็บ ต้องการให้ขึ้นเมนูบนเว็บทันทีหรือไม่? (กด "ยกเลิก" = เก็บเป็นฉบับร่างก่อน แล้วกดเผยแพร่ทีหลังได้)',
+      confirmLabel: 'เผยแพร่เลย'
+    })) {
+      if (sectionState('website').hidden && directorySection.value === 'website') await changeContactPage({ section: 'website', action: 'section-visibility', published: true })
+      await changeContactPage({ action: 'visibility', href, published: true })
+    }
     await router.push({ path: adminPath, query: { tab: 'custom-page', slug: result.slug } })
   }
 }
