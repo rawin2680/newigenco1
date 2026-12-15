@@ -1,5 +1,5 @@
 import { createError, defineEventHandler, readBody } from 'h3'
-import { directoryPages, isWebsiteSection, websiteNavigationOrder, websiteSectionLabels, type WebsiteSection } from '../../../shared/contactPageDirectory'
+import { directoryPages, topicChildPages, isWebsiteSection, websiteNavigationOrder, websiteSectionLabels, type WebsiteSection } from '../../../shared/contactPageDirectory'
 import { defaultCustomPage, normalizeCustomPageSlug } from '../../../shared/customPage'
 import { requireAdminUser } from '../../utils/auth'
 import { logActivity } from '../../utils/activityLog'
@@ -8,7 +8,7 @@ import type { Prisma } from '@prisma/client'
 
 export default defineEventHandler(async event => {
   const actor = requireAdminUser(event)
-  const body = await readBody<{ section?: WebsiteSection; action?: string; href?: string; title?: string; slug?: string; published?: boolean; order?: string[]; targetSection?: WebsiteSection }>(event)
+  const body = await readBody<{ section?: WebsiteSection; action?: string; href?: string; title?: string; slug?: string; published?: boolean; order?: string[]; targetSection?: WebsiteSection; parent?: string }>(event)
   const section = body?.section ?? 'contact'
   if (body?.action === 'rename-section' || body?.action === 'section-visibility' || body?.action === 'delete-section' || body?.action === 'reorder-section') {
     if (!isWebsiteSection(section)) throw createError({ statusCode: 400, message: 'หมวดหน้าเว็บไม่ถูกต้อง' })
@@ -53,21 +53,34 @@ export default defineEventHandler(async event => {
   if (section !== 'contact' && section !== 'about' && section !== 'website') throw createError({ statusCode: 400, message: 'หมวดหน้าเว็บไม่ถูกต้อง' })
   const sectionLabel = section === 'about' ? 'เกี่ยวกับเรา' : section === 'website' ? 'หัวข้อหลัก' : 'ติดต่อเรา'
   const result = await updateContactDirectory(async (config, tx) => {
-    const pages = directoryPages(config, section)
+    const parentSlug = section === 'website' && typeof body?.parent === 'string' ? normalizeCustomPageSlug(body.parent) : ''
+    const parentNode = parentSlug ? config.items.find(node => node.href === '/pages/' + parentSlug) : undefined
+    if (parentSlug && !parentNode) throw createError({ statusCode: 404, message: 'ไม่พบหัวข้อหลัก' })
+    const pages = parentSlug ? topicChildPages(config, parentSlug) : directoryPages(config, section)
+    if (body?.action === 'rename-page') {
+      const title = typeof body.title === 'string' ? body.title.trim() : ''
+      if (!title || title.length > 80) throw createError({ statusCode: 400, message: 'ชื่อเมนูต้องไม่เกิน 80 ตัวอักษร' })
+      const rename = (nodes: typeof config.items): boolean => nodes.some(node => {
+        if (node.href === body.href) { node.label = title; return true }
+        return rename(node.children ?? [])
+      })
+      if (!rename(config.items)) throw createError({ statusCode: 404, message: 'ไม่พบหน้า' })
+      return { href: String(body.href), action: 'UPDATE', title }
+    }
     const directory = config.contactDirectory
     if (body?.action === 'create') {
       const title = typeof body.title === 'string' ? body.title.trim() : ''
       const slug = typeof body.slug === 'string' ? normalizeCustomPageSlug(body.slug) : ''
       if (!title || title.length > 200 || !slug || slug !== body.slug) throw createError({ statusCode: 400, message: 'กรุณากรอกชื่อและ URL ภาษาอังกฤษให้ถูกต้อง' })
       const href = '/pages/' + slug
-      const parent = config.items.find(node => node.sectionId === section || node.id === 'nav-' + section)
+      const parent = parentNode ?? config.items.find(node => node.sectionId === section || node.id === 'nav-' + section)
       if (!parent && section !== 'website') throw createError({ statusCode: 409, message: 'ไม่พบเมนู' + sectionLabel + 'ใน Navbar' })
       const hasHref = (nodes: typeof config.items): boolean => nodes.some(node => node.href === href || hasHref(node.children ?? []))
       if (hasHref(config.items) || await tx.cmsCustomPage.findUnique({ where: { slug }, select: { slug: true } })) {
         throw createError({ statusCode: 409, message: 'URL นี้ถูกใช้งานแล้ว' })
       }
       await tx.cmsCustomPage.create({ data: { slug, title, data: defaultCustomPage(title) as unknown as Prisma.InputJsonValue } })
-      const node = { id: section + '-page-' + slug, label: title, href, visible: true, children: [] }
+      const node = { id: (parentNode ? 'topic' : section) + '-page-' + slug, label: title, href, visible: true, children: [] }
       if (parent) parent.children = [...(parent.children ?? []), node]
       else config.items.push(node)
       directory.state[href] = { published: false, deletedAt: null }

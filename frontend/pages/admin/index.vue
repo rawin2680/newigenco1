@@ -52,7 +52,7 @@ import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productCardFormatting, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
 import type { ParagraphFormat } from '~/shared/newsBlocks'
 import { extractCustomPageLinks, normalizeCustomPageSlug } from '~/shared/customPage'
-import { directoryPages, isWebsiteSection, readContactDirectory, websiteNavigationOrder, websiteSectionState, type WebsiteSection } from '~/shared/contactPageDirectory'
+import { directoryPages, topicChildPages, isWebsiteSection, readContactDirectory, websiteNavigationOrder, websiteSectionState, type WebsiteSection } from '~/shared/contactPageDirectory'
 import type { TrashItem } from '~/shared/trash'
 import { mergeNavbarConfig, type NavbarConfigData } from '~/shared/navbarConfig'
 import { productAccent } from '~/shared/productAccents'
@@ -147,7 +147,7 @@ provide('admin:account', {
 // 2. COLLECTIONS DATA & FETCHING
 // =========================================================================
 const adminTabs = [
-  'dashboard', 'activity', 'inquiries', 'news', 'products', 'website-pages', 'contact-pages', 'about-pages', 'contact', 'contact-location',
+  'dashboard', 'activity', 'inquiries', 'news', 'products', 'website-pages', 'topic', 'contact-pages', 'about-pages', 'contact', 'contact-location',
   'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
   'about-pdpa', 'email-template', 'trash', 'users'
 ] as const
@@ -175,7 +175,7 @@ const overviewTitles: Partial<Record<AdminTab, string>> = {
   users: 'จัดการบัญชีผู้ดูแลระบบ',
 }
 const isMyActivity = computed(() => activeTab.value === 'activity' && router.currentRoute.value.query.scope === 'mine')
-const overviewTitle = computed(() => isMyActivity.value ? 'กิจกรรมของฉัน' : overviewTitles[activeTab.value] ?? '')
+const overviewTitle = computed(() => isMyActivity.value ? 'กิจกรรมของฉัน' : activeTab.value === 'topic' ? (topicRow.value?.title ?? 'หัวข้อ') : overviewTitles[activeTab.value] ?? '')
 const adminListContent = 'mx-auto w-full max-w-7xl px-5 py-6 sm:px-8 lg:px-10'
 const adminCatalogRow = 'relative p-3.5 sm:p-4 rounded-2xl spatial-glass border border-current/10 hover:border-[#00C864]/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4'
 const adminCatalogThumbnail = 'w-20 h-14 sm:w-24 sm:h-16 rounded-xl overflow-hidden bg-black/10 border border-current/10 shrink-0'
@@ -312,10 +312,15 @@ const directoryConfig = computed(() => ({ ...navbarConfigState.value, contactDir
 const contactDirectoryRows = computed(() => directoryPages(directoryConfig.value, 'contact'))
 const aboutDirectoryRows = computed(() => directoryPages(directoryConfig.value, 'about'))
 const websiteDirectoryRows = computed(() => directoryPages(directoryConfig.value, 'website'))
-const isDirectoryList = computed(() => ['website-pages', 'about-pages', 'contact-pages'].includes(activeTab.value))
-const directorySection = computed(() => activeTab.value === 'website-pages' ? 'website' : activeTab.value === 'about-pages' ? 'about' : 'contact')
-const directoryLabel = computed(() => directorySection.value === 'website' ? 'หัวข้อเว็บไซต์' : directorySection.value === 'about' ? 'เกี่ยวกับเรา' : 'ติดต่อเรา')
-const contactPages = computed(() => (directorySection.value === 'website' ? websiteDirectoryRows.value : directorySection.value === 'about' ? aboutDirectoryRows.value : contactDirectoryRows.value).filter(page => !page.deletedAt))
+const isDirectoryList = computed(() => ['website-pages', 'topic', 'about-pages', 'contact-pages'].includes(activeTab.value))
+const topicSlug = computed(() => activeTab.value === 'topic' ? activeCustomPageSlug.value : '')
+const topicRow = computed(() => websiteDirectoryRows.value.find(page => page.slug === topicSlug.value && !page.deletedAt))
+const topicChildSlugs = computed(() => new Set(websiteDirectoryRows.value.flatMap(page => page.slug ? topicChildPages(directoryConfig.value, page.slug).map(child => child.slug) : [])))
+const topicLabelDraft = ref<string | null>(null)
+watch(topicSlug, () => { topicLabelDraft.value = null })
+const directorySection = computed(() => activeTab.value === 'website-pages' || activeTab.value === 'topic' ? 'website' : activeTab.value === 'about-pages' ? 'about' : 'contact')
+const directoryLabel = computed(() => activeTab.value === 'topic' ? 'ในหัวข้อนี้' : directorySection.value === 'website' ? 'หัวข้อเว็บไซต์' : directorySection.value === 'about' ? 'เกี่ยวกับเรา' : 'ติดต่อเรา')
+const contactPages = computed(() => (activeTab.value === 'topic' ? topicChildPages(directoryConfig.value, topicSlug.value) : directorySection.value === 'website' ? websiteDirectoryRows.value : directorySection.value === 'about' ? aboutDirectoryRows.value : contactDirectoryRows.value).filter(page => !page.deletedAt))
 const matchesDirectoryEditor = (page: typeof contactDirectoryRows.value[number]) => page.tab === activeTab.value &&
   (page.tab !== 'custom-page' || page.slug === activeCustomPageSlug.value)
 const editorDirectoryTab = computed(() => aboutDirectoryRows.value.some(matchesDirectoryEditor) ? 'about-pages'
@@ -354,7 +359,7 @@ async function changeContactPage(body: Record<string, unknown>) {
   contactPending.value = true
   contactError.value = ''
   try {
-    const result = await $fetch<{ slug?: string }>('/api/admin/contact-directory', { method: 'PUT', body: { section: directorySection.value, ...body } })
+    const result = await $fetch<{ slug?: string }>('/api/admin/contact-directory', { method: 'PUT', body: { section: directorySection.value, parent: topicSlug.value || undefined, ...body } })
     await refreshNavbarSidebar()
     notifyContentChanged('api::navbar-config.navbar-config')
     showToast('บันทึกการตั้งค่าหน้าเว็บแล้ว')
@@ -364,6 +369,38 @@ async function changeContactPage(body: Record<string, unknown>) {
   } finally {
     contactPending.value = false
   }
+}
+
+async function renameTopic() {
+  const row = topicRow.value
+  if (!row || !topicLabelDraft.value?.trim() || contactPending.value) return
+  const result = await changeContactPage({ parent: undefined, action: 'rename-page', href: row.href, title: topicLabelDraft.value })
+  if (result) topicLabelDraft.value = null
+}
+
+async function toggleTopic() {
+  const row = topicRow.value
+  if (!row || contactPending.value || pendingConfirmation.value) return
+  const publish = !row.published
+  if (!await confirmAdminAction({
+    title: publish ? 'แสดงทั้งหมวด' : 'ซ่อนทั้งหมวด',
+    message: publish ? `แสดงเมนู “${row.title}” บนเว็บไซต์ใช่หรือไม่?` : `ซ่อนเมนู “${row.title}” และรายการข้างในจากเว็บไซต์ใช่หรือไม่?`,
+    confirmLabel: publish ? 'แสดงทั้งหมวด' : 'ซ่อนทั้งหมวด'
+  })) return
+  await changeContactPage({ parent: undefined, action: 'visibility', href: row.href, published: publish })
+}
+
+async function deleteTopic() {
+  const row = topicRow.value
+  if (!row || contactPending.value || pendingConfirmation.value) return
+  if (!await confirmAdminAction({
+    title: 'ย้ายหมวดลงถังขยะ',
+    message: `ย้ายหมวด “${row.title}” ลงถังขยะใช่หรือไม่? หมวดและรายการข้างในจะถูกซ่อนจากเว็บ กู้คืนได้จากถังขยะ`,
+    confirmLabel: 'ย้ายลงถังขยะ',
+    destructive: true
+  })) return
+  const result = await changeContactPage({ parent: undefined, action: 'delete', href: row.href })
+  if (result) await goTab('dashboard')
 }
 
 async function toggleWebsiteSection() {
@@ -459,12 +496,13 @@ async function createContactPage() {
     const href = '/pages/' + result.slug
     if (href && await confirmAdminAction({
       title: 'เผยแพร่ขึ้นหน้าเว็บเลยไหม',
-      message: 'สร้างหัวข้อแล้ว ตอนนี้เป็นฉบับร่าง ยังไม่ขึ้นบนเว็บ ต้องการให้ขึ้นเมนูบนเว็บทันทีหรือไม่? (กด "ยกเลิก" = เก็บเป็นฉบับร่างก่อน แล้วกดเผยแพร่ทีหลังได้)',
+      message: (activeTab.value === 'topic' ? 'สร้างรายการแล้ว' : 'สร้างหัวข้อแล้ว') + ' ตอนนี้เป็นฉบับร่าง ยังไม่ขึ้นบนเว็บ ต้องการให้ขึ้นเมนูบนเว็บทันทีหรือไม่? (กด "ยกเลิก" = เก็บเป็นฉบับร่างก่อน แล้วกดเผยแพร่ทีหลังได้)',
       confirmLabel: 'เผยแพร่เลย'
     })) {
       await changeContactPage({ action: 'visibility', href, published: true })
     }
-    await router.push({ path: adminPath, query: { tab: 'custom-page', slug: result.slug } })
+    // หัวข้อใหม่ → เปิดหน้าจัดการหัวข้อ (สร้างรายการข้างในต่อ), รายการใหม่ → เปิดหน้าแก้เนื้อหา
+    await router.push({ path: adminPath, query: activeTab.value === 'website-pages' ? { tab: 'topic', slug: result.slug } : { tab: 'custom-page', slug: result.slug } })
   }
 }
 
@@ -1928,15 +1966,16 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
       const newsCustom = bySection('news')
       const productsCustom = bySection('products')
       const otherCustom = customPageLinks.value.filter(cp => !['news', 'products', 'contact', 'about'].includes(cp.parentSection) &&
-        !websiteDirectoryRows.value.some(page => page.slug === cp.slug))
+        !websiteDirectoryRows.value.some(page => page.slug === cp.slug) && !topicChildSlugs.value.has(cp.slug))
 
       return [
         { id: 'add-website-topic', label: 'เพิ่มหัวข้อ', icon: Plus, onSelect: addWebsiteTopic },
         // แต่ละหัวข้อที่เพิ่มเองเป็นเมนูใหญ่ของตัวเอง มีแถวของตัวเองในแถบซ้าย
         ...websiteDirectoryRows.value.filter(page => !page.deletedAt && page.slug).map(page => ({
           id: 'topic-' + page.slug, label: page.title, icon: FileText,
-          isActive: activeTab.value === 'custom-page' && activeCustomPageSlug.value === page.slug,
-          onSelect: () => router.push({ path: adminPath, query: { tab: 'custom-page', slug: page.slug } })
+          isActive: (activeTab.value === 'topic' || activeTab.value === 'custom-page') &&
+            (activeCustomPageSlug.value === page.slug || topicChildPages(directoryConfig.value, page.slug).some(child => child.slug === activeCustomPageSlug.value)),
+          onSelect: () => router.push({ path: adminPath, query: { tab: 'topic', slug: page.slug } })
         })),
         {
           id: 'news',
@@ -2355,7 +2394,7 @@ onMounted(() => {
             </button>
             <a
               v-if="isDirectoryList || (activeTab === 'products' && !productModalOpen)"
-              :href="activeTab === 'about-pages' ? '/#about' : activeTab === 'contact-pages' ? '/contact' : activeTab === 'website-pages' ? '/' : '/products'"
+              :href="activeTab === 'about-pages' ? '/#about' : activeTab === 'contact-pages' ? '/contact' : activeTab === 'topic' ? '/pages/' + topicSlug : activeTab === 'website-pages' ? '/' : '/products'"
               target="_blank"
               rel="noopener"
               class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:bg-current/5"
@@ -2373,7 +2412,7 @@ onMounted(() => {
               <span>เพิ่มสินค้าใหม่</span>
             </button>
             <button v-if="isDirectoryList" type="button" :disabled="contactPending" class="flex items-center gap-1.5 rounded-xl bg-[#00C864] px-4 py-2.5 text-xs font-bold text-[#022C22] shadow-md disabled:opacity-50" @click="openNewDirectoryPage">
-              <Plus class="size-4" />เพิ่มหน้าใหม่
+              <Plus class="size-4" />{{ activeTab === 'topic' ? 'เพิ่มรายการใหม่' : 'เพิ่มหน้าใหม่' }}
             </button>
             <button
               v-if="activeTab === 'users' && isAdminSystem"
@@ -2417,6 +2456,36 @@ onMounted(() => {
               <BrandIcon name="trash" class="size-4" aria-hidden="true" />ลบหมวด
             </button>
             <p v-if="selectedSectionState.hidden" role="status" class="w-full text-xs opacity-80">หมวดนี้ถูกซ่อนไว้บนหน้าบ้าน สถานะรายรายการยังอยู่ตามเดิม</p>
+            <p v-if="contactError" role="alert" class="w-full text-sm text-red-700 dark:text-red-300">{{ contactError }}</p>
+          </form>
+        </div>
+
+        <div v-if="activeTab === 'topic' && topicRow" :class="[adminListContent, '!pb-0']">
+          <form class="flex flex-wrap items-end gap-3 rounded-xl border border-current/15 p-3" @submit.prevent="renameTopic">
+            <label class="grid min-w-0 grow gap-1 text-sm font-bold">
+              ชื่อเมนูหลักบนเว็บไซต์
+              <input :value="topicLabelDraft ?? topicRow.title" required maxlength="80"
+                class="min-w-0 rounded-lg border border-current/20 bg-transparent px-3 py-2"
+                @input="topicLabelDraft = ($event.target as HTMLInputElement).value">
+            </label>
+            <button type="submit" :disabled="contactPending || !topicLabelDraft?.trim() || topicLabelDraft.trim() === topicRow.title"
+              class="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">บันทึกชื่อเมนู</button>
+            <NuxtLink :to="{ path: adminPath, query: { tab: 'custom-page', slug: topicRow.slug } }"
+              class="inline-flex items-center gap-2 rounded-lg border border-current/20 px-3 py-2 text-sm font-bold hover:bg-current/5">
+              <BrandIcon name="edit" class="size-4" aria-hidden="true" />แก้หน้าหลักของเมนู
+            </NuxtLink>
+            <button type="button" :disabled="contactPending"
+              class="inline-flex items-center gap-2 rounded-lg border border-current/20 px-3 py-2 text-sm font-bold hover:bg-current/5 disabled:opacity-50"
+              @click="toggleTopic">
+              <BrandIcon :name="topicRow.published ? 'eye' : 'eye-off'" class="size-4" aria-hidden="true" />
+              {{ topicRow.published ? 'ซ่อนทั้งหมวด' : 'แสดงทั้งหมวด' }}
+            </button>
+            <button type="button" :disabled="contactPending"
+              class="inline-flex items-center gap-2 rounded-lg border border-red-600/30 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-500/10 disabled:opacity-50 dark:text-red-300"
+              @click="deleteTopic">
+              <BrandIcon name="trash" class="size-4" aria-hidden="true" />ลบหมวด
+            </button>
+            <p v-if="!topicRow.published" role="status" class="w-full text-xs opacity-80">หมวดนี้เป็นฉบับร่าง/ถูกซ่อน ยังไม่ขึ้นบนหน้าเว็บ กด “แสดงทั้งหมวด” เมื่อพร้อม</p>
             <p v-if="contactError" role="alert" class="w-full text-sm text-red-700 dark:text-red-300">{{ contactError }}</p>
           </form>
         </div>
@@ -3099,7 +3168,7 @@ onMounted(() => {
           </div>
           <dialog ref="newContactDialog" aria-labelledby="new-contact-page-title" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-[#022C22] shadow-xl backdrop:bg-black/50 dark:bg-[#061811] dark:text-white" @cancel="contactPending && $event.preventDefault()">
             <form class="space-y-4" @submit.prevent="createContactPage">
-              <h2 id="new-contact-page-title" class="text-lg font-extrabold">{{ directorySection === 'website' ? 'เพิ่มหัวข้อเว็บไซต์' : 'เพิ่มหน้า' + directoryLabel }}</h2>
+              <h2 id="new-contact-page-title" class="text-lg font-extrabold">{{ activeTab === 'topic' ? 'เพิ่มรายการใหม่ในเมนูนี้' : directorySection === 'website' ? 'เพิ่มหัวข้อเว็บไซต์' : 'เพิ่มหน้า' + directoryLabel }}</h2>
               <label class="block text-sm font-bold">ชื่อหน้า<input v-model="newContactTitle" required maxlength="200" class="mt-1 w-full rounded-xl border border-current/20 bg-transparent p-2"></label>
               <label class="block text-sm font-bold">ส่วนท้าย URL (อักษรอังกฤษพิมพ์เล็ก ตัวเลข หรือขีดกลาง)<input v-model="newContactSlug" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" :placeholder="directorySection === 'about' ? 'about-team' : directorySection === 'website' ? 'our-team' : 'contact-team'" class="mt-1 w-full rounded-xl border border-current/20 bg-transparent p-2"></label>
               <p v-if="contactError" role="alert" class="text-sm text-red-700 dark:text-red-300">{{ contactError }}</p>

@@ -99,6 +99,25 @@ export function directoryPages(raw: unknown, section: DirectorySection) {
   })
 }
 
+/** รายการย่อยที่สร้างไว้ในหัวข้อหนึ่ง (ลูกของเมนูหลัก /pages/<parentSlug>) */
+export function topicChildPages(raw: unknown, parentSlug: string) {
+  const { items } = mergeNavbarConfig(raw)
+  const directory = readContactDirectory(raw)
+  const parent = items.find(node => node.href === '/pages/' + parentSlug)
+  const pages = (parent?.children ?? []).filter(node => node.href.startsWith('/pages/')).map(node => ({
+    href: node.href, title: node.label, description: 'หน้าในหัวข้อนี้', tab: 'custom-page' as const, slug: node.href.slice('/pages/'.length)
+  }))
+  const ordered = new Map(pages.map(page => [page.href as string, page]))
+  return [...new Set([...directory.order, ...ordered.keys()])].flatMap(href => {
+    const page = ordered.get(href)
+    return page ? [{
+      ...page,
+      published: isPathPublished(items, href) && (directory.state[href]?.published ?? true),
+      deletedAt: directory.state[href]?.deletedAt ?? null
+    }] : []
+  })
+}
+
 export function applyContactDirectory(items: NavbarMenuNode[], directory: ContactDirectory): NavbarMenuNode[] {
   const position = new Map(directory.order.map((href, index) => [href, index]))
   function visit(nodes: NavbarMenuNode[], section?: DirectorySection): NavbarMenuNode[] {
