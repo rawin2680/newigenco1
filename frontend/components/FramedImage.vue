@@ -5,14 +5,15 @@ import { frameBoxStyle, splitImageFrame } from '~/shared/imageFrame'
 // ถ้าไม่มีค่า ก็เหมือน object-cover กึ่งกลางแบบเดิม
 const props = withDefaults(defineProps<{ src?: string | null; alt?: string; imgClass?: string; loading?: 'lazy' | 'eager' }>(), { alt: '', imgClass: '', loading: 'lazy' })
 const parsed = computed(() => splitImageFrame(props.src))
+const fitClass = computed(() => parsed.value.frame?.fit === 'contain' ? 'object-contain' : 'object-cover')
 const objectPosition = computed(() => parsed.value.frame ? `${parsed.value.frame.x}% ${parsed.value.frame.y}%` : '50% 50%')
 </script>
 
 <template>
   <span class="absolute inset-0 block overflow-hidden">
     <span v-if="parsed.frame" class="absolute block" :style="frameBoxStyle(parsed.frame)">
-      <img :src="parsed.src" :alt="alt" draggable="false" :loading="loading" class="block h-full w-full object-cover" :class="imgClass" :style="{ objectPosition }">
+      <img :src="parsed.src" :alt="alt" draggable="false" :loading="loading" class="block h-full w-full" :class="[fitClass, imgClass]" :style="{ objectPosition }">
     </span>
-    <img v-else :src="parsed.src" :alt="alt" draggable="false" :loading="loading" class="absolute inset-0 block h-full w-full object-cover" :class="imgClass" :style="{ objectPosition }">
+    <img v-else :src="parsed.src" :alt="alt" draggable="false" :loading="loading" class="absolute inset-0 block h-full w-full" :class="[fitClass, imgClass]" :style="{ objectPosition }">
   </span>
 </template>

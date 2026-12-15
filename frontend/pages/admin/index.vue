@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { confirmAdminAction, pendingConfirmation, settleConfirmation } = provideAdminConfirmation()
 import { readContentTranslations, translatedContent, type ContentTranslation } from '~/shared/contentTranslations'
+import { joinImageFrame, splitImageFrame } from '~/shared/imageFrame'
 import { ref, computed, watch, nextTick, provide, onMounted, onBeforeUnmount, type Ref } from 'vue'
 import {
   Activity,
@@ -1093,7 +1094,27 @@ const onNewsImageSelect = (event: Event) => {
   input.value = ''
   if (!file || uploadingImage.value) return
   imageUploadError.value = ''
-  void applyNewsCover(file)
+  pendingNewsCover.value = file
+}
+
+const confirmPendingImage = async (kind: 'product' | 'news') => {
+  const file = kind === 'product' ? pendingProductImage.value : pendingNewsCover.value
+  if (!file || uploadingImage.value) return
+  const frame = splitImageFrame(kind === 'product' ? pendingProductImageUrl.value : pendingNewsCoverUrl.value).frame
+  const uploaded = await uploadSelectedImage(file)
+  if (!uploaded) return
+  const url = joinImageFrame(uploaded.url, frame)
+  if (kind === 'product') {
+    productForm.value.imageId = uploaded.id
+    productForm.value.previewUrl = url
+    productForm.value.imageFrameDirty = true
+    pendingProductImage.value = null
+  } else {
+    newsForm.value.coverImageId = uploaded.id
+    newsForm.value.previewUrl = url
+    newsForm.value.imageFrameDirty = true
+    pendingNewsCover.value = null
+  }
 }
 
 const applyNewsCover = async (file: File) => {
@@ -1419,6 +1440,15 @@ function removeProductDetailCover() {
 }
 
 const pendingProductImage = ref<File | null>(null)
+// รูปที่เพิ่งเลือก ยังไม่อัปโหลด: แสดงในกรอบให้จัดตำแหน่งก่อน แล้วค่อยกด "ใช้รูปนี้"
+const pendingProductImageUrl = ref('')
+const pendingNewsCoverUrl = ref('')
+const startPendingPreview = (file: File | null, previous: string) => {
+  if (previous) URL.revokeObjectURL(splitImageFrame(previous).src)
+  return file ? joinImageFrame(URL.createObjectURL(file), { x: 50, y: 50, zoom: 1, fit: 'contain' }) : ''
+}
+watch(pendingProductImage, file => { pendingProductImageUrl.value = startPendingPreview(file, pendingProductImageUrl.value) })
+watch(pendingNewsCover, file => { pendingNewsCoverUrl.value = startPendingPreview(file, pendingNewsCoverUrl.value) })
 const loadingProductImage = ref(false)
 
 const openProductModal = (item?: any) => {
@@ -1512,7 +1542,7 @@ const onProductImageSelect = (event: Event) => {
   input.value = ''
   if (!file || uploadingImage.value || loadingProductImage.value) return
   imageUploadError.value = ''
-  void applyProductImage(file)
+  pendingProductImage.value = file
 }
 
 // ค่าตำแหน่งรูปเก็บต่อท้ายลิงก์รูป จึงต้องส่งลิงก์ทั้งหมดตอนบันทึกเมื่อมีการจัดตำแหน่ง
@@ -2574,7 +2604,11 @@ onMounted(() => {
                         <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage" @change="onNewsImageSelect">
                       </label>
                     </div>
-                    <AdminImageFrameEditor v-if="newsForm.previewUrl" :model-value="newsForm.previewUrl" :ratio="16 / 10" ratio-label="16:10" where="ของรูปปกบนการ์ดข่าวในหน้าแรกและหน้ารวมข่าว" @update:model-value="setNewsImageFrame" />
+                    <AdminImageFrameEditor v-if="pendingNewsCover" v-model="pendingNewsCoverUrl" :ratio="16 / 10" ratio-label="16:10" frame-name="ปกการ์ดข่าว" where="ของรูปปกบนการ์ดข่าวในหน้าแรกและหน้ารวมข่าว">
+                      <button type="button" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60" :disabled="uploadingImage" @click="confirmPendingImage('news')">{{ uploadingImage ? 'กำลังอัปโหลด...' : 'ใช้รูปนี้' }}</button>
+                      <button type="button" class="rounded-xl border border-current/20 px-4 py-2.5 text-xs font-bold disabled:opacity-60" :disabled="uploadingImage" @click="pendingNewsCover = null; imageUploadError = ''">ยกเลิก</button>
+                    </AdminImageFrameEditor>
+                    <AdminImageFrameEditor v-else-if="newsForm.previewUrl" :model-value="newsForm.previewUrl" :ratio="16 / 10" ratio-label="16:10" frame-name="ปกการ์ดข่าว" where="ของรูปปกบนการ์ดข่าวในหน้าแรกและหน้ารวมข่าว" @update:model-value="setNewsImageFrame" />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </section>
                   <section class="space-y-4 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
@@ -3252,7 +3286,11 @@ onMounted(() => {
                         <input type="file" accept="image/*" class="hidden" :disabled="uploadingImage || loadingProductImage" @change="onProductImageSelect">
                       </label>
                     </div>
-                    <AdminImageFrameEditor v-if="productForm.previewUrl" :model-value="productForm.previewUrl" :ratio="23 / 25" ratio-label="23:25 (เกือบจัตุรัส)" where="ของรูปบนการ์ดสินค้าในหน้าแรกและหน้ารวมสินค้า" @update:model-value="setProductImageFrame" />
+                    <AdminImageFrameEditor v-if="pendingProductImage" v-model="pendingProductImageUrl" :ratio="23 / 25" ratio-label="23:25 เกือบจัตุรัส" frame-name="รูปการ์ดสินค้า" where="ของรูปบนการ์ดสินค้าในหน้าแรกและหน้ารวมสินค้า">
+                      <button type="button" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60" :disabled="uploadingImage" @click="confirmPendingImage('product')">{{ uploadingImage ? 'กำลังอัปโหลด...' : 'ใช้รูปนี้' }}</button>
+                      <button type="button" class="rounded-xl border border-current/20 px-4 py-2.5 text-xs font-bold disabled:opacity-60" :disabled="uploadingImage" @click="pendingProductImage = null; imageUploadError = ''">ยกเลิก</button>
+                    </AdminImageFrameEditor>
+                    <AdminImageFrameEditor v-else-if="productForm.previewUrl" :model-value="productForm.previewUrl" :ratio="23 / 25" ratio-label="23:25 เกือบจัตุรัส" frame-name="รูปการ์ดสินค้า" where="ของรูปบนการ์ดสินค้าในหน้าแรกและหน้ารวมสินค้า" @update:model-value="setProductImageFrame" />
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </section>
                       </template>
