@@ -1,5 +1,5 @@
 import { createError } from 'h3'
-import { blockTypes, safeNewsUrl, youtubeEmbed } from '../../shared/newsBlocks'
+import { blockTypes, normalizeParagraphFormat, safeNewsUrl, youtubeEmbed } from '../../shared/newsBlocks'
 
 export function validateNewsPayload(payload: Record<string, unknown>) {
   const invalid = (message: string): never => {
@@ -63,6 +63,7 @@ export function validateNewsPayload(payload: Record<string, unknown>) {
       if (url && (!safeNewsUrl(url) || (!legacyImage && (!Number.isSafeInteger(item.id) || Number(item.id) <= 0)))) invalid('Invalid news media reference')
       return { id: url ? item.id : undefined, url, alt: string(item.alt, 300), caption: string(item.caption, 500) }
     })
-    return { id, type, visible: block.visible, data: { title, text, url, level: data.level === 'h3' ? 'h3' : 'h2', columns, rows, media } }
+    const paragraphFormat = type === 'paragraph' ? normalizeParagraphFormat(data.paragraphFormat) : undefined
+    return { id, type, visible: block.visible, data: { title, text, url, level: data.level === 'h3' ? 'h3' : 'h2', columns, rows, media, ...(paragraphFormat ? { paragraphFormat } : {}) } }
   })
 }

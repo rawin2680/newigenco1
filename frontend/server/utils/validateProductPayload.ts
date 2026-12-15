@@ -1,5 +1,5 @@
 import { createError } from 'h3'
-import { safeNewsUrl } from '../../shared/newsBlocks'
+import { normalizeParagraphFormat, safeNewsUrl } from '../../shared/newsBlocks'
 import { productSectionTypes } from '../../shared/productBlocks'
 
 // ตรวจข้อมูลสินค้าก่อนส่งให้ Strapi (ความยาวข้อความ ชนิดส่วน และลิงก์ที่ปลอดภัย)
@@ -32,9 +32,23 @@ export function validateProductPayload(payload: Record<string, unknown>) {
     if (typeof section.type !== 'string' || !Object.hasOwn(productSectionTypes, section.type)) invalid('Unknown product section type')
     string(section.id, 80)
     const data = object(section.data)
+    if (section.type === 'paragraph' && Object.hasOwn(data, 'paragraphFormat')) {
+      const format = normalizeParagraphFormat(data.paragraphFormat)
+      if (format) data.paragraphFormat = format
+      else delete data.paragraphFormat
+    }
     for (const key of ['title', 'subtitle', 'label', 'accent'] as const) string(data[key], 300)
     string(data.text, 20000)
     url(data.url)
+    if (section.type === 'hero') {
+      url(data.coverImage)
+      for (const key of ['cardTitleFormat', 'cardDescriptionFormat']) {
+        if (!Object.hasOwn(data, key)) continue
+        const format = normalizeParagraphFormat(data[key])
+        if (format) data[key] = format
+        else delete data[key]
+      }
+    }
     if (data.accent && !/^#[0-9a-f]{3,8}$/i.test(String(data.accent))) invalid('Product accent must be a hex colour')
     for (const m of list(data.media, section.type === 'gallery' ? Infinity : 40)) {
       const media = object(m)

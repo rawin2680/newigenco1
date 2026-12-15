@@ -22,7 +22,7 @@ import {
 } from 'lucide-vue-next'
 import { mergeCareersPage } from '~/shared/careersPage'
 import { localizedPageContent } from '~/shared/contentTranslations'
-import type { NewsBlock } from '~/shared/newsBlocks'
+import { plainFormattedText, type NewsBlock } from '~/shared/newsBlocks'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const { data: fetchedCareers, refresh: refreshCareers } = await useAsyncData('careers-page-content', () =>
@@ -121,7 +121,7 @@ const careerSections = computed<CareerSection[]>(() => {
           .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
           .split('\n')
           .find(line => line.trim().length > 0) || ''
-        current.summary = plain.trim()
+        current.summary = plainFormattedText(plain.trim())
       }
     }
   }

@@ -2,52 +2,28 @@
 import { ref, computed, onMounted } from 'vue'
 import { ArrowDown, ArrowUpRight, Calendar, IdCard, Landmark, ShieldCheck } from 'lucide-vue-next'
 
+defineProps<{ showProducts: boolean; showContact: boolean }>()
+
 // ไอคอนของการ์ดตัวเลข 4 ใบ (เรียงตาม companyFacts)
 const kpiIcons = [Calendar, IdCard, Landmark, ShieldCheck]
 import { useLocale } from '~/composables/useLocale'
+import { defaultHeroText } from '~/shared/siteCover'
 
 const { locale } = useLocale()
 
+// ข้อความหน้าปก: ใช้ที่ผู้ดูแลเผยแพร่ไว้ ถ้าไม่มีใช้ข้อความตั้งต้นของเว็บ (ดีไซน์/ไอคอน/แอนิเมชันไม่เปลี่ยน)
+const siteCover = useSiteCover()
 const heroCopy = computed(() => {
-  if (locale.value === 'en') {
-    return {
-      badge: 'IGENCO CO., LTD. | ISO/IEC 29110 Certified',
-      title: 'IGENCO Co., Ltd.',
-      tagline: 'Digital Technology for Modern Enterprises',
-      subtitle: 'Developing and delivering enterprise software and digital solutions to support management and elevate organizational efficiency.',
-      ctaProducts: 'Explore Solutions',
-      ctaContact: 'Free Consultation',
-      statLabels: ['Year founded', 'Consultant registration no.', 'Investment promotion', 'Software development standard']
-    }
-  }
-  if (locale.value === 'zh') {
-    return {
-      badge: 'IGENCO CO., LTD. | ISO/IEC 29110 国际标准认证',
-      title: 'IGENCO 有限公司',
-      tagline: '面向现代企业的数字科技',
-      subtitle: '开发并提供企业级软件与数字化解决方案，助力管理决策并全面提升组织工作效率。',
-      ctaProducts: '浏览产品与服务',
-      ctaContact: '免费咨询',
-      statLabels: ['成立年份', '顾问注册编号', '投资促进支持', '软件开发标准']
-    }
-  }
-  return {
-    badge: 'IGENCO CO., LTD. | มาตรฐาน ISO/IEC 29110',
-    title: 'บริษัท ไอเจนโก้ จำกัด',
-    tagline: 'เทคโนโลยีดิจิทัล เพื่อองค์กรยุคใหม่',
-    subtitle: 'พัฒนาและให้บริการซอฟต์แวร์และโซลูชันดิจิทัล เพื่อสนับสนุนการบริหารจัดการและยกระดับประสิทธิภาพการทำงานขององค์กร',
-    ctaProducts: 'เลือกชมสินค้าและบริการ',
-    ctaContact: 'ติดต่อขอคำปรึกษา',
-    statLabels: ['ปีก่อตั้งบริษัท', 'เลขทะเบียนที่ปรึกษา', 'ได้รับการส่งเสริมการลงทุน', 'มาตรฐานด้านการพัฒนาซอฟต์แวร์']
-  }
+  const text = siteCover.value?.[locale.value] ?? defaultHeroText(locale.value)
+  const base = locale.value === 'en'
+    ? { badge: 'IGENCO CO., LTD. | ISO/IEC 29110 Certified' }
+    : locale.value === 'zh'
+      ? { badge: 'IGENCO CO., LTD. | ISO/IEC 29110 国际标准认证' }
+      : { badge: 'IGENCO CO., LTD. | มาตรฐาน ISO/IEC 29110' }
+  return { ...base, ...text, statLabels: text.cards.map(card => card.label) }
 })
 
-const companyFacts = computed(() => [
-  locale.value === 'th' ? 'พ.ศ. 2553' : '2010',
-  '4232',
-  'BOI',
-  'ISO/IEC 29110'
-])
+const companyFacts = computed(() => (siteCover.value?.[locale.value] ?? defaultHeroText(locale.value)).cards.map(card => card.value))
 
 // 1. Interactive Radial Spotlight Mask Coordinates
 const headlineRef = ref<HTMLElement | null>(null)
@@ -180,7 +156,7 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
         ]"
       >
         <a
-          href="#products"
+          v-if="showProducts" href="#products"
           class="px-8 py-4 rounded-2xl font-bold text-sm bg-[#00C864] text-[#022C22] hover:bg-[#00FF88] hover:scale-105 active:scale-95 transition-all flex items-center gap-2 shadow-xl"
         >
           <span>{{ heroCopy.ctaProducts }}</span>
@@ -188,7 +164,7 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
         </a>
 
         <a
-          href="#contact"
+          v-if="showContact" href="#contact"
           class="px-8 py-4 rounded-2xl font-semibold text-sm bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
         >
           <ArrowUpRight class="w-4 h-4 text-[#00FF88]" />

@@ -18,6 +18,7 @@ const props = withDefaults(defineProps<{ items: StripItem[]; label?: string; det
 
 const palette = ['#00a854', '#2563eb', '#6d28d9', '#c2410c', '#0e7490', '#be185d', '#854d0e']
 const accentOf = (i: number) => props.items[i]?.accent || palette[i % palette.length]!
+const NuxtLinkComp = resolveComponent('NuxtLink')
 const pos = ref(Math.min(2, Math.max(0, Math.floor((props.items.length - 1) / 2))))
 const dragging = ref(false)
 const cardW = ref(290)
@@ -43,14 +44,15 @@ const cardStyle = (i: number) => {
 let startX = 0
 let startPos = 0
 let moved = false
+let stageEl: HTMLElement | null = null
 const onDown = (e: PointerEvent) => {
   dragging.value = true; moved = false; startX = e.clientX; startPos = pos.value
-  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+  stageEl = e.currentTarget as HTMLElement
 }
 const onMove = (e: PointerEvent) => {
   if (!dragging.value) return
   const dx = e.clientX - startX
-  if (Math.abs(dx) > 6) moved = true
+  if (!moved && Math.abs(dx) > 6) { moved = true; stageEl?.setPointerCapture?.(e.pointerId) } // จับ pointer เมื่อลากจริงเท่านั้น เพื่อให้คลิกการ์ดเปิดลิงก์ได้
   pos.value = clampPos(startPos - dx / (cardW.value * 1.05))
 }
 const onUp = () => {
@@ -63,7 +65,8 @@ const onWheel = (e: WheelEvent) => {
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 8) { e.preventDefault(); go(e.deltaX > 0 ? 1 : -1) }
 }
 const onCardClick = (e: Event, i: number) => {
-  if (moved || i !== current.value) { e.preventDefault(); if (!moved) pos.value = i }
+  // ลากแล้วปล่อยไม่ให้เปิดหน้า นอกนั้นกดการ์ดไหนก็เข้าหน้าสินค้านั้นเลย
+  if (moved) e.preventDefault()
 }
 const onResize = () => { cardW.value = window.innerWidth < 640 ? 236 : window.innerWidth < 1024 ? 268 : 290 }
 onMounted(() => { onResize(); window.addEventListener('resize', onResize) })
@@ -86,7 +89,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       @keydown.right.prevent="go(1)"
     >
       <component
-        :is="item.to ? 'NuxtLink' : 'div'"
+        :is="item.to ? NuxtLinkComp : 'div'"
         v-for="(item, i) in items"
         :key="item.key"
         v-bind="item.to ? { to: item.to, draggable: 'false' } : {}"
@@ -105,14 +108,14 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
           <span class="cs-num">{{ String(i + 1).padStart(2, '0') }}</span>
           <span v-if="item.tag" class="cs-tag">{{ item.tag }}</span>
         </div>
-        <h3 class="mt-2 line-clamp-2 text-[0.95rem] font-extrabold leading-snug">{{ item.title }}</h3>
-        <p v-if="item.desc" class="mt-1 line-clamp-2 text-xs leading-snug text-slate-500">{{ item.desc }}</p>
+        <h3 class="mt-2 line-clamp-2 text-[0.95rem] font-extrabold leading-snug"><FormattedText :text="item.title" /></h3>
+        <p v-if="item.desc" class="mt-1 line-clamp-2 text-xs leading-snug text-slate-500"><FormattedText :text="item.desc" /></p>
       </component>
     </div>
 
     <div v-if="detail && selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pt-8 text-center" :style="{ '--pm': accentOf(current) }">
-      <h3 class="text-xl font-black tracking-tight sm:text-2xl">{{ selected.title }}</h3>
-      <p v-if="selected.desc" class="mt-3 line-clamp-4 max-w-xl text-base leading-relaxed text-slate-600">{{ selected.desc }}</p>
+      <h3 class="text-xl font-black tracking-tight sm:text-2xl"><FormattedText :text="selected.title" /></h3>
+      <p v-if="selected.desc" class="mt-3 line-clamp-4 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="selected.desc" /></p>
       <div class="mt-6 flex items-center gap-4">
         <button type="button" class="cs-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
         <NuxtLink v-if="selected.to" :to="selected.to" class="cs-cta">{{ cta }}<ArrowRight class="size-4" /></NuxtLink>

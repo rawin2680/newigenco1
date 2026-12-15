@@ -13,26 +13,72 @@ export const aboutPageDefaults = [
   { href: '/about/careers', title: 'สมัครงาน', description: 'ตำแหน่งงานและข้อมูลการสมัคร', tab: 'about-careers' },
   { href: '/about/pdpa', title: 'การคุ้มครองข้อมูลส่วนบุคคล', description: 'นโยบายด้านข้อมูลส่วนบุคคล', tab: 'about-pdpa' }
 ] as const
-export type DirectorySection = 'contact' | 'about'
+export type DirectorySection = 'contact' | 'about' | 'website'
+export const websiteSectionLabels = {
+  website: 'จัดการหัวข้อเว็บไซต์',
+  news: 'ข่าวสาร',
+  products: 'ผลิตภัณฑ์และบริการ',
+  contact: 'ติดต่อเรา',
+  about: 'เกี่ยวกับเรา'
+} as const
+export type WebsiteSection = keyof typeof websiteSectionLabels
+export const websiteSections = Object.keys(websiteSectionLabels) as WebsiteSection[]
+
+export function isWebsiteSection(value: unknown): value is WebsiteSection {
+  return typeof value === 'string' && Object.hasOwn(websiteSectionLabels, value)
+}
 
 export type ContactPageState = { published: boolean; deletedAt: string | null }
-export type ContactDirectory = { order: string[]; state: Record<string, ContactPageState> }
+export type ContactDirectory = {
+  order: string[]
+  state: Record<string, ContactPageState>
+  contactHidden?: boolean
+  websiteLabel?: string
+  sections?: Partial<Record<WebsiteSection, { label?: string; hidden?: boolean; deletedAt?: string | null }>>
+  sectionOrder?: WebsiteSection[]
+}
+
+export const defaultWebsiteLabel = websiteSectionLabels.website
+
+export function websiteSectionState(directory: ContactDirectory, section: WebsiteSection) {
+  const state = directory.sections?.[section]
+  const customLabel = state?.label || (section === 'website' ? directory.websiteLabel : undefined)
+  return {
+    label: customLabel || websiteSectionLabels[section],
+    customLabel,
+    hidden: Boolean(state?.deletedAt) || (state?.hidden ?? (section === 'contact' && directory.contactHidden === true)),
+    deletedAt: state?.deletedAt ?? null
+  }
+}
+
+function isWebsiteRoot(node: NavbarMenuNode) {
+  return node.href.startsWith('/pages/')
+}
+
+function navWebsiteSection(node: NavbarMenuNode) {
+  const section = isWebsiteRoot(node) ? 'website' : node.sectionId || node.id.replace(/^nav-/, '')
+  return isWebsiteSection(section) ? section : undefined
+}
+
+export function websiteNavigationOrder(items: NavbarMenuNode[], directory: ContactDirectory): WebsiteSection[] {
+  const configured = items.map(navWebsiteSection).filter(isWebsiteSection)
+  return [...new Set([...(directory.sectionOrder ?? []), ...configured, ...websiteSections])]
+}
 
 export function readContactDirectory(raw: unknown): ContactDirectory {
   const directory = (raw as { contactDirectory?: ContactDirectory } | null)?.contactDirectory
-  return { order: directory?.order ?? [], state: directory?.state ?? {} }
+  return {
+    order: directory?.order ?? [],
+    state: directory?.state ?? {},
+    contactHidden: directory?.contactHidden === true,
+    websiteLabel: typeof directory?.websiteLabel === 'string' ? directory.websiteLabel.trim() || undefined : undefined,
+    sections: directory?.sections ?? {},
+    sectionOrder: Array.isArray(directory?.sectionOrder) ? [...new Set(directory.sectionOrder.filter(isWebsiteSection))] : []
+  }
 }
 
-export function directoryPages(raw: unknown, section: DirectorySection) {
-  const { items } = mergeNavbarConfig(raw)
-  const directory = readContactDirectory(raw)
-  const pages = [
-    ...(section === 'contact' ? contactPageDefaults : aboutPageDefaults).map(page => ({ ...page, slug: '' })),
-    ...extractCustomPageLinks(items).filter(page => page.parentSection === section).map(page => ({
-      href: page.href, title: page.label, description: 'หน้าเว็บกำหนดเอง', tab: 'custom-page' as const, slug: page.slug
-    }))
-  ]
-  const ordered = new Map(pages.map(page => [page.href as string, page]))
+function orderDirectoryRows<T extends { href: string }>(items: NavbarMenuNode[], directory: ContactDirectory, pages: T[]) {
+  const ordered = new Map(pages.map(page => [page.href, page]))
   return [...new Set([...directory.order, ...ordered.keys()])].flatMap(href => {
     const page = ordered.get(href)
     return page ? [{
@@ -41,6 +87,31 @@ export function directoryPages(raw: unknown, section: DirectorySection) {
       deletedAt: directory.state[href]?.deletedAt ?? null
     }] : []
   })
+}
+
+export function directoryPages(raw: unknown, section: DirectorySection) {
+  const { items } = mergeNavbarConfig(raw)
+  const directory = readContactDirectory(raw)
+  const pages = [
+    ...(section === 'contact' ? contactPageDefaults : section === 'about' ? aboutPageDefaults : []).map(page => ({ ...page, slug: '' })),
+    ...extractCustomPageLinks(items).filter(page => section === 'website'
+      ? items.some(node => node.id === page.id && node.href === page.href)
+      : page.parentSection === section).map(page => ({
+      href: page.href, title: page.label, description: 'หน้าเว็บกำหนดเอง', tab: 'custom-page' as const, slug: page.slug
+    }))
+  ]
+  return orderDirectoryRows(items, directory, pages)
+}
+
+/** รายการย่อยที่สร้างไว้ในหัวข้อหนึ่ง (ลูกของเมนูหลัก /pages/<parentSlug>) */
+export function topicChildPages(raw: unknown, parentSlug: string) {
+  const { items } = mergeNavbarConfig(raw)
+  const directory = readContactDirectory(raw)
+  const parent = items.find(node => node.href === '/pages/' + parentSlug)
+  const pages = (parent?.children ?? []).filter(node => node.href.startsWith('/pages/')).map(node => ({
+    href: node.href, title: node.label, description: 'หน้าในหัวข้อนี้', tab: 'custom-page' as const, slug: node.href.slice('/pages/'.length)
+  }))
+  return orderDirectoryRows(items, directory, pages)
 }
 
 export function applyContactDirectory(items: NavbarMenuNode[], directory: ContactDirectory): NavbarMenuNode[] {
@@ -65,5 +136,26 @@ export function applyContactDirectory(items: NavbarMenuNode[], directory: Contac
       return firstVisible ? { ...node, href: firstVisible.href, children } : { ...node, children, pagePublished: false }
     })
   }
-  return visit(items)
+  const roots = visit(items).map(node => {
+    const section = node.sectionId || node.id.replace(/^nav-/, '')
+    if (section !== 'contact' && section !== 'about' && section !== 'products' && section !== 'news') return node
+    const state = websiteSectionState(directory, section)
+    return {
+      ...node,
+      ...(state.customLabel ? { label: state.customLabel, labelKey: undefined } : {}),
+      ...(state.hidden ? { pagePublished: false } : {})
+    }
+  })
+  // แต่ละหัวข้อที่ผู้ดูแลเพิ่มเอง เป็นเมนูใหญ่ของตัวเอง (ไม่รวมเป็นกลุ่มเดียวอีกแล้ว) เรียงตามลำดับที่ตั้งไว้
+  const sortedTopics = roots.filter(isWebsiteRoot)
+    .sort((a, b) => (position.get(a.href) ?? Infinity) - (position.get(b.href) ?? Infinity))
+  let topicIndex = 0
+  const grouped = roots.map(node => isWebsiteRoot(node) ? sortedTopics[topicIndex++]! : node)
+  const order = websiteNavigationOrder(items, directory)
+  const ranked = grouped.flatMap(node => {
+    const section = navWebsiteSection(node)
+    return section ? [{ node, rank: order.indexOf(section) }] : []
+  }).sort((a, b) => a.rank - b.rank)
+  let index = 0
+  return grouped.map(node => navWebsiteSection(node) ? ranked[index++]!.node : node)
 }

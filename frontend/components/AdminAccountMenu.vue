@@ -208,7 +208,7 @@ onBeforeUnmount(() => {
         <label class="block text-sm font-bold">เลือกรูป JPG, PNG หรือ WebP (ไม่เกิน 5 MB)
           <input ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" :disabled="busy" class="mt-2 block w-full text-xs" @change="chooseImage">
         </label>
-        <CoverImageCropper v-if="image" :key="image.name + image.lastModified" :file="image" :busy="busy" square output-type="image/png" :max-width="512" @apply="saveProfile" @cancel="image = undefined" />
+        <AdminPhotoCropDialog v-if="image" :key="image.name + image.lastModified" :file="image" :busy="busy" :ratios="[{ label: '1:1 จัตุรัส', value: 1 }]" frame-name="รูปโปรไฟล์ผู้ดูแล" where="ของรูปโปรไฟล์ในเมนูบัญชี" title="จัดรูปโปรไฟล์" output-type="image/png" :max-width="512" @apply="saveProfile" @cancel="image = undefined" />
         <button v-else-if="avatar" type="button" class="account-action text-red-700 dark:text-red-300" :disabled="busy" @click="saveProfile()">{{ busy ? 'กำลังลบรูป…' : 'ลบรูปโปรไฟล์' }}</button>
         <button v-else-if="!avatarLoaded" type="button" class="account-action" @click="loadAvatar">ลองโหลดรูปปัจจุบันอีกครั้ง</button>
       </div>
