@@ -167,13 +167,8 @@ function onDragEnd() {
 
         <!-- Label & Href -->
         <div class="min-w-0 flex-1">
-          <div v-if="editingId === item.id" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input
-              v-model="item.label"
-              type="text"
-              placeholder="ชื่อเมนู..."
-              class="px-2.5 py-1.5 rounded-lg border border-current/20 bg-white dark:bg-black/40 text-xs font-bold"
-            >
+          <div v-if="editingId === item.id" class="grid grid-cols-1 gap-2">
+            <span class="text-[11px] font-bold opacity-70">ลิงก์ของเมนูนี้ (ไม่ต้องแก้ ถ้าไม่แน่ใจ)</span>
             <input
               v-model="item.href"
               type="text"
@@ -192,7 +187,15 @@ function onDragEnd() {
             </label>
           </div>
           <div v-else class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="min-w-0 max-w-full break-words" :class="depth === 0 ? 'text-sm font-extrabold text-emerald-950 dark:text-emerald-100' : 'text-xs font-bold sm:text-sm'">{{ item.label || '(ไม่มีชื่อ)' }}</span>
+            <input
+              v-model="item.label"
+              type="text"
+              maxlength="120"
+              placeholder="พิมพ์ชื่อเมนู"
+              :aria-label="'ชื่อเมนู ' + (item.label || '')"
+              class="min-w-0 w-full max-w-md rounded-lg border border-current/10 bg-transparent px-2 py-1 hover:border-current/30 focus:border-emerald-600 focus:bg-white dark:focus:bg-black/40"
+              :class="depth === 0 ? 'text-sm font-extrabold text-emerald-950 dark:text-emerald-100' : 'text-xs font-bold sm:text-sm'"
+            >
             <span
               v-if="parentHidden"
               class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold"
@@ -228,7 +231,7 @@ function onDragEnd() {
             class="px-2 py-1 rounded-lg border border-current/15 text-[11px] font-bold hover:bg-current/5 cursor-pointer"
             @click="editingId = editingId === item.id ? null : item.id"
           >
-            {{ editingId === item.id ? 'เสร็จ' : 'แก้' }}
+            {{ editingId === item.id ? 'เสร็จ' : 'ตั้งค่าเพิ่ม' }}
           </button>
 
           <button
