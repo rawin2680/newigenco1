@@ -2,7 +2,7 @@
 import { joinImageFrame, normalizeFrame, splitImageFrame } from '~/shared/imageFrame'
 
 // หน้าต่างตัดรูปที่เลือกจากเครื่อง (รูปในเนื้อหา โปรไฟล์ โลโก้) แนวเดียวกับหน้าต่างจัดตำแหน่ง
-// ผู้ดูแลเลือกสัดส่วน จัดตำแหน่ง ซูม แล้วระบบตัดเป็นไฟล์ใหม่ส่งกลับ "ไม่เอารูปนี้" = ข้ามรูปนี้
+// ผู้ดูแลเลือกสัดส่วน จัดตำแหน่ง ซูม แล้วระบบตัดเป็นไฟล์ใหม่ส่งกลับ "ยกเลิก" = ข้ามรูปนี้
 const props = withDefaults(defineProps<{
   file: File; busy?: boolean; title?: string; ratios?: { label: string; value: number }[]
   maxWidth?: number; outputType?: 'image/webp' | 'image/png'; where?: string; frameName?: string; background?: string
@@ -71,7 +71,7 @@ async function save(url: string) {
 
 <template>
   <AdminImageFrameDialog open :model-value="draft" :ratio="ratio" :ratio-label="ratioLabel" :frame-name="frameName" :where="where" :title="title"
-    confirm-label="ใช้รูปนี้" cancel-label="ไม่เอารูปนี้" :busy="busy || encoding" @save="save" @cancel="emit('cancel')">
+    confirm-label="ใช้รูปนี้" :busy="busy || encoding" @save="save" @cancel="emit('cancel')">
     <template #extra>
       <template v-if="ratios.length > 1">
         <span class="basis-full text-center text-xs font-semibold opacity-70">สัดส่วนกรอบ</span>
