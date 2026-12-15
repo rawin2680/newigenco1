@@ -17,7 +17,7 @@ import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { productPath } from '~/shared/productBlocks'
 import { mergeContactPage, telDigits } from '~/shared/contactPage'
-import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
+import { isPathPublished, isSectionPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
 
 // hideInquiry: ซ่อนส่วนแบบฟอร์มขอคำปรึกษาด้านบนของส่วนท้าย (ใช้ในหน้า /contact ซึ่งมีแบบฟอร์มของตัวเองแล้ว)
 defineProps<{ hideInquiry?: boolean }>()
@@ -70,20 +70,9 @@ useLiveRefresh(async () => { await refreshContact() })
 const { showToast } = useTheme()
 const { t, categoryText } = useSiteText()
 
-const solutionOptions = [
-  'ปรึกษาเรื่องทั่วไป',
-  'iGenQ',
-  'i-FinSoft',
-  'i-SmartSoft',
-  'i-SmartFlow',
-  'Regist.ai',
-  'HR.ai',
-  'Software OnDemand',
-  'OutSource Service',
-  'iMme Application',
-  'i-RealEstate',
-  'iPOS'
-]
+const solutionOptions = computed(() => ['ปรึกษาเรื่องทั่วไป', ...solutionLinks.value.map(item => item.name)])
+const showLink = (path: string) => isPathPublished(navbarConfig.value.items, path)
+
 
 const form = ref({
   name: '',
@@ -162,7 +151,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
     <!-- =========================================================
          1. CONSULTATION FORM SECTION (ส่วนรับเรื่องขอคำปรึกษา)
     ========================================================== -->
-    <div v-if="!hideInquiry" class="pt-20 pb-16 px-5 sm:px-10 lg:px-16 max-w-[1440px] mx-auto">
+    <div v-if="!hideInquiry && showLink('/contact')" class="pt-20 pb-16 px-5 sm:px-10 lg:px-16 max-w-[1440px] mx-auto">
       <div class="spatial-glass rounded-[2.5rem] p-8 sm:p-14 lg:p-16 border border-current/10 shadow-2xl relative overflow-hidden backdrop-blur-2xl">
         
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start relative z-10">
@@ -351,19 +340,19 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   <span>หน้าแรก</span>
                 </NuxtLink>
               </li>
-              <li>
+              <li v-if="showLink('/products')">
                 <NuxtLink to="/products" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
                   <span>ผลิตภัณฑ์</span>
                 </NuxtLink>
               </li>
-              <li>
+              <li v-if="showLink('/news')">
                 <NuxtLink to="/news" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
                   <span>ข่าวสาร</span>
                 </NuxtLink>
               </li>
-              <li>
+              <li v-if="showLink('/contact')">
                 <NuxtLink to="/contact" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
                   <span>ติดต่อเรา</span>
@@ -389,7 +378,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               v-show="openFooterSections.nav"
               class="space-y-2 text-xs sm:text-sm text-slate-300 pl-1"
             >
-              <li>
+              <li v-if="isSectionPublished(navbarConfig.items, 'about')">
                 <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
                   <span>เกี่ยวกับเรา</span>
@@ -401,13 +390,13 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   <span>กลุ่มผู้ใช้ผลิตภัณฑ์</span>
                 </NuxtLink>
               </li>
-              <li>
+              <li v-if="showLink('/contact/location')">
                 <NuxtLink to="/contact/location" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
                   <span>ตำแหน่งที่ตั้งสำนักงาน</span>
                 </NuxtLink>
               </li>
-              <li>
+              <li v-if="showLink('/careers')">
                 <NuxtLink to="/careers" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
                   <span>สมัครงาน</span>
@@ -546,7 +535,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                 </button>
               </div>
 
-              <NuxtLink
+              <NuxtLink v-if="showLink('/contact/location')"
                 to="/contact/location"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#06261c] hover:bg-[#00FF88] text-slate-200 hover:text-[#020806] border border-white/15 text-xs font-semibold transition-all group"
               >

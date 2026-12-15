@@ -216,6 +216,9 @@ defineExpose({ isDirty })
             </button>
           </div>
 
+          <p class="rounded-xl bg-emerald-500/10 px-3.5 py-2.5 text-xs font-bold text-emerald-900 dark:text-emerald-100">
+            วิธีแก้ชื่อ: คลิกที่ชื่อเมนูแล้วพิมพ์ได้เลย (กลุ่มสินค้าและสินค้าอยู่ใต้ "ผลิตภัณฑ์และบริการ" กดลูกศรเปิดดู) แล้วกด "บันทึกและเผยแพร่" ด้านบน แก้ข้อความปุ่ม "ดูผลิตภัณฑ์ทั้งหมด" ได้ที่ปุ่ม "ตั้งค่าเพิ่ม" ของ "ผลิตภัณฑ์และบริการ"
+          </p>
           <NavbarMenuTree v-model="form.items" />
         </div>
 

@@ -31,7 +31,7 @@ if (!useLegacyDetail.value && !product.value) {
 
 
 useSeoMeta({
-  title: () => product.value ? (product.value?.seoTitle || product.value!.name + ' | IGENCO') : undefined,
+  title: () => product.value ? (product.value?.seoTitle || plainFormattedText(product.value!.name) + ' | IGENCO') : undefined,
   description: () => product.value ? (product.value.seoDescription || plainFormattedText(product.value.shortDesc)) : undefined
 })
 </script>

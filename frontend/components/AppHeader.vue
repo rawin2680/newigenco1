@@ -8,7 +8,7 @@ import { useStablePublishedData } from '~/composables/useStablePublishedData'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { productPath } from '~/shared/productBlocks'
-import { mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
+import { defaultNavbarItems, isPathPublished, mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
 
 const route = useRoute()
 const { toggleTheme } = useTheme()
@@ -19,12 +19,43 @@ const mobileSubDropdown = ref<string | null>(null)
 const isScrolled = ref(false)
 const isHeroTop = computed(() => route.path === '/' && !isScrolled.value)
 
+const siteLogo = useSiteLogo()
+await useSiteCoverData()
+
 const langOptions: { code: SiteLocale; label: string }[] = [
   { code: 'th', label: 'TH' },
   { code: 'en', label: 'EN' },
   { code: 'zh', label: 'ZH' }
 ]
 const activeLangIndex = computed(() => Math.max(0, langOptions.findIndex(l => l.code === locale.value)))
+
+const thCopy: Record<string, string> = {
+    companySub: 'บริษัท ไอเจนโก้ จำกัด',
+    home: 'หน้าแรก',
+    products: 'ผลิตภัณฑ์และบริการ',
+    news: 'ข่าวสาร',
+    about: 'เกี่ยวกับเรา',
+    contact: 'ติดต่อเรา',
+    allProducts: 'ดูผลิตภัณฑ์ทั้งหมด',
+    catEnterprise: 'Enterprise Software',
+    catService: 'Service Development',
+    catEcommerce: 'B2B/B2C E-Commerce',
+    aboutHistory: 'ประวัติความเป็นมา',
+    aboutPolicy: 'นโยบายบริษัท',
+    aboutValues: 'ค่านิยมและวัฒนธรรมองค์กร',
+    aboutOrg: 'แผนผังการบริหาร',
+    aboutCareers: 'สมัครงาน',
+    aboutPrivacy: 'การคุ้มครองข้อมูลส่วนบุคคล',
+    privacyPolicy: 'นโยบายความเป็นส่วนตัว',
+    cookiePolicy: 'นโยบายการใช้คุกกี้',
+    contactLocation: 'ติดต่อบริษัท (สถานที่ & แผนที่)',
+    contactSales: 'ติดต่อฝ่ายขาย / นัดสาธิตระบบ',
+    consult: 'สอบถาม / ขอคำปรึกษา'
+}
+
+const defaultLabelById = new Map<string, string>()
+const collectDefaultLabels = (nodes: NavbarMenuNode[]) => { for (const n of nodes) { defaultLabelById.set(n.id, n.label); collectDefaultLabels(n.children || []) } }
+collectDefaultLabels(defaultNavbarItems())
 
 const headerCopy = computed(() => {
   if (locale.value === 'en') {
@@ -77,29 +108,7 @@ const headerCopy = computed(() => {
       consult: '免费咨询'
     }
   }
-  return {
-    companySub: 'บริษัท ไอเจนโก้ จำกัด',
-    home: 'หน้าแรก',
-    products: 'ผลิตภัณฑ์และบริการ',
-    news: 'ข่าวสาร',
-    about: 'เกี่ยวกับเรา',
-    contact: 'ติดต่อเรา',
-    allProducts: 'ดูผลิตภัณฑ์ทั้งหมด',
-    catEnterprise: 'Enterprise Software',
-    catService: 'Service Development',
-    catEcommerce: 'B2B/B2C E-Commerce',
-    aboutHistory: 'ประวัติความเป็นมา',
-    aboutPolicy: 'นโยบายบริษัท',
-    aboutValues: 'ค่านิยมและวัฒนธรรมองค์กร',
-    aboutOrg: 'แผนผังการบริหาร',
-    aboutCareers: 'สมัครงาน',
-    aboutPrivacy: 'การคุ้มครองข้อมูลส่วนบุคคล',
-    privacyPolicy: 'นโยบายความเป็นส่วนตัว',
-    cookiePolicy: 'นโยบายการใช้คุกกี้',
-    contactLocation: 'ติดต่อบริษัท (สถานที่ & แผนที่)',
-    contactSales: 'ติดต่อฝ่ายขาย / นัดสาธิตระบบ',
-    consult: 'สอบถาม / ขอคำปรึกษา'
-  }
+  return thCopy
 })
 
 interface NavSubChildItem {
@@ -140,7 +149,7 @@ const productsByCategory = computed(() => {
   const map = new Map<string, NavSubChildItem[]>()
   for (const product of publishedProducts.value || []) {
     const href = productPath(product)
-    if (!href) continue
+    if (!href || !isPathPublished(navbarConfig.value.items, href)) continue
     const list = map.get(product.category) ?? []
     list.push({ name: shortProductName(product.name), href })
     map.set(product.category, list)
@@ -158,7 +167,13 @@ const iconByKey: Record<string, any> = {
 
 function resolveNodeLabel(node: NavbarMenuNode): string {
   const copy = headerCopy.value as Record<string, string>
-  if (node.labelKey && copy[node.labelKey]) return copy[node.labelKey]
+  if (node.labelKey && copy[node.labelKey]) {
+    // ชื่อที่ผู้ดูแลแก้เองในหน้าจัดการเมนูต้องชนะ ถ้ายังเป็นชื่อเดิมก็ใช้ชื่อตามภาษา
+    const label = node.label?.trim()
+    const original = label === thCopy[node.labelKey] || label === defaultLabelById.get(node.id)
+    if (label && !original) return label
+    return copy[node.labelKey]
+  }
   return node.label
 }
 
@@ -166,6 +181,10 @@ function mapSubNodes(nodes?: NavbarMenuNode[]): NavSubItem[] {
   const out: NavSubItem[] = []
   for (const node of nodes || []) {
     if (!node.visible || node.pagePublished === false) continue
+    if (/^\/products\/[^/?#]+$/.test(node.href)) {
+      const path = node.href === '/products/igenq-portfolio' ? '/products/igenq' : node.href
+      if (!publishedProductPaths.value.has(path)) continue
+    }
     const savedChildren = mapSubNodes(node.children)
     let combined: NavSubItem[] = savedChildren
     if (node.categoryKey) {
@@ -184,6 +203,12 @@ function mapSubNodes(nodes?: NavbarMenuNode[]): NavSubItem[] {
   }
   return out
 }
+
+const publishedProductPaths = computed(() => new Set(
+  [...productsByCategory.value.values()].flat().map(product => product.href)
+))
+
+const viewAllText = computed(() => navbarConfig.value.items.find(item => item.id === 'nav-products')?.viewAllLabel || headerCopy.value.allProducts)
 
 const navLinks = computed<NavItem[]>(() => {
   return navbarConfig.value.items
@@ -382,8 +407,8 @@ onBeforeUnmount(() => {
       <!-- Logo (Direct link back to home) -->
       <NuxtLink to="/" class="flex min-w-0 items-center gap-2.5 max-[359px]:gap-1.5 group">
         <img
-          src="/images/igenco-logo-3d.png"
-          alt="IGENCO"
+          :src="siteLogo?.image || '/images/igenco-logo-3d.png'"
+          :alt="siteLogo?.name || 'IGENCO'"
           class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,200,100,0.35)] group-hover:scale-105 transition-transform duration-200"
         >
         <span class="leading-tight">
@@ -393,7 +418,7 @@ onBeforeUnmount(() => {
               isHeroTop ? 'text-white' : 'text-[#022C22] dark:text-[#F4FBF7]'
             ]"
           >
-            IGENCO
+            {{ siteLogo?.name || 'IGENCO' }}
           </span>
           <span
             :class="[
@@ -401,7 +426,7 @@ onBeforeUnmount(() => {
               isHeroTop ? 'text-emerald-100/80' : 'text-[#022C22]/65 dark:text-[#F4FBF7]/65'
             ]"
           >
-            {{ headerCopy.companySub }}
+            {{ siteLogo?.sub[locale] || headerCopy.companySub }}
           </span>
         </span>
       </NuxtLink>
@@ -511,7 +536,7 @@ onBeforeUnmount(() => {
                       class="block rounded-xl border-t border-current/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
                       @click="closeAllDropdowns"
                     >
-                      {{ headerCopy.allProducts }} ({{ sub.children?.length || 0 }})
+                      {{ viewAllText }} ({{ sub.children?.length || 0 }})
                     </NuxtLink>
                     </div>
                   </div>
@@ -540,7 +565,7 @@ onBeforeUnmount(() => {
                 @mouseenter="activeSubmenu = null"
                 @click="closeAllDropdowns"
               >
-                <span>{{ headerCopy.allProducts }} ({{ publishedProducts?.length || 0 }})</span>
+                <span>{{ viewAllText }} ({{ [...productsByCategory.values()].reduce((total, products) => total + products.length, 0) }})</span>
                 <ArrowRight class="w-3.5 h-3.5" />
               </NuxtLink>
             </div>
