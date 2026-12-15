@@ -316,6 +316,12 @@ const isDirectoryList = computed(() => ['website-pages', 'topic', 'about-pages',
 const topicSlug = computed(() => activeTab.value === 'topic' ? activeCustomPageSlug.value : '')
 const topicRow = computed(() => websiteDirectoryRows.value.find(page => page.slug === topicSlug.value && !page.deletedAt))
 const topicChildSlugs = computed(() => new Set(websiteDirectoryRows.value.flatMap(page => page.slug ? topicChildPages(directoryConfig.value, page.slug).map(child => child.slug) : [])))
+const editorMenuHrefByTab: Partial<Record<AdminTab, string>> = {
+  contact: '/contact', 'contact-location': '/contact/location', history: '/about/history', 'about-policy': '/about/policy',
+  'about-values': '/about/values', 'about-careers': '/about/careers', 'about-pdpa': '/about/pdpa'
+}
+const editorMenuHref = computed(() => activeTab.value === 'custom-page' && activeCustomPageSlug.value
+  ? categoryCustomPages[activeCustomPageSlug.value]?.url ?? '/pages/' + activeCustomPageSlug.value : editorMenuHrefByTab[activeTab.value] ?? '')
 const topicLabelDraft = ref<string | null>(null)
 watch(topicSlug, () => { topicLabelDraft.value = null })
 const directorySection = computed(() => activeTab.value === 'website-pages' || activeTab.value === 'topic' ? 'website' : activeTab.value === 'about-pages' ? 'about' : 'contact')
@@ -3180,6 +3186,8 @@ onMounted(() => {
           </dialog>
         </div>
 
+        <AdminMenuNameField v-if="editorMenuHref" :key="editorMenuHref" :href="editorMenuHref" @saved="refreshNavbarSidebar" />
+
         <ContactPageEditor v-if="activeTab === 'contact'" ref="contactEditor" @back="returnFromSectionEditor" />
 
         <LocationPageEditor v-if="activeTab === 'contact-location'" ref="locationEditor" @back="returnFromSectionEditor" />
@@ -3369,6 +3377,8 @@ onMounted(() => {
                 </button>
               </template>
               </AdminEditorHeader>
+
+            <AdminMenuNameField v-if="productForm.documentId && productForm.slug" :key="productForm.slug" :href="'/products/' + productForm.slug" />
 
             <div ref="productEditorBody" data-news-editor-scroll class="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8 lg:px-10">
               <div class="max-w-7xl mx-auto space-y-5">

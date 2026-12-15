@@ -8,7 +8,7 @@ import type { Prisma } from '@prisma/client'
 
 export default defineEventHandler(async event => {
   const actor = requireAdminUser(event)
-  const body = await readBody<{ section?: WebsiteSection; action?: string; href?: string; title?: string; slug?: string; published?: boolean; order?: string[]; targetSection?: WebsiteSection; parent?: string }>(event)
+  const body = await readBody<{ section?: WebsiteSection; action?: string; href?: string; title?: string; slug?: string; published?: boolean; order?: string[]; targetSection?: WebsiteSection; parent?: string; id?: string }>(event)
   const section = body?.section ?? 'contact'
   if (body?.action === 'rename-section' || body?.action === 'section-visibility' || body?.action === 'delete-section' || body?.action === 'reorder-section') {
     if (!isWebsiteSection(section)) throw createError({ statusCode: 400, message: 'หมวดหน้าเว็บไม่ถูกต้อง' })
@@ -61,7 +61,7 @@ export default defineEventHandler(async event => {
       const title = typeof body.title === 'string' ? body.title.trim() : ''
       if (!title || title.length > 80) throw createError({ statusCode: 400, message: 'ชื่อเมนูต้องไม่เกิน 80 ตัวอักษร' })
       const rename = (nodes: typeof config.items): boolean => nodes.some(node => {
-        if (node.href === body.href) { node.label = title; return true }
+        if (body.id ? node.id === body.id : node.href === body.href) { node.label = title; return true }
         return rename(node.children ?? [])
       })
       if (!rename(config.items)) throw createError({ statusCode: 404, message: 'ไม่พบหน้า' })
