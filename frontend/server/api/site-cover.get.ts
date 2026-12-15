@@ -8,6 +8,7 @@ export default defineEventHandler(async (event) => {
   const cover = await readCover()
   return {
     hero: cover.published,
+    logo: cover.logo,
     popups: cover.popups.filter(popup => isPopupLive(popup)).map(({ id, title, image, endAt, updatedAt }) => ({ id, title, image, endAt, updatedAt }))
   }
 })

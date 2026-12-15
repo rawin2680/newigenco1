@@ -1,5 +1,7 @@
 import { safeNewsUrl } from './newsBlocks'
 
+const text = (value: unknown, max: number) => typeof value === 'string' ? value.trim().slice(0, max) : ''
+
 export type CoverLocale = 'th' | 'en' | 'zh'
 export const coverLocales: CoverLocale[] = ['th', 'en', 'zh']
 
@@ -24,7 +26,25 @@ export type CoverPopup = {
   updatedAt: string
 }
 
+export type SiteLogo = { image: string; name: string; sub: Record<CoverLocale, string> }
+export const DEFAULT_LOGO_IMAGE = '/images/igenco-logo-3d.png'
+export function defaultLogo(): SiteLogo {
+  return { image: '', name: 'IGENCO', sub: { th: 'บริษัท ไอเจนโก้ จำกัด', en: 'IGENCO Co., Ltd.', zh: 'IGENCO 有限公司' } }
+}
+export function normalizeLogo(raw: unknown): SiteLogo {
+  const base = defaultLogo()
+  const src = (raw && typeof raw === 'object' ? raw : {}) as Partial<SiteLogo>
+  const sub = (src.sub && typeof src.sub === 'object' ? src.sub : {}) as Partial<Record<CoverLocale, unknown>>
+  return {
+    image: safeNewsUrl(src.image),
+    name: text(src.name, 40) || base.name,
+    sub: { th: text(sub.th, 80) || base.sub.th, en: text(sub.en, 80) || base.sub.en, zh: text(sub.zh, 80) || base.sub.zh }
+  }
+}
+
 export type SiteCoverData = {
+  logoDraft: SiteLogo
+  logo: SiteLogo | null
   draft: HeroByLocale
   published: HeroByLocale | null
   publishedAt: string | null
@@ -81,8 +101,6 @@ export function defaultHeroText(locale: CoverLocale): HeroText {
   }
 }
 
-const text = (value: unknown, max: number) => typeof value === 'string' ? value.trim().slice(0, max) : ''
-
 export function normalizeHeroText(raw: unknown, locale: CoverLocale): HeroText {
   const base = defaultHeroText(locale)
   const src = (raw && typeof raw === 'object' ? raw : {}) as Partial<HeroText>
@@ -129,6 +147,8 @@ export function normalizePopup(raw: unknown): CoverPopup | null {
 export function normalizeCover(raw: unknown): SiteCoverData {
   const src = (raw && typeof raw === 'object' ? raw : {}) as Partial<SiteCoverData>
   return {
+    logoDraft: normalizeLogo(src.logoDraft),
+    logo: src.logo ? normalizeLogo(src.logo) : null,
     draft: normalizeHero(src.draft),
     published: src.published ? normalizeHero(src.published) : null,
     publishedAt: isoOrEmpty(src.publishedAt) || null,

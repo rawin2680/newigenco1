@@ -2,9 +2,9 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { requireAdminUser } from '../../utils/auth'
 import { logActivity } from '../../utils/activityLog'
 import { readCover, writeCover } from '../../utils/siteCover'
-import { normalizeHero, normalizePopup } from '../../../shared/siteCover'
+import { normalizeHero, normalizeLogo, normalizePopup } from '../../../shared/siteCover'
 
-type Body = { action?: string; hero?: unknown; popup?: unknown; id?: string; published?: boolean }
+type Body = { action?: string; hero?: unknown; logo?: unknown; popup?: unknown; id?: string; published?: boolean }
 
 export default defineEventHandler(async (event) => {
   const actor = requireAdminUser(event)
@@ -22,6 +22,13 @@ export default defineEventHandler(async (event) => {
       cover.publishedAt = now
       summary = 'เผยแพร่ข้อความหน้าปกเว็บ'
     }
+  } else if (body?.action === 'logo-save-draft' || body?.action === 'logo-publish') {
+    cover.logoDraft = normalizeLogo(body.logo)
+    summary = 'บันทึกฉบับร่างโลโก้เว็บ'
+    if (body.action === 'logo-publish') { cover.logo = cover.logoDraft; summary = 'เผยแพร่โลโก้เว็บ' }
+  } else if (body?.action === 'logo-unpublish') {
+    cover.logo = null
+    summary = 'ยกเลิกการเผยแพร่โลโก้เว็บ (กลับไปใช้โลโก้ตั้งต้น)'
   } else if (body?.action === 'unpublish-hero') {
     cover.published = null
     cover.publishedAt = null

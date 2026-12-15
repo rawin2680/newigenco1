@@ -19,6 +19,9 @@ const mobileSubDropdown = ref<string | null>(null)
 const isScrolled = ref(false)
 const isHeroTop = computed(() => route.path === '/' && !isScrolled.value)
 
+const siteLogo = useSiteLogo()
+await useSiteCoverData()
+
 const langOptions: { code: SiteLocale; label: string }[] = [
   { code: 'th', label: 'TH' },
   { code: 'en', label: 'EN' },
@@ -404,8 +407,8 @@ onBeforeUnmount(() => {
       <!-- Logo (Direct link back to home) -->
       <NuxtLink to="/" class="flex min-w-0 items-center gap-2.5 max-[359px]:gap-1.5 group">
         <img
-          src="/images/igenco-logo-3d.png"
-          alt="IGENCO"
+          :src="siteLogo?.image || '/images/igenco-logo-3d.png'"
+          :alt="siteLogo?.name || 'IGENCO'"
           class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,200,100,0.35)] group-hover:scale-105 transition-transform duration-200"
         >
         <span class="leading-tight">
@@ -415,7 +418,7 @@ onBeforeUnmount(() => {
               isHeroTop ? 'text-white' : 'text-[#022C22] dark:text-[#F4FBF7]'
             ]"
           >
-            IGENCO
+            {{ siteLogo?.name || 'IGENCO' }}
           </span>
           <span
             :class="[
@@ -423,7 +426,7 @@ onBeforeUnmount(() => {
               isHeroTop ? 'text-emerald-100/80' : 'text-[#022C22]/65 dark:text-[#F4FBF7]/65'
             ]"
           >
-            {{ headerCopy.companySub }}
+            {{ siteLogo?.sub[locale] || headerCopy.companySub }}
           </span>
         </span>
       </NuxtLink>

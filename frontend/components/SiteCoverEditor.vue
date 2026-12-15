@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Eye, EyeOff, ImagePlus, Maximize2, Minimize2, Pencil, Plus, Save, Send, Trash2, Undo2 } from 'lucide-vue-next'
 import {
-  coverLocales, defaultHeroText, isPopupLive, normalizeCover, normalizeHero,
-  type CoverLocale, type CoverPopup, type HeroByLocale, type SiteCoverData
+  coverLocales, defaultHeroText, defaultLogo, isPopupLive, normalizeCover, normalizeHero, normalizeLogo,
+  type CoverLocale, type CoverPopup, type HeroByLocale, type SiteCoverData, type SiteLogo
 } from '~/shared/siteCover'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { useTheme } from '~/composables/useTheme'
@@ -12,7 +12,7 @@ import { useTheme } from '~/composables/useTheme'
 const confirmAdminAction = useAdminConfirmation()
 const { showToast } = useTheme()
 
-const tab = ref<'text' | 'popup'>('text')
+const tab = ref<'text' | 'popup' | 'logo'>('text')
 const language = ref<CoverLocale>('th')
 const loading = ref(true)
 const busy = ref(false)
@@ -21,11 +21,17 @@ const cover = ref<SiteCoverData>(normalizeCover(null))
 const hero = ref<HeroByLocale>(normalizeHero(null))
 const savedHeroJson = ref(JSON.stringify(hero.value))
 const heroDirty = computed(() => JSON.stringify(hero.value) !== savedHeroJson.value)
+const logo = ref<SiteLogo>(normalizeLogo(null))
+const savedLogoJson = ref(JSON.stringify(logo.value))
+const logoDirty = computed(() => JSON.stringify(logo.value) !== savedLogoJson.value)
 
 // ---- โหลด/บันทึก ----
 function apply(next: SiteCoverData, keepHero = false) {
   cover.value = next
-  if (!keepHero) { hero.value = JSON.parse(JSON.stringify(next.draft)); savedHeroJson.value = JSON.stringify(hero.value) }
+  if (!keepHero) {
+    hero.value = JSON.parse(JSON.stringify(next.draft)); savedHeroJson.value = JSON.stringify(hero.value)
+    logo.value = JSON.parse(JSON.stringify(next.logoDraft)); savedLogoJson.value = JSON.stringify(logo.value)
+  }
 }
 async function load() {
   loading.value = true
@@ -84,6 +90,44 @@ async function unpublishHero() {
 function resetLanguage() {
   hero.value[language.value] = defaultHeroText(language.value)
 }
+
+// ---- แท็บโลโก้ ----
+const logoUploading = ref(false)
+const logoStatus = computed(() => {
+  if (!cover.value.logo) return { tone: 'amber', text: 'ยังไม่เผยแพร่ เว็บจริงใช้โลโก้ตั้งต้น' }
+  if (logoDirty.value || JSON.stringify(normalizeLogo(logo.value)) !== JSON.stringify(cover.value.logo)) return { tone: 'sky', text: 'เผยแพร่แล้ว แต่มีการแก้ไขที่ยังไม่เผยแพร่' }
+  return { tone: 'green', text: 'เผยแพร่แล้ว เว็บจริงตรงกับที่แก้ไข' }
+})
+async function onLogoImage(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) { error.value = 'รองรับเฉพาะรูป JPG, PNG, WebP หรือ GIF'; return }
+  if (file.size > 4 * 1024 * 1024) { error.value = 'ไฟล์โลโก้ต้องไม่เกิน 4 MB'; return }
+  logoUploading.value = true
+  error.value = ''
+  try {
+    const body = new FormData()
+    body.append('files', file)
+    const uploaded = await $fetch<{ url: string }[]>('/api/admin/upload', { method: 'POST', body })
+    if (uploaded?.[0]?.url) logo.value.image = uploaded[0].url
+  } catch (e) {
+    error.value = (e as { data?: { statusMessage?: string } }).data?.statusMessage || 'อัปโหลดรูปไม่สำเร็จ'
+  } finally {
+    logoUploading.value = false
+  }
+}
+const saveLogoDraft = () => send({ action: 'logo-save-draft', logo: logo.value }, 'บันทึกฉบับร่างโลโก้แล้ว เว็บจริงยังไม่เปลี่ยน')
+async function publishLogo() {
+  if (!await confirmAdminAction({ title: 'เผยแพร่โลโก้', message: 'นำโลโก้และชื่อนี้ไปแสดงที่มุมซ้ายบนของเว็บไซต์จริงใช่หรือไม่?', confirmLabel: 'เผยแพร่' })) return
+  await send({ action: 'logo-publish', logo: logo.value }, 'เผยแพร่โลโก้แล้ว')
+}
+async function unpublishLogo() {
+  if (!await confirmAdminAction({ title: 'ยกเลิกการเผยแพร่โลโก้', message: 'เว็บจริงจะกลับไปใช้โลโก้ตั้งต้น (ฉบับร่างยังอยู่) ใช่หรือไม่?', confirmLabel: 'ยกเลิกการเผยแพร่' })) return
+  await send({ action: 'logo-unpublish' }, 'ยกเลิกการเผยแพร่โลโก้แล้ว', true)
+}
+function resetLogo() { logo.value = defaultLogo() }
 
 // ---- แท็บ Popup ----
 const editing = ref<CoverPopup | null>(null)
@@ -170,12 +214,13 @@ const previewPopup = computed(() => {
 })
 const previewPayload = computed(() => ({
   hero: tab.value === 'text' ? normalizeHero(hero.value) : cover.value.published,
+  logo: tab.value === 'logo' ? normalizeLogo(logo.value) : cover.value.logo,
   locale: tab.value === 'text' ? language.value : 'th',
   popup: tab.value === 'popup' ? previewPopup.value : null
 }))
 const previewHeight = computed(() => fullPreview.value && import.meta.client ? Math.max(480, window.innerHeight - 150) : 640)
 
-function isDirty() { return heroDirty.value || popupDirty.value }
+function isDirty() { return heroDirty.value || logoDirty.value || popupDirty.value }
 defineExpose({ isDirty })
 </script>
 
@@ -190,10 +235,10 @@ defineExpose({ isDirty })
 
     <div class="mx-auto max-w-[1500px] space-y-5 px-5 pb-8 sm:px-8 lg:px-10">
       <div role="tablist" aria-label="หมวดจัดการหน้าปก" class="inline-flex rounded-2xl bg-emerald-950/5 p-1 dark:bg-white/10">
-        <button v-for="item in [{ id: 'text', label: 'แก้ไขข้อความหน้าปก' }, { id: 'popup', label: 'Popup วันสำคัญ' }]" :key="item.id" type="button" role="tab"
+        <button v-for="item in [{ id: 'text', label: 'แก้ไขข้อความหน้าปก' }, { id: 'popup', label: 'Popup วันสำคัญ' }, { id: 'logo', label: 'โลโก้เว็บ' }]" :key="item.id" type="button" role="tab"
           :aria-selected="tab === item.id" class="rounded-xl px-4 py-2 text-sm font-bold"
           :class="tab === item.id ? 'bg-white text-emerald-800 shadow dark:bg-emerald-600 dark:text-white' : 'opacity-70 hover:opacity-100'"
-          @click="tab = item.id as 'text' | 'popup'">{{ item.label }}</button>
+          @click="tab = item.id as 'text' | 'popup' | 'logo'">{{ item.label }}</button>
       </div>
 
       <p v-if="error" role="alert" class="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-sm font-bold text-red-700 dark:text-red-300">{{ error }}</p>
@@ -243,6 +288,40 @@ defineExpose({ isDirty })
               <button type="button" :disabled="busy" class="inline-flex items-center gap-2 rounded-xl bg-[#00C864] px-4 py-2.5 text-sm font-bold text-[#022C22] hover:bg-[#00b359] disabled:opacity-50" @click="publishHero"><Send class="size-4" />เผยแพร่</button>
               <button type="button" :disabled="busy || !cover.published" class="inline-flex items-center gap-2 rounded-xl border border-current/20 px-4 py-2.5 text-sm font-bold hover:bg-current/5 disabled:opacity-40" @click="unpublishHero"><EyeOff class="size-4" />หยุดเผยแพร่</button>
               <button type="button" class="inline-flex items-center gap-2 rounded-xl border border-current/20 px-4 py-2.5 text-sm font-bold hover:bg-current/5" @click="resetLanguage"><Undo2 class="size-4" />ใช้ข้อความตั้งต้น ({{ language.toUpperCase() }})</button>
+            </div>
+          </template>
+
+          <template v-else-if="tab === 'logo'">
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-600/20 bg-white/60 p-3 dark:bg-white/5">
+              <span class="rounded-full px-3 py-1 text-xs font-bold" :class="toneCls[logoStatus.tone]">{{ logoStatus.text }}</span>
+            </div>
+            <div class="space-y-4 rounded-3xl border border-current/10 bg-white/70 p-5 dark:bg-white/5">
+              <div class="space-y-2">
+                <p class="text-sm font-bold">รูปโลโก้</p>
+                <div class="flex items-center gap-3">
+                  <div class="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-emerald-950/80 p-2"><img :src="logo.image || '/images/igenco-logo-3d.png'" alt="" class="size-full object-contain"></div>
+                  <div class="flex flex-wrap gap-2">
+                    <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-current/20 px-3 py-2 text-xs font-bold hover:bg-current/5">
+                      {{ logoUploading ? 'กำลังอัปโหลด…' : 'อัปโหลดโลโก้ใหม่' }}
+                      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="logoUploading" @change="onLogoImage">
+                    </label>
+                    <button v-if="logo.image" type="button" class="rounded-xl border border-current/20 px-3 py-2 text-xs font-bold hover:bg-current/5" @click="logo.image = ''">ใช้โลโก้ตั้งต้น</button>
+                  </div>
+                </div>
+                <p class="text-xs opacity-60">แนะนำรูปสี่เหลี่ยมจัตุรัสพื้นโปร่งใส (PNG/WebP) ไม่เกิน 4 MB</p>
+              </div>
+              <label class="block text-sm font-bold">ชื่อแบรนด์ (ตัวใหญ่)
+                <input v-model="logo.name" maxlength="40" placeholder="IGENCO" class="mt-1 w-full rounded-xl border border-current/20 bg-transparent px-3 py-2 font-normal">
+              </label>
+              <label v-for="lang in coverLocales" :key="lang" class="block text-sm font-bold">ชื่อบริษัท (ตัวเล็ก) ({{ lang.toUpperCase() }})
+                <input v-model="logo.sub[lang]" maxlength="80" :placeholder="defaultLogo().sub[lang]" class="mt-1 w-full rounded-xl border border-current/20 bg-transparent px-3 py-2 font-normal">
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" :disabled="busy" class="inline-flex items-center gap-2 rounded-xl border border-emerald-700/40 px-4 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-500/10 disabled:opacity-50 dark:text-emerald-300" @click="saveLogoDraft"><Save class="size-4" />บันทึกฉบับร่าง</button>
+              <button type="button" :disabled="busy || logoUploading" class="inline-flex items-center gap-2 rounded-xl bg-[#00C864] px-4 py-2.5 text-sm font-bold text-[#022C22] hover:bg-[#00b359] disabled:opacity-50" @click="publishLogo"><Send class="size-4" />เผยแพร่</button>
+              <button type="button" :disabled="busy || !cover.logo" class="inline-flex items-center gap-2 rounded-xl border border-current/20 px-4 py-2.5 text-sm font-bold hover:bg-current/5 disabled:opacity-40" @click="unpublishLogo"><EyeOff class="size-4" />หยุดเผยแพร่</button>
+              <button type="button" class="inline-flex items-center gap-2 rounded-xl border border-current/20 px-4 py-2.5 text-sm font-bold hover:bg-current/5" @click="resetLogo"><Undo2 class="size-4" />ใช้ค่าตั้งต้น</button>
             </div>
           </template>
 

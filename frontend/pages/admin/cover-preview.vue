@@ -10,6 +10,7 @@ definePageMeta({ layout: false })
 useSeoMeta({ robots: 'noindex, nofollow' })
 
 const siteCover = useSiteCover()
+const siteLogo = useSiteLogo()
 const { locale, setLocale } = useLocale()
 const popup = ref<{ id: string; title: Record<CoverLocale, string>; image: string } | null>(null)
 
@@ -17,6 +18,7 @@ function receive(event: MessageEvent) {
   if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'igenco-cover-preview') return
   siteCover.value = (event.data.hero as HeroByLocale) ?? null
   if (event.data.locale === 'th' || event.data.locale === 'en' || event.data.locale === 'zh') locale.value = event.data.locale
+  siteLogo.value = event.data.logo ?? null
   popup.value = event.data.popup ?? null
   document.documentElement.classList.toggle('dark', Boolean(event.data.theme))
 }

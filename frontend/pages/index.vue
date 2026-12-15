@@ -8,21 +8,15 @@ import NewsSection from '~/components/NewsSection.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import HomePopup from '~/components/HomePopup.vue'
 import { isPathPublished, isSectionPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
-import type { CoverLocale, HeroByLocale } from '~/shared/siteCover'
 const requestFetch = useRequestFetch()
 const { data: navbar, refresh: refreshNavbar } = await useAsyncData('home-visibility', () =>
   requestFetch<{ data: unknown }>('/api/navbar-config')
 )
 const navItems = computed(() => mergeNavbarConfig(navbar.value?.data).items)
 const showSection = (section: string) => isSectionPublished(navItems.value, section)
-// ข้อความหน้าปกและ Popup วันสำคัญที่เผยแพร่จากหลังบ้าน
-const siteCover = useSiteCover()
+// ข้อความหน้าปก โลโก้ และ Popup วันสำคัญที่เผยแพร่จากหลังบ้าน
 const { locale } = useLocale()
-const { data: coverData, refresh: refreshCover } = await useAsyncData('home-cover', () =>
-  requestFetch<{ hero: HeroByLocale | null; popups: { id: string; title: Record<CoverLocale, string>; image: string; updatedAt: string }[] }>('/api/site-cover')
-)
-siteCover.value = coverData.value?.hero ?? null
-watch(coverData, value => { siteCover.value = value?.hero ?? null })
+const { data: coverData, refresh: refreshCover } = await useSiteCoverData()
 const livePopup = computed(() => coverData.value?.popups?.[0] ?? null)
 useLiveRefresh(async () => { await Promise.all([refreshNavbar(), refreshCover()]) })
 </script>
