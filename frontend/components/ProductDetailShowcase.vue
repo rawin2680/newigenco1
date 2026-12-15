@@ -74,7 +74,7 @@ const leadRepeated = computed(() => {
 const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 const root = ref<HTMLElement | null>(null)
 const coverSection = ref<HTMLElement | null>(null)
-const coverFrame = ref<HTMLImageElement | null>(null)
+const coverFrame = ref<HTMLElement | null>(null)
 watch([coverSection, coverFrame], async ([section, frame], _, onCleanup) => {
   if (!section || !frame || props.preview || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
@@ -146,8 +146,9 @@ onBeforeUnmount(() => ctx?.revert())
 
     <!-- 3) ฉากปักหมุด: ภาพขยายเต็มจอ -->
     <section v-if="detailCover" ref="coverSection" class="relative z-10 grid w-full place-items-center px-5 pb-12 sm:px-10 lg:px-14">
-      <img ref="coverFrame" :src="detailCover" :alt="fullName" loading="lazy"
-        class="aspect-[9/4] max-h-[85svh] w-full max-w-[1320px] rounded-2xl object-contain">
+      <div ref="coverFrame" class="relative aspect-[9/4] max-h-[85svh] w-full max-w-[1320px] overflow-hidden rounded-2xl">
+        <FramedImage :src="detailCover" :alt="fullName" default-fit="contain" />
+      </div>
     </section>
 
     <!-- 4) เนื้อหา: ชื่อบทติดข้างซ้าย (sticky) เนื้อหาอ่านง่ายอยู่ขวา -->

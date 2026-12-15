@@ -19,7 +19,7 @@ export function normalizeFrame(frame: Partial<ImageFrame>): ImageFrame {
   }
 }
 
-export const isDefaultFrame = (frame: ImageFrame) => frame.x === 50 && frame.y === 50 && frame.zoom === 1 && frame.fit === 'cover'
+export const isDefaultFrame = (frame: ImageFrame, defaultFit: 'cover' | 'contain' = 'cover') => frame.x === 50 && frame.y === 50 && frame.zoom === 1 && frame.fit === defaultFit
 
 export function splitImageFrame(url?: string | null): { src: string; frame: ImageFrame | null } {
   const text = url || ''
@@ -27,14 +27,15 @@ export function splitImageFrame(url?: string | null): { src: string; frame: Imag
   if (at < 0) return { src: text, frame: null }
   const [x, y, zoom, mode] = text.slice(at + PREFIX.length).split(',')
   const frame = normalizeFrame({ x: Number(x), y: Number(y), zoom: Number(zoom), fit: mode === 'c' ? 'contain' : 'cover' })
-  return { src: text.slice(0, at), frame: isDefaultFrame(frame) ? null : frame }
+  return { src: text.slice(0, at), frame }
 }
 
-export function joinImageFrame(src: string, frame: ImageFrame | null): string {
+// defaultFit: โหมดที่กรอบนั้นใช้อยู่แล้วเมื่อรูปไม่มีค่า (เช่น ปกหน้ารายละเอียดสินค้าเดิมเป็น 'contain')
+export function joinImageFrame(src: string, frame: ImageFrame | null, defaultFit: 'cover' | 'contain' = 'cover'): string {
   const base = splitImageFrame(src).src
   if (!frame) return base
   const f = normalizeFrame(frame)
-  if (isDefaultFrame(f)) return base
+  if (isDefaultFrame(f, defaultFit)) return base
   const r = (value: number) => String(Math.round(value * 100) / 100)
   return `${base}${PREFIX}${r(f.x)},${r(f.y)},${r(f.zoom)}${f.fit === 'contain' ? ',c' : ''}`
 }

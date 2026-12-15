@@ -1448,6 +1448,33 @@ function selectProductDetailCover(event: Event) {
   pendingProductDetailCover.value = file
 }
 
+const productDetailFrameOpen = ref(false)
+const pendingProductDetailCoverUrl = ref('')
+watch(pendingProductDetailCover, file => { pendingProductDetailCoverUrl.value = startPendingPreview(file, pendingProductDetailCoverUrl.value) })
+const heroSection = () => {
+  const sections = productForm.value.blocks as ProductSection[]
+  let hero = sections.find(section => section.type === 'hero' && section.visible)
+  if (!hero) {
+    hero = blankProductSection('hero')
+    sections.unshift(hero)
+  }
+  return hero
+}
+async function onProductDetailFrameSave(draftUrl: string) {
+  const frame = splitImageFrame(draftUrl).frame
+  if (pendingProductDetailCover.value) {
+    if (uploadingImage.value || savingProduct.value) return
+    const form = productForm.value
+    const uploaded = await uploadSelectedImage(pendingProductDetailCover.value)
+    if (!uploaded || productForm.value !== form) return
+    heroSection().data.coverImage = joinImageFrame(uploaded.url, frame, 'contain')
+    pendingProductDetailCover.value = null
+  } else {
+    heroSection().data.coverImage = draftUrl
+  }
+  productDetailFrameOpen.value = false
+}
+
 async function applyProductDetailCover(file: File) {
   if (uploadingImage.value || savingProduct.value) return
   const form = productForm.value
@@ -3287,21 +3314,20 @@ onMounted(() => {
                     <section class="space-y-3 rounded-2xl border border-current/10 bg-white p-4 sm:p-5 dark:bg-[#061811]" @focusin="productSection = 'detail-cover'">
                       <h4 class="font-extrabold">รูปหลักหน้ารายละเอียด <span class="text-xs font-normal opacity-70">(ไม่บังคับ)</span></h4>
                       <p class="text-xs opacity-75">แสดงใต้หัวข้อสินค้าบนหน้าเว็บ แนะนำรูปแนวนอน 1800 × 800 พิกเซล</p>
-                      <div v-if="!pendingProductDetailCover" class="grid aspect-[9/4] place-items-center overflow-hidden rounded-xl border border-current/10 bg-current/5">
-                        <img v-if="productDetailCover" :src="productDetailCover" alt="ตัวอย่างรูปหลักหน้ารายละเอียด" class="h-full min-h-0 w-full object-cover">
+                      <div class="relative grid aspect-[9/4] place-items-center overflow-hidden rounded-xl border border-current/10 bg-current/5">
+                        <FramedImage v-if="productDetailCover" :src="productDetailCover" alt="ตัวอย่างรูปหลักหน้ารายละเอียด" default-fit="contain" loading="eager" />
                         <p v-else class="px-3 text-center text-xs opacity-75">ยังไม่มีรูปหลัก หน้าเว็บจะข้ามส่วนนี้</p>
                       </div>
-                      <div v-if="!pendingProductDetailCover" class="flex flex-wrap items-center gap-3">
+                      <div class="flex flex-wrap items-center gap-3">
                         <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-500/15 px-4 py-2.5 text-xs font-bold focus-within:ring-2 focus-within:ring-emerald-600">
                           <Upload class="size-4" aria-hidden="true" />
                           {{ productDetailCover ? 'เปลี่ยนรูปหลัก' : 'เลือกรูปหลัก' }}
                           <input type="file" accept="image/*" class="sr-only" :disabled="uploadingImage || savingProduct || loadingProductImage" @change="selectProductDetailCover">
                         </label>
-                        <button v-if="productDetailCover" type="button" class="rounded-xl border border-current/15 px-4 py-2.5 text-xs font-bold disabled:opacity-50" :disabled="uploadingImage || savingProduct || loadingProductImage" @click="editCurrentProductImage(true)">จัดกรอบรูปเดิม</button>
+                        <button v-if="productDetailCover" type="button" class="rounded-xl border border-current/15 px-4 py-2.5 text-xs font-bold disabled:opacity-50" :disabled="uploadingImage || savingProduct" @click="productDetailFrameOpen = true">จัดตำแหน่งรูปในกรอบ</button>
                         <button v-if="productDetailCover" type="button" class="rounded-xl border border-current/15 px-4 py-2.5 text-xs font-bold text-red-600 disabled:opacity-50" :disabled="uploadingImage || savingProduct || loadingProductImage" @click="removeProductDetailCover">นำรูปออก</button>
                       </div>
-                      <CoverImageCropper v-if="pendingProductDetailCover" :file="pendingProductDetailCover" :busy="uploadingImage"
-                        detail-cover :max-width="1800" @apply="applyProductDetailCover" @cancel="pendingProductDetailCover = null; imageUploadError = ''" />
+                      <AdminImageFrameDialog :open="!!pendingProductDetailCover || productDetailFrameOpen" :model-value="pendingProductDetailCover ? pendingProductDetailCoverUrl : productDetailCover" :ratio="9 / 4" ratio-label="9:4 แนวนอน" frame-name="รูปหลักหน้ารายละเอียดสินค้า" where="ของรูปหลักใต้หัวข้อในหน้ารายละเอียดสินค้า" default-fit="contain" :busy="uploadingImage" :confirm-label="pendingProductDetailCover ? 'ใช้รูปนี้' : 'บันทึกตำแหน่ง'" @save="onProductDetailFrameSave" @cancel="pendingProductDetailCover = null; productDetailFrameOpen = false; imageUploadError = ''" />
                       <p v-if="imageUploadError && productSection === 'detail-cover'" role="alert" class="text-xs text-red-600">{{ imageUploadError }}</p>
                     </section>
                   </template>

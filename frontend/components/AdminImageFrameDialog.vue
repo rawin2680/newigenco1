@@ -6,8 +6,8 @@ import { Minus, Move, Plus, RotateCcw, X } from 'lucide-vue-next'
 // รูปทั้งใบแสดงจาง ช่องสว่างคือส่วนที่จะขึ้นบนเว็บ เก็บค่าต่อท้ายลิงก์รูปตามเดิม (#pos=x,y,zoom[,c])
 const props = withDefaults(defineProps<{
   open: boolean; modelValue: string; ratio: number; ratioLabel: string; frameName: string; where: string
-  title?: string; confirmLabel?: string; busy?: boolean
-}>(), { title: 'จัดตำแหน่งรูปในกรอบ', confirmLabel: 'ใช้รูปนี้' })
+  title?: string; confirmLabel?: string; busy?: boolean; defaultFit?: 'cover' | 'contain'
+}>(), { defaultFit: 'cover', title: 'จัดตำแหน่งรูปในกรอบ', confirmLabel: 'ใช้รูปนี้' })
 const emit = defineEmits<{ save: [url: string]; cancel: [] }>()
 
 const draft = ref('')
@@ -15,7 +15,7 @@ const stage = ref<HTMLElement>()
 const size = ref({ w: 0, h: 0 })
 const natural = ref({ width: 0, height: 0 })
 const src = computed(() => splitImageFrame(draft.value).src)
-const state = computed<ImageFrame>(() => splitImageFrame(draft.value).frame ?? normalizeFrame({}))
+const state = computed<ImageFrame>(() => splitImageFrame(draft.value).frame ?? normalizeFrame({ fit: props.defaultFit }))
 const imgRatio = computed(() => natural.value.width && natural.value.height ? natural.value.width / natural.value.height : props.ratio)
 
 watch(() => props.open, async (open) => {
@@ -58,7 +58,7 @@ const layer = computed(() => {
   return { w, h, style: { width: w + '%', height: h + '%', left: (100 - w) * state.value.x / 100 + '%', top: (100 - h) * state.value.y / 100 + '%' } }
 })
 
-const update = (next: Partial<ImageFrame>) => { draft.value = joinImageFrame(src.value, normalizeFrame({ ...state.value, ...next })) }
+const update = (next: Partial<ImageFrame>) => { draft.value = joinImageFrame(src.value, normalizeFrame({ ...state.value, ...next }), props.defaultFit) }
 const setZoom = (zoom: number) => update({ zoom: Math.round(zoom * 100) / 100 })
 const setFit = (fit: 'cover' | 'contain') => update({ fit, x: 50, y: 50, zoom: 1 })
 const reset = () => { draft.value = src.value }

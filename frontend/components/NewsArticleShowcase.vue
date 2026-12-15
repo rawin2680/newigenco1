@@ -93,7 +93,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
       <component :is="preview ? 'h3' : 'h1'" :class="preview ? 'text-2xl' : 'nd-rise mt-5 text-[clamp(2rem,4.6vw,3.9rem)] lg:max-w-[58%]'" class="font-black leading-[1.1] tracking-tight" :style="{ animationDelay: '.08s', ...paragraphTextStyle(customPage?.titleFormat) }"><FormattedText :text="title" /></component>
       <p v-if="summary" :class="preview ? 'mt-3 text-sm' : 'nd-rise mt-6 max-w-2xl lg:max-w-[50%] text-base sm:text-lg'" class="leading-relaxed text-slate-600" :style="{ animationDelay: '.16s', ...paragraphTextStyle(customPage?.subtitleFormat) }"><FormattedText :text="summary" :links="Boolean(customPage) && !preview" /></p>
       <div v-if="cover" class="nd-rise nd-cover mt-10" style="animation-delay:.24s">
-        <img :src="cover" :alt="title" class="h-full w-full object-cover">
+        <div class="relative h-full w-full"><FramedImage :src="cover" :alt="title" loading="eager" /></div>
       </div>
     </header>
 
