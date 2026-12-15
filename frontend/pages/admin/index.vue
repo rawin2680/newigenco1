@@ -401,7 +401,7 @@ async function deleteWebsiteSection() {
 }
 
 function sidebarWebsiteSection(id: string) {
-  const section = id === 'website-pages' ? 'website' : id
+  const section = id === 'website-pages' || id.startsWith('topic-') ? 'website' : id
   return isWebsiteSection(section) ? section : undefined
 }
 
@@ -462,7 +462,6 @@ async function createContactPage() {
       message: 'สร้างหัวข้อแล้ว ตอนนี้เป็นฉบับร่าง ยังไม่ขึ้นบนเว็บ ต้องการให้ขึ้นเมนูบนเว็บทันทีหรือไม่? (กด "ยกเลิก" = เก็บเป็นฉบับร่างก่อน แล้วกดเผยแพร่ทีหลังได้)',
       confirmLabel: 'เผยแพร่เลย'
     })) {
-      if (sectionState('website').hidden && directorySection.value === 'website') await changeContactPage({ section: 'website', action: 'section-visibility', published: true })
       await changeContactPage({ action: 'visibility', href, published: true })
     }
     await router.push({ path: adminPath, query: { tab: 'custom-page', slug: result.slug } })
@@ -1933,11 +1932,12 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
 
       return [
         { id: 'add-website-topic', label: 'เพิ่มหัวข้อ', icon: Plus, onSelect: addWebsiteTopic },
-        ...(websiteDirectoryRows.value.some(page => !page.deletedAt) ? [{
-          id: 'website-pages', label: sectionState('website').label, icon: FileText,
-          isActive: activeTab.value === 'website-pages' || editorDirectoryTab.value === 'website-pages',
-          onSelect: () => goTab('website-pages')
-        }] : []),
+        // แต่ละหัวข้อที่เพิ่มเองเป็นเมนูใหญ่ของตัวเอง มีแถวของตัวเองในแถบซ้าย
+        ...websiteDirectoryRows.value.filter(page => !page.deletedAt && page.slug).map(page => ({
+          id: 'topic-' + page.slug, label: page.title, icon: FileText,
+          isActive: activeTab.value === 'custom-page' && activeCustomPageSlug.value === page.slug,
+          onSelect: () => router.push({ path: adminPath, query: { tab: 'custom-page', slug: page.slug } })
+        })),
         {
           id: 'news',
           label: sectionState('news').label,
@@ -2043,6 +2043,7 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
   const sectionNames = ['ภาพรวม', 'ลูกค้า', 'เนื้อหาเว็บไซต์', 'ระบบ']
   const visibleItems = items.filter(item => {
     const section = sidebarWebsiteSection(item.id)
+    if (item.id.startsWith('topic-')) return true
     return !section || !sectionState(section).deletedAt
   })
   const order = websiteNavigationOrder(navbarConfigState.value.items, contactDirectoryState.value)

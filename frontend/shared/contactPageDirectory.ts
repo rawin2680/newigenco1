@@ -131,21 +131,11 @@ export function applyContactDirectory(items: NavbarMenuNode[], directory: Contac
       ...(state.hidden ? { pagePublished: false } : {})
     }
   })
-  const children = roots.filter(isWebsiteRoot)
+  // แต่ละหัวข้อที่ผู้ดูแลเพิ่มเอง เป็นเมนูใหญ่ของตัวเอง (ไม่รวมเป็นกลุ่มเดียวอีกแล้ว) เรียงตามลำดับที่ตั้งไว้
+  const sortedTopics = roots.filter(isWebsiteRoot)
     .sort((a, b) => (position.get(a.href) ?? Infinity) - (position.get(b.href) ?? Infinity))
-  const firstVisible = children.find(node => node.visible && node.pagePublished !== false)
-  const website = websiteSectionState(directory, 'website')
-  const group: NavbarMenuNode = {
-    id: 'nav-website-topics',
-    sectionId: 'website',
-    label: website.label,
-    href: firstVisible?.href ?? '/',
-    visible: Boolean(firstVisible) && !website.hidden,
-    pagePublished: Boolean(firstVisible) && !website.hidden,
-    children
-  }
-  const firstRoot = roots.findIndex(isWebsiteRoot)
-  const grouped = roots.flatMap((node, index) => index === firstRoot ? [group] : isWebsiteRoot(node) ? [] : [node])
+  let topicIndex = 0
+  const grouped = roots.map(node => isWebsiteRoot(node) ? sortedTopics[topicIndex++]! : node)
   const order = websiteNavigationOrder(items, directory)
   const ranked = grouped.flatMap(node => {
     const section = navWebsiteSection(node)
