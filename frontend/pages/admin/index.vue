@@ -421,6 +421,17 @@ function openNewDirectoryPage() {
 }
 
 async function addWebsiteTopic() {
+  // ถ้าทั้งหมวดอยู่ในถังขยะ ปุ่มนี้ต้องยังใช้ได้: กู้หมวดกลับมาก่อน (หมวดจะซ่อนอยู่จนกว่าจะกดแสดง) แล้วค่อยสร้างหัวข้อใหม่
+  if (sectionState('website').deletedAt) {
+    try {
+      await $fetch('/api/admin/trash/restore', { method: 'POST', body: { kind: 'website-section', documentId: 'website' } })
+      await refreshNavbarSidebar()
+      showToast('กู้หมวดหัวข้อเว็บไซต์กลับมาจากถังขยะแล้ว')
+    } catch {
+      showToast('กู้หมวดหัวข้อเว็บไซต์จากถังขยะไม่สำเร็จ ลองที่หน้าถังขยะ')
+      return
+    }
+  }
   await goTab('website-pages')
   if (activeTab.value !== 'website-pages') return
   await nextTick()
@@ -2022,7 +2033,6 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
   const sectionNames = ['ภาพรวม', 'ลูกค้า', 'เนื้อหาเว็บไซต์', 'ระบบ']
   const visibleItems = items.filter(item => {
     const section = sidebarWebsiteSection(item.id)
-    if (item.id === 'add-website-topic' && sectionState('website').deletedAt) return false
     return !section || !sectionState(section).deletedAt
   })
   const order = websiteNavigationOrder(navbarConfigState.value.items, contactDirectoryState.value)
