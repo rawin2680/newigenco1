@@ -1104,6 +1104,13 @@ const confirmPendingImage = async (kind: 'product' | 'news') => {
   const uploaded = await uploadSelectedImage(file)
   if (!uploaded) return
   const url = joinImageFrame(uploaded.url, frame)
+  // จำรูปเดิมไว้ เผื่อใส่รูปผิดจะกดกลับได้ (ก่อนบันทึก)
+  const form = kind === 'product' ? productForm.value : newsForm.value
+  if (!form.previousImage) {
+    form.previousImage = kind === 'product'
+      ? { url: form.previewUrl, id: form.imageId, dirty: !!form.imageFrameDirty }
+      : { url: form.previewUrl, id: form.coverImageId, dirty: !!form.imageFrameDirty }
+  }
   if (kind === 'product') {
     productForm.value.imageId = uploaded.id
     productForm.value.previewUrl = url
@@ -1115,6 +1122,17 @@ const confirmPendingImage = async (kind: 'product' | 'news') => {
     newsForm.value.imageFrameDirty = true
     pendingNewsCover.value = null
   }
+}
+
+const restorePreviousImage = (kind: 'product' | 'news') => {
+  const form = kind === 'product' ? productForm.value : newsForm.value
+  const previous = form.previousImage
+  if (!previous) return
+  form.previewUrl = previous.url
+  if (kind === 'product') form.imageId = previous.id
+  else form.coverImageId = previous.id
+  form.imageFrameDirty = previous.dirty
+  form.previousImage = null
 }
 
 const applyNewsCover = async (file: File) => {
@@ -2609,6 +2627,7 @@ onMounted(() => {
                       <button type="button" class="rounded-xl border border-current/20 px-4 py-2.5 text-xs font-bold disabled:opacity-60" :disabled="uploadingImage" @click="pendingNewsCover = null; imageUploadError = ''">ยกเลิก</button>
                     </AdminImageFrameEditor>
                     <AdminImageFrameEditor v-else-if="newsForm.previewUrl" :model-value="newsForm.previewUrl" :ratio="16 / 10" ratio-label="16:10" frame-name="ปกการ์ดข่าว" where="ของรูปปกบนการ์ดข่าวในหน้าแรกและหน้ารวมข่าว" @update:model-value="setNewsImageFrame" />
+                    <button v-if="newsForm.previousImage && !pendingNewsCover" type="button" class="rounded-xl border border-current/20 px-4 py-2.5 text-xs font-bold" @click="restorePreviousImage('news')">กลับไปใช้รูปเดิม</button>
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </section>
                   <section class="space-y-4 rounded-2xl border border-current/10 bg-white dark:bg-[#061811] p-4 sm:p-5 shadow-2xs">
@@ -3291,6 +3310,7 @@ onMounted(() => {
                       <button type="button" class="rounded-xl border border-current/20 px-4 py-2.5 text-xs font-bold disabled:opacity-60" :disabled="uploadingImage" @click="pendingProductImage = null; imageUploadError = ''">ยกเลิก</button>
                     </AdminImageFrameEditor>
                     <AdminImageFrameEditor v-else-if="productForm.previewUrl" :model-value="productForm.previewUrl" :ratio="23 / 25" ratio-label="23:25 เกือบจัตุรัส" frame-name="รูปการ์ดสินค้า" where="ของรูปบนการ์ดสินค้าในหน้าแรกและหน้ารวมสินค้า" @update:model-value="setProductImageFrame" />
+                    <button v-if="productForm.previousImage && !pendingProductImage" type="button" class="rounded-xl border border-current/20 px-4 py-2.5 text-xs font-bold" @click="restorePreviousImage('product')">กลับไปใช้รูปเดิม</button>
                     <p v-if="imageUploadError" role="alert" class="mt-2 text-xs text-red-600 dark:text-red-400">{{ imageUploadError }}</p>
                   </section>
                       </template>
