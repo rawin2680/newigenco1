@@ -103,6 +103,8 @@ const messages = {
   noNews: { th: 'ยังไม่มีข่าวที่เผยแพร่', en: 'No published news yet.', zh: '暂无已发布的新闻。' },
   products: { th: 'ผลิตภัณฑ์และโซลูชัน', en: 'Products and solutions', zh: '产品与解决方案' },
   allProducts: { th: 'ผลิตภัณฑ์และโซลูชันทั้งหมด', en: 'All products and solutions', zh: '全部产品与解决方案' },
+  allProductsPrefix: { th: 'ผลิตภัณฑ์และโซลูชัน', en: 'All products and ', zh: '全部产品与' },
+  allProductsHighlight: { th: 'ทั้งหมด', en: 'solutions', zh: '解决方案' },
   productSummary: { th: 'ซอฟต์แวร์และโซลูชันดิจิทัลสำหรับองค์กร {count} ระบบ', en: '{count} enterprise software and digital solutions', zh: '共 {count} 款企业软件与数字化解决方案' },
   all: { th: 'ทั้งหมด', en: 'All', zh: '全部' },
   enterprise: { th: 'ซอฟต์แวร์องค์กร', en: 'Enterprise Software', zh: '企业软件' },

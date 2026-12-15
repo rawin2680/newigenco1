@@ -158,7 +158,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       <!-- หัวข้อกลางหน้า -->
       <section class="mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pt-28 text-center sm:px-10">
         <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#00a854]">{{ t('catalogEyebrow') }}</p>
-        <h1 class="mt-4 text-[clamp(2.4rem,6.6vw,5.6rem)] font-black leading-[1.02] tracking-tighter">{{ t('allProducts') }}</h1>
+        <SectionHeading as="h1" unified align="center" size="xl" eyebrow="" :title-prefix="t('allProductsPrefix')" :title-highlight="t('allProductsHighlight')" title-separator="" class="pl-title mt-4" />
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-2.5">
           <button v-for="cat in categories" :key="cat" type="button" class="pl-chip" :class="{ 'pl-chip--on': activeCategory === cat }" @click="activeCategory = cat">
@@ -227,6 +227,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 </template>
 
 <style>
+/* หัวข้อหน้าสินค้าใช้สไตล์เดียวกับหัวข้อส่วนติดต่อ (ตัวเข้ม + คำท้ายไล่สีเขียว) แต่คงขนาดใหญ่เท่าเดิม */
+.pl-title { --heading-accent: #08714e; --heading-accent-end: #075d70; } /* หน้านี้พื้นสว่างเสมอ จึงล็อกสีเขียวเข้มไว้ทั้งโหมดสว่าง/มืด */
+.pl-title .heading-title { font-size: clamp(2.4rem, 6.6vw, 5.6rem); line-height: 1.12; letter-spacing: -0.02em; max-inline-size: none; color: #0b1424; }
 .pl-pill { border-radius: 9999px; border: 1px solid rgb(15 23 42 / .08); background: color-mix(in srgb, #00c864 14%, white); padding: .4rem 1rem; font-size: .8rem; font-weight: 700; color: #05663f; }
 .pl-chip { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; border: 1px solid rgb(15 23 42 / .1); background: #fff; padding: .5rem 1rem; font-size: .85rem; font-weight: 700; color: rgb(51 65 85); cursor: pointer; transition: border-color .2s, color .2s, transform .2s; }
 .pl-chip b { border-radius: 9999px; background: rgb(15 23 42 / .06); padding: .05rem .5rem; font-size: .7rem; font-family: ui-monospace, Menlo, monospace; }
