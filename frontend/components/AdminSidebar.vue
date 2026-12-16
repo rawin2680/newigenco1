@@ -415,11 +415,11 @@ onBeforeUnmount(() => {
           'rounded-xl bg-[#00C864]/10 border border-[#00C864]/20 flex items-center',
           isCollapsed ? 'lg:justify-center lg:px-2 lg:py-2 px-3.5 py-2 justify-between' : 'px-3.5 py-2 justify-between'
         ]"
-        :title="`สิทธิ์ของคุณ: ${currentUser?.role || 'admin'}`"
+        :title="`สิทธิ์ของคุณ: ${currentUser?.role === 'adminsystem' ? 'SystemAdmin' : 'Admin'}`"
       >
         <span :class="['opacity-70', isCollapsed ? 'lg:hidden' : '']">สิทธิ์ของคุณ</span>
         <span class="font-mono font-bold text-[#00A854] dark:text-[#00FF88] truncate">
-          {{ isCollapsed ? (currentUser?.role === 'adminsystem' ? 'SYS' : 'ADM') : (currentUser?.role || 'admin') }}
+          {{ isCollapsed ? (currentUser?.role === 'adminsystem' ? 'SYS' : 'ADM') : (currentUser?.role === 'adminsystem' ? 'SystemAdmin' : 'Admin') }}
         </span>
       </div>
 

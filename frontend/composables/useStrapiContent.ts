@@ -26,9 +26,10 @@ export const useStrapiContent = () => {
       const all: any[] = []
       for (let page = 1; ; page++) {
         const res = await $fetch<{ data: any[]; meta: { pagination: { pageCount: number } } }>('/api/news-articles', {
+          method: 'POST',
           cache: 'no-store',
           timeout: 2500,
-          query: { populate: 'coverImage', sort: 'sortOrder:asc,createdAt:desc,documentId:asc', status: 'published', 'pagination[page]': page, 'pagination[pageSize]': 100 }
+          body: { populate: 'coverImage', sort: 'sortOrder:asc,createdAt:desc,documentId:asc', status: 'published', page, pageSize: 100 }
         })
         all.push(...res.data)
         if (page >= res.meta.pagination.pageCount) break
@@ -56,7 +57,9 @@ export const useStrapiContent = () => {
   // Fetch iGenQ Portfolio Cases from Strapi
   const getPortfolioCases = async (): Promise<StrapiPortfolioItem[] | null> => {
     try {
-      const res = await $fetch<{ data: any[] }>(`${strapiUrl}/api/portfolio-cases?populate=*&sort=id:asc`, {
+      const res = await $fetch<{ data: any[] }>(`${strapiUrl}/api/portfolio-cases`, {
+        method: 'POST',
+        body: { populate: '*', sort: 'id:asc' },
         timeout: 2500
       })
       if (res && Array.isArray(res.data) && res.data.length > 0) {
@@ -109,7 +112,8 @@ export const useStrapiContent = () => {
         const res = await $fetch<{ data: unknown[]; meta: { pagination: { pageCount: number } } }>(
           '/api/products',
           {
-            query: { populate: 'image', sort: 'sortOrder:asc,documentId:asc', status: 'published', 'pagination[page]': page, 'pagination[pageSize]': 100 },
+            method: 'POST',
+            body: { populate: 'image', sort: 'sortOrder:asc,documentId:asc', status: 'published', page, pageSize: 100 },
             cache: 'no-store',
             timeout: 2500
           }

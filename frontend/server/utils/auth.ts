@@ -121,7 +121,7 @@ export const requireAdminSystemUser = (event: H3Event): AdminUserPayload => {
   if (user.role !== 'adminsystem') {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Forbidden: เฉพาะตำแหน่ง adminsystem เท่านั้นที่จัดการบัญชีผู้ดูแลได้'
+      statusMessage: 'Forbidden: เฉพาะตำแหน่ง SystemAdmin เท่านั้นที่จัดการบัญชีผู้ดูแลได้'
     })
   }
   return user

@@ -83,11 +83,16 @@ const checkAuth = async () => {
   try {
     const res = await $fetch<{ user: any }>('/api/admin/me')
     currentUser.value = res.user
+    rememberAdminAccount(res.user)
     if (res.user?.role !== 'pending') {
       await fetchAllCollections()
     }
   } catch {
     currentUser.value = null
+    await router.replace({
+      path: '/admin/login',
+      query: { redirect: router.currentRoute.value.fullPath }
+    })
   } finally {
     isCheckingAuth.value = false
   }
@@ -96,9 +101,9 @@ const checkAuth = async () => {
 const refreshPendingStatus = async () => {
   await checkAuth()
   if (currentUser.value?.role === 'pending') {
-    showToast('บัญชีของคุณยังอยู่ระหว่างรอการอนุมัติสิทธิ์จาก adminsystem')
+    showToast('บัญชีของคุณยังอยู่ระหว่างรอการอนุมัติสิทธิ์จาก SystemAdmin')
   } else if (currentUser.value) {
-    showToast(`บัญชีของคุณได้รับการอนุมัติเป็น ${currentUser.value.role} แล้ว`)
+    showToast(`บัญชีของคุณได้รับการอนุมัติเป็น ${currentUser.value.role === 'adminsystem' ? 'SystemAdmin' : 'Admin'} แล้ว`)
   }
 }
 
@@ -127,6 +132,7 @@ const handleLogout = async () => {
   currentUser.value = null
   loginForm.value = { email: '', password: '' }
   showToast('ออกจากระบบเรียบร้อยแล้ว')
+  await router.replace('/admin/login')
 }
 
 const userRoleLabel = computed(() => {
@@ -138,17 +144,18 @@ const userRoleLabel = computed(() => {
 provide('admin:account', {
   user: computed(() => currentUser.value),
   logout: handleLogout,
-  updateUser: (user: { firstname: string | null; lastname: string | null }) => {
+  updateUser: (user: { firstname: string | null; lastname: string | null; avatarUrl?: string | null }) => {
     if (currentUser.value) Object.assign(currentUser.value, user)
   },
   openActivity: () => router.push({ path: adminPath, query: { tab: 'activity', scope: 'mine' } }),
+  openProfile: (section?: string) => router.push({ path: adminPath, query: { tab: 'profile', ...(section ? { section } : {}) } }),
 })
 
 // =========================================================================
 // 2. COLLECTIONS DATA & FETCHING
 // =========================================================================
 const adminTabs = [
-  'dashboard', 'activity', 'inquiries', 'news', 'products', 'website-pages', 'topic', 'site-cover', 'contact-pages', 'about-pages', 'contact', 'contact-location',
+  'dashboard', 'activity', 'profile', 'inquiries', 'news', 'products', 'website-pages', 'topic', 'site-cover', 'contact-pages', 'about-pages', 'contact', 'contact-location',
   'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
   'about-pdpa', 'email-template', 'trash', 'users'
 ] as const
@@ -166,6 +173,7 @@ const adminMain = ref<HTMLElement | null>(null)
 const overviewTitles: Partial<Record<AdminTab, string>> = {
   dashboard: 'ภาพรวมระบบจัดการเว็บไซต์',
   activity: 'ประวัติการใช้งาน',
+  profile: 'จัดการโปรไฟล์และบัญชี',
   inquiries: 'ข้อความติดต่อลูกค้า',
   news: 'จัดการข่าวสารและกิจกรรม',
   products: 'จัดการสินค้าและบริการ',
@@ -187,6 +195,7 @@ const canViewActivityLogs = computed(() => isAdminSystem.value || currentUser.va
 const isPendingUser = computed(() => currentUser.value?.role === 'pending')
 
 const inquiries = ref<any[]>([])
+const recentInquiries = ref<any[]>([])
 const newsList = ref<any[]>([])
 const productsList = ref<any[]>([])
 const currentUsersList = ref<any[]>([])
@@ -285,12 +294,67 @@ const deleteAdminUser = async (u: any) => {
 // ข่าวและสินค้าเรียงตาม sortOrder (จัดลำดับได้จากปุ่มเลื่อนขึ้น/ลง) ส่วนรายการอื่นเรียงจากใหม่ไปเก่า
 const ORDERED_SORT = 'sortOrder:asc,id:desc'
 
-const fetchCollection = async (uid: string, sort = 'id:desc') => {
-  const res: any = await $fetch(`/api/admin/collection/${encodeURIComponent(uid)}`, {
-    query: { page: 1, pageSize: 100, sort }
-  })
-  return res?.results || res?.data || []
+interface CollectionQuery {
+  page?: number
+  pageSize?: number
+  sort?: string
+  search?: string
+  category?: string
+  status?: string
 }
+
+const handleSessionError = (err: any) => {
+  const status = err?.statusCode ?? err?.data?.statusCode ?? err?.response?.status
+  if (status === 401 || status === 403) {
+    isLoggedIn.value = false
+    currentUser.value = null
+    void router.replace({
+      path: '/admin/login',
+      query: { redirect: router.currentRoute.value.fullPath, expired: '1' }
+    })
+    return true
+  }
+  return false
+}
+
+const syncListPageQuery = (tab: AdminTab, pageNum: number) => {
+  if (activeTab.value !== tab) return
+  const nextPage = pageNum > 1 ? String(pageNum) : undefined
+  if (router.currentRoute.value.query.page === nextPage) return
+  router.replace({ query: { ...router.currentRoute.value.query, page: nextPage } })
+}
+
+const fetchCollectionPage = async (uid: string, query: CollectionQuery = {}) => {
+  try {
+    const res: any = await $fetch(`/api/admin/collection/${encodeURIComponent(uid)}/query`, {
+      method: 'POST',
+      body: {
+        page: query.page ?? 1,
+        pageSize: query.pageSize ?? 100,
+        sort: query.sort ?? 'id:desc',
+        ...(query.search ? { search: query.search } : {}),
+        ...(query.category && query.category !== 'ทั้งหมด' ? { category: query.category } : {}),
+        ...(query.status && query.status !== 'all' ? { status: query.status } : {})
+      }
+    })
+    const results = res?.results || res?.data || []
+    const total = Number(res?.pagination?.total ?? results.length)
+    const unfilteredTotal = Number(res?.unfilteredTotal ?? total)
+    const pendingCount = res?.pendingCount !== undefined ? Number(res.pendingCount) : undefined
+    return { results, total, unfilteredTotal, pendingCount }
+  } catch (err: any) {
+    handleSessionError(err)
+    throw err
+  }
+}
+
+const inquiriesTotal = ref(0)
+const inquiriesUnfilteredTotal = ref(0)
+const inquiriesPendingTotal = ref(0)
+const newsTotal = ref(0)
+const newsUnfilteredTotal = ref(0)
+const productsTotal = ref(0)
+const productsUnfilteredTotal = ref(0)
 
 const navbarConfigState = ref<NavbarConfigData>(mergeNavbarConfig(null))
 const contactDirectoryState = ref(readContactDirectory(null))
@@ -574,21 +638,68 @@ async function refreshNavbarSidebar() {
   }
 }
 
+const loadInquiriesPage = async () => {
+  const res = await fetchCollectionPage('api::inquiry.inquiry', {
+    page: inquiryPage.value,
+    pageSize: inquiryPageSize.value,
+    status: inquiryFilter.value,
+    search: inquirySearch.value.trim()
+  })
+  inquiries.value = res.results
+  if (inquiryPage.value === 1 && inquiryFilter.value === 'all' && !inquirySearch.value.trim()) {
+    recentInquiries.value = res.results.slice(0, 5)
+  }
+  inquiriesTotal.value = res.total
+  inquiriesUnfilteredTotal.value = res.unfilteredTotal
+  if (res.pendingCount !== undefined) inquiriesPendingTotal.value = res.pendingCount
+}
+
+const loadNewsPage = async () => {
+  const res = await fetchCollectionPage('api::news-article.news-article', {
+    page: newsPage.value,
+    pageSize: newsPageSize.value,
+    sort: ORDERED_SORT,
+    category: newsCategoryFilter.value,
+    status: newsStatusFilter.value,
+    search: newsSearch.value.trim()
+  })
+  newsList.value = res.results
+  newsTotal.value = res.total
+  newsUnfilteredTotal.value = res.unfilteredTotal
+}
+
+const loadProductsPage = async () => {
+  const res = await fetchCollectionPage('api::product.product', {
+    page: productPage.value,
+    pageSize: productPageSize.value || 500,
+    sort: ORDERED_SORT,
+    category: productCategoryFilter.value,
+    status: productStatusFilter.value,
+    search: productSearch.value.trim()
+  })
+  productsList.value = res.results
+  productsTotal.value = res.total
+  productsUnfilteredTotal.value = res.unfilteredTotal
+}
+
 const fetchAllCollections = async () => {
   isLoadingData.value = true
   try {
-    const [inq, news, prod] = await Promise.all([
-      fetchCollection('api::inquiry.inquiry'),
-      fetchCollection('api::news-article.news-article', ORDERED_SORT),
-      fetchCollection('api::product.product', ORDERED_SORT),
+    const tasks: Promise<any>[] = [
+      loadInquiriesPage(),
+      loadNewsPage(),
+      loadProductsPage(),
       refreshNavbarSidebar()
-    ])
-    inquiries.value = inq
-    newsList.value = news
-    productsList.value = prod
+    ]
+    if (inquiryPage.value !== 1 || inquiryFilter.value !== 'all' || inquirySearch.value.trim()) {
+      tasks.push(fetchCollectionPage('api::inquiry.inquiry', { page: 1, pageSize: 5 }).then(res => {
+        recentInquiries.value = res.results.slice(0, 5)
+      }))
+    }
+    await Promise.all(tasks)
     await fetchAdminUsers()
   } catch (err: any) {
-    showToast('โหลดข้อมูลบางส่วนไม่สำเร็จ กรุณาลองรีเฟรชอีกครั้ง')
+    if (!handleSessionError(err)) showToast('โหลดข้อมูลบางส่วนไม่สำเร็จ กรุณาลองรีเฟรชอีกครั้ง')
   } finally {
     isLoadingData.value = false
   }
@@ -604,8 +715,13 @@ const resolveImage = (media: any, fallback?: string) => {
 // =========================================================================
 // 3. INQUIRIES INBOX (ข้อความติดต่อจากลูกค้า)
 // =========================================================================
+const initialQueryPage = (tab: AdminTab) =>
+  activeTab.value === tab ? Math.max(1, Number(router.currentRoute.value.query.page) || 1) : 1
+
 const inquiryFilter = ref('all')
 const inquirySearch = ref('')
+const inquiryPage = ref(initialQueryPage('inquiries'))
+const inquiryPageSize = ref(20)
 const selectedInquiry = ref<any>(null)
 const savingInquiry = ref(false)
 
@@ -619,22 +735,24 @@ const statusLabels: Record<string, { label: string; color: string }> = {
 const inquiryStatusOf = (item: any): string =>
   Object.hasOwn(statusLabels, item?.status) ? item.status : 'pending'
 
-const filteredInquiries = computed(() => {
-  return inquiries.value.filter((item) => {
-    const matchStatus = inquiryFilter.value === 'all' || inquiryStatusOf(item) === inquiryFilter.value
-    const q = inquirySearch.value.trim().toLowerCase()
-    if (!q) return matchStatus
-    return (
-      matchStatus &&
-      ((item.name || '').toLowerCase().includes(q) ||
-        (item.email || '').toLowerCase().includes(q) ||
-        (item.phone || '').toLowerCase().includes(q) ||
-        (item.projectSummary || '').toLowerCase().includes(q))
-    )
-  })
+const filteredInquiries = computed(() => inquiries.value)
+const inquiryTotalPages = computed(() => Math.max(1, Math.ceil(inquiriesTotal.value / inquiryPageSize.value)))
+
+let inquiryFilterTimer: ReturnType<typeof setTimeout> | null = null
+watch([inquiryFilter, inquirySearch], () => {
+  if (inquiryFilterTimer) clearTimeout(inquiryFilterTimer)
+  inquiryFilterTimer = setTimeout(() => {
+    if (inquiryPage.value !== 1) inquiryPage.value = 1
+    else loadInquiriesPage().catch(() => {})
+  }, 200)
+})
+watch([inquiryPage, inquiryPageSize], () => {
+  syncListPageQuery('inquiries', inquiryPage.value)
+  if (!isLoggedIn.value) return
+  loadInquiriesPage().catch(() => {})
 })
 
-const pendingCount = computed(() => inquiries.value.filter(i => inquiryStatusOf(i) === 'pending').length)
+const pendingCount = computed(() => inquiriesPendingTotal.value)
 
 const inquiryReplyOpen = ref(false)
 const inquiryReplyBusy = ref(false)
@@ -683,7 +801,7 @@ const saveInquiryUpdate = async () => {
     })
     showToast('บันทึกสถานะและโน้ตติดตามงานเรียบร้อยแล้ว')
     selectedInquiry.value = null
-    inquiries.value = await fetchCollection('api::inquiry.inquiry')
+    await loadInquiriesPage()
   } catch (err: any) {
     const reason = err?.data?.statusMessage || err?.data?.message || err?.statusMessage
     showToast(reason ? `บันทึกไม่สำเร็จ: ${reason}` : 'เกิดข้อผิดพลาดในการบันทึกข้อมูล')
@@ -764,13 +882,17 @@ const isPublishedEntry = (item: any) =>
 const getTopSortOrder = (list: any[]) =>
   list.length ? Math.min(...list.map(i => Number(i.sortOrder ?? 0))) - 1 : 0
 
-// บันทึกลำดับใหม่ (ใช้ร่วมกันทั้งปุ่มลูกศรและการลากวาง): เรียง sortOrder = 0..n-1 แล้วบันทึกเฉพาะรายการที่เปลี่ยน
+// บันทึกลำดับใหม่ (ใช้ร่วมกันทั้งปุ่มลูกศรและการลากวาง): เรียง sortOrder ตามตำแหน่งจริงของหน้านั้นแล้วบันทึกเฉพาะรายการที่เปลี่ยน
 const applyOrder = async (uid: string, listRef: Ref<any[]>, newFullList: any[]) => {
   if (visibilityChange.value) return
+  const baseOffset = uid === 'api::product.product'
+    ? (productPage.value - 1) * effectiveProductPageSize.value
+    : (newsPage.value - 1) * newsPageSize.value
   const changed: any[] = []
   const reindexed = newFullList.map((entry, index) => {
-    if (entry.sortOrder === index) return entry
-    const next = { ...entry, sortOrder: index }
+    const targetOrder = baseOffset + index
+    if (entry.sortOrder === targetOrder) return entry
+    const next = { ...entry, sortOrder: targetOrder }
     changed.push(next)
     return next
   })
@@ -794,7 +916,8 @@ const applyOrder = async (uid: string, listRef: Ref<any[]>, newFullList: any[]) 
     notifyContentChanged(uid)
   } catch {
     showToast('จัดลำดับไม่สำเร็จ กรุณาลองใหม่อีกครั้ง')
-    listRef.value = await fetchCollection(uid, ORDERED_SORT).catch(() => listRef.value)
+    if (uid === 'api::product.product') await loadProductsPage().catch(() => {})
+    else await loadNewsPage().catch(() => {})
   } finally {
     reorderingUid.value = null
   }
@@ -888,40 +1011,28 @@ const uploadSelectedImage = async (rawFile: File): Promise<{ id: number; url: st
 const newsSearch = ref('')
 const newsCategoryFilter = ref('ทั้งหมด')
 const newsStatusFilter = ref<'all' | 'published' | 'draft'>('all')
-const newsPage = ref(1)
+const newsPage = ref(initialQueryPage('news'))
 const newsPageSize = ref(10)
 const newsCategories = ['ทั้งหมด', 'ข่าวประชาสัมพันธ์', 'Enterprise Software', 'Service Development', 'กิจกรรมองค์กร']
 
-const filteredNewsList = computed(() => {
-  return newsList.value.filter((item) => {
-    const matchCategory = newsCategoryFilter.value === 'ทั้งหมด' || item.category === newsCategoryFilter.value
-    const matchStatus =
-      newsStatusFilter.value === 'all' ||
-      (newsStatusFilter.value === 'published' && Boolean(item.publishedAt)) ||
-      (newsStatusFilter.value === 'draft' && !item.publishedAt)
-    const q = newsSearch.value.trim().toLowerCase()
-    if (!q) return matchCategory && matchStatus
-    return (
-      matchCategory &&
-      matchStatus &&
-      ((item.title || '').toLowerCase().includes(q) ||
-        (item.category || '').toLowerCase().includes(q) ||
-        (item.excerpt || '').toLowerCase().includes(q) ||
-        (item.dateText || '').toLowerCase().includes(q))
-    )
-  })
+const filteredNewsList = computed(() => newsList.value)
+
+const newsTotalPages = computed(() => Math.max(1, Math.ceil(newsTotal.value / newsPageSize.value)))
+
+const paginatedNewsList = computed(() => newsList.value)
+
+let newsFilterTimer: ReturnType<typeof setTimeout> | null = null
+watch([newsSearch, newsCategoryFilter, newsStatusFilter], () => {
+  if (newsFilterTimer) clearTimeout(newsFilterTimer)
+  newsFilterTimer = setTimeout(() => {
+    if (newsPage.value !== 1) newsPage.value = 1
+    else if (isLoggedIn.value) loadNewsPage().catch(() => {})
+  }, 200)
 })
-
-const newsTotalPages = computed(() => Math.max(1, Math.ceil(filteredNewsList.value.length / newsPageSize.value)))
-
-const paginatedNewsList = computed(() => {
-  const safePage = Math.min(newsPage.value, newsTotalPages.value)
-  const start = (safePage - 1) * newsPageSize.value
-  return filteredNewsList.value.slice(start, start + newsPageSize.value)
-})
-
-watch([newsSearch, newsCategoryFilter, newsStatusFilter, newsPageSize], () => {
-  newsPage.value = 1
+watch([newsPage, newsPageSize], () => {
+  syncListPageQuery('news', newsPage.value)
+  if (!isLoggedIn.value) return
+  loadNewsPage().catch(() => {})
 })
 
 const newsModalOpen = ref(false)
@@ -1292,7 +1403,7 @@ const saveNews = async (publish: boolean) => {
       try {
         await $fetch(`/api/admin/collection/${uid}/${newsForm.value.documentId}/publish`, { method: 'POST', body: { action: 'publish' } })
       } catch {
-        newsList.value = await fetchCollection('api::news-article.news-article', ORDERED_SORT)
+        await loadNewsPage().catch(() => {})
         newsSaveError.value = 'บันทึกร่างแล้ว แต่เผยแพร่ไม่สำเร็จ กรุณาลองอีกครั้ง'
         showToast(newsSaveError.value)
         return
@@ -1301,7 +1412,7 @@ const saveNews = async (publish: boolean) => {
     showToast(publish ? 'บันทึกและเผยแพร่ข่าวขึ้นหน้าเว็บเรียบร้อยแล้ว!' : 'บันทึกฉบับร่างเรียบร้อยแล้ว')
     notifyContentChanged('api::news-article.news-article')
     closeEditor('news')
-    newsList.value = await fetchCollection('api::news-article.news-article', ORDERED_SORT)
+    await loadNewsPage()
   } catch (cause: any) {
     const status = cause?.statusCode || cause?.data?.statusCode || cause?.response?.status
     const msg = cause?.data?.statusMessage || cause?.message || 'เกิดข้อผิดพลาดในการบันทึกข่าว'
@@ -1322,37 +1433,16 @@ const saveNews = async (publish: boolean) => {
 const productSearch = ref('')
 const productCategoryFilter = ref('ทั้งหมด')
 const productStatusFilter = ref<'all' | 'published' | 'draft'>('all')
-const productPage = ref(1)
+const productPage = ref(initialQueryPage('products'))
 const productPageSize = ref(20)
 const productCategories = ['ทั้งหมด', 'Enterprise Software', 'Service Development', 'E-Commerce']
 
-const filteredProductsList = computed(() => {
-  return productsList.value.filter((item) => {
-    const matchCategory = productCategoryFilter.value === 'ทั้งหมด' || item.category === productCategoryFilter.value
-    const matchStatus =
-      productStatusFilter.value === 'all' ||
-      (productStatusFilter.value === 'published' && Boolean(item.publishedAt)) ||
-      (productStatusFilter.value === 'draft' && !item.publishedAt)
-    const q = productSearch.value.trim().toLowerCase()
-    if (!q) return matchCategory && matchStatus
-    return (
-      matchCategory &&
-      matchStatus &&
-      ((item.name || '').toLowerCase().includes(q) ||
-        (item.category || '').toLowerCase().includes(q) ||
-        (item.shortDesc || '').toLowerCase().includes(q))
-    )
-  })
-})
+const filteredProductsList = computed(() => productsList.value)
 
-const effectiveProductPageSize = computed(() => productPageSize.value || Math.max(1, filteredProductsList.value.length))
-const productTotalPages = computed(() => Math.max(1, Math.ceil(filteredProductsList.value.length / effectiveProductPageSize.value)))
+const effectiveProductPageSize = computed(() => productPageSize.value || Math.max(1, productsTotal.value))
+const productTotalPages = computed(() => Math.max(1, Math.ceil(productsTotal.value / effectiveProductPageSize.value)))
 
-const paginatedProductsList = computed(() => {
-  const safePage = Math.min(productPage.value, productTotalPages.value)
-  const start = (safePage - 1) * effectiveProductPageSize.value
-  return filteredProductsList.value.slice(start, start + effectiveProductPageSize.value)
-})
+const paginatedProductsList = computed(() => productsList.value)
 
 let reorderPointer: { id: number; x: number; y: number; list: 'news' | 'products' } | null = null
 const dropSide = ref<'before' | 'after' | null>(null)
@@ -1422,8 +1512,23 @@ const finishPointerDrag = (event: PointerEvent) => {
 
 onBeforeUnmount(cancelPointerDrag)
 
-watch([productSearch, productCategoryFilter, productStatusFilter, productPageSize], () => {
-  productPage.value = 1
+let productFilterTimer: ReturnType<typeof setTimeout> | null = null
+watch([productSearch, productCategoryFilter, productStatusFilter], () => {
+  if (productFilterTimer) clearTimeout(productFilterTimer)
+  productFilterTimer = setTimeout(() => {
+    if (productPage.value !== 1) productPage.value = 1
+    else if (isLoggedIn.value) loadProductsPage().catch(() => {})
+  }, 200)
+})
+watch(productPageSize, () => {
+  if (!isLoggedIn.value) return
+  if (productPage.value !== 1) productPage.value = 1
+  else loadProductsPage().catch(() => {})
+})
+watch(productPage, () => {
+  syncListPageQuery('products', productPage.value)
+  if (!isLoggedIn.value) return
+  loadProductsPage().catch(() => {})
 })
 
 const productModalOpen = ref(false)
@@ -1770,7 +1875,7 @@ const saveProduct = async (publish: boolean) => {
     showToast(publish ? 'บันทึกและเผยแพร่สินค้าขึ้นหน้าเว็บเรียบร้อยแล้ว!' : 'บันทึกฉบับร่างเรียบร้อยแล้ว')
     notifyContentChanged('api::product.product')
     closeEditor('product')
-    productsList.value = await fetchCollection('api::product.product', ORDERED_SORT)
+    await loadProductsPage()
   } catch (err: any) {
     productSaveError.value = 'บันทึกไม่สำเร็จ: ' + (err?.data?.statusMessage || err?.data?.message || err?.statusMessage || 'เกิดข้อผิดพลาดในการบันทึกสินค้า')
   } finally {
@@ -1815,9 +1920,9 @@ async function refreshRestoredCollection(kind: TrashItem['kind']) {
     return
   }
   if (kind === 'news') {
-    newsList.value = await fetchCollection('api::news-article.news-article', ORDERED_SORT)
+    await loadNewsPage()
   } else {
-    productsList.value = await fetchCollection('api::product.product', ORDERED_SORT)
+    await loadProductsPage()
   }
 }
 
@@ -1991,7 +2096,7 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
           id: 'news',
           label: sectionState('news').label,
           icon: Newspaper,
-          badge: newsList.value.length,
+          badge: newsUnfilteredTotal.value,
           isActive: activeTab.value === 'news' || (activeTab.value === 'custom-page' && newsCustom.some(c => c.slug === activeCustomPageSlug.value)),
           ...(newsCustom.length > 0
             ? {
@@ -2011,7 +2116,7 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
           id: 'products',
           label: sectionState('products').label,
           icon: Box,
-          badge: productsList.value.length,
+          badge: productsUnfilteredTotal.value,
           isActive: activeTab.value === 'products' || (activeTab.value === 'custom-page' && productsCustom.some(c => c.slug === activeCustomPageSlug.value)),
           ...(productsCustom.length > 0
             ? {
@@ -2290,7 +2395,7 @@ onMounted(() => {
             บัญชีของคุณกำลังรอการอนุมัติ
           </h1>
           <p class="text-xs sm:text-sm opacity-75 leading-relaxed">
-            ระบบบันทึกคำขอเข้าใช้งานของคุณเรียบร้อยแล้ว กรุณารอผู้ดูแลระบบหลัก (<span class="font-mono font-bold">adminsystem</span>) อนุมัติและกำหนดตำแหน่ง (<span class="font-mono font-bold">admin</span> หรือ <span class="font-mono font-bold">adminsystem</span>) ก่อนเข้าใช้งาน
+            ระบบบันทึกคำขอเข้าใช้งานของคุณเรียบร้อยแล้ว กรุณารอผู้ดูแลระบบหลัก (<span class="font-mono font-bold">SystemAdmin</span>) อนุมัติและกำหนดตำแหน่ง (<span class="font-mono font-bold">Admin</span> หรือ <span class="font-mono font-bold">SystemAdmin</span>) ก่อนเข้าใช้งาน
           </p>
         </div>
 
@@ -2444,6 +2549,9 @@ onMounted(() => {
         <!-- =====================================================
              TAB 1: DASHBOARD OVERVIEW
         ====================================================== -->
+        <div v-if="activeTab === 'profile'" :class="adminListContent">
+          <AdminProfilePage />
+        </div>
         <div v-if="selectedSectionState && !newsModalOpen && !productModalOpen" :class="[adminListContent, '!pb-0']">
           <form class="flex flex-wrap items-end gap-3 rounded-xl border border-current/15 p-3" @submit.prevent="renameWebsiteMenu">
             <label class="grid min-w-0 grow gap-1 text-sm font-bold">
@@ -2511,7 +2619,7 @@ onMounted(() => {
                 <span>ข้อความติดต่อลูกค้า</span>
                 <BrandIcon name="mail" class="w-4 h-4 text-[#00C864]" />
               </div>
-              <div class="text-3xl font-black font-display">{{ inquiries.length }}</div>
+              <div class="text-3xl font-black font-display">{{ inquiriesUnfilteredTotal }}</div>
               <div class="text-xs font-semibold text-amber-600 dark:text-amber-400">
                 รอติดต่อกลับ {{ pendingCount }} รายการ
               </div>
@@ -2525,7 +2633,7 @@ onMounted(() => {
                 <span>ข่าวสารและกิจกรรม</span>
                 <BrandIcon name="news" class="w-4 h-4 text-[#00C864]" />
               </div>
-              <div class="text-3xl font-black font-display">{{ newsList.length }}</div>
+              <div class="text-3xl font-black font-display">{{ newsUnfilteredTotal }}</div>
               <div class="text-xs opacity-70">เผยแพร่บนหน้าแรก &amp; หน้าข่าว</div>
             </div>
 
@@ -2537,7 +2645,7 @@ onMounted(() => {
                 <span>สินค้าและบริการ</span>
                 <BrandIcon name="product" class="w-4 h-4 text-[#00C864]" />
               </div>
-              <div class="text-3xl font-black font-display">{{ productsList.length }}</div>
+              <div class="text-3xl font-black font-display">{{ productsUnfilteredTotal }}</div>
               <div class="text-xs opacity-70">รายการในแคตตาล็อก</div>
             </div>
           </div>
@@ -2554,12 +2662,12 @@ onMounted(() => {
                   ดูทั้งหมด →
                 </button>
               </div>
-              <div v-if="inquiries.length === 0" class="py-8 text-center text-xs opacity-60">
+              <div v-if="recentInquiries.length === 0" class="py-8 text-center text-xs opacity-60">
                 ยังไม่มีข้อความติดต่อเข้ามา
               </div>
               <div v-else class="space-y-2.5">
                 <div
-                  v-for="inq in inquiries.slice(0, 5)"
+                  v-for="inq in recentInquiries"
                   :key="inq.id"
                   class="p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10 hover:border-[#00C864]/50 flex items-center justify-between gap-3 cursor-pointer transition-all"
                   @click="openInquiryModal(inq)"
@@ -2687,11 +2795,48 @@ onMounted(() => {
                   type="button"
                   title="ลบข้อความ"
                   class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all cursor-pointer"
-                  @click="deleteEntry('api::inquiry.inquiry', inq, async () => { inquiries = await fetchCollection('api::inquiry.inquiry') })"
+                  @click="deleteEntry('api::inquiry.inquiry', inq, loadInquiriesPage)"
                 >
                   <BrandIcon name="trash" class="w-4 h-4" />
                 </button>
               </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs">
+            <div class="flex items-center gap-2 opacity-75">
+              <span>แสดง {{ filteredInquiries.length }} จากทั้งหมด {{ inquiriesTotal }} รายการ</span>
+              <span>•</span>
+              <label class="flex items-center gap-1.5">
+                <span>แสดงต่อหน้า:</span>
+                <select
+                  v-model.number="inquiryPageSize"
+                  class="px-2 py-1 rounded-lg bg-white/80 dark:bg-black/50 border border-current/15 font-bold cursor-pointer"
+                >
+                  <option :value="10">10</option>
+                  <option :value="20">20</option>
+                  <option :value="50">50</option>
+                </select>
+              </label>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                :disabled="inquiryPage <= 1"
+                class="px-3 py-1.5 rounded-lg spatial-glass border border-current/15 font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                @click="inquiryPage--"
+              >
+                &lt; ก่อนหน้า
+              </button>
+              <span class="px-2 font-mono font-bold">หน้า {{ inquiryPage }} / {{ inquiryTotalPages }}</span>
+              <button
+                type="button"
+                :disabled="inquiryPage >= inquiryTotalPages"
+                class="px-3 py-1.5 rounded-lg spatial-glass border border-current/15 font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                @click="inquiryPage++"
+              >
+                ถัดไป &gt;
+              </button>
             </div>
           </div>
         </div>
@@ -3052,7 +3197,7 @@ onMounted(() => {
                   type="button"
                   title="ลบข่าว"
                   class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all cursor-pointer"
-                  @click="deleteEntry('api::news-article.news-article', item, async () => { newsList = await fetchCollection('api::news-article.news-article', ORDERED_SORT) })"
+                  @click="deleteEntry('api::news-article.news-article', item, loadNewsPage)"
                 >
                   <BrandIcon name="trash" class="w-4 h-4" />
                 </button>
@@ -3063,7 +3208,7 @@ onMounted(() => {
           <!-- Pagination Bar -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs">
             <div class="flex items-center gap-2 opacity-75">
-              <span>แสดง {{ paginatedNewsList.length }} จากทั้งหมด {{ filteredNewsList.length }} รายการ</span>
+              <span>แสดง {{ paginatedNewsList.length }} จากทั้งหมด {{ newsTotal }} รายการ</span>
               <span>•</span>
               <label class="flex items-center gap-1.5">
                 <span>แสดงต่อหน้า:</span>
@@ -3257,7 +3402,7 @@ onMounted(() => {
                     @click="updateAdminUserRole(u, 'admin')"
                   >
                     <BrandIcon name="check" class="w-3.5 h-3.5" />
-                    <span>อนุมัติเป็น admin</span>
+                    <span>อนุมัติเป็น Admin</span>
                   </button>
                   <button
                     type="button"
@@ -3265,7 +3410,7 @@ onMounted(() => {
                     @click="updateAdminUserRole(u, 'adminsystem')"
                   >
                     <BrandIcon name="shield" class="w-3.5 h-3.5" />
-                    <span>อนุมัติเป็น adminsystem</span>
+                    <span>อนุมัติเป็น SystemAdmin</span>
                   </button>
                   <button
                     type="button"
@@ -3303,7 +3448,7 @@ onMounted(() => {
                           : 'bg-slate-200/80 text-slate-700 dark:bg-white/10 dark:text-slate-200'
                       ]"
                     >
-                      {{ u.role }}
+                      {{ u.role === 'adminsystem' ? 'SystemAdmin' : 'Admin' }}
                     </span>
                     <span v-if="u.id === currentUser?.id" class="text-[10px] font-mono opacity-60">(คุณ)</span>
                   </div>
@@ -3321,8 +3466,8 @@ onMounted(() => {
                     class="min-h-9 rounded-lg border border-current/15 bg-white px-3 text-xs font-semibold disabled:opacity-50 dark:bg-black/40"
                     @change="updateAdminUserRole(u, ($event.target as HTMLSelectElement).value as 'admin' | 'adminsystem')"
                   >
-                    <option value="admin">admin</option>
-                    <option value="adminsystem">adminsystem</option>
+                    <option value="admin">Admin</option>
+                    <option value="adminsystem">SystemAdmin</option>
                   </select>
 
                   <!-- Change Password -->
@@ -3731,7 +3876,7 @@ onMounted(() => {
                   type="button"
                   title="ลบสินค้า"
                   class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white transition-all cursor-pointer"
-                  @click="deleteEntry('api::product.product', item, async () => { productsList = await fetchCollection('api::product.product', ORDERED_SORT) })"
+                  @click="deleteEntry('api::product.product', item, loadProductsPage)"
                 >
                   <BrandIcon name="trash" class="w-4 h-4" />
                 </button>
@@ -3742,7 +3887,7 @@ onMounted(() => {
           <!-- Pagination Bar -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs">
             <div class="flex items-center gap-2 opacity-75">
-              <span>แสดง {{ paginatedProductsList.length }} จากทั้งหมด {{ filteredProductsList.length }} รายการ</span>
+              <span>แสดง {{ paginatedProductsList.length }} จากทั้งหมด {{ productsTotal }} รายการ</span>
               <span>•</span>
               <label class="flex items-center gap-1.5">
                 <span>แสดงต่อหน้า:</span>
@@ -3953,8 +4098,8 @@ onMounted(() => {
                   v-model="newUserForm.role"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/40 border border-current/20 text-sm font-semibold focus:outline-none focus:border-[#00C864]"
                 >
-                  <option value="admin">admin</option>
-                  <option value="adminsystem">adminsystem</option>
+                  <option value="admin">Admin</option>
+                  <option value="adminsystem">SystemAdmin</option>
                 </select>
               </div>
             </div>

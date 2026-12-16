@@ -17,6 +17,7 @@ const pageSize = ref(10)
 const data = shallowRef<ActivityLogPage>()
 const loading = ref(true)
 const error = ref(false)
+const authExpired = ref(false)
 const selected = shallowRef<ActivityLogRow>()
 const drawer = ref<HTMLDialogElement>()
 const closeButton = ref<HTMLButtonElement>()
@@ -49,7 +50,30 @@ const filters = computed(() => ({
   search: query.value.trim(), action: action.value, category: category.value, from: from.value, to: to.value,
   ...(props.mine ? { scope: 'mine' } : {})
 }))
-const exportUrl = computed(() => '/api/admin/activity-logs?' + new URLSearchParams({ ...filters.value, format: 'csv' }))
+const exporting = ref(false)
+async function exportCsv() {
+  if (exporting.value || invalidDates.value || loading.value || error.value || !total.value) return
+  exporting.value = true
+  try {
+    const csv = await $fetch<string>('/api/admin/activity-logs', {
+      method: 'POST',
+      body: { ...filters.value, format: 'csv' },
+      responseType: 'text'
+    })
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'igenco-activity-logs.csv'
+    link.click()
+    URL.revokeObjectURL(url)
+  } catch (err: any) {
+    const status = err?.statusCode ?? err?.response?.status
+    if (status === 401 || status === 403) authExpired.value = true
+    error.value = true
+  } finally {
+    exporting.value = false
+  }
+}
 const total = computed(() => data.value?.total ?? 0)
 const pages = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value)))
 const first = computed(() => total.value ? (page.value - 1) * pageSize.value + 1 : 0)
@@ -72,12 +96,14 @@ async function refresh() {
   controller?.abort()
   loading.value = !invalidDates.value
   error.value = false
+  authExpired.value = false
   if (invalidDates.value) return
   const request = new AbortController()
   controller = request
   try {
     const result = await $fetch<ActivityLogPage>('/api/admin/activity-logs', {
-      query: { ...filters.value, page: page.value, pageSize: pageSize.value },
+      method: 'POST',
+      body: { ...filters.value, page: page.value, pageSize: pageSize.value },
       signal: request.signal
     })
     if (request.signal.aborted) return
@@ -87,8 +113,12 @@ async function refresh() {
       return
     }
     data.value = result
-  } catch {
-    if (!request.signal.aborted) error.value = true
+  } catch (err: any) {
+    if (!request.signal.aborted) {
+      error.value = true
+      const status = err?.statusCode ?? err?.response?.status
+      if (status === 401 || status === 403) authExpired.value = true
+    }
   } finally {
     if (!request.signal.aborted) loading.value = false
   }
@@ -182,8 +212,7 @@ function restoreFocus() {
         </div>
         <div class="col-span-2 flex flex-wrap items-center gap-2 lg:justify-end xl:shrink-0">
           <button type="button" class="activity-control font-semibold" @click="clearFilters"><X class="size-4" aria-hidden="true" />ล้างตัวกรอง</button>
-          <a v-if="!invalidDates && !loading && !error && total" :href="exportUrl" download class="activity-control border-emerald-700/40 font-bold text-emerald-800 dark:text-emerald-200"><Download class="size-4" aria-hidden="true" />ส่งออก CSV</a>
-          <button v-else type="button" disabled class="activity-control font-bold opacity-50"><Download class="size-4" aria-hidden="true" />ส่งออก CSV</button>
+          <button type="button" :disabled="exporting || invalidDates || loading || error || !total" class="activity-control border-emerald-700/40 font-bold text-emerald-800 dark:text-emerald-200 disabled:border-current/15 disabled:text-current disabled:opacity-50" @click="exportCsv"><Download class="size-4" aria-hidden="true" />{{ exporting ? 'กำลังส่งออก...' : 'ส่งออก CSV' }}</button>
         </div>
       </div>
       <p v-if="invalidDates" role="alert" class="text-sm text-red-700 dark:text-red-300">วันที่เริ่มต้นต้องไม่อยู่หลังวันที่สิ้นสุด</p>
@@ -191,6 +220,7 @@ function restoreFocus() {
 
     <div v-if="loading || error || invalidDates || !rows.length" class="rounded-2xl border border-current/10 bg-white p-8 text-center text-sm dark:bg-[#061811]">
       <p v-if="loading" role="status">กำลังโหลดประวัติการใช้งาน…</p>
+      <p v-else-if="authExpired" role="alert">เซสชันหมดอายุหรือไม่สามารถเข้าถึงได้ <a href="/admin" class="font-bold text-[#00A854] underline">เข้าสู่ระบบใหม่</a></p>
       <p v-else-if="error" role="alert">โหลดประวัติไม่สำเร็จ <button type="button" class="font-bold underline" @click="refresh">ลองอีกครั้ง</button></p>
       <p v-else-if="invalidDates">เลือกช่วงวันที่ที่ถูกต้องเพื่อดูรายการ</p>
       <p v-else>ไม่พบกิจกรรมที่ตรงกับตัวกรอง</p>

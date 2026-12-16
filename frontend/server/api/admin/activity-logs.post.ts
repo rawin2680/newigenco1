@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
 import { Prisma } from '@prisma/client'
-import { createError, defineEventHandler, getQuery, sendStream, setHeader } from 'h3'
+import { createError, defineEventHandler, readBody, sendStream, setHeader } from 'h3'
 import {
   activityAction, activityActions, activityCategories, activityCategory, activityContentEntities,
   activityCsvCell, activityHistoryStartsAt, activityTimeFormat, passwordChangePrefix
@@ -26,11 +26,21 @@ function dateBoundary(value: string | undefined, end = false) {
   return end ? new Date(+date + 86_400_000) : date
 }
 
-export default defineEventHandler(async event => {
+/**
+ * POST /api/admin/activity-logs
+ * ดึงประวัติการใช้งานระบบหลังบ้านหรือส่งออกเป็นไฟล์ CSV (รับตัวกรองผ่าน JSON Payload แทน URL query)
+ * Payload: { page?, pageSize?, search?, action?, category?, from?, to?, scope?, format?: 'csv' }
+ */
+export default defineEventHandler(async (event) => {
   requireAdminUser(event)
   setHeader(event, 'Cache-Control', 'private, no-store')
-  const query = getQuery(event)
-  const param = (key: string) => typeof query[key] === 'string' ? query[key] : undefined
+  const rawParams = ((await readBody(event).catch(() => null)) || {}) as Record<string, unknown>
+  const param = (key: string) => {
+    const val = rawParams?.[key]
+    if (typeof val === 'string') return val
+    if (typeof val === 'number' && Number.isFinite(val)) return String(val)
+    return undefined
+  }
   const prisma = await getPrisma()
   const actorId = param('scope') === 'mine' ? (await getAdminProfileContext(event)).user.id : undefined
   const actorFilter = actorId === undefined ? {} : { actorId }
@@ -57,8 +67,13 @@ export default defineEventHandler(async event => {
     const contains = search.replace(/[\\%_]/g, '\\$&')
     filters.push({ OR: [{ actorEmail: { contains, mode: 'insensitive' } }, { summary: { contains, mode: 'insensitive' } }] })
   }
-  if (category) filters.push({ entity: category.id === 'other'
-    ? { notIn: activityCategories.flatMap(item => item.entities) } : { in: category.entities } })
+  if (category) {
+    filters.push({
+      entity: category.id === 'other'
+        ? { notIn: activityCategories.flatMap(item => item.entities) }
+        : { in: category.entities }
+    })
+  }
   if (action) {
     const passwordUpdate: Prisma.ActivityLogWhereInput = { action: 'USER_UPDATE', summary: { startsWith: passwordChangePrefix } }
     filters.push(action.id === 'auth' ? { OR: [{ action: { in: action.actions } }, passwordUpdate] }
@@ -78,10 +93,12 @@ export default defineEventHandler(async event => {
         const batch = await prisma.activityLog.findMany({
           where: exportWhere, orderBy, take: 250, select, ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {})
         })
-        for (const log of batch) yield [
-          activityTimeFormat.format(log.createdAt), log.actorEmail, activityAction(log.action, log.summary).label,
-          activityCategory(log.entity).label, log.summary
-        ].map(activityCsvCell).join(',') + '\r\n'
+        for (const log of batch) {
+          yield [
+            activityTimeFormat.format(log.createdAt), log.actorEmail, activityAction(log.action, log.summary).label,
+            activityCategory(log.entity).label, log.summary
+          ].map(activityCsvCell).join(',') + '\r\n'
+        }
         if (batch.length < 250) return
         cursor = batch[batch.length - 1]?.id
       }
@@ -130,8 +147,8 @@ export default defineEventHandler(async event => {
   const { actionKeys, entityKeys, ...totals } = overview!
   const observedCategories = new Set(entityKeys.map(entity => activityCategory(entity).id))
   const ungroupedActions = actionKeys.flatMap(key => {
-    const action = activityAction(key, '')
-    return action.group === 'other' && key.length <= 120 ? [{ id: 'raw:' + key, label: action.label }] : []
+    const act = activityAction(key, '')
+    return act.group === 'other' && key.length <= 120 ? [{ id: 'raw:' + key, label: act.label }] : []
   })
   const options = {
     actions: [
@@ -140,7 +157,13 @@ export default defineEventHandler(async event => {
     ],
     categories: activityCategories.filter(item => observedCategories.has(item.id)).map(({ id, label }) => ({ id, label }))
   }
-  return { total, totals, options, results: logs.map(({ entityId, ...log }) => ({
-    ...log, relatedUrl: links.get(log.entity + ':' + entityId) ?? publicPaths.get(log.entity)
-  })) }
+  return {
+    total,
+    totals,
+    options,
+    results: logs.map(({ entityId, ...log }) => ({
+      ...log,
+      relatedUrl: links.get(log.entity + ':' + entityId) ?? publicPaths.get(log.entity)
+    }))
+  }
 })
