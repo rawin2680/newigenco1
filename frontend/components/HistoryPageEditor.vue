@@ -128,7 +128,7 @@ defineExpose({ isDirty })
           </div>
         </template>
         <template #preview>
-          <AdminSitePreviewFrame :focus-id="selectedBlock" @pick="blockEditor?.select($event)" src="/admin/about-preview" title="พรีวิวหน้าประวัติความเป็นมา" message-type="igenco-about-preview"
+          <AdminSitePreviewFrame :focus-id="selectedBlock" @pick="blockEditor?.select($event)" src="/admin/about-preview?layout=history" title="พรีวิวหน้าประวัติความเป็นมา" message-type="igenco-about-preview"
             :payload="{ blocks: preview.blocks, label: 'ประวัติความเป็นมา' }" fit :height="1600" />
           <a href="/about/history" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
         </template>
