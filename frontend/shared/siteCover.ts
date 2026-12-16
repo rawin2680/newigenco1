@@ -28,6 +28,12 @@ export type CoverPopup = {
   updatedAt: string
 }
 
+export type PopupDisplay = Pick<CoverPopup, 'id' | 'title' | 'images'> & Partial<Pick<CoverPopup, 'updatedAt'>>
+
+export type PublishedPopup = Pick<CoverPopup, 'id' | 'title' | 'images' | 'endAt' | 'updatedAt'> & {
+  image: string | undefined
+}
+
 export type SiteLogo = { image: string; name: string; sub: Record<CoverLocale, string> }
 export const DEFAULT_LOGO_IMAGE = '/images/igenco-logo-3d.png'
 export function defaultLogo(): SiteLogo {
@@ -138,6 +144,7 @@ export function normalizePopup(raw: unknown): CoverPopup | null {
   return {
     id: src.id,
     title: { th: text(title.th, 120), en: text(title.en, 120), zh: text(title.zh, 120) },
+    // Existing records may contain a single image. An explicit empty list means all images were removed.
     images: [...new Set((Array.isArray(src.images) ? src.images : [src.image]).map(safeNewsUrl).filter(Boolean))].slice(0, MAX_POPUP_IMAGES),
     startAt: isoOrEmpty(src.startAt),
     endAt: isoOrEmpty(src.endAt),

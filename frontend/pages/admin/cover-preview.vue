@@ -2,7 +2,7 @@
 import HeroSection from '~/components/HeroSection.vue'
 import AppHeader from '~/components/AppHeader.vue'
 import HomePopup from '~/components/HomePopup.vue'
-import type { CoverLocale, HeroByLocale } from '~/shared/siteCover'
+import type { HeroByLocale, PopupDisplay } from '~/shared/siteCover'
 
 // ตัวอย่างหน้าปกเว็บในหลังบ้าน: ใช้ AppHeader และ HeroSection ตัวจริงของหน้าแรก
 // รับข้อความที่กำลังแก้ (และ Popup ที่กำลังดู) จากหลังบ้านผ่าน postMessage
@@ -12,7 +12,7 @@ useSeoMeta({ robots: 'noindex, nofollow' })
 const siteCover = useSiteCover()
 const siteLogo = useSiteLogo()
 const { locale, setLocale } = useLocale()
-const popup = ref<{ id: string; title: Record<CoverLocale, string>; images: string[] } | null>(null)
+const popup = ref<PopupDisplay | null>(null)
 
 function receive(event: MessageEvent) {
   if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'igenco-cover-preview') return

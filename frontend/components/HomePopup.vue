@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next'
-import type { CoverLocale } from '~/shared/siteCover'
+import type { CoverLocale, PopupDisplay } from '~/shared/siteCover'
 
 // Popup วันสำคัญบนหน้าแรก แสดงเมื่อมี Popup ที่เผยแพร่และอยู่ในช่วงวันที่ ปิดแล้วไม่เด้งซ้ำในเซสชันเดียวกัน
 const props = defineProps<{
-  popup: { id: string; title: Record<CoverLocale, string>; images: string[]; updatedAt?: string } | null
+  popup: PopupDisplay | null
   locale: CoverLocale
   preview?: boolean
 }>()
@@ -15,6 +15,7 @@ const index = ref(0)
 const images = computed(() => props.popup?.images ?? [])
 const currentImage = computed(() => images.value[index.value])
 const imageDimensions = ref<{ url: string; ratio: number }>()
+// Fit the original aspect ratio inside both viewport limits and keep the controls on the image.
 const imageWidth = computed(() => {
   const dimensions = imageDimensions.value
   return dimensions && dimensions.url === currentImage.value

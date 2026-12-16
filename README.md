@@ -1,166 +1,44 @@
-# 🌿 VERDANT // LABS — Spatial Enterprise & AI Architecture
-> **สถาปัตยกรรมเว็บไซต์ Headless (API-First) เต็มรูปแบบด้วย TypeScript ทั้งระบบ**
-> 
-> **Frontend:** Nuxt 3 (Vue 3) + Tailwind CSS โทนสีเขียวอ่อน (Bio-Mint & Architectural Emerald)  
-> **Backend:** Strapi v5 (Headless CMS - TypeScript)  
-> **Database:** PostgreSQL 16  
-> **DevOps:** Docker & Docker Compose  
+# เว็บไซต์ IGENCO
 
----
+เว็บบริษัทและ CMS หลังบ้านใช้ **Nuxt 3, Vue 3 และ TypeScript** ในโฟลเดอร์ `frontend/` ระบบรับคำขอ API ผ่าน Nitro และอ่านเขียน PostgreSQL ผ่าน Prisma และ `pg` บนเว็บจริงใช้ Neon
 
-## 🗺️ แผนการทำงาน (Development Plan & Roadmap)
+[เว็บจริง](https://site.igenco.dev/) · [หน้าแอดมิน](https://site.igenco.dev/admin) · [คู่มือแอดมินฉบับสี](https://igenco-admin-guide.partedwave128.chatgpt.site) · [Draft Merge Request #4](https://gitlab.igenco.dev/devmix/igen-web/-/merge_requests/4)
 
-ตามโจทย์ที่คุณต้องการ **"ทำ Frontend ก่อน แล้วค่อยทำ Backend ทีหลัง แล้วค่อยนำมาเชื่อมกัน"** เราจึงออกแบบระบบเป็น 3 ระยะ (Phases) ดังนี้:
+## เริ่มรันบนเครื่อง
 
-```mermaid
-flowchart LR
-    subgraph Phase 1 [เฟส 1: ทำ Frontend ก่อน]
-        Nuxt["Nuxt 3 (TypeScript)"]
-        Mock["Mock Composable Layer"]
-        Nuxt --> Mock
-    end
+1. เปิด Docker Desktop ใช้ฐาน PostgreSQL สำหรับทดสอบ และตรวจว่าไฟล์ `.env` หรือ environment ในเครื่องไม่มี URL ของ Neon production ก่อนเริ่มเว็บ
+2. ถ้าต้องกำหนดบัญชีแอดมินทดสอบ ให้คัดลอก `.env.example` เป็น `.env` แล้วตั้ง `ADMIN_EMAIL`, `ADMIN_PASSWORD` และ `ADMIN_SESSION_SECRET` สำหรับเครื่องทดสอบเอง ค่า bootstrap ใช้ตอนฐานข้อมูลยังไม่มีแอดมิน
+3. จากโฟลเดอร์โปรเจกต์ รัน `docker compose up --build -d` แล้วดูสถานะด้วย `docker compose logs -f frontend`
+4. เปิด [เว็บในเครื่อง](http://localhost:3001/) และ [แอดมินในเครื่อง](http://localhost:3001/admin) พอร์ตเริ่มต้นเป็น 3001 เว้นแต่ตั้ง `FRONTEND_PORT` ไว้ต่างกัน
+5. หากต้องการตรวจ build แยกจาก Docker Compose ให้เข้า `frontend` แล้วรัน `npm ci` ตามด้วย `npm run build` โดยใช้ Node และ Linux ตามอิมเมจของโปรเจกต์หาก Windows บล็อก native binding ของ Nuxt
 
-    subgraph Phase 2 [เฟส 2: เปิด Backend & DB]
-        Strapi["Strapi v5 (TS)"]
-        Postgres["PostgreSQL"]
-        Strapi --> Postgres
-    end
+## จุดเริ่มต้นเมื่อได้รับงานแก้
 
-    subgraph Phase 3 [เฟส 3: นำมาเชื่อมกัน]
-        Nuxt -->|"REST API / GraphQL"| Strapi
-    end
-```
+| งาน | เริ่มที่ | การไหลของข้อมูล |
+|---|---|---|
+| หน้าเว็บและการนำทาง | [pages](frontend/pages), [AppHeader.vue](frontend/components/AppHeader.vue) | เส้นทาง Nuxt → คอมโพเนนต์ → API สาธารณะ |
+| หลังบ้านและเมนู | [admin/index.vue](frontend/pages/admin/index.vue), [AdminSidebar.vue](frontend/components/AdminSidebar.vue) | query `tab` → หน้าจัดการหรือเอดิเตอร์ → API แอดมิน |
+| ข่าวและสินค้า | [useStrapiContent.ts](frontend/composables/useStrapiContent.ts), [admin/collection](frontend/server/api/admin/collection) | หน้าเว็บอ่าน `/api/news-articles` หรือ `/api/products` หลังบ้านเขียนผ่าน `/api/admin/collection/[uid]` |
+| หน้าปก โลโก้ และป๊อปอัป | [SiteCoverEditor.vue](frontend/components/SiteCoverEditor.vue), [siteCover.ts](frontend/shared/siteCover.ts) | หลังบ้านบันทึกผ่าน `/api/admin/site-cover` → ข้อมูล JSON ใน `CmsCustomPage` → หน้าแรกอ่าน `/api/site-cover` |
+| ตัวอย่างหน้าปก | [cover-preview.vue](frontend/pages/admin/cover-preview.vue), [HomePopup.vue](frontend/components/HomePopup.vue) | เอดิเตอร์ส่งข้อมูลร่างผ่าน `postMessage` ใน origin เดียวกัน ตัวอย่างและหน้าแรกใช้คอมโพเนนต์ป๊อปอัปเดียวกัน |
+| รูปที่อัปโหลด | [upload.post.ts](frontend/server/api/admin/upload.post.ts), [media](frontend/server/api/media) | หลังบ้านอัปโหลดผ่าน `/api/admin/upload` → เก็บใน `CmsMediaFile` → เว็บอ่านผ่าน `/api/media/[id]` |
+| บัญชีและสิทธิ์ | [auth.ts](frontend/server/utils/auth.ts), [admin API](frontend/server/api/admin) | ล็อกอินด้วยบัญชีหรือ Google OAuth → session cookie → ตัวตรวจสิทธิ์ใน API |
+| ข้อความลูกค้า | [inquiries.post.ts](frontend/server/api/inquiries.post.ts), [inquiry-reply.post.ts](frontend/server/api/admin/inquiry-reply.post.ts) | แบบฟอร์มบันทึกลง PostgreSQL → หลังบ้านส่งผ่าน Resend → บันทึกเวลาตอบ |
 
-### 📌 ระยะที่ 1: พัฒนา Frontend ก่อน (สถานะ: พร้อมรันได้ทันที!)
-- โครงสร้าง Frontend ถูกวางระบบไว้ในโฟลเดอร์ `frontend/`
-- มี **Mock Composable Layer (`frontend/composables/useStrapiContent.ts`)** จำลองข้อมูล Schema เดียวกับ Strapi API 100% 
-- **ข้อดี:** คุณสามารถปรับแต่งหน้าตา สีเขียวอ่อน คอมโพเนนต์ และ WebGL 3D ได้เลย โดยไม่ต้องเปิด Strapi หรือกังวลเรื่อง Backend error
-- สิทธิ์และชนิดข้อมูลถูกล็อกด้วย **TypeScript (`frontend/types/strapi.ts`)** ทั้งหมด
+ชื่อ `useStrapiContent` และบางชนิดข้อมูลมาจากโค้ดเดิม ปัจจุบันเส้นทางที่ใช้งานให้บริการจาก [frontend/server/api](frontend/server/api) โดยตรง
 
-### 📌 ระยะที่ 2: เริ่มต้น Backend (Strapi + PostgreSQL)
-- โครงสร้างและคอนฟิก Strapi (TypeScript) เตรียมพร้อมไว้ในโฟลเดอร์ `backend/`
-- คอนฟิกการเชื่อมต่อกับ PostgreSQL ผ่าน Docker Network แบบอัตโนมัติ
-- มี Content Type Schemas เตรียมไว้ล่วงหน้า (`capability`, `case`, `inquiry`) พร้อมฟังก์ชัน Seed ข้อมูลเบื้องต้นใน `src/index.ts`
+## ข้อตกลงก่อนแก้หรือปล่อยระบบ
 
-### 📌 ระยะที่ 3: ปลดล็อกการเชื่อมต่อทั้งระบบ
-- `useStrapiContent.ts` จะตรวจสอบการออนไลน์ของ Strapi อัตโนมัติ หาก backend พร้อมทำงาน จะเปลี่ยนจากการใช้ Mock Data ไปดึงข้อมูลสดจาก Strapi API ทันทีโดยไม่ต้องแก้โค้ดคอมโพเนนต์
+- แก้โครงสร้างตารางโดยตรวจทั้ง [Prisma schema](frontend/prisma/schema.prisma) และ [ensureDbReady](frontend/server/utils/db.ts) เพราะเว็บสร้างตารางหรือเพิ่มคอลัมน์ตอนเริ่มใช้งานครั้งแรก ทดสอบกับฐานข้อมูลแยกก่อนปรับ production
+- ป๊อปอัปเก่าเก็บรูปใน `image` ข้อมูลใหม่ใช้ `images` โดยมีตัวแปลงรองรับของเดิม เมื่อแก้ส่วนนี้ให้ลองเปิดรายการเก่ารูปเดียว รายการใหม่หลายรูป และหน้าตัวอย่างบนมือถือ
+- ใช้คอมเมนต์อธิบายเหตุผลที่ตามจากโค้ดได้ยาก เช่น ข้อมูลเก่าที่ต้องรองรับ การแยกระหว่างฉบับร่างกับข้อมูลสาธารณะ และข้อกำหนดเรื่องสิทธิ์
+- รันชุดทดสอบสิทธิ์ด้วย `docker compose exec frontend node --test tests/admin-permissions.test.mjs` บน Docker ที่ชี้ฐาน `postgres` ในเครื่อง ชุดนี้สร้างและลบข้อมูลทดสอบ และมีตัวตรวจฐานข้อมูลทดสอบก่อนเริ่ม
+- ก่อนส่งงาน ให้ตรวจหน้าแรก สินค้า ข่าว ติดต่อ และแอดมิน ถ้าแก้การเผยแพร่ ให้ทดสอบเพิ่ม แก้ ซ่อน ลบ และกู้คืนด้วยข้อมูลทดสอบ
 
----
+## รุ่นเว็บจริงและงานค้าง
 
-## 📂 โครงสร้างโฟลเดอร์โปรเจกต์ (Project Structure)
-
-```text
-newigenco1/
-├── docker-compose.yml              # ควบคุมทั้งระบบ (Postgres + Strapi + Nuxt)
-├── docker-compose.frontend.yml     # สำหรับรันเฉพาะ Frontend อย่างเดียวในช่วงแรก
-├── .env.example / .env             # ตัวแปรสภาพแวดล้อมรวม
-├── README.md                       # คู่มือการใช้งานระบบ
-│
-├── frontend/                       # Nuxt 3 (Vue 3 + TypeScript)
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── nuxt.config.ts              # คอนฟิก Nuxt, Tailwind, Google Fonts
-│   ├── tailwind.config.ts          # กำหนดชุดสีเขียวอ่อน (Mint/Emerald/Forest Ink)
-│   ├── Dockerfile                  # Production Multi-stage Build
-│   ├── Dockerfile.dev              # Development Build พร้อม Hot Reload
-│   ├── assets/
-│   │   └── css/
-│   │       └── main.css            # Glassmorphism, Architectural Grid, Custom Cursor
-│   ├── types/
-│   │   └── strapi.ts               # Shared TypeScript Data Interfaces
-│   ├── composables/
-│   │   ├── useTheme.ts             # จัดการ Light/Dark Theme, X-Ray Mode, HUD
-│   │   └── useStrapiContent.ts     # Headless API Fetcher + Graceful Mock Fallback
-│   ├── components/
-│   │   ├── AppHeader.vue           # HUD Bar, Live Clock, Depth Telemetry, X-Ray
-│   │   ├── FloatingDock.vue        # VisionOS / macOS Floating Dock Navigation
-│   │   ├── HeroSection.vue         # Asymmetric Editorial Kinetic Hero
-│   │   ├── WebglBackdrop.vue       # Three.js 3D Morphing Liquid Emerald Knot
-│   │   ├── KineticBand.vue         # Diagonal Velocity Marquee Strip
-│   │   ├── CapabilityModules.vue   # Staggered 01-04 Spatial Architecture Cards
-│   │   ├── AiSynthesizer.vue       # Interactive AI Strategy & ROI Calculator
-│   │   ├── ShowcaseTrack.vue       # Horizontal Scroll Flagship Showcase
-│   │   └── ContactFooter.vue       # Brutalist Contact Form & Terminal Footer
-│   └── pages/
-│       └── index.vue               # หน้าหลักรวมทุกคอมโพเนนต์
-│
-├── backend/                        # Strapi v5 (Headless CMS - TypeScript)
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── Dockerfile & Dockerfile.dev
-│   ├── config/
-│   │   ├── database.ts             # เชื่อมต่อ PostgreSQL ผ่าน Environment
-│   │   ├── server.ts
-│   │   ├── admin.ts
-│   │   └── api.ts
-│   └── src/
-│       ├── index.ts                # Bootstrap & Auto-seed Script
-│       └── api/                    # Content Types (capability, case, inquiry)
-│
-└── database/
-    └── init/
-        └── 01-init.sql             # สคริปต์เตรียมฐานข้อมูล PostgreSQL
-```
-
----
-
-## 🚀 วิธีการรันโปรเจกต์ (Step-by-Step Execution)
-
-### ทางเลือกที่ 1: รันเฉพาะ Frontend ด้วย Docker (แนะนำสำหรับตอนนี้)
-คุณสามารถรันเฉพาะส่วนหน้าบ้านเพื่อดูหน้าตาและตกแต่งต่อได้ทันที:
-
-```bash
-docker-compose -f docker-compose.frontend.yml up --build
-```
-> เปิดเบราว์เซอร์ไปที่: **http://localhost:3000**
-
----
-
-### ทางเลือกที่ 2: รัน Frontend ในเครื่องโดยตรง (Local Node.js)
-```bash
-cd frontend
-npm install
-npm run dev
-```
-> เปิดเบราว์เซอร์ไปที่: **http://localhost:3000**
-
----
-
-### ทางเลือกที่ 3: รันทั้งระบบพร้อมกัน (เมื่อพร้อมทำ Backend)
-เมื่อต้องการเริ่มทำส่วนของ Strapi Backend และ PostgreSQL:
-
-```bash
-docker-compose up --build
-```
-
-**Services ที่จะพร้อมใช้งาน:**
-| บริการ | หน้าที่ | URL / Port |
-| :--- | :--- | :--- |
-| **Frontend** | Nuxt 3 Web App | [http://localhost:3000](http://localhost:3000) |
-| **Backend** | Strapi Headless CMS | [c](http://localhost:1337/admin) |
-| **Database** | PostgreSQL | `localhost:5432` |
-
----
-
-## 🎨 โทนสีและดีไซน์ (Design System & Color Palette)
-
-ดีไซน์ออกแบบในคอนเซ็ปต์ **"Architectural Bio-Emerald & High-Contrast Light Green"**:
-
-- **Lab White (`#F6F9F7`):** สีพื้นหลังสไตล์ห้องแล็บ สะอาด สว่าง ตาไม่ล้า
-- **Forest Ink (`#022C22`):** สีข้อความเข้มลึก คมชัด อ่านง่าย ไม่ใช้สีดำสนิท
-- **Bio Mint (`#00FF88`):** สีเขียวมิ้นต์นีออน สำหรับไฮไลต์และ Dark mode
-- **Electric Green (`#00D26A` / `#00C864`):** สีเขียวมรกตสำหรับปุ่ม CTA และจุด Focus
-- **Cyber Obsidian (`#020806`):** สีพื้นหลังเมื่อกดสลับเป็นโหมดมืด (Dark Mode)
-
----
-
-## 🔑 การตั้งค่าสิทธิ์ Strapi เมื่อเปิดใช้งาน (Permissions Setup)
-เมื่อรัน Strapi เป็นครั้งแรก:
-1. เข้าไปที่ `http://localhost:1337/admin` และสร้างบัญชี Super Admin
-2. ไปที่เมนู **Settings** -> **Users & Permissions Plugin** -> **Roles**
-3. เลือก Role **Public**
-4. ติ๊กเครื่องหมายถูกที่:
-   - `Capability` -> `find`, `findOne`
-   - `Case` -> `find`, `findOne`
-   - `Inquiry` -> `create`
-5. กด **Save** ด้านขวาบน หน้าบ้าน Nuxt 3 จะสามารถดึงข้อมูลและส่งฟอร์มเข้า Strapi ได้ทันที
+- ณ วันที่ 16 ธันวาคม 2569 เว็บจริงรัน commit `375820d` จาก [branch ทีมใน GitLab](https://gitlab.igenco.dev/devmix/igen-web/-/tree/codex/igenco-website-updates-dec14) ด้วยการ deploy จาก GitLab แบบสั่งเอง ส่วน workflow อัตโนมัติที่มีอยู่รับ commit จาก `main` ของ `txnpon2/newigenco1` จึงควรตรวจทั้ง commit และต้นทางก่อนปล่อยงานครั้งถัดไป
+- สำรอง Neon และตรวจว่าอ่านรายการจาก dump ได้ก่อน deploy สำเนาล่าสุดก่อนปล่อยรุ่นนี้อยู่บนเซิร์ฟเวอร์ที่ `/home/site/igenco-backups/neon-before-deploy-20261216T031450Z.dump` ขั้นตอนเดิมและการย้อนรุ่นอยู่ใน [DEPLOY-CHECKLIST.md](DEPLOY-CHECKLIST.md)
+- อีเมลตอบลูกค้าต้องใช้ `RESEND_API_KEY` และ `INQUIRY_EMAIL_FROM` ฝั่งเซิร์ฟเวอร์ ทีมรอค่าผู้ส่งของบริษัท ส่วนการลืมรหัสผ่านยังไม่มีเส้นทางในรุ่นที่ตรวจ
+- ประเด็นที่ควรจัดลำดับต่อจากการส่งมอบคือเอารหัส bootstrap ที่ฝังในโค้ดออก ตรวจสิทธิ์จากสถานะบัญชีปัจจุบันสำหรับ API ที่สำคัญ และป้องกันการเขียนทับเมื่อสองคนแก้หน้าปกพร้อมกัน
+- `admin/index.vue` รวมหลายงานไว้ในไฟล์เดียว ถ้าจะแยกออก ให้ทยอยแยกทีละฟีเจอร์และทดสอบผ่านเมนูเดิม โดยเริ่มจากส่วนที่ต้องแก้ในงานจริง
