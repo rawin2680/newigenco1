@@ -134,13 +134,8 @@ interface NavItem {
 }
 
 const { getProducts } = useStrapiContent()
-const publishedProducts = await useStablePublishedData('header-published-products', getProducts)
-const requestFetch = useRequestFetch()
-const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('header-navbar-config', () =>
-  requestFetch<{ data: unknown }>('/api/navbar-config')
-)
-const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
-useLiveRefresh(async () => { await refreshNavbar() })
+const publishedProducts = await useStablePublishedData('shared-published-products', getProducts)
+const { navbarConfig } = await useSharedNavbar()
 
 const shortProductName = (name: string) =>
   name.replace(/\s*\([^)]*[\u0E00-\u0E7F][^)]*\)\s*/g, ' ').trim() || name

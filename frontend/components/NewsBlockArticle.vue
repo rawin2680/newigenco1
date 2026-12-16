@@ -24,7 +24,7 @@ const mediaUrl = (value: string) => safeNewsUrl(value.startsWith('/uploads/') ? 
             <ul v-if="group.split('\n').every(line => line.trim().startsWith('- '))" class="list-disc space-y-1.5 pl-6">
               <li v-for="(line, i) in group.split('\n')" :key="i"><FormattedText :text="line.trim().slice(2)" links /></li>
             </ul>
-            <p v-else class="whitespace-pre-wrap"><FormattedText :text="group" links /></p>
+            <p v-else class="nb-prose whitespace-pre-wrap"><FormattedText :text="group" links /></p>
           </template>
         </div>
         <NewsPhotoGallery v-else-if="block.type === 'gallery' || block.type === 'image'" :photos="block.data.media.map(photo => ({ ...photo, url: mediaUrl(photo.url) })).filter(photo => photo.url)" />

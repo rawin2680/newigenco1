@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, Eye, EyeOff, ImagePlus, Maximize2, Minimize2, Pencil, Plus, Save, Send, Trash2, Undo2 } from 'lucide-vue-next'
 import {
-  MAX_POPUP_IMAGES, coverLocales, defaultHeroText, defaultLogo, isPopupLive, normalizeCover, normalizeHero, normalizeLogo,
-  type CoverLocale, type CoverPopup, type HeroByLocale, type SiteCoverData, type SiteLogo
+  MAX_POPUP_IMAGES, coverLocales, defaultHeroText, defaultHolidayThemeConfig, defaultLogo, isPopupLive, normalizeCover, normalizeHero, normalizeHolidayThemeConfig, normalizeLogo,
+  type CoverLocale, type CoverPopup, type HeroByLocale, type HolidayThemeConfig, type SiteCoverData, type SiteLogo
 } from '~/shared/siteCover'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { useTheme } from '~/composables/useTheme'
@@ -12,7 +12,21 @@ import { useTheme } from '~/composables/useTheme'
 const confirmAdminAction = useAdminConfirmation()
 const { showToast } = useTheme()
 
-const tab = ref<'text' | 'popup' | 'logo'>('text')
+const route = useRoute()
+const router = useRouter()
+const validTabs = ['text', 'popup', 'logo', 'theme'] as const
+type SiteCoverTab = typeof validTabs[number]
+const tab = computed<SiteCoverTab>({
+  get: () => validTabs.find(t => t === route.query.sub) ?? 'text',
+  set: (next) => {
+    if (next === tab.value) return
+    void router.push({
+      path: route.path,
+      query: { ...route.query, sub: next === 'text' ? undefined : next }
+    })
+  }
+})
+const holidayThemeDraft = ref<HolidayThemeConfig>(defaultHolidayThemeConfig())
 const language = ref<CoverLocale>('th')
 const loading = ref(true)
 const busy = ref(false)
@@ -28,10 +42,15 @@ const logoDirty = computed(() => JSON.stringify(logo.value) !== savedLogoJson.va
 // ---- โหลด/บันทึก ----
 function apply(next: SiteCoverData, keepHero = false) {
   cover.value = next
+  holidayThemeDraft.value = JSON.parse(JSON.stringify(normalizeHolidayThemeConfig(next.holidayTheme)))
   if (!keepHero) {
     hero.value = JSON.parse(JSON.stringify(next.draft)); savedHeroJson.value = JSON.stringify(hero.value)
     logo.value = JSON.parse(JSON.stringify(next.logoDraft)); savedLogoJson.value = JSON.stringify(logo.value)
   }
+}
+
+async function saveHolidayTheme(nextTheme: HolidayThemeConfig) {
+  await send({ action: 'holiday-theme-save', holidayTheme: nextTheme }, 'บันทึกและเผยแพร่ธีมเว็บไซต์เรียบร้อยแล้ว', true)
 }
 async function load() {
   loading.value = true
@@ -260,15 +279,22 @@ defineExpose({ isDirty })
     </AdminEditorHeader>
 
     <div class="mx-auto max-w-[1500px] space-y-5 px-5 pb-8 sm:px-8 lg:px-10">
-      <div role="tablist" aria-label="หมวดจัดการหน้าปก" class="inline-flex rounded-2xl bg-emerald-950/5 p-1 dark:bg-white/10">
-        <button v-for="item in [{ id: 'text', label: 'แก้ไขข้อความหน้าปก' }, { id: 'popup', label: 'Popup วันสำคัญ' }, { id: 'logo', label: 'โลโก้เว็บ' }]" :key="item.id" type="button" role="tab"
-          :aria-selected="tab === item.id" class="rounded-xl px-4 py-2 text-sm font-bold"
+      <div role="tablist" aria-label="หมวดจัดการหน้าปก" class="inline-flex flex-wrap rounded-2xl bg-emerald-950/5 p-1 dark:bg-white/10">
+        <button v-for="item in [{ id: 'text', label: 'แก้ไขข้อความหน้าปก' }, { id: 'popup', label: 'Popup วันสำคัญ' }, { id: 'logo', label: 'โลโก้เว็บ' }, { id: 'theme', label: 'ธีมวันสำคัญ' }]" :key="item.id" type="button" role="tab"
+          :aria-selected="tab === item.id" class="rounded-xl px-4 py-2 text-sm font-bold cursor-pointer"
           :class="tab === item.id ? 'bg-white text-emerald-800 shadow dark:bg-emerald-600 dark:text-white' : 'opacity-70 hover:opacity-100'"
-          @click="tab = item.id as 'text' | 'popup' | 'logo'">{{ item.label }}</button>
+          @click="tab = item.id as 'text' | 'popup' | 'logo' | 'theme'">{{ item.label }}</button>
       </div>
 
       <p v-if="error" role="alert" class="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-sm font-bold text-red-700 dark:text-red-300">{{ error }}</p>
       <p v-if="loading" role="status" class="text-sm opacity-70">กำลังโหลด…</p>
+
+      <SiteCoverHolidayThemeTab
+        v-else-if="tab === 'theme'"
+        v-model="holidayThemeDraft"
+        :busy="busy"
+        @save="saveHolidayTheme"
+      />
 
       <div v-else class="grid gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <!-- ซ้าย: ฟอร์ม -->

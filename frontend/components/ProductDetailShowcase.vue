@@ -171,7 +171,7 @@ onBeforeUnmount(() => ctx?.revert())
                     <span class="min-w-0 flex-1" :style="paragraphTextStyle(block.format)"><FormattedText :text="line" links /></span>
                   </li>
                 </ul>
-                <p v-else class="pm-prose whitespace-pre-wrap" :style="paragraphTextStyle(block.format)" :class="{ 'max-w-none': block.format?.alignment }"><FormattedText :text="part.text" links /></p>
+                <p v-else class="pm-prose whitespace-pre-wrap" :style="paragraphTextStyle(block.format)"><FormattedText :text="part.text" links /></p>
               </template>
             </div>
             <div v-else class="pm-block"><ProductMediaFrame :photos="block.photos" :label="plainFormattedText(chapter.title) || fullName" /></div>

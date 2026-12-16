@@ -318,3 +318,19 @@ html.dark .public-headings {
 html.pv-edit [data-block-id] { cursor: pointer; }
 html.pv-edit [data-block-id]:hover { outline: 2px dashed rgb(0 168 84 / .55); outline-offset: 6px; border-radius: 12px; }
 html.pv-edit .pv-focus, html.pv-edit .pv-focus:hover { outline: 3px solid #00a854; outline-offset: 6px; border-radius: 12px; }
+
+/* Balanced Thai/EN paragraph wrapping without stretched justify gaps */
+.ab-prose,
+.pm-prose,
+.nb-prose {
+  max-width: 48rem;
+  text-align: left;
+  text-wrap: pretty;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* Public site mourning/grayscale holiday theme (never applied to /admin) */
+.holiday-grayscale {
+  filter: grayscale(100%);
+}

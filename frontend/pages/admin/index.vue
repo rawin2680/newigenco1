@@ -158,8 +158,8 @@ const router = useRouter()
 const adminPath = router.currentRoute.value.path
 const activeTab = computed<AdminTab>(() => {
   const tab = adminTabs.find(candidate => candidate === router.currentRoute.value.query.tab) ?? 'dashboard'
-  if ((tab === 'users' || tab === 'email-template') && currentUser.value?.role !== 'adminsystem') return 'dashboard'
-  if (tab === 'activity' && !canViewActivityLogs.value) return 'dashboard'
+  if (currentUser.value && (tab === 'users' || tab === 'email-template') && currentUser.value.role !== 'adminsystem') return 'dashboard'
+  if (currentUser.value && tab === 'activity' && !canViewActivityLogs.value) return 'dashboard'
   return tab
 })
 const adminMain = ref<HTMLElement | null>(null)
@@ -1822,7 +1822,7 @@ async function refreshRestoredCollection(kind: TrashItem['kind']) {
 }
 
 function goTab(tab: AdminTab) {
-  if (tab === activeTab.value && !isMyActivity.value) return
+  if (tab === activeTab.value && !isMyActivity.value && !router.currentRoute.value.query.sub && !router.currentRoute.value.query.edit) return
   return router.push({ path: adminPath, query: { tab: tab === 'dashboard' ? undefined : tab } })
 }
 

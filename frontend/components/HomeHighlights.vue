@@ -13,14 +13,10 @@ const { t } = useSiteText()
 const { getPortfolioCases, getProducts } = useStrapiContent()
 const cases = await useStablePublishedData('home-highlight-cases', getPortfolioCases)
 
-const products = await useStablePublishedData('home-highlight-products', getProducts)
-const requestFetch = useRequestFetch()
-const { data: navbar, refresh: refreshNavbar } = await useAsyncData('home-highlight-navbar', () =>
-  requestFetch<{ data: unknown }>('/api/navbar-config')
-)
-useLiveRefresh(async () => { await refreshNavbar() })
+const products = await useStablePublishedData('shared-published-products', getProducts)
+const { navbarConfig } = await useSharedNavbar()
 const showHrAi = computed(() => products.value?.some(product => product.slug === 'hr-ai')
-  && isPathPublished(mergeNavbarConfig(navbar.value?.data).items, '/products/hr-ai'))
+  && isPathPublished(navbarConfig.value.items, '/products/hr-ai'))
 
 const caseList = computed(() => (cases.value || []).filter(c => c.clientName))
 const logoPreview = clientLogos.slice(0, 6)

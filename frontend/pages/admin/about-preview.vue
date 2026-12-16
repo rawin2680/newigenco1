@@ -24,7 +24,7 @@ onBeforeUnmount(() => window.removeEventListener('message', receive))
 <template>
   <div class="min-h-screen bg-white px-5 py-12 text-[#0b1424] sm:px-10">
     <div class="mx-auto max-w-[1180px]">
-      <AboutChapters v-if="blocks" :blocks="blocks" :label="label" :layout="useRoute().query.layout === 'history' ? 'history' : undefined" />
+      <AboutChapters v-if="blocks" :blocks="blocks" :label="label" :layout="useRoute().query.layout === 'default' ? undefined : 'history'" />
     </div>
   </div>
 </template>

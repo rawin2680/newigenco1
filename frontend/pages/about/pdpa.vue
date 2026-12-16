@@ -71,7 +71,7 @@ const pdpaDocuments = [
 </script>
 
 <template>
-  <AboutLayout
+  <AboutHistoryLayout
     eyebrow="PDPA & PRIVACY · การคุ้มครองข้อมูลส่วนบุคคล"
     :title="t('personalData')"
     :accent="t('privacyPolicy') + ' (PDPA)'"
@@ -93,6 +93,6 @@ const pdpaDocuments = [
         </div>
       </a>
     </div>
-    <AboutChapters :blocks="pdpaContent.blocks" :label="t('personalData')" />
-  </AboutLayout>
+    <AboutChapters :blocks="pdpaContent.blocks" :label="t('personalData')" layout="history" />
+  </AboutHistoryLayout>
 </template>

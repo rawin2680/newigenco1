@@ -3,6 +3,7 @@ const confirmAdminAction = useAdminConfirmation()
 import { Redo2, Undo2, Save, RefreshCw, ExternalLink } from 'lucide-vue-next'
 import { mergeCustomPage, type CustomPageData } from '~/shared/customPage'
 import { localizedPageContent } from '~/shared/contentTranslations'
+import { mergeNavbarConfig } from '~/shared/navbarConfig'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
@@ -16,6 +17,15 @@ const props = defineProps<{
 defineEmits<{ back: [] }>()
 
 const { showToast } = useTheme()
+const { data: fetchedNavbar } = useAsyncData('custom-page-editor-navbar', () => $fetch<{ data: unknown }>('/api/navbar-config'))
+const isAboutPage = computed(() => {
+  const navbar = mergeNavbarConfig(fetchedNavbar.value?.data)
+  const aboutNode = navbar.items.find(
+    item => item.id === 'nav-about' || item.sectionId === 'about' || item.labelKey === 'about'
+  )
+  const targetPath = (props.publicUrl || `/pages/${props.slug}`).replace(/\/+$/, '')
+  return Boolean(aboutNode?.children?.some(child => child.href?.replace(/\/+$/, '') === targetPath))
+})
 const form = ref<CustomPageData>(mergeCustomPage(null, props.defaultTitle || props.slug))
 const language = ref<'th' | 'en' | 'zh'>('th')
 const translationSource = computed(() => localizedPageContent(form.value, 'th'))
@@ -161,7 +171,17 @@ defineExpose({ isDirty })
           </NewsBlockEditor>
         </template>
         <template #preview>
-          <NewsArticleShowcase class="rounded-xl" :custom-page="preview" preview />
+          <AboutHistoryLayout
+            v-if="isAboutPage"
+            class="rounded-xl overflow-hidden"
+            preview
+            eyebrow="เกี่ยวกับเรา"
+            :title="preview.title"
+            :lead="preview.subtitle"
+          >
+            <AboutChapters :blocks="preview.blocks" :label="preview.title" layout="history" />
+          </AboutHistoryLayout>
+          <NewsArticleShowcase v-else class="rounded-xl" :custom-page="preview" preview />
         </template>
       </AdminContentEditorLayout>
     </div>

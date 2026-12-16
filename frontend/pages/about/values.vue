@@ -62,7 +62,7 @@ const quickHighlights = [
 </script>
 
 <template>
-  <AboutLayout
+  <AboutHistoryLayout
     eyebrow="CULTURE & CORE VALUES · ค่านิยมและวัฒนธรรมองค์กร"
     :title="t('companyCulture')"
     :accent="'แนวคิด Small & SMART'"
@@ -72,6 +72,6 @@ const quickHighlights = [
     :next="{ to: '/about/organization', label: 'ดูแผนผังและโครงสร้างการบริหารงานต่อไป' }"
     :prev="{ to: '/about/policy', label: 'ย้อนกลับไปนโยบายบริษัท' }"
   >
-    <AboutChapters :blocks="valuesContent.blocks" :label="t('companyCulture')" overview="ค่านิยมและวัฒนธรรมองค์กร · เลื่อนดู" />
-  </AboutLayout>
+    <AboutChapters :blocks="valuesContent.blocks" :label="t('companyCulture')" layout="history" />
+  </AboutHistoryLayout>
 </template>

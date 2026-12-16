@@ -27,13 +27,8 @@ const { submitInquiry, getContactPage, getProducts } = useStrapiContent()
 const { data: fetchedContact, refresh: refreshContact } = await useAsyncData('contact-page-content', getContactPage)
 const contactText = useContactText()
 const contact = computed(() => contactText(fetchedContact.value || mergeContactPage(null)))
-const products = await useStablePublishedData('footer-published-products', getProducts)
-const requestFetch = useRequestFetch()
-const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('footer-navbar-config', () =>
-  requestFetch<{ data: unknown }>('/api/navbar-config')
-)
-const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
-useLiveRefresh(async () => { await refreshNavbar() })
+const products = await useStablePublishedData('shared-published-products', getProducts)
+const { navbarConfig } = await useSharedNavbar()
 
 const solutionLinks = computed(() => {
   const links = new Map<string, { path: string; name: string; category: string }>()

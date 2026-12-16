@@ -50,6 +50,29 @@ export function normalizeLogo(raw: unknown): SiteLogo {
   }
 }
 
+export type HolidayThemeItem = {
+  id: string
+  name: string
+  description: string
+  bannerText: string
+  accentColor: string
+  surfaceGradient: string
+  backgroundImage: string
+  grayscale: boolean
+  isCustom?: boolean
+  startAt: string
+  endAt: string
+}
+
+export type HolidayThemeConfig = {
+  activeThemeId: string
+  autoSchedule: boolean
+  scheduleStartAt: string
+  scheduleEndAt: string
+  themes: HolidayThemeItem[]
+  updatedAt: string | null
+}
+
 export type SiteCoverData = {
   logoDraft: SiteLogo
   logo: SiteLogo | null
@@ -58,6 +81,7 @@ export type SiteCoverData = {
   publishedAt: string | null
   draftSavedAt: string | null
   popups: CoverPopup[]
+  holidayTheme: HolidayThemeConfig
 }
 
 export const COVER_SLUG = 'site-cover'
@@ -153,6 +177,137 @@ export function normalizePopup(raw: unknown): CoverPopup | null {
   }
 }
 
+export const DEFAULT_HOLIDAY_THEMES: HolidayThemeItem[] = [
+  {
+    id: 'normal',
+    name: 'ธีมปกติ (มาตรฐาน)',
+    description: 'สำหรับใช้งานทั่วไปตลอดปี',
+    bannerText: '',
+    accentColor: '#00C864',
+    surfaceGradient: 'linear-gradient(135deg, #022C22 0%, #065F46 100%)',
+    backgroundImage: '',
+    grayscale: false,
+    isCustom: false,
+    startAt: '',
+    endAt: ''
+  },
+  {
+    id: 'mourning',
+    name: 'ธีมไว้อาลัย',
+    description: 'โทนขาวดำ สุภาพ และเรียบง่าย',
+    bannerText: 'น้อมรำลึกในพระมหากรุณาธิคุณและร่วมแสดงความอาลัย',
+    accentColor: '#64748B',
+    surfaceGradient: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
+    backgroundImage: '',
+    grayscale: true,
+    isCustom: false,
+    startAt: '',
+    endAt: ''
+  }
+]
+
+function sanitizeHexColor(value: unknown, fallback: string) {
+  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value.trim()) ? value.trim() : fallback
+}
+
+export function defaultHolidayThemeConfig(): HolidayThemeConfig {
+  return {
+    activeThemeId: 'normal',
+    autoSchedule: false,
+    scheduleStartAt: '',
+    scheduleEndAt: '',
+    themes: DEFAULT_HOLIDAY_THEMES.map(item => ({ ...item })),
+    updatedAt: null
+  }
+}
+
+export function normalizeHolidayThemeConfig(raw: unknown): HolidayThemeConfig {
+  const base = defaultHolidayThemeConfig()
+  const src = (raw && typeof raw === 'object' ? raw : {}) as Partial<HolidayThemeConfig>
+  const rawThemes = Array.isArray(src.themes) ? src.themes : []
+  const byId = new Map<string, Partial<HolidayThemeItem>>()
+  for (const item of rawThemes) {
+    if (item && typeof item === 'object' && typeof (item as Partial<HolidayThemeItem>).id === 'string') {
+      const id = (item as Partial<HolidayThemeItem>).id!.trim()
+      if (/^[\w-]{2,40}$/.test(id)) byId.set(id, item as Partial<HolidayThemeItem>)
+    }
+  }
+
+  const mergedPresets: HolidayThemeItem[] = DEFAULT_HOLIDAY_THEMES.map((preset) => {
+    const saved = byId.get(preset.id)
+    if (!saved) return { ...preset }
+    return {
+      ...preset,
+      name: text(saved.name, 80) || preset.name,
+      description: text(saved.description, 160) || preset.description,
+      bannerText: typeof saved.bannerText === 'string' ? text(saved.bannerText, 240) : preset.bannerText,
+      accentColor: sanitizeHexColor(saved.accentColor, preset.accentColor),
+      backgroundImage: safeNewsUrl(saved.backgroundImage),
+      grayscale: typeof saved.grayscale === 'boolean' ? saved.grayscale : preset.grayscale,
+      startAt: isoOrEmpty(saved.startAt),
+      endAt: isoOrEmpty(saved.endAt)
+    }
+  })
+
+  const customThemes: HolidayThemeItem[] = []
+  for (const [id, saved] of byId.entries()) {
+    if (DEFAULT_HOLIDAY_THEMES.some(p => p.id === id)) continue
+    if (saved.isCustom !== true) continue
+    const name = text(saved.name, 80)
+    if (!name) continue
+    const accentColor = sanitizeHexColor(saved.accentColor, '#00C864')
+    customThemes.push({
+      id,
+      name,
+      description: text(saved.description, 160) || 'ธีมที่กำหนดเอง',
+      bannerText: text(saved.bannerText, 240),
+      accentColor,
+      surfaceGradient: typeof saved.surfaceGradient === 'string' && saved.surfaceGradient.startsWith('linear-gradient(')
+        ? saved.surfaceGradient
+        : `linear-gradient(135deg, #022C22 0%, ${accentColor} 100%)`,
+      backgroundImage: safeNewsUrl(saved.backgroundImage),
+      grayscale: saved.grayscale === true,
+      isCustom: true,
+      startAt: isoOrEmpty(saved.startAt),
+      endAt: isoOrEmpty(saved.endAt)
+    })
+    if (customThemes.length >= 12) break
+  }
+
+  const themes = [...mergedPresets, ...customThemes]
+  const activeId = typeof src.activeThemeId === 'string' && themes.some(t => t.id === src.activeThemeId)
+    ? src.activeThemeId
+    : base.activeThemeId
+
+  return {
+    activeThemeId: activeId,
+    autoSchedule: src.autoSchedule === true,
+    scheduleStartAt: isoOrEmpty(src.scheduleStartAt),
+    scheduleEndAt: isoOrEmpty(src.scheduleEndAt),
+    themes,
+    updatedAt: isoOrEmpty(src.updatedAt) || null
+  }
+}
+
+export function resolveActiveHolidayTheme(config: HolidayThemeConfig, now = Date.now()): HolidayThemeItem {
+  const normal = config.themes.find(t => t.id === 'normal') || DEFAULT_HOLIDAY_THEMES[0]!
+  if (config.autoSchedule) {
+    const scheduled = config.themes.find((t) => {
+      if (t.id === 'normal' || (!t.startAt && !t.endAt)) return false
+      if (t.startAt && Date.parse(t.startAt) > now) return false
+      if (t.endAt && Date.parse(t.endAt) < now) return false
+      return true
+    })
+    if (scheduled) return scheduled
+  }
+  const active = config.themes.find(t => t.id === config.activeThemeId) || normal
+  if (config.autoSchedule && active.id !== 'normal' && (config.scheduleStartAt || config.scheduleEndAt)) {
+    if (config.scheduleStartAt && Date.parse(config.scheduleStartAt) > now) return normal
+    if (config.scheduleEndAt && Date.parse(config.scheduleEndAt) < now) return normal
+  }
+  return active
+}
+
 export function normalizeCover(raw: unknown): SiteCoverData {
   const src = (raw && typeof raw === 'object' ? raw : {}) as Partial<SiteCoverData>
   return {
@@ -162,7 +317,8 @@ export function normalizeCover(raw: unknown): SiteCoverData {
     published: src.published ? normalizeHero(src.published) : null,
     publishedAt: isoOrEmpty(src.publishedAt) || null,
     draftSavedAt: isoOrEmpty(src.draftSavedAt) || null,
-    popups: (Array.isArray(src.popups) ? src.popups : []).flatMap(item => normalizePopup(item) ?? []).slice(0, 50)
+    popups: (Array.isArray(src.popups) ? src.popups : []).flatMap(item => normalizePopup(item) ?? []).slice(0, 50),
+    holidayTheme: normalizeHolidayThemeConfig(src.holidayTheme)
   }
 }
 

@@ -13,6 +13,7 @@ const { locale } = useLocale()
 
 // ข้อความหน้าปก: ใช้ที่ผู้ดูแลเผยแพร่ไว้ ถ้าไม่มีใช้ข้อความตั้งต้นของเว็บ (ดีไซน์/ไอคอน/แอนิเมชันไม่เปลี่ยน)
 const siteCover = useSiteCover()
+const holidayTheme = useSiteHolidayTheme()
 const heroCopy = computed(() => {
   const text = siteCover.value?.[locale.value] ?? defaultHeroText(locale.value)
   const base = locale.value === 'en'
@@ -76,20 +77,33 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
 </script>
 
 <template>
-  <section id="top" class="relative w-full min-h-[90vh] flex flex-col justify-center pt-32 pb-20 overflow-hidden bg-[#03261a] text-white">
-    <!-- Emerald Data Center Corridor Background -->
+  <section
+    id="top"
+    class="relative w-full min-h-[90vh] flex flex-col justify-center pt-32 pb-20 overflow-hidden bg-[#03261a] text-white"
+    :class="{ 'holiday-grayscale': holidayTheme?.grayscale }"
+  >
+    <!-- Emerald Data Center Corridor Background (or Holiday Theme Background) -->
     <img
-      src="/images/hero-datacenter-bg.jpg"
+      :src="holidayTheme?.backgroundImage || '/images/hero-datacenter-bg.jpg'"
       alt=""
       aria-hidden="true"
       class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
     >
     <div
       aria-hidden="true"
-      class="absolute inset-0 bg-gradient-to-r from-[#022015]/88 via-[#033222]/65 to-[#022015]/40 pointer-events-none"
+      class="absolute inset-0 pointer-events-none"
+      :class="holidayTheme && holidayTheme.id !== 'normal' ? 'opacity-80' : 'bg-gradient-to-r from-[#022015]/88 via-[#033222]/65 to-[#022015]/40'"
+      :style="holidayTheme && holidayTheme.id !== 'normal' ? { background: holidayTheme.surfaceGradient } : undefined"
     />
 
     <div class="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16">
+      <div
+        v-if="holidayTheme && holidayTheme.id !== 'normal' && holidayTheme.bannerText"
+        class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-4 py-1.5 text-xs sm:text-sm font-bold text-white backdrop-blur-md"
+      >
+        <span class="size-2 rounded-full shrink-0" :style="{ backgroundColor: holidayTheme.accentColor }" />
+        <span>{{ holidayTheme.bannerText }}</span>
+      </div>
       <!-- Editorial Headline with Spotlight -->
       <div
         ref="headlineRef"

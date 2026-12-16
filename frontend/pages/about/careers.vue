@@ -158,7 +158,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <AboutLayout
+  <AboutHistoryLayout
     eyebrow="CAREERS AT IGENCO · สมัครงานและร่วมงานกับเรา"
     :title="t('careersAndBenefits')"
     :accent="t('companyName') + ' (IGENCO)'"
@@ -393,5 +393,5 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </div>
       </div>
     </Teleport>
-    </AboutLayout>
+    </AboutHistoryLayout>
 </template>

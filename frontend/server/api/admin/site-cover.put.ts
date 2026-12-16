@@ -2,9 +2,9 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { requireAdminUser } from '../../utils/auth'
 import { logActivity } from '../../utils/activityLog'
 import { readCover, writeCover } from '../../utils/siteCover'
-import { normalizeHero, normalizeLogo, normalizePopup } from '../../../shared/siteCover'
+import { normalizeHero, normalizeHolidayThemeConfig, normalizeLogo, normalizePopup } from '../../../shared/siteCover'
 
-type Body = { action?: string; hero?: unknown; logo?: unknown; popup?: unknown; id?: string; published?: boolean }
+type Body = { action?: string; hero?: unknown; logo?: unknown; popup?: unknown; holidayTheme?: unknown; id?: string; published?: boolean }
 
 export default defineEventHandler(async (event) => {
   const actor = requireAdminUser(event)
@@ -56,6 +56,14 @@ export default defineEventHandler(async (event) => {
     if (!popup) throw createError({ statusCode: 404, statusMessage: 'ไม่พบ Popup' })
     cover.popups = cover.popups.filter(item => item.id !== body.id)
     summary = `ลบ Popup วันสำคัญ "${popup.title.th || popup.title.en || popup.title.zh}"`
+  } else if (body?.action === 'holiday-theme-save') {
+    const nextTheme = normalizeHolidayThemeConfig({ ...(body.holidayTheme as object), updatedAt: now })
+    if (nextTheme.scheduleStartAt && nextTheme.scheduleEndAt && Date.parse(nextTheme.scheduleStartAt) > Date.parse(nextTheme.scheduleEndAt)) {
+      throw createError({ statusCode: 400, statusMessage: 'วันที่เริ่มต้องไม่หลังวันที่สิ้นสุด' })
+    }
+    cover.holidayTheme = nextTheme
+    const active = nextTheme.themes.find(t => t.id === nextTheme.activeThemeId)
+    summary = `อัปเดตธีมเว็บไซต์ "${active?.name || nextTheme.activeThemeId}"`
   } else {
     throw createError({ statusCode: 400, statusMessage: 'คำขอไม่ถูกต้อง' })
   }

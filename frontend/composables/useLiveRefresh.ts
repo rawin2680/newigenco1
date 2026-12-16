@@ -2,6 +2,7 @@ import { onMounted, onBeforeUnmount } from 'vue'
 
 // ช่องสื่อสารระหว่างแท็บ: หน้าแอดมินแจ้งหน้าเว็บหลัก (ในเบราว์เซอร์เดียวกัน) ให้โหลดข้อมูลใหม่ทันที
 export const CONTENT_CHANNEL = 'igenco-content'
+const MIN_VISIBILITY_GAP_MS = 60_000
 
 export const notifyContentChanged = (kind?: string) => {
   if (!import.meta.client || typeof BroadcastChannel === 'undefined') return
@@ -10,30 +11,32 @@ export const notifyContentChanged = (kind?: string) => {
     channel.postMessage({ type: 'content-changed', kind, at: Date.now() })
     channel.close()
   } catch {
-    // ไม่รองรับ / ถูกบล็อก: หน้าเว็บหลักยังอัปเดตได้จากการ poll และตอนกลับมาที่แท็บ
+    // ไม่รองรับ / ถูกบล็อก
   }
 }
 
 /**
- * เรียก refreshFn ซ้ำเพื่อให้หน้าเว็บหลักแสดงข้อมูลล่าสุดจาก Strapi โดยไม่ต้องรีเฟรช:
- * - เมื่อกลับมาที่แท็บ (visibilitychange / focus)
- * - ทุก ๆ `interval` ms ขณะที่แท็บแสดงอยู่
- * - ทันทีเมื่อหน้าแอดมินส่งข้อความผ่าน BroadcastChannel
- * ไม่ทำงานบนเซิร์ฟเวอร์ และล้าง timer/listener เมื่อ component ถูกถอด
+ * อัปเดตข้อมูลหน้าเว็บเมื่อ:
+ * - หน้าแอดมินส่งข้อความแจ้งเปลี่ยนข้อมูลผ่าน BroadcastChannel (ทำงานทันที)
+ * - ผู้ใช้สลับกลับมาที่แท็บหลังจากอยู่แท็บอื่นเกิน 60 วินาที
+ * ไม่ยิง polling ซ้ำทุก 5 วินาทีเพื่อลดภาระเครื่องผู้ใช้และฐานข้อมูล
  */
-export const useLiveRefresh = (refreshFn: () => Promise<unknown> | unknown, interval = 5000) => {
+export const useLiveRefresh = (refreshFn: () => Promise<unknown> | unknown, interval = 0) => {
   let timer: ReturnType<typeof setInterval> | undefined
   let channel: BroadcastChannel | undefined
   let running = false
+  let lastRunAt = Date.now()
 
   const run = async (force = false) => {
     if (running) return
     if (!force && document.visibilityState !== 'visible') return
+    if (!force && Date.now() - lastRunAt < MIN_VISIBILITY_GAP_MS) return
     running = true
     try {
       await refreshFn()
+      lastRunAt = Date.now()
     } catch {
-      // เงียบไว้ รอบถัดไปจะลองใหม่
+      // เงียบไว้
     } finally {
       running = false
     }
@@ -45,7 +48,7 @@ export const useLiveRefresh = (refreshFn: () => Promise<unknown> | unknown, inte
   }
   const start = () => {
     stop()
-    timer = setInterval(() => run(), interval)
+    if (interval > 0) timer = setInterval(() => run(), interval)
   }
   const onVisibility = () => {
     if (document.visibilityState === 'visible') {
@@ -55,12 +58,10 @@ export const useLiveRefresh = (refreshFn: () => Promise<unknown> | unknown, inte
       stop()
     }
   }
-  const onFocus = () => run()
 
   onMounted(() => {
     document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('focus', onFocus)
-    if (document.visibilityState === 'visible') start()
+    if (document.visibilityState === 'visible' && interval > 0) start()
     if (typeof BroadcastChannel !== 'undefined') {
       try {
         channel = new BroadcastChannel(CONTENT_CHANNEL)
@@ -74,7 +75,6 @@ export const useLiveRefresh = (refreshFn: () => Promise<unknown> | unknown, inte
   onBeforeUnmount(() => {
     stop()
     document.removeEventListener('visibilitychange', onVisibility)
-    window.removeEventListener('focus', onFocus)
     channel?.close()
     channel = undefined
   })

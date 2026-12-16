@@ -7,18 +7,15 @@ import HomeProducts from '~/components/HomeProducts.vue'
 import NewsSection from '~/components/NewsSection.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import HomePopup from '~/components/HomePopup.vue'
-import { isPathPublished, isSectionPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
-const requestFetch = useRequestFetch()
-const { data: navbar, refresh: refreshNavbar } = await useAsyncData('home-visibility', () =>
-  requestFetch<{ data: unknown }>('/api/navbar-config')
-)
-const navItems = computed(() => mergeNavbarConfig(navbar.value?.data).items)
+import { isPathPublished, isSectionPublished } from '~/shared/navbarConfig'
+const { navbarConfig } = await useSharedNavbar()
+const navItems = computed(() => navbarConfig.value.items)
 const showSection = (section: string) => isSectionPublished(navItems.value, section)
 // ข้อความหน้าปก โลโก้ และ Popup วันสำคัญที่เผยแพร่จากหลังบ้าน
 const { locale } = useLocale()
 const { data: coverData, refresh: refreshCover } = await useSiteCoverData()
 const livePopup = computed(() => coverData.value?.popups?.[0] ?? null)
-useLiveRefresh(async () => { await Promise.all([refreshNavbar(), refreshCover()]) })
+useLiveRefresh(async () => { await refreshCover() })
 </script>
 
 <template>

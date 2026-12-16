@@ -369,7 +369,7 @@ function setAllExpanded(open: boolean) {
 </script>
 
 <template>
-  <AboutLayout
+  <AboutHistoryLayout
     eyebrow="ORGANIZATION CHART · แผนผังการบริหาร"
     :title="t('orgStructure')"
     :accent="t('interactive') + ' (IGENCO)'"
@@ -728,5 +728,5 @@ function setAllExpanded(open: boolean) {
         </div>
       </div>
 
-    </AboutLayout>
+    </AboutHistoryLayout>
 </template>

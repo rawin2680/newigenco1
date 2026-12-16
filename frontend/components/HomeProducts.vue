@@ -18,13 +18,8 @@ function titleParts(title: string) {
 
 const route = useRoute()
 const { getProducts } = useStrapiContent()
-const publishedProducts = await useStablePublishedData('all-products-page', getProducts)
-const requestFetch = useRequestFetch()
-const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('all-products-navbar', () =>
-  requestFetch<{ data: unknown }>('/api/navbar-config')
-)
-const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
-useLiveRefresh(async () => { await refreshNavbar() })
+const publishedProducts = await useStablePublishedData('shared-published-products', getProducts)
+const { navbarConfig } = await useSharedNavbar()
 
 // สีประจำแต่ละสินค้า (เลขลำดับ ป้ายหมวด เงาการ์ด และปุ่มรายละเอียด)
 const accents: Record<string, string> = {
