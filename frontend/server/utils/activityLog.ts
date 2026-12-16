@@ -1,6 +1,7 @@
 import type { H3Event } from 'h3'
 import type { AdminUserPayload } from './auth'
 import { prisma } from './prisma'
+import { invalidatePublicCache } from './publicCache'
 
 export interface ActivityLogInput {
   actor?: Partial<AdminUserPayload> | { id?: number; email?: string; role?: string } | null
@@ -12,6 +13,9 @@ export interface ActivityLogInput {
 }
 
 export async function logActivity(_event: H3Event | null, input: ActivityLogInput) {
+  if (input.entity !== 'auth' && input.entity !== 'admin-user') {
+    invalidatePublicCache()
+  }
   try {
     await prisma.activityLog.create({
       data: {
