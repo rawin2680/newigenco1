@@ -36,8 +36,7 @@ export default defineEventHandler(async (event) => {
   } else if (body?.action === 'popup-save') {
     const incoming = normalizePopup({ ...(body.popup as object), updatedAt: now })
     if (!incoming) throw createError({ statusCode: 400, statusMessage: 'ข้อมูล Popup ไม่ถูกต้อง' })
-    if (!incoming.image) throw createError({ statusCode: 400, statusMessage: 'กรุณาอัปโหลดรูปภาพ Popup' })
-    if (!incoming.title.th && !incoming.title.en && !incoming.title.zh) throw createError({ statusCode: 400, statusMessage: 'กรุณากรอกชื่อวันสำคัญอย่างน้อย 1 ภาษา' })
+    if (!incoming.images.length) throw createError({ statusCode: 400, statusMessage: 'กรุณาอัปโหลดรูปภาพ Popup' })
     if (incoming.startAt && incoming.endAt && Date.parse(incoming.startAt) > Date.parse(incoming.endAt)) {
       throw createError({ statusCode: 400, statusMessage: 'วันที่เริ่มต้องไม่หลังวันที่สิ้นสุด' })
     }

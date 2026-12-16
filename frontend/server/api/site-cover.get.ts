@@ -9,6 +9,6 @@ export default defineEventHandler(async (event) => {
   return {
     hero: cover.published,
     logo: cover.logo,
-    popups: cover.popups.filter(popup => isPopupLive(popup)).map(({ id, title, image, endAt, updatedAt }) => ({ id, title, image, endAt, updatedAt }))
+    popups: cover.popups.filter(popup => isPopupLive(popup)).map(({ id, title, images, endAt, updatedAt }) => ({ id, title, images, image: images[0], endAt, updatedAt }))
   }
 })

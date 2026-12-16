@@ -16,10 +16,12 @@ export type HeroText = {
 }
 export type HeroByLocale = Record<CoverLocale, HeroText>
 
+export const MAX_POPUP_IMAGES = 10
+
 export type CoverPopup = {
   id: string
   title: Record<CoverLocale, string>
-  image: string
+  images: string[]
   startAt: string
   endAt: string
   published: boolean
@@ -130,13 +132,13 @@ function isoOrEmpty(value: unknown) {
 }
 
 export function normalizePopup(raw: unknown): CoverPopup | null {
-  const src = (raw && typeof raw === 'object' ? raw : null) as Partial<CoverPopup> | null
+  const src = (raw && typeof raw === 'object' ? raw : null) as (Partial<CoverPopup> & { image?: unknown }) | null
   if (!src || typeof src.id !== 'string' || !/^[\w-]{4,60}$/.test(src.id)) return null
   const title = (src.title && typeof src.title === 'object' ? src.title : {}) as Partial<Record<CoverLocale, unknown>>
   return {
     id: src.id,
     title: { th: text(title.th, 120), en: text(title.en, 120), zh: text(title.zh, 120) },
-    image: safeNewsUrl(src.image),
+    images: [...new Set((Array.isArray(src.images) ? src.images : [src.image]).map(safeNewsUrl).filter(Boolean))].slice(0, MAX_POPUP_IMAGES),
     startAt: isoOrEmpty(src.startAt),
     endAt: isoOrEmpty(src.endAt),
     published: src.published === true,
@@ -159,7 +161,7 @@ export function normalizeCover(raw: unknown): SiteCoverData {
 
 /** Popup ที่เผยแพร่และอยู่ในช่วงวันที่ที่กำหนด (ไม่ใส่วันที่ = ไม่จำกัดด้านนั้น) */
 export function isPopupLive(popup: CoverPopup, now = Date.now()) {
-  if (!popup.published || !popup.image) return false
+  if (!popup.published || !popup.images.length) return false
   if (popup.startAt && Date.parse(popup.startAt) > now) return false
   if (popup.endAt && Date.parse(popup.endAt) < now) return false
   return true

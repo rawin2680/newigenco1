@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Eye, EyeOff, ImagePlus, Maximize2, Minimize2, Pencil, Plus, Save, Send, Trash2, Undo2 } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Eye, EyeOff, ImagePlus, Maximize2, Minimize2, Pencil, Plus, Save, Send, Trash2, Undo2 } from 'lucide-vue-next'
 import {
-  coverLocales, defaultHeroText, defaultLogo, isPopupLive, normalizeCover, normalizeHero, normalizeLogo,
+  MAX_POPUP_IMAGES, coverLocales, defaultHeroText, defaultLogo, isPopupLive, normalizeCover, normalizeHero, normalizeLogo,
   type CoverLocale, type CoverPopup, type HeroByLocale, type SiteCoverData, type SiteLogo
 } from '~/shared/siteCover'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
@@ -134,6 +134,7 @@ const editing = ref<CoverPopup | null>(null)
 const editingIsNew = ref(false)
 const previewPopupId = ref('')
 const uploading = ref(false)
+const popupImageError = ref('')
 const popupFormJson = ref('')
 const popupDirty = computed(() => Boolean(editing.value) && JSON.stringify(editing.value) !== popupFormJson.value)
 const toLocal = (iso: string) => {
@@ -147,9 +148,10 @@ function newId() {
   return 'pop-' + (globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 12) || String(Date.now()))
 }
 function startEdit(popup?: CoverPopup) {
+  popupImageError.value = ''
   editingIsNew.value = !popup
   editing.value = popup ? JSON.parse(JSON.stringify(popup)) : {
-    id: newId(), title: { th: '', en: '', zh: '' }, image: '', startAt: '', endAt: '', published: false, updatedAt: new Date().toISOString()
+    id: newId(), title: { th: '', en: '', zh: '' }, images: [], startAt: '', endAt: '', published: false, updatedAt: new Date().toISOString()
   }
   popupFormJson.value = JSON.stringify(editing.value)
   previewPopupId.value = ''
@@ -160,23 +162,47 @@ async function cancelEdit() {
 }
 async function onImage(event: Event) {
   const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
+  const files = Array.from(input.files ?? [])
   input.value = ''
-  if (!file || !editing.value) return
-  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) { error.value = 'รองรับเฉพาะรูป JPG, PNG, WebP หรือ GIF'; return }
-  if (file.size > 8 * 1024 * 1024) { error.value = 'ไฟล์รูปต้องไม่เกิน 8 MB'; return }
+  const draft = editing.value
+  if (!files.length || !draft || uploading.value) return
+  popupImageError.value = ''
+  if (draft.images.length + files.length > MAX_POPUP_IMAGES) {
+    popupImageError.value = `เพิ่มได้สูงสุด ${MAX_POPUP_IMAGES} รูปต่อ Popup`
+    return
+  }
+
+  const failures: string[] = []
   uploading.value = true
-  error.value = ''
   try {
-    const body = new FormData()
-    body.append('files', file)
-    const uploaded = await $fetch<{ url: string }[]>('/api/admin/upload', { method: 'POST', body })
-    if (uploaded?.[0]?.url) editing.value.image = uploaded[0].url
-  } catch (e) {
-    error.value = (e as { data?: { statusMessage?: string } }).data?.statusMessage || 'อัปโหลดรูปไม่สำเร็จ'
+    for (const file of files) {
+      if (editing.value !== draft) break
+      if (file.size > 8 * 1024 * 1024) {
+        failures.push(`${file.name} ขนาดเกิน 8 MB`)
+        continue
+      }
+      try {
+        const body = new FormData()
+        body.append('files', file)
+        const [uploaded] = await $fetch<{ url: string }[]>('/api/admin/upload', { method: 'POST', body })
+        if (!uploaded?.url) throw new Error('Missing uploaded image URL')
+        if (editing.value === draft) draft.images.push(uploaded.url)
+      } catch (e) {
+        const response = (e as { data?: { statusMessage?: string; message?: string } }).data
+        failures.push(`${file.name} · ${response?.statusMessage || response?.message || 'อัปโหลดไม่สำเร็จ'}`)
+      }
+    }
   } finally {
+    if (editing.value === draft) popupImageError.value = failures.join('\n')
     uploading.value = false
   }
+}
+function moveImage(index: number, offset: number) {
+  const images = editing.value?.images
+  const target = index + offset
+  if (!images || target < 0 || target >= images.length) return
+  const [image] = images.splice(index, 1)
+  if (image) images.splice(target, 0, image)
 }
 async function savePopup() {
   if (!editing.value) return
@@ -210,7 +236,7 @@ const fmt = (iso: string) => iso ? new Date(iso).toLocaleString('th-TH', { dateS
 const fullPreview = ref(false)
 const previewPopup = computed(() => {
   const source = editing.value ?? cover.value.popups.find(item => item.id === previewPopupId.value)
-  return source?.image ? { id: source.id, title: source.title, image: source.image } : null
+  return source?.images.length ? { id: source.id, title: source.title, images: [...source.images] } : null
 })
 const previewPayload = computed(() => ({
   hero: tab.value === 'text' ? normalizeHero(hero.value) : cover.value.published,
@@ -331,13 +357,13 @@ defineExpose({ isDirty })
               <p v-if="!cover.popups.length" class="rounded-2xl border border-dashed border-current/20 p-8 text-center text-sm opacity-70">ยังไม่มี Popup กด “เพิ่ม Popup ใหม่” เพื่อสร้าง</p>
               <ul class="grid gap-4 sm:grid-cols-2">
                 <li v-for="popup in cover.popups" :key="popup.id" class="overflow-hidden rounded-3xl border border-current/10 bg-white/70 shadow-sm dark:bg-white/5">
-                  <div class="aspect-[4/3] bg-black/5"><img v-if="popup.image" :src="popup.image" :alt="popupName(popup)" class="size-full object-cover"></div>
+                  <div class="aspect-[4/3] bg-black/5"><img v-if="popup.images.length" :src="popup.images[0]" :alt="popupName(popup)" class="size-full object-cover"></div>
                   <div class="space-y-2 p-4">
                     <div class="flex items-start justify-between gap-2">
                       <h3 class="break-words text-sm font-extrabold">{{ popupName(popup) }}</h3>
                       <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold" :class="toneCls[popupStatus(popup).tone]">{{ popupStatus(popup).text }}</span>
                     </div>
-                    <p class="text-xs opacity-75">แสดง: {{ fmt(popup.startAt) }} – {{ fmt(popup.endAt) }}</p>
+                    <p class="text-xs opacity-75">{{ popup.images.length }} รูป · แสดง: {{ fmt(popup.startAt) }} – {{ fmt(popup.endAt) }}</p>
                     <div class="flex flex-wrap gap-1.5 pt-1">
                       <button type="button" class="inline-flex items-center gap-1 rounded-lg border border-current/15 px-2.5 py-1.5 text-xs font-bold hover:bg-current/5" @click="previewPopupId = popup.id"><Eye class="size-3.5" />ดูตัวอย่าง</button>
                       <button type="button" class="inline-flex items-center gap-1 rounded-lg border border-current/15 px-2.5 py-1.5 text-xs font-bold hover:bg-current/5" @click="startEdit(popup)"><Pencil class="size-3.5" />แก้ไข</button>
@@ -354,20 +380,29 @@ defineExpose({ isDirty })
             <form v-else class="space-y-4 rounded-3xl border border-current/10 bg-white/70 p-5 dark:bg-white/5" @submit.prevent="savePopup">
               <h2 class="text-base font-extrabold">{{ editingIsNew ? 'เพิ่ม Popup ใหม่' : 'แก้ไข Popup' }}</h2>
               <div class="space-y-3">
-                <label v-for="lang in coverLocales" :key="lang" class="block text-sm font-bold">ชื่อวันสำคัญ ({{ lang.toUpperCase() }})
+                <label v-for="lang in coverLocales" :key="lang" class="block text-sm font-bold">ชื่อวันสำคัญ ({{ lang.toUpperCase() }}) <span class="font-normal opacity-70">ไม่บังคับ</span>
                   <input v-model="editing.title[lang]" maxlength="120" class="mt-1 w-full rounded-xl border border-current/20 bg-transparent px-3 py-2 font-normal">
                 </label>
               </div>
               <div class="space-y-2">
-                <p class="text-sm font-bold">รูปภาพ</p>
-                <div class="flex items-center gap-3">
-                  <div class="grid h-24 w-32 shrink-0 place-items-center overflow-hidden rounded-xl bg-black/5"><img v-if="editing.image" :src="editing.image" alt="" class="size-full object-cover"><ImagePlus v-else class="size-6 opacity-40" /></div>
-                  <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-current/20 px-3 py-2 text-xs font-bold hover:bg-current/5">
-                    {{ uploading ? 'กำลังอัปโหลด…' : editing.image ? 'เปลี่ยนรูปภาพ' : 'อัปโหลดรูปภาพ' }}
-                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading" @change="onImage">
-                  </label>
-                </div>
-                <p class="text-xs opacity-60">JPG, PNG, WebP หรือ GIF ไม่เกิน 8 MB</p>
+                <p class="text-sm font-bold">รูปภาพ ({{ editing.images.length }}/{{ MAX_POPUP_IMAGES }})</p>
+                <ul v-if="editing.images.length" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <li v-for="(image, index) in editing.images" :key="image" class="overflow-hidden rounded-xl border border-current/15">
+                    <img :src="image" :alt="'รูปที่ ' + (index + 1)" class="aspect-[4/3] w-full bg-black/5 object-contain">
+                    <div class="flex items-center justify-between gap-1 px-2 py-1 text-xs">
+                      <span>{{ index + 1 }}</span>
+                      <button type="button" class="p-1 disabled:opacity-30" aria-label="เลื่อนรูปไปก่อนหน้า" :disabled="uploading || index === 0" @click="moveImage(index, -1)"><ChevronLeft class="size-4" /></button>
+                      <button type="button" class="p-1 disabled:opacity-30" aria-label="เลื่อนรูปไปถัดไป" :disabled="uploading || index === editing.images.length - 1" @click="moveImage(index, 1)"><ChevronRight class="size-4" /></button>
+                      <button type="button" class="p-1 text-red-600 disabled:opacity-30" aria-label="เอารูปออก" :disabled="uploading" @click="editing.images.splice(index, 1)"><Trash2 class="size-4" /></button>
+                    </div>
+                  </li>
+                </ul>
+                <label v-if="editing.images.length < MAX_POPUP_IMAGES" class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-current/20 px-3 py-2 text-xs font-bold hover:bg-current/5 focus-within:ring-2">
+                  <ImagePlus class="size-4" />{{ uploading ? 'กำลังอัปโหลด…' : 'เพิ่มรูปภาพ' }}
+                  <input type="file" multiple accept=".jpg,.jpeg,.jfif,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="uploading || busy" @change="onImage">
+                </label>
+                <p v-if="popupImageError" role="alert" class="whitespace-pre-line text-sm font-semibold text-red-700 dark:text-red-300">{{ popupImageError }}</p>
+                <p class="text-xs opacity-60">เลือกได้หลายรูปพร้อมกัน รองรับ JPG, PNG, WebP และ GIF รูปละไม่เกิน 8 MB</p>
               </div>
               <div class="grid gap-3 sm:grid-cols-2">
                 <label class="block text-sm font-bold">เริ่มแสดง

@@ -16,7 +16,7 @@ export async function useSiteCoverData() {
   const result = await useAsyncData('site-cover', () => requestFetch<{
     hero: HeroByLocale | null
     logo: SiteLogo | null
-    popups: { id: string; title: Record<'th' | 'en' | 'zh', string>; image: string; updatedAt: string }[]
+    popups: { id: string; title: Record<'th' | 'en' | 'zh', string>; images: string[]; updatedAt: string }[]
   }>('/api/site-cover'))
   hero.value = result.data.value?.hero ?? null
   logo.value = result.data.value?.logo ?? null

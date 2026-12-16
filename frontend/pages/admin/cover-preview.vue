@@ -12,7 +12,7 @@ useSeoMeta({ robots: 'noindex, nofollow' })
 const siteCover = useSiteCover()
 const siteLogo = useSiteLogo()
 const { locale, setLocale } = useLocale()
-const popup = ref<{ id: string; title: Record<CoverLocale, string>; image: string } | null>(null)
+const popup = ref<{ id: string; title: Record<CoverLocale, string>; images: string[] } | null>(null)
 
 function receive(event: MessageEvent) {
   if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== 'igenco-cover-preview') return
