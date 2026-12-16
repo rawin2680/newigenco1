@@ -33,11 +33,7 @@ const props = defineProps<{
 const route = useRoute()
 const { t } = useSiteText()
 
-const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('about-history-layout-navbar', () =>
-  $fetch<{ data: unknown }>('/api/navbar-config')
-)
-const navbar = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
-useLiveRefresh(async () => { await refreshNavbar() })
+const { navbarConfig: navbar } = await useSharedNavbar()
 
 const aboutIconMap: Record<string, any> = {
   '/about/history': History,

@@ -20,12 +20,7 @@ useHead(() => ({
 const route = useRoute()
 const { getProducts } = useStrapiContent()
 const publishedProducts = await useStablePublishedData('all-products-page', getProducts)
-const requestFetch = useRequestFetch()
-const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('all-products-navbar', () =>
-  requestFetch<{ data: unknown }>('/api/navbar-config')
-)
-const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
-useLiveRefresh(async () => { await refreshNavbar() })
+const { navbarConfig } = await useSharedNavbar()
 
 const accents: Record<string, string> = {
   'regist-ai': '#6d28d9', 'hr-ai': '#15803d', igenq: '#2563eb', 'i-finsoft': '#b91c1c', 'i-smartsoft': '#854d0e',

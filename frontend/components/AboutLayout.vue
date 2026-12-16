@@ -18,11 +18,7 @@ const props = defineProps<{
 }>()
 
 const route = useRoute()
-const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('about-layout-navbar', () =>
-  $fetch<{ data: unknown }>('/api/navbar-config')
-)
-const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
-useLiveRefresh(async () => { await refreshNavbar() })
+const { navbarConfig } = await useSharedNavbar()
 
 const allLinks = [
   { to: '/about/history', icon: History, title: 'ประวัติความเป็นมา' },

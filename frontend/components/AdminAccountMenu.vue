@@ -31,20 +31,11 @@ const trigger = ref<HTMLButtonElement | null>(null)
 const open = ref(false)
 const busy = ref(false)
 const error = ref('')
-const avatar = ref<string | null>(null)
+const avatar = ref<string | null>(user.value?.avatarUrl ?? null)
 
 watch(() => user.value?.avatarUrl, next => {
   if (next !== undefined) avatar.value = next
 })
-
-async function loadAvatar() {
-  try {
-    const profile = await $fetch<{ avatarUrl: string | null }>('/api/admin/profile')
-    avatar.value = profile.avatarUrl
-  } catch {
-    // ignore avatar load errors
-  }
-}
 
 function closeOutside(event: Event) {
   if (open.value && event.target instanceof Node && !root.value?.contains(event.target)) {
@@ -73,7 +64,6 @@ async function logout() {
 }
 
 onMounted(() => {
-  if (user.value) void loadAvatar()
   document.addEventListener('pointerdown', closeOutside)
   document.addEventListener('focusin', closeOutside)
 })

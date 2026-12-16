@@ -12,11 +12,7 @@ import { isPathPublished, isPathVisibleInMenu, mergeNavbarConfig } from '~/share
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 const route = useRoute()
-const { data: fetchedNavbar, refresh: refreshNavbar } = await useAsyncData('about-sidenav-navbar', () =>
-  $fetch<{ data: unknown }>('/api/navbar-config')
-)
-const navbarConfig = computed(() => mergeNavbarConfig(fetchedNavbar.value?.data))
-useLiveRefresh(async () => { await refreshNavbar() })
+const { navbarConfig } = await useSharedNavbar()
 
 const allAboutLinks = [
   {

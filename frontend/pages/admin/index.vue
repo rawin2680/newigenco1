@@ -694,6 +694,7 @@ const loadAdminSummary = async () => {
     productsTotal: number
     pendingUsers: number
     approvedUsers: number
+    navbarConfig?: unknown
   }>('/api/admin/summary', { method: 'POST' })
   inquiriesUnfilteredTotal.value = res.inquiriesTotal
   inquiriesPendingTotal.value = res.inquiriesPending
@@ -701,6 +702,10 @@ const loadAdminSummary = async () => {
   productsUnfilteredTotal.value = res.productsTotal
   pendingUsersSummary.value = res.pendingUsers
   approvedUsersSummary.value = res.approvedUsers
+  if (res.navbarConfig !== undefined) {
+    navbarConfigState.value = mergeNavbarConfig(res.navbarConfig)
+    contactDirectoryState.value = readContactDirectory(res.navbarConfig)
+  }
 }
 
 const loadTabData = async (tab: AdminTab, force = false) => {
@@ -731,7 +736,6 @@ const fetchAllCollections = async () => {
   try {
     await Promise.all([
       loadAdminSummary(),
-      refreshNavbarSidebar(),
       loadTabData(activeTab.value, true)
     ])
   } catch (err: any) {

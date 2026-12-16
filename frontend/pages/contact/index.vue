@@ -34,17 +34,13 @@ const contactText = useContactText()
 const content = computed(() => contactText(fetchedContent.value || mergeContactPage(null)))
 useLiveRefresh(async () => { await refreshContent() })
 const products = await useStablePublishedData('contact-topic-products', getProducts)
-const requestFetch = useRequestFetch()
-const { data: navbar, refresh: refreshNavbar } = await useAsyncData('contact-topic-navbar', () =>
-  requestFetch<{ data: unknown }>('/api/navbar-config')
-)
-useLiveRefresh(async () => { await refreshNavbar() })
-const showLocation = computed(() => isPathPublished(mergeNavbarConfig(navbar.value?.data).items, '/contact/location'))
+const { navbarConfig: sharedNavbar } = await useSharedNavbar()
+const showLocation = computed(() => isPathPublished(sharedNavbar.value.items, '/contact/location'))
 const normalizeTopic = (text: string) => text.split('(')[0]!.toLowerCase().replace(/[^a-z0-9ก-๙]/g, '')
 const defaultTopics = defaultContactPage().topicOptions
 const legacyProductTopics = new Set(defaultTopics.slice(1, -1).map(normalizeTopic))
 const topicOptions = computed(() => {
-  const config = mergeNavbarConfig(navbar.value?.data)
+  const config = sharedNavbar.value
   const published = (products.value || []).filter(product => {
     const path = productPath(product)
     return path && isPathPublished(config.items, path)

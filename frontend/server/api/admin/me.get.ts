@@ -1,14 +1,21 @@
 import { defineEventHandler, createError, getRequestProtocol, setCookie } from 'h3'
 import { ADMIN_COOKIE_NAME, normalizeAdminRole, requireAdminSession, signAdminToken } from '../../utils/auth'
+import { adminAvatarPrefix, avatarUrl } from '../../utils/adminProfile'
 import { getPrisma } from '../../utils/prisma'
 
 export default defineEventHandler(async (event) => {
   const sessionUser = requireAdminSession(event)
   const prisma = await getPrisma()
-  const user = await prisma.cmsAdminUser.findUnique({
-    where: { id: sessionUser.id },
-    select: { id: true, email: true, firstname: true, lastname: true, role: true }
-  })
+  const [user, avatar] = await Promise.all([
+    prisma.cmsAdminUser.findUnique({
+      where: { id: sessionUser.id },
+      select: { id: true, email: true, firstname: true, lastname: true, role: true }
+    }),
+    prisma.cmsMediaFile.findFirst({
+      where: { url: adminAvatarPrefix + sessionUser.id },
+      select: { id: true }
+    })
+  ])
 
   if (!user) {
     throw createError({ statusCode: 401, statusMessage: 'ไม่พบบัญชีผู้ดูแลระบบ กรุณาเข้าสู่ระบบใหม่' })
@@ -42,7 +49,8 @@ export default defineEventHandler(async (event) => {
       email: user.email,
       firstname: user.firstname,
       lastname: user.lastname,
-      role
+      role,
+      avatarUrl: avatarUrl(avatar?.id)
     }
   }
 })
