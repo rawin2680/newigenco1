@@ -355,6 +355,8 @@ const newsTotal = ref(0)
 const newsUnfilteredTotal = ref(0)
 const productsTotal = ref(0)
 const productsUnfilteredTotal = ref(0)
+const pendingUsersSummary = ref(0)
+const approvedUsersSummary = ref(0)
 
 const navbarConfigState = ref<NavbarConfigData>(mergeNavbarConfig(null))
 const contactDirectoryState = ref(readContactDirectory(null))
@@ -682,28 +684,66 @@ const loadProductsPage = async () => {
   productsUnfilteredTotal.value = res.unfilteredTotal
 }
 
+const loadedTabs = reactive(new Set<string>())
+
+const loadAdminSummary = async () => {
+  const res = await $fetch<{
+    inquiriesTotal: number
+    inquiriesPending: number
+    newsTotal: number
+    productsTotal: number
+    pendingUsers: number
+    approvedUsers: number
+  }>('/api/admin/summary', { method: 'POST' })
+  inquiriesUnfilteredTotal.value = res.inquiriesTotal
+  inquiriesPendingTotal.value = res.inquiriesPending
+  newsUnfilteredTotal.value = res.newsTotal
+  productsUnfilteredTotal.value = res.productsTotal
+  pendingUsersSummary.value = res.pendingUsers
+  approvedUsersSummary.value = res.approvedUsers
+}
+
+const loadTabData = async (tab: AdminTab, force = false) => {
+  if (!isLoggedIn.value || currentUser.value?.role === 'pending') return
+  if (!force && loadedTabs.has(tab)) return
+  if (tab === 'dashboard') {
+    const res = await fetchCollectionPage('api::inquiry.inquiry', { page: 1, pageSize: 5 })
+    recentInquiries.value = res.results.slice(0, 5)
+    loadedTabs.add('dashboard')
+  } else if (tab === 'inquiries') {
+    await loadInquiriesPage()
+    loadedTabs.add('inquiries')
+  } else if (tab === 'news') {
+    await loadNewsPage()
+    loadedTabs.add('news')
+  } else if (tab === 'products') {
+    await loadProductsPage()
+    loadedTabs.add('products')
+  } else if (tab === 'users') {
+    await fetchAdminUsers()
+    loadedTabs.add('users')
+  }
+}
+
 const fetchAllCollections = async () => {
   isLoadingData.value = true
+  loadedTabs.clear()
   try {
-    const tasks: Promise<any>[] = [
-      loadInquiriesPage(),
-      loadNewsPage(),
-      loadProductsPage(),
-      refreshNavbarSidebar()
-    ]
-    if (inquiryPage.value !== 1 || inquiryFilter.value !== 'all' || inquirySearch.value.trim()) {
-      tasks.push(fetchCollectionPage('api::inquiry.inquiry', { page: 1, pageSize: 5 }).then(res => {
-        recentInquiries.value = res.results.slice(0, 5)
-      }))
-    }
-    await Promise.all(tasks)
-    await fetchAdminUsers()
+    await Promise.all([
+      loadAdminSummary(),
+      refreshNavbarSidebar(),
+      loadTabData(activeTab.value, true)
+    ])
   } catch (err: any) {
     if (!handleSessionError(err)) showToast('โหลดข้อมูลบางส่วนไม่สำเร็จ กรุณาลองรีเฟรชอีกครั้ง')
   } finally {
     isLoadingData.value = false
   }
 }
+
+watch(activeTab, (tab) => {
+  void loadTabData(tab).catch(() => {})
+})
 
 const resolveImage = (media: any, fallback?: string) => {
   if (media?.url) {
@@ -2183,8 +2223,10 @@ const sidebarMenuItems = computed<AdminMenuItem[]>(() => {
       id: 'users',
       label: 'จัดการผู้ดูแลระบบ',
       icon: Users,
-      badge: pendingUsersList.value.length > 0 ? `รอ ${pendingUsersList.value.length}` : approvedUsersList.value.length,
-      badgeTone: pendingUsersList.value.length > 0 ? 'warning' : 'default',
+      badge: (loadedTabs.has('users') ? pendingUsersList.value.length : pendingUsersSummary.value) > 0
+        ? `รอ ${loadedTabs.has('users') ? pendingUsersList.value.length : pendingUsersSummary.value}`
+        : (loadedTabs.has('users') ? approvedUsersList.value.length : approvedUsersSummary.value),
+      badgeTone: (loadedTabs.has('users') ? pendingUsersList.value.length : pendingUsersSummary.value) > 0 ? 'warning' : 'default',
       isActive: activeTab.value === 'users',
       onSelect: () => goTab('users')
     })
