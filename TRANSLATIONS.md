@@ -26,3 +26,11 @@ Thai is the source language. English and Chinese text comes from three places, c
 - Uses the free Google Translate web endpoint (no key, no cost). It is unofficial: it may be rate-limited or blocked. If it fails, the box stays empty and the site shows Thai.
 - The Thai text is sent to Google when translating. Set `AUTO_TRANSLATE=off` to disable and type EN/ZH by hand.
 - Known dictionary entries are used first, so repeated phrases are not sent out.
+
+## Admin tools (easy mode)
+
+- **Auto-fill on save**: news, products and the page editors (history, careers, policy, PDPA, values, custom pages) fill empty EN/ZH boxes when saved.
+- **"ตรวจคำแปล" panel** on the dashboard, news list and product list: shows items missing EN/ZH and a **"แปลให้ทั้งหมด"** button (the same button translates every kind of item).
+- **Badges** in the news and product lists: "แปลครบ" / "ยังไม่แปล EN" / "ยังไม่แปล ZH".
+- **Glossary** (`server/utils/autoTranslate.ts`): IGENCO and product names are protected and fixed after machine translation. Add more names there.
+- Text an admin typed is never replaced.

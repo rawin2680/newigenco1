@@ -10,7 +10,21 @@ const target: Record<Language, string> = { en: 'en', zh: 'zh-CN' }
 
 export const autoTranslateEnabled = () => process.env.AUTO_TRANSLATE !== 'off'
 
+// Names that must stay as they are. Thai spellings are swapped to the Latin name before translating,
+// and common machine spellings are fixed afterwards. Add product names here if needed.
+const glossary: Array<[RegExp, string]> = [
+  [/ไอเจนโก้|ไอเจนโก/g, 'IGENCO'],
+  [/ไอเจนคิว/g, 'iGenQ'],
+  [/เรจิสต์\s?เอไอ/g, 'Regist.ai']
+]
+const fixes: Array<[RegExp, string]> = [
+  [/\b(?:Ijenco|iGenco|I-Genco|IGenco|Igenco|Aijenko|Ai Jenko)\b/gi, 'IGENCO'],
+  [/\bIGENCO\s?(?:有限公司|株式会社)/g, 'IGENCO 有限公司'],
+  [/\b(?:iGenQ|Igenq|I-GenQ)\b/gi, 'iGenQ']
+]
+
 async function machine(text: string, language: Language): Promise<string | null> {
+  text = glossary.reduce((value, [pattern, name]) => value.replace(pattern, name), text)
   try {
     const response = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=th&tl=' + target[language] + '&dt=t', {
       method: 'POST',
@@ -21,7 +35,7 @@ async function machine(text: string, language: Language): Promise<string | null>
     if (!response.ok) return null
     const data = await response.json() as unknown[][][]
     const out = (data?.[0] ?? []).map(part => part?.[0] ?? '').join('').trim()
-    return out || null
+    return out ? fixes.reduce((value, [pattern, name]) => value.replace(pattern, name), out) : null
   } catch {
     return null
   }
@@ -93,3 +107,16 @@ export async function autoFillTranslations(
 }
 
 export { readContentTranslations }
+
+// Page editors save their whole content as one object with a `translations` list inside.
+export async function autoFillPagePayload<T extends Record<string, any>>(payload: T): Promise<T> {
+  if (!autoTranslateEnabled() || !payload || typeof payload !== 'object') return payload
+  try {
+    const { translations, ...content } = payload
+    const fields = contentTranslationFields(content)
+    const filled = await autoFillTranslations(readContentTranslations(translations), content)
+    return { ...payload, translations: filled.filter(item => fields.has(item.source) && (item.en || item.zh)) }
+  } catch {
+    return payload
+  }
+}

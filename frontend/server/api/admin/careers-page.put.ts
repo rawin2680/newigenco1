@@ -1,12 +1,13 @@
 import { defineEventHandler, readBody } from 'h3'
 import { requireAdminUser } from '../../utils/auth'
+import { autoFillPagePayload } from '../../utils/autoTranslate'
 import { getPrisma } from '../../utils/prisma'
 import { logActivity } from '../../utils/activityLog'
 
 export default defineEventHandler(async (event) => {
   const actor = requireAdminUser(event)
   const body = await readBody<{ data?: any }>(event)
-  const payload = body?.data ?? body ?? {}
+  const payload = await autoFillPagePayload(body?.data ?? body ?? {})
 
   const prisma = await getPrisma()
   await prisma.cmsCareersPage.upsert({
