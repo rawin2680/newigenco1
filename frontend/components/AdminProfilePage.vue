@@ -38,7 +38,6 @@ const initial = computed(() => Array.from(fullName.value)[0]?.toLocaleUpperCase(
 
 const avatarUrl = ref<string | null>(null)
 const pendingAvatarFile = ref<File | null>(null)
-const pendingAvatarPreview = ref<string | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
 const savingAvatar = ref(false)
 const avatarMessage = ref('')
@@ -84,7 +83,9 @@ const loadProfile = async () => {
 const chooseAvatar = (event: Event) => {
   avatarError.value = ''
   avatarMessage.value = ''
-  const file = (event.target as HTMLInputElement).files?.[0]
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
   if (!file) return
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
     avatarError.value = 'รองรับเฉพาะไฟล์ JPG, PNG หรือ WebP เท่านั้น'
@@ -94,27 +95,22 @@ const chooseAvatar = (event: Event) => {
     avatarError.value = 'ไฟล์รูปต้องมีขนาดไม่เกิน 5 MB'
     return
   }
-  if (pendingAvatarPreview.value) URL.revokeObjectURL(pendingAvatarPreview.value)
   pendingAvatarFile.value = file
-  pendingAvatarPreview.value = URL.createObjectURL(file)
 }
 
-const saveAvatar = async () => {
-  if (!pendingAvatarFile.value || savingAvatar.value) return
+const saveAvatar = async (croppedFile: File) => {
+  if (savingAvatar.value) return
   savingAvatar.value = true
   avatarError.value = ''
   avatarMessage.value = ''
   try {
     const res = await $fetch<{ avatarUrl: string | null }>('/api/admin/profile/avatar', {
       method: 'PUT',
-      headers: { 'content-type': pendingAvatarFile.value.type },
-      body: pendingAvatarFile.value
+      headers: { 'content-type': 'image/png' },
+      body: croppedFile
     })
     avatarUrl.value = res.avatarUrl
-    if (pendingAvatarPreview.value) URL.revokeObjectURL(pendingAvatarPreview.value)
-    pendingAvatarPreview.value = null
     pendingAvatarFile.value = null
-    if (fileInput.value) fileInput.value.value = ''
     account?.updateUser({
       firstname: firstname.value || null,
       lastname: lastname.value || null,
@@ -227,7 +223,7 @@ onMounted(async () => {
     <div class="rounded-3xl spatial-glass border border-current/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
       <div class="flex items-center gap-4 min-w-0">
         <div class="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-[#00C864]/15 border border-[#00C864]/30 grid place-items-center text-2xl font-extrabold text-[#008449] dark:text-[#00FF88]">
-          <img v-if="pendingAvatarPreview || avatarUrl" :src="pendingAvatarPreview || avatarUrl || ''" alt="รูปโปรไฟล์" class="size-full object-cover">
+          <img v-if="avatarUrl" :src="avatarUrl" alt="รูปโปรไฟล์" class="size-full object-cover">
           <template v-else>{{ initial }}</template>
         </div>
         <div class="min-w-0 space-y-1">
@@ -355,30 +351,35 @@ onMounted(async () => {
               ref="fileInput"
               type="file"
               accept="image/jpeg,image/png,image/webp"
+              :disabled="savingAvatar"
               class="block w-full text-xs file:mr-3 file:rounded-xl file:border-0 file:bg-[#00C864]/15 file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-[#008449] dark:file:text-[#00FF88] hover:file:bg-[#00C864]/25 cursor-pointer"
               @change="chooseAvatar"
             >
-            <div class="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                :disabled="!pendingAvatarFile || savingAvatar"
-                class="rounded-xl bg-[#00C864] px-4 py-2 text-xs font-bold text-[#022C22] hover:opacity-90 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                @click="saveAvatar"
-              >
-                {{ savingAvatar ? 'กำลังอัปโหลด...' : 'บันทึกรูป' }}
-              </button>
-              <button
-                v-if="avatarUrl"
-                type="button"
-                :disabled="savingAvatar"
-                class="inline-flex items-center gap-1 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-600 dark:text-red-400 hover:text-white px-3 py-2 text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
-                @click="removeAvatar"
-              >
-                <Trash2 class="w-3.5 h-3.5" />
-                <span>ลบรูป</span>
-              </button>
-            </div>
+            <button
+              v-if="avatarUrl"
+              type="button"
+              :disabled="savingAvatar"
+              class="inline-flex items-center gap-1 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-600 dark:text-red-400 hover:text-white px-3.5 py-2 text-xs font-bold transition-all cursor-pointer disabled:opacity-50 shrink-0"
+              @click="removeAvatar"
+            >
+              <Trash2 class="w-3.5 h-3.5" />
+              <span>ลบรูป</span>
+            </button>
           </div>
+          <AdminPhotoCropDialog
+            v-if="pendingAvatarFile"
+            :key="pendingAvatarFile.name + pendingAvatarFile.lastModified"
+            :file="pendingAvatarFile"
+            :busy="savingAvatar"
+            :ratios="[{ label: '1:1 จัตุรัส', value: 1 }]"
+            frame-name="รูปโปรไฟล์ผู้ดูแล"
+            where="ของรูปโปรไฟล์ในเมนูบัญชี"
+            title="จัดรูปโปรไฟล์"
+            output-type="image/png"
+            :max-width="512"
+            @apply="saveAvatar"
+            @cancel="pendingAvatarFile = null"
+          />
           <p class="text-[11px] opacity-65">รองรับไฟล์ JPG, PNG หรือ WebP ขนาดไม่เกิน 5 MB</p>
           <p v-if="avatarError" class="text-xs font-semibold text-red-600 dark:text-red-400" role="alert">{{ avatarError }}</p>
           <p v-if="avatarMessage" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#008449] dark:text-[#00FF88]" role="status">

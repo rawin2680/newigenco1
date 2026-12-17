@@ -73,6 +73,7 @@ const { toggleTheme, showToast } = useTheme()
 // =========================================================================
 const isCheckingAuth = ref(true)
 const currentUser = ref<any>(null)
+const isLoggedIn = computed(() => Boolean(currentUser.value))
 const loginForm = ref({ email: '', password: '' })
 const showPassword = ref(false)
 const loginLoading = ref(false)
@@ -306,7 +307,6 @@ interface CollectionQuery {
 const handleSessionError = (err: any) => {
   const status = err?.statusCode ?? err?.data?.statusCode ?? err?.response?.status
   if (status === 401 || status === 403) {
-    isLoggedIn.value = false
     currentUser.value = null
     void router.replace({
       path: '/admin/login',
@@ -746,6 +746,10 @@ const fetchAllCollections = async () => {
 }
 
 watch(activeTab, (tab) => {
+  const urlPage = Math.max(1, Number(router.currentRoute.value.query.page) || 1)
+  if (tab === 'inquiries' && inquiryPage.value !== urlPage) inquiryPage.value = urlPage
+  else if (tab === 'news' && newsPage.value !== urlPage) newsPage.value = urlPage
+  else if (tab === 'products' && productPage.value !== urlPage) productPage.value = urlPage
   void loadTabData(tab).catch(() => {})
 })
 

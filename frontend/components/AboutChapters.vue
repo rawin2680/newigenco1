@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Check } from 'lucide-vue-next'
 import { resolveNewsImage } from '~/composables/useNews'
 import { plainFormattedText, safeNewsUrl, selectNewsBlocks, type NewsBlock, paragraphGapStyle, paragraphTextStyle, type ParagraphFormat } from '~/shared/newsBlocks'
 
@@ -49,10 +48,10 @@ const plain = (text: string) => plainFormattedText(text).replace(/\*\*|\*/g, '')
         <template v-for="block in chapter.blocks" :key="block.id">
           <div v-if="block.kind === 'paragraph'" :data-block-id="block.id" :class="paragraphGapStyle(block.format) ? 'space-y-[var(--paragraph-gap)]' : 'space-y-5'" :style="paragraphGapStyle(block.format)">
             <template v-for="(part, pIndex) in parts(block.text)" :key="pIndex">
-              <ul v-if="part.list" class="grid gap-3 sm:grid-cols-2">
-                <li v-for="(line, lIndex) in part.list" :key="lIndex" class="ab-tile flex gap-3 rounded-2xl p-4 text-base leading-relaxed">
-                  <span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[#00a854]/15 text-[#00a854]"><Check class="size-3.5" stroke-width="3" /></span>
-                  <span class="min-w-0 flex-1" :style="paragraphTextStyle(block.format)"><FormattedText :text="line" links /></span>
+              <ul v-if="part.list" class="space-y-3">
+                <li v-for="(line, lIndex) in part.list" :key="lIndex" class="flex items-start gap-3 text-base leading-[1.85]">
+                  <span class="mt-2.5 size-2 shrink-0 rounded-full bg-[#087d56] dark:bg-[#6ee7b7]" aria-hidden="true" />
+                  <span class="ab-prose min-w-0 flex-1" :style="paragraphTextStyle(block.format)"><FormattedText :text="line" links /></span>
                 </li>
               </ul>
               <p v-else class="ab-prose whitespace-pre-wrap" :style="paragraphTextStyle(block.format)" :class="{ 'ab-prose--lead': index === 0 && pIndex === 0 }"><FormattedText :text="part.text" links /></p>
