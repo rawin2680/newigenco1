@@ -1,6 +1,7 @@
-import { createError, defineEventHandler, getRouterParam, setHeader } from 'h3'
+import { createError, defineEventHandler, getRouterParam, sendStream, setHeader } from 'h3'
 import { getPrisma } from '../../utils/prisma'
 import { adminAvatarPrefix } from '../../utils/adminProfile'
+import { openMediaReadStream } from '../../utils/mediaStorage'
 
 export default defineEventHandler(async (event) => {
   const rawParam = getRouterParam(event, 'id') || ''
@@ -13,16 +14,29 @@ export default defineEventHandler(async (event) => {
   const prisma = await getPrisma()
   const media = await prisma.cmsMediaFile.findUnique({
     where: { id },
-    select: { data: true, mime: true, url: true }
+    select: { filePath: true, data: true, mime: true, url: true }
   })
 
-  if (!media || !media.data || media.url.startsWith(adminAvatarPrefix)) {
+  if (!media || media.url.startsWith(adminAvatarPrefix)) {
+    throw createError({ statusCode: 404, statusMessage: 'Media not found' })
+  }
+
+  const mime = media.mime || 'application/octet-stream'
+  setHeader(event, 'Content-Type', mime)
+  setHeader(event, 'Cache-Control', 'public, max-age=31536000, immutable')
+  setHeader(event, 'X-Content-Type-Options', 'nosniff')
+
+  const disk = await openMediaReadStream(media.filePath)
+  if (disk) {
+    setHeader(event, 'Content-Length', disk.size)
+    return sendStream(event, disk.stream)
+  }
+
+  if (!media.data) {
     throw createError({ statusCode: 404, statusMessage: 'Media not found' })
   }
 
   const buf = Buffer.from(media.data)
-  setHeader(event, 'Content-Type', media.mime || 'application/octet-stream')
   setHeader(event, 'Content-Length', buf.length)
-  setHeader(event, 'Cache-Control', 'public, max-age=31536000, immutable')
   return buf
 })

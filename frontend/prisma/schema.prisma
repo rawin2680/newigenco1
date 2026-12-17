@@ -191,6 +191,7 @@ model CmsMediaFile {
   url       String    @db.Text
   name      String?   @default("") @db.Text
   mime      String?   @default("")
+  filePath  String?   @map("file_path") @db.VarChar(255)
   data      Bytes?    @db.LongBlob
   sizeBytes Int?      @map("size_bytes")
   createdAt DateTime? @default(now()) @map("created_at")

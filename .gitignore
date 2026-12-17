@@ -33,8 +33,9 @@ backend/.strapi-updater.json
 backend/public/uploads/*
 !backend/public/uploads/.gitkeep
 
-# Logs, database dumps/backups, local docker overrides
+# Logs, database dumps/backups, local docker overrides, uploads
 *.log
 *.dump
 *backup*.sql
 docker-compose.override*.yml
+uploads/

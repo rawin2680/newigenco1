@@ -1,8 +1,9 @@
-# Nuxt dev / build outputs
+# Build & local uploads
 .output
 .nuxt
 dist
 .data
+uploads/
 
 # Node dependencies
 node_modules

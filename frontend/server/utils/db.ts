@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { TRASH_RETENTION_MS } from '../../shared/trash'
 import { hashPassword } from './auth'
+import { deleteStoredMedia } from './mediaStorage'
 
 let initPromise: Promise<void> | null = null
 
@@ -17,12 +18,81 @@ async function seedCollectionOnce(prisma: PrismaClient, collection: string, seed
   await seed()
 }
 
+function collectMediaIdsFromText(input: unknown, target: Set<number>) {
+  if (typeof input !== 'string') return
+  for (const match of input.matchAll(/\/api\/media\/(\d+)/g)) {
+    const id = Number(match[1])
+    if (Number.isInteger(id) && id > 0) target.add(id)
+  }
+}
+
 export async function purgeExpiredTrash(prisma: PrismaClient, now = new Date()) {
   const cutoff = new Date(now.getTime() - TRASH_RETENTION_MS)
+  const [expiredProducts, expiredNews] = await Promise.all([
+    prisma.cmsProduct.findMany({
+      where: { deletedAt: { lte: cutoff } },
+      select: { id: true, imageUrl: true, blocks: true }
+    }),
+    prisma.cmsNewsArticle.findMany({
+      where: { deletedAt: { lte: cutoff } },
+      select: { id: true, coverImageUrl: true, fallbackImageUrl: true, detail: true }
+    })
+  ])
+  if (!expiredProducts.length && !expiredNews.length) return
+
+  const candidateMediaIds = new Set<number>()
+  for (const p of expiredProducts) {
+    collectMediaIdsFromText(p.imageUrl, candidateMediaIds)
+    collectMediaIdsFromText(JSON.stringify(p.blocks ?? ''), candidateMediaIds)
+  }
+  for (const n of expiredNews) {
+    collectMediaIdsFromText(n.coverImageUrl, candidateMediaIds)
+    collectMediaIdsFromText(n.fallbackImageUrl, candidateMediaIds)
+    collectMediaIdsFromText(JSON.stringify(n.detail ?? ''), candidateMediaIds)
+  }
+
   await Promise.all([
     prisma.cmsProduct.deleteMany({ where: { deletedAt: { lte: cutoff } } }),
     prisma.cmsNewsArticle.deleteMany({ where: { deletedAt: { lte: cutoff } } })
   ])
+
+  if (!candidateMediaIds.size) return
+
+  // ตรวจว่าสื่อเหล่านี้ยังถูกอ้างอิงในเนื้อหาอื่นอยู่หรือไม่ ก่อนลบทั้ง DB และไฟล์บนดิสก์
+  const remainingIds = new Set<number>()
+  const [prods, news, port, custom, hist, pol, val, car, pdpa, org, loc, cont, emailTpl, nav] = await Promise.all([
+    prisma.cmsProduct.findMany({ select: { imageUrl: true, blocks: true } }),
+    prisma.cmsNewsArticle.findMany({ select: { coverImageUrl: true, fallbackImageUrl: true, detail: true } }),
+    prisma.cmsPortfolioCase.findMany({ select: { coverImageUrl: true } }),
+    prisma.cmsCustomPage.findMany({ select: { data: true } }),
+    prisma.cmsHistoryPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsPolicyPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsValuesPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsCareersPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsPdpaPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsOrganizationPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsLocationPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsContactPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsInquiryEmailTemplate.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsNavbarConfig.findUnique({ where: { id: 1 }, select: { data: true } })
+  ])
+  collectMediaIdsFromText(
+    JSON.stringify([prods, news, port, custom, hist, pol, val, car, pdpa, org, loc, cont, emailTpl, nav]),
+    remainingIds
+  )
+
+  const orphanIds = [...candidateMediaIds].filter(id => !remainingIds.has(id))
+  if (!orphanIds.length) return
+
+  const orphanRows = await prisma.cmsMediaFile.findMany({
+    where: { id: { in: orphanIds } },
+    select: { id: true, filePath: true, url: true }
+  })
+  for (const row of orphanRows) {
+    if (row.url.startsWith('igenco:admin-avatar:')) continue
+    await prisma.cmsMediaFile.delete({ where: { id: row.id } }).catch(() => {})
+    await deleteStoredMedia(row.filePath).catch(() => {})
+  }
 }
 
 const seedFromBackupsIfEmpty = async (prisma: PrismaClient) => {

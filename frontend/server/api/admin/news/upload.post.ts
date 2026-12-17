@@ -2,19 +2,18 @@ import { createError, defineEventHandler, getHeader, getQuery, readMultipartForm
 import { requireAdminUser } from '../../../utils/auth'
 import { getPrisma } from '../../../utils/prisma'
 import { logActivity } from '../../../utils/activityLog'
+import {
+  deleteStoredMedia,
+  detectMediaType,
+  DOCUMENT_MIMES,
+  IMAGE_MIMES,
+  saveUploadedMedia
+} from '../../../utils/mediaStorage'
 import { MAX_IMAGE_UPLOAD_MIB } from '../../../../shared/compressImage'
 
 const limits = {
-  image: { maxMb: MAX_IMAGE_UPLOAD_MIB, mime: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] },
-  file: {
-    maxMb: 4,
-    mime: [
-      'application/pdf',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-    ]
-  }
+  image: { maxMb: MAX_IMAGE_UPLOAD_MIB, mimes: IMAGE_MIMES },
+  file: { maxMb: 4, mimes: DOCUMENT_MIMES }
 }
 
 export default defineEventHandler(async (event) => {
@@ -40,83 +39,54 @@ export default defineEventHandler(async (event) => {
 
   const parts = await readMultipartFormData(event)
   const file = parts?.[0]
-  if (parts?.length !== 1 || !file?.filename || file.name !== 'files' || !file.type || !limit.mime.includes(file.type) || !file.data.length || file.data.length > max) {
+  if (parts?.length !== 1 || !file?.filename || file.name !== 'files' || !file.data.length || file.data.length > max) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid news media type or size' })
   }
 
-  const data = file.data
-  const signature = data.subarray(0, 16).toString('hex')
-  const valid = ({
-    'image/jpeg': () => signature.startsWith('ffd8ff'),
-    'image/png': () => signature.startsWith('89504e470d0a1a0a'),
-    'image/gif': () => signature.startsWith('47494638'),
-    'image/webp': () => signature.startsWith('52494646') && signature.slice(16, 24) === '57454250',
-    'application/pdf': () => signature.startsWith('255044462d')
-  } as Record<string, () => boolean>)[file.type]?.() ?? signature.startsWith('504b0304')
-  if (!valid) throw createError({ statusCode: 400, statusMessage: 'Invalid news media file' })
+  const buf = Buffer.from(file.data)
+  const detected = detectMediaType(buf, limit.mimes)
+  if (!detected) {
+    throw createError({ statusCode: 415, statusMessage: 'Invalid news media file' })
+  }
 
-  const extension = ({
-    'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
-    'application/pdf': 'pdf',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
-    'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx'
-  } as Record<string, string>)[file.type]
-  const name = file.filename.replace(/\.[^.]*$/, '').replace(/[^\p{L}\p{N}_-]/gu, '-').slice(0, 80) || 'attachment'
+  const cleanBase = file.filename.replace(/\.[^.]*$/, '').replace(/[^\p{L}\p{N}_-]/gu, '-').slice(0, 80) || 'attachment'
+  const displayName = `${cleanBase}.${detected.ext}`
+  const { relPath } = await saveUploadedMedia(buf, detected.ext)
 
   const prisma = await getPrisma()
-
-  if (isImage) {
+  let createdId: number
+  try {
     const created = await prisma.cmsMediaFile.create({
       data: {
         url: '',
-        name: `${name}.${extension}`,
-        mime: file.type,
-        data: Buffer.from(data),
-        sizeBytes: data.length
+        name: displayName,
+        mime: detected.mime,
+        filePath: relPath,
+        data: null,
+        sizeBytes: buf.length
       }
     })
-    const url = `/api/media/${created.id}`
+    createdId = created.id
     await prisma.cmsMediaFile.update({
       where: { id: created.id },
-      data: { url }
+      data: { url: `/api/media/${created.id}` }
     })
-
-    await logActivity(event, {
-      actor,
-      action: 'UPLOAD',
-      entity: 'media',
-      entityId: created.id,
-      summary: `อัปโหลดรูปภาพข่าว ${name}.${extension} (${Math.round(data.length / 1024)} KB) ลงฐานข้อมูล`
-    })
-
-    return { id: created.id, url }
+  } catch (err) {
+    // ถ้าเขียน DB ไม่สำเร็จ ให้ลบไฟล์บนดิสก์ทิ้งไม่ให้ค้าง
+    await deleteStoredMedia(relPath).catch(() => {})
+    throw err
   }
 
-  const storedName = `${name}.${extension}`
-  const created = await prisma.cmsMediaFile.create({
-    data: {
-      url: '',
-      name: storedName,
-      mime: file.type,
-      data: Buffer.from(data),
-      sizeBytes: data.length
-    }
-  })
-
-  const url = `/api/media/${created.id}`
-  await prisma.cmsMediaFile.update({
-    where: { id: created.id },
-    data: { url }
-  })
-
+  const url = `/api/media/${createdId}`
   await logActivity(event, {
     actor,
     action: 'UPLOAD',
     entity: 'media',
-    entityId: created.id,
-    summary: `อัปโหลดไฟล์เอกสาร ${storedName}`
+    entityId: createdId,
+    summary: isImage
+      ? `อัปโหลดรูปภาพข่าว ${displayName} (${Math.round(buf.length / 1024)} KB) ลงดิสก์`
+      : `อัปโหลดไฟล์เอกสาร ${displayName}`
   })
 
-  return { id: created.id, url }
+  return { id: createdId, url }
 })
