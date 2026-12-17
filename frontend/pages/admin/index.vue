@@ -86,7 +86,7 @@ const checkAuth = async () => {
     currentUser.value = res.user
     rememberAdminAccount(res.user)
     if (res.user?.role !== 'pending') {
-      await fetchAllCollections()
+      void fetchAllCollections()
     }
   } catch {
     currentUser.value = null
