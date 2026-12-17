@@ -34,6 +34,12 @@ async function insertTranslation(source: string, text: string) {
   field.setSelectionRange(start + text.length, start + text.length)
 }
 
+// Template expressions cannot see browser globals like HTMLTextAreaElement, so the check lives here.
+function trackTextarea(source: string, element: unknown) {
+  if (element instanceof HTMLTextAreaElement) textareas.set(source, element)
+  else textareas.delete(source)
+}
+
 const translating = ref(false)
 const translateMessage = ref('')
 
@@ -104,7 +110,7 @@ function updateTranslation(source: string, value: string) {
         <VoiceInputButton :lang="language === 'zh' ? 'zh-CN' : 'en-US'" :disabled="disabled"
           @transcript="insertTranslation(original, $event)" />
         <textarea
-        :ref="element => element instanceof HTMLTextAreaElement ? textareas.set(original, element) : textareas.delete(original)"
+        :ref="element => trackTextarea(original, element)"
         :value="bySource.get(original)?.[language] ?? ''"
         :lang="language === 'zh' ? 'zh-CN' : 'en'"
         :rows="original.length > 120 ? 4 : 2"
