@@ -33,9 +33,9 @@ export default defineEventHandler(async (event) => {
     else if (status === 'draft') where.publishedAt = null
     if (search) {
       where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { category: { contains: search, mode: 'insensitive' } },
-        { shortDesc: { contains: search, mode: 'insensitive' } }
+        { name: { contains: search } },
+        { category: { contains: search } },
+        { shortDesc: { contains: search } }
       ]
     }
     const [allCount, count, rows] = await Promise.all([
@@ -53,10 +53,10 @@ export default defineEventHandler(async (event) => {
     else if (status === 'draft') where.publishedAt = null
     if (search) {
       where.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { category: { contains: search, mode: 'insensitive' } },
-        { excerpt: { contains: search, mode: 'insensitive' } },
-        { dateText: { contains: search, mode: 'insensitive' } }
+        { title: { contains: search } },
+        { category: { contains: search } },
+        { excerpt: { contains: search } },
+        { dateText: { contains: search } }
       ]
     }
     const [allCount, count, rows] = await Promise.all([
@@ -84,10 +84,10 @@ export default defineEventHandler(async (event) => {
     }
     if (search) {
       const searchOr = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { email: { contains: search, mode: 'insensitive' } },
-        { phone: { contains: search, mode: 'insensitive' } },
-        { projectSummary: { contains: search, mode: 'insensitive' } }
+        { name: { contains: search } },
+        { email: { contains: search } },
+        { phone: { contains: search } },
+        { projectSummary: { contains: search } }
       ]
       if (where.OR) where.AND = [{ OR: where.OR }, { OR: searchOr }]
       else where.OR = searchOr

@@ -103,7 +103,7 @@ export default defineEventHandler(async (event) => {
 
     if (!user) {
       const existing = await prisma.cmsAdminUser.findFirst({
-        where: { email: { equals: email, mode: 'insensitive' } },
+        where: { email: { equals: email } },
         select: { id: true }
       })
       if (existing) {

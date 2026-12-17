@@ -1,7 +1,7 @@
 import { defineEventHandler, setHeader } from 'h3'
 import { TRASH_RETENTION_MS } from '../../../shared/trash'
 import { requireAdminUser } from '../../utils/auth'
-import { getDbPool, purgeExpiredTrash } from '../../utils/db'
+import { purgeExpiredTrash } from '../../utils/db'
 import { getPrisma } from '../../utils/prisma'
 import { directoryPages, readContactDirectory, websiteSections, websiteSectionState } from '../../../shared/contactPageDirectory'
 
@@ -10,7 +10,7 @@ export default defineEventHandler(async event => {
   setHeader(event, 'Cache-Control', 'no-store')
   const prisma = await getPrisma()
   const now = new Date()
-  await purgeExpiredTrash(getDbPool(), now)
+  await purgeExpiredTrash(prisma, now)
   const where = { deletedAt: { gt: new Date(now.getTime() - TRASH_RETENTION_MS) } }
   const [products, news, navbar] = await Promise.all([
     prisma.cmsProduct.findMany({ where, select: { documentId: true, name: true, deletedAt: true } }),

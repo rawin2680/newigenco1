@@ -3,41 +3,41 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
 model CmsAdminUser {
-  id           Int      @id @default(autoincrement())
-  email        String   @unique
-  firstname    String?  @default("Admin")
-  lastname     String?  @default("IGENCO")
-  role         String   @default("admin")
-  passwordHash String   @map("password_hash")
-  googleSubject String? @unique(map: "cms_admin_users_google_subject_key") @map("google_subject")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  id            Int      @id @default(autoincrement())
+  email         String   @unique
+  firstname     String?  @default("Admin")
+  lastname      String?  @default("IGENCO")
+  role          String   @default("admin")
+  passwordHash  String   @map("password_hash") @db.Text
+  googleSubject String?  @unique(map: "cms_admin_users_google_subject_key") @map("google_subject")
+  createdAt     DateTime @default(now()) @map("created_at")
 
   @@map("cms_admin_users")
 }
 
 model CmsProduct {
-  id          Int       @id @default(autoincrement())
-  documentId  String    @unique @map("document_id")
-  name        String
-  slug        String?   @unique
-  category    String?   @default("")
-  shortDesc   String?   @default("") @map("short_desc")
-  fullDetails String?   @default("") @map("full_details")
-  badge       String?   @default("ENTERPRISE GRADE")
-  sortOrder   Int?      @default(0) @map("sort_order")
-  imageUrl    String?   @default("") @map("image_url")
-  features    Json?     @default("[]")
-  blocks      Json?
+  id           Int       @id @default(autoincrement())
+  documentId   String    @unique @map("document_id")
+  name         String    @db.Text
+  slug         String?   @unique
+  category     String?   @default("")
+  shortDesc    String?   @default("") @map("short_desc") @db.Text
+  fullDetails  String?   @default("") @map("full_details") @db.LongText
+  badge        String?   @default("ENTERPRISE GRADE")
+  sortOrder    Int?      @default(0) @map("sort_order")
+  imageUrl     String?   @default("") @map("image_url") @db.Text
+  features     Json?
+  blocks       Json?
   translations Json?
-  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
-  publishedAt DateTime? @map("published_at") @db.Timestamptz(6)
-  createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime? @map("deleted_at")
+  publishedAt  DateTime? @map("published_at")
+  createdAt    DateTime? @default(now()) @map("created_at")
+  updatedAt    DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_products")
 }
@@ -45,22 +45,22 @@ model CmsProduct {
 model CmsNewsArticle {
   id               Int       @id @default(autoincrement())
   documentId       String    @unique @map("document_id")
-  title            String
+  title            String    @db.Text
   slug             String?   @unique
   category         String?   @default("")
   dateText         String?   @default("") @map("date_text")
   readTime         String?   @default("") @map("read_time")
-  excerpt          String?   @default("")
-  content          String?   @default("")
+  excerpt          String?   @default("") @db.Text
+  content          String?   @default("") @db.LongText
   sortOrder        Int?      @default(0) @map("sort_order")
-  coverImageUrl    String?   @default("") @map("cover_image_url")
-  fallbackImageUrl String?   @default("") @map("fallback_image_url")
+  coverImageUrl    String?   @default("") @map("cover_image_url") @db.Text
+  fallbackImageUrl String?   @default("") @map("fallback_image_url") @db.Text
   detail           Json?
   translations     Json?
-  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(6)
-  publishedAt      DateTime? @map("published_at") @db.Timestamptz(6)
-  createdAt        DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt        DateTime? @map("deleted_at")
+  publishedAt      DateTime? @map("published_at")
+  createdAt        DateTime? @default(now()) @map("created_at")
+  updatedAt        DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_news_articles")
 }
@@ -68,15 +68,15 @@ model CmsNewsArticle {
 model CmsPortfolioCase {
   id              Int       @id @default(autoincrement())
   documentId      String    @unique @map("document_id")
-  title           String
+  title           String    @db.Text
   clientName      String?   @default("") @map("client_name")
   category        String?   @default("")
   metricHighlight String?   @default("") @map("metric_highlight")
-  summary         String?   @default("")
-  coverImageUrl   String?   @default("") @map("cover_image_url")
-  publishedAt     DateTime? @map("published_at") @db.Timestamptz(6)
-  createdAt       DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  summary         String?   @default("") @db.LongText
+  coverImageUrl   String?   @default("") @map("cover_image_url") @db.Text
+  publishedAt     DateTime? @map("published_at")
+  createdAt       DateTime? @default(now()) @map("created_at")
+  updatedAt       DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_portfolio_cases")
 }
@@ -87,12 +87,12 @@ model CmsInquiry {
   name           String
   email          String
   phone          String?   @default("")
-  projectSummary String?   @default("") @map("project_summary")
+  projectSummary String?   @default("") @map("project_summary") @db.LongText
   status         String?   @default("new")
-  adminNote      String?   @default("") @map("admin_note")
-  lastRepliedAt  DateTime? @map("last_replied_at") @db.Timestamptz(6)
-  createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  adminNote      String?   @default("") @map("admin_note") @db.LongText
+  lastRepliedAt  DateTime? @map("last_replied_at")
+  createdAt      DateTime? @default(now()) @map("created_at")
+  updatedAt      DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_inquiries")
 }
@@ -100,7 +100,7 @@ model CmsInquiry {
 model CmsContactPage {
   id        Int       @id @default(1)
   data      Json
-  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_contact_page")
 }
@@ -108,7 +108,7 @@ model CmsContactPage {
 model CmsHistoryPage {
   id        Int       @id @default(1)
   data      Json
-  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_history_page")
 }
@@ -116,7 +116,7 @@ model CmsHistoryPage {
 model CmsPolicyPage {
   id        Int       @id @default(1)
   data      Json
-  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_policy_page")
 }
@@ -124,7 +124,7 @@ model CmsPolicyPage {
 model CmsValuesPage {
   id        Int       @id @default(1)
   data      Json
-  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_values_page")
 }
@@ -132,7 +132,7 @@ model CmsValuesPage {
 model CmsCareersPage {
   id        Int       @id @default(1)
   data      Json
-  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_careers_page")
 }
@@ -140,7 +140,7 @@ model CmsCareersPage {
 model CmsPdpaPage {
   id        Int       @id @default(1)
   data      Json
-  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_pdpa_page")
 }
@@ -148,7 +148,7 @@ model CmsPdpaPage {
 model CmsOrganizationPage {
   id        Int       @id @default(1)
   data      Json
-  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_organization_page")
 }
@@ -156,7 +156,7 @@ model CmsOrganizationPage {
 model CmsLocationPage {
   id        Int       @id @default(1)
   data      Json
-  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_location_page")
 }
@@ -164,7 +164,7 @@ model CmsLocationPage {
 model CmsInquiryEmailTemplate {
   id        Int       @id @default(1)
   data      Json
-  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_inquiry_email_template")
 }
@@ -172,28 +172,28 @@ model CmsInquiryEmailTemplate {
 model CmsNavbarConfig {
   id        Int       @id @default(1)
   data      Json
-  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_navbar_config")
 }
 
 model CmsCustomPage {
   slug      String    @id
-  title     String    @default("")
+  title     String    @default("") @db.Text
   data      Json
-  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime? @default(now()) @map("updated_at")
 
   @@map("cms_custom_pages")
 }
 
 model CmsMediaFile {
   id        Int       @id @default(autoincrement())
-  url       String
-  name      String?   @default("")
+  url       String    @db.Text
+  name      String?   @default("") @db.Text
   mime      String?   @default("")
-  data      Bytes?
+  data      Bytes?    @db.LongBlob
   sizeBytes Int?      @map("size_bytes")
-  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt DateTime? @default(now()) @map("created_at")
 
   @@map("cms_media_files")
 }
@@ -206,10 +206,26 @@ model ActivityLog {
   action     String
   entity     String
   entityId   String?  @default("") @map("entity_id")
-  summary    String   @default("")
+  summary    String   @default("") @db.Text
   meta       Json?
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at")
 
-  @@index([createdAt(sort: Desc)])
+  @@index([createdAt])
   @@map("activity_logs")
+}
+
+model CmsSeedState {
+  collection String @id
+
+  @@map("cms_seed_state")
+}
+
+model CmsInquiryNotificationRead {
+  adminId   Int      @map("admin_id")
+  inquiryId Int      @map("inquiry_id")
+  readAt    DateTime @default(now()) @map("read_at")
+
+  @@id([adminId, inquiryId])
+  @@index([inquiryId], map: "cms_inquiry_notification_reads_inquiry_idx")
+  @@map("cms_inquiry_notification_reads")
 }

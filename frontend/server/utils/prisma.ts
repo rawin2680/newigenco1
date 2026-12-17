@@ -16,6 +16,6 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 export async function getPrisma() {
-  await ensureDbReady()
+  await ensureDbReady(prisma)
   return prisma
 }

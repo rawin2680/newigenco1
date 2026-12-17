@@ -65,7 +65,7 @@ export default defineEventHandler(async (event) => {
   const filters: Prisma.ActivityLogWhereInput[] = [{ createdAt: { gte: startOfHistory } }]
   if (search) {
     const contains = search.replace(/[\\%_]/g, '\\$&')
-    filters.push({ OR: [{ actorEmail: { contains, mode: 'insensitive' } }, { summary: { contains, mode: 'insensitive' } }] })
+    filters.push({ OR: [{ actorEmail: { contains } }, { summary: { contains } }] })
   }
   if (category) {
     filters.push({

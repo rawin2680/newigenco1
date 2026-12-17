@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
 
   const prisma = await getPrisma()
   const dup = await prisma.cmsAdminUser.findFirst({
-    where: { email: { equals: email, mode: 'insensitive' } },
+    where: { email: { equals: email } },
     select: { id: true }
   })
   if (dup) {

@@ -1,30 +1,31 @@
 services:
   # ==========================================
-  # 1. DATABASE: PostgreSQL (TypeScript Friendly)
+  # 1. DATABASE: MariaDB 10.11 (Compatible with phpMyAdmin)
   # ==========================================
-  postgres:
-    image: postgres:16-alpine
-    container_name: verdant_postgres
+  mariadb:
+    image: mariadb:10.11
+    container_name: verdant_mariadb
     restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --max_allowed_packet=64M
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-strapi_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-strapi_secure_pass}
-      POSTGRES_DB: ${POSTGRES_DB:-strapi_db}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-igenco_root_pass}
+      MARIADB_USER: ${MARIADB_USER:-site_user}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-site_secure_pass}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-site_db}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${MARIADB_PORT:-3307}:3306"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./database/init:/docker-entrypoint-initdb.d:ro
+      - mariadb_data:/var/lib/mysql
     networks:
       - verdant_net
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-strapi_user} -d ${POSTGRES_DB:-strapi_db}"]
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -uroot -p$${MARIADB_ROOT_PASSWORD}"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   # ==========================================
-  # 2. FRONTEND & BACKEND API: Nuxt 3 + Nitro + PostgreSQL
+  # 2. FRONTEND & BACKEND API: Nuxt 3 + Nitro + MariaDB
   # ==========================================
   frontend:
     build:
@@ -42,7 +43,7 @@ services:
       NUXT_LOCAL_BUILD_DIR: /app-build/.output
       CHOKIDAR_USEPOLLING: "true"
       WATCHPACK_POLLING: "true"
-      DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-strapi_user}:${POSTGRES_PASSWORD:-strapi_secure_pass}@postgres:5432/${POSTGRES_DB:-strapi_db}}
+      DATABASE_URL: ${DATABASE_URL:-mysql://${MARIADB_USER:-site_user}:${MARIADB_PASSWORD:-site_secure_pass}@mariadb:3306/${MARIADB_DATABASE:-site_db}}
       ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-igenco-nuxt-pg-session-secret-2026}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-thanaponlnw007@gmail.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-123456789asdF}
@@ -51,9 +52,9 @@ services:
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       INQUIRY_EMAIL_FROM: ${INQUIRY_EMAIL_FROM:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
-    command: sh -c "npx prisma generate && npm run build && rm -rf /app-build/.output/public/uploads && ln -s /app/public/uploads /app-build/.output/public/uploads && node /app-build/.output/server/index.mjs"
+    command: sh -c "npx prisma generate && npx prisma db push --skip-generate && npm run build && rm -rf /app-build/.output/public/uploads && ln -s /app/public/uploads /app-build/.output/public/uploads && node /app-build/.output/server/index.mjs"
     depends_on:
-      postgres:
+      mariadb:
         condition: service_healthy
     ports:
       - "${FRONTEND_PORT:-3001}:3000"
@@ -67,8 +68,8 @@ services:
 
 volumes:
   frontend_build:
-  postgres_data:
-    name: verdant_postgres_data
+  mariadb_data:
+    name: verdant_mariadb_data
 
 networks:
   verdant_net:

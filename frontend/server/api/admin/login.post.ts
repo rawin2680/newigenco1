@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   const prisma = await getPrisma()
   const email = body.email.trim().toLowerCase()
   const user = await prisma.cmsAdminUser.findFirst({
-    where: { email: { equals: email, mode: 'insensitive' } }
+    where: { email: { equals: email } }
   })
 
   if (!user || !verifyPassword(body.password, user.passwordHash)) {
