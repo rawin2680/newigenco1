@@ -79,12 +79,13 @@ export default defineEventHandler(async event => {
       if (hasHref(config.items) || await tx.cmsCustomPage.findUnique({ where: { slug }, select: { slug: true } })) {
         throw createError({ statusCode: 409, message: 'URL นี้ถูกใช้งานแล้ว' })
       }
+      const published = body.published === true
       await tx.cmsCustomPage.create({ data: { slug, title, data: defaultCustomPage(title) as unknown as Prisma.InputJsonValue } })
       const node = { id: (parentNode ? 'topic' : section) + '-page-' + slug, label: title, href, visible: true, children: [] }
       if (parent) parent.children = [...(parent.children ?? []), node]
       else config.items.push(node)
-      directory.state[href] = { published: false, deletedAt: null }
-      return { href, slug, action: 'CREATE', title }
+      directory.state[href] = { published, deletedAt: null }
+      return { href, slug, action: 'CREATE', title, published }
     }
 
     const current = pages.filter(page => !page.deletedAt)

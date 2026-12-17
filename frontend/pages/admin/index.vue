@@ -589,6 +589,12 @@ async function createContactPage() {
     newContactDialog.value?.showModal()
     return
   }
+  // ถามเลยว่าจะเผยแพร่ทันทีหรือไม่ เพื่อรวมคำสั่งสร้าง + เผยแพร่เป็น 1 request (ลดโหลด DB และ sidebar)
+  const publishNow = await confirmAdminAction({
+    title: 'เผยแพร่ขึ้นหน้าเว็บเลยไหม',
+    message: 'ต้องการให้ขึ้นเมนูบนเว็บทันทีหลังสร้างหรือไม่? (กด "ยกเลิก" = เก็บเป็นฉบับร่างก่อน แล้วกดเผยแพร่ทีหลังได้)',
+    confirmLabel: 'เผยแพร่เลย'
+  })
   newContactDialog.value?.showModal()
   const existingSlugs = new Set(customPageLinks.value.map(item => item.slug))
   const asciiBase = newContactTitle.value
@@ -602,18 +608,9 @@ async function createContactPage() {
   if (existingSlugs.has(autoSlug)) {
     autoSlug = `${autoSlug}-${Date.now().toString(36).slice(-4)}`
   }
-  const result = await changeContactPage({ action: 'create', title: newContactTitle.value, slug: autoSlug })
+  const result = await changeContactPage({ action: 'create', title: newContactTitle.value, slug: autoSlug, published: publishNow })
   if (result?.slug) {
     newContactDialog.value?.close()
-    // หน้าใหม่เป็นฉบับร่างและไม่ขึ้นบนเว็บ ถามเลยว่าจะเผยแพร่ตอนนี้ไหม จะได้ไม่งงว่าทำไมไม่เห็นบนเว็บ
-    const href = '/pages/' + result.slug
-    if (href && await confirmAdminAction({
-      title: 'เผยแพร่ขึ้นหน้าเว็บเลยไหม',
-      message: (activeTab.value === 'topic' ? 'สร้างรายการแล้ว' : 'สร้างหัวข้อแล้ว') + ' ตอนนี้เป็นฉบับร่าง ยังไม่ขึ้นบนเว็บ ต้องการให้ขึ้นเมนูบนเว็บทันทีหรือไม่? (กด "ยกเลิก" = เก็บเป็นฉบับร่างก่อน แล้วกดเผยแพร่ทีหลังได้)',
-      confirmLabel: 'เผยแพร่เลย'
-    })) {
-      await changeContactPage({ action: 'visibility', href, published: true })
-    }
     // หัวข้อใหม่ → เปิดหน้าจัดการหัวข้อ (สร้างรายการข้างในต่อ), รายการใหม่ → เปิดหน้าแก้เนื้อหา
     await router.push({ path: adminPath, query: activeTab.value === 'website-pages' ? { tab: 'topic', slug: result.slug } : { tab: 'custom-page', slug: result.slug } })
   }
@@ -3534,7 +3531,7 @@ onMounted(() => {
           </dialog>
         </div>
 
-        <AdminMenuNameField v-if="editorMenuHref" :key="editorMenuHref" :href="editorMenuHref" @saved="refreshNavbarSidebar" />
+        <AdminMenuNameField v-if="editorMenuHref" :key="editorMenuHref" :href="editorMenuHref" :navbar-items="navbarConfigState.items" @saved="refreshNavbarSidebar" />
 
         <ContactPageEditor v-if="activeTab === 'contact'" ref="contactEditor" @back="returnFromSectionEditor" />
 
@@ -3549,6 +3546,7 @@ onMounted(() => {
           :default-title="activeCustomPageTitle"
           :public-url="activeCustomPagePublicUrl"
           :history-layout="Boolean(activeCustomPageParentTopic)"
+          :navbar-items="navbarConfigState.items"
           @back="editorDirectoryTab ? returnFromSectionEditor() : activeCustomPageParentTopic ? router.push({ path: adminPath, query: { tab: 'topic', slug: activeCustomPageParentTopic } }) : goTab('dashboard')"
         />
 

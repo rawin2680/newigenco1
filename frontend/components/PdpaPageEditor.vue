@@ -134,8 +134,17 @@ defineExpose({ isDirty })
           </div>
         </template>
         <template #preview>
-          <AdminSitePreviewFrame :focus-id="selectedBlock" @pick="blockEditor?.select($event)" src="/admin/about-preview" title="พรีวิวหน้าการคุ้มครองข้อมูลส่วนบุคคล" message-type="igenco-about-preview"
-            :payload="{ blocks: preview.blocks, label: 'การคุ้มครองข้อมูลส่วนบุคคล', heroTitle: preview.heroTitle, heroAccent: preview.heroAccent, heroLead: preview.heroLead, heroStats: preview.heroStats }" fit :height="1600" />
+          <AdminAboutDirectPreview
+            :focus-id="selectedBlock"
+            :blocks="preview.blocks"
+            label="การคุ้มครองข้อมูลส่วนบุคคล"
+            layout="history"
+            :hero-title="preview.heroTitle"
+            :hero-accent="preview.heroAccent"
+            :hero-lead="preview.heroLead"
+            :hero-stats="preview.heroStats"
+            @pick="blockEditor?.select($event)"
+          />
           <a href="/about/pdpa" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
         </template>
       </AdminContentEditorLayout>

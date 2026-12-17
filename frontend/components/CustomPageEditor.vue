@@ -5,7 +5,7 @@ import { mergeCustomPage, type CustomPageData } from '~/shared/customPage'
 import { blankBlock } from '~/shared/newsBlocks'
 import { compressImageIfNeeded } from '~/shared/compressImage'
 import { localizedPageContent } from '~/shared/contentTranslations'
-import { mergeNavbarConfig } from '~/shared/navbarConfig'
+import { mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
@@ -15,6 +15,7 @@ const props = defineProps<{
   defaultTitle?: string
   publicUrl?: string
   historyLayout?: boolean
+  navbarItems?: NavbarMenuNode[]
 }>()
 
 defineEmits<{ back: [] }>()
@@ -22,10 +23,14 @@ defineEmits<{ back: [] }>()
 const { showToast } = useTheme()
 const selectedBlock = ref('')
 const blockEditor = ref<{ select: (id: string) => void } | null>(null)
-const { data: fetchedNavbar } = useAsyncData('custom-page-editor-navbar', () => $fetch<{ data: unknown }>('/api/navbar-config'))
+const { data: fetchedNavbar } = useAsyncData(
+  'custom-page-editor-navbar',
+  () => (props.navbarItems?.length ? Promise.resolve({ data: { items: props.navbarItems } }) : $fetch<{ data: unknown }>('/api/navbar-config')),
+  { watch: [() => props.navbarItems] }
+)
 const targetPagePath = computed(() => (props.publicUrl || `/pages/${props.slug}`).replace(/\/+$/, ''))
 const isAboutPage = computed(() => {
-  const navbar = mergeNavbarConfig(fetchedNavbar.value?.data)
+  const navbar = props.navbarItems?.length ? { items: props.navbarItems } : mergeNavbarConfig(fetchedNavbar.value?.data)
   const aboutNode = navbar.items.find(
     item => item.id === 'nav-about' || item.sectionId === 'about' || item.labelKey === 'about'
   )
@@ -260,14 +265,15 @@ defineExpose({ isDirty })
         </template>
         <template #preview>
           <template v-if="useHistoryLayout">
-            <AdminSitePreviewFrame
+            <AdminAboutDirectPreview
               :focus-id="selectedBlock"
-              src="/admin/about-preview?layout=history"
-              :title="`พรีวิวหน้า ${preview.title || slug}`"
-              message-type="igenco-about-preview"
-              :payload="{ blocks: preview.blocks, label: parentTopic?.label || preview.title || slug, heroTitle: preview.title, heroAccent: preview.heroAccent, heroLead: preview.subtitle, heroStats: (preview.heroStats || []).filter(s => s.value.trim() || s.label.trim()) }"
-              fit
-              :height="1600"
+              :blocks="preview.blocks"
+              :label="parentTopic?.label || preview.title || slug"
+              layout="history"
+              :hero-title="preview.title"
+              :hero-accent="preview.heroAccent"
+              :hero-lead="preview.subtitle"
+              :hero-stats="(preview.heroStats || []).filter(s => s.value.trim() || s.label.trim())"
               @pick="blockEditor?.select($event)"
             />
             <a :href="props.publicUrl || `/pages/${slug}`" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>

@@ -3,7 +3,7 @@ import { mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
 
 // ช่องแก้ "ชื่อที่แสดงบนเมนูเว็บ" ของหน้า/รายการหนึ่ง วางไว้ในหน้าแก้ไขของรายการนั้นเอง
 // ใช้ข้อมูลชุดเดียวกับหน้า "จัดการเมนู Navbar" จึงซิงก์กันอัตโนมัติ
-const props = defineProps<{ href: string }>()
+const props = defineProps<{ href: string; navbarItems?: NavbarMenuNode[] }>()
 const emit = defineEmits<{ saved: [] }>()
 
 const node = ref<NavbarMenuNode | null>(null)
@@ -20,6 +20,11 @@ function findNode(nodes: NavbarMenuNode[]): NavbarMenuNode | null {
 
 async function load() {
   message.value = ''
+  if (props.navbarItems?.length) {
+    node.value = findNode(props.navbarItems)
+    draft.value = node.value?.label ?? ''
+    return
+  }
   try {
     const res = await $fetch<{ data: unknown }>('/api/admin/navbar-config')
     node.value = findNode(mergeNavbarConfig(res?.data).items)
@@ -28,7 +33,7 @@ async function load() {
     node.value = null
   }
 }
-watch(() => props.href, load, { immediate: true })
+watch(() => [props.href, props.navbarItems] as const, load, { immediate: true })
 
 async function save() {
   if (!node.value || saving.value || !draft.value.trim()) return
