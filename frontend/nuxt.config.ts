@@ -72,5 +72,30 @@ export default defineNuxtConfig({
         clientPort: Number(process.env.FRONTEND_PORT) || 3001,
       },
     },
+  },
+
+  hooks: {
+    'vite:extendConfig'(config, { isClient }) {
+      if (!isClient) return
+      config.build ??= {}
+      config.build.rollupOptions ??= {}
+      config.build.rollupOptions.output ??= {}
+      const output = config.build.rollupOptions.output
+      if (!Array.isArray(output)) {
+        // รวมไฟล์ JS ย่อยๆ ฝั่ง client ให้เหลือไม่กี่ก้อน ลดจำนวน request พร้อมกันตอน F5 (กัน 503)
+        output.manualChunks = (id: string) => {
+          if (id.includes('node_modules')) {
+            if (id.includes('lucide-vue-next')) return 'vendor-icons'
+            return 'vendor'
+          }
+          if (id.includes('/components/Admin') || id.includes('PageEditor.vue')) {
+            return 'admin-editors'
+          }
+          if (id.includes('/shared/') || id.includes('/composables/')) {
+            return 'app-shared'
+          }
+        }
+      }
+    }
   }
 })
