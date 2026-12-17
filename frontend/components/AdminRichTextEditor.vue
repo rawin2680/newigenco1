@@ -429,7 +429,7 @@ function insertTranscript(text: string) {
         </div>
         <div v-if="editingLink" class="flex flex-wrap items-center gap-2 border-b border-current/10 p-2">
           <input v-model="linkUrl" aria-label="URL ของลิงก์" placeholder="https://example.com" class="min-w-0 flex-1 rounded-md border border-current/15 bg-transparent px-2 py-1.5 text-sm" @keydown.enter.prevent="insertLink">
-          <button type="button" :disabled="!safeNewsUrl(linkUrl)" class="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40" @click="insertLink">แทรก</button>
+          <button type="button" :disabled="!safeNewsUrl(linkUrl)" class="rounded-md bg-[#00C864] px-3 py-1.5 text-xs font-bold text-[#022C22] hover:bg-[#00b359] disabled:opacity-40" @click="insertLink">แทรก</button>
           <button type="button" class="p-1.5 text-xs font-bold" @click="editingLink = false">ยกเลิก</button>
         </div>
       </div>

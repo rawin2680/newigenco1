@@ -1,9 +1,22 @@
 import type { NewsBlock } from './newsBlocks'
 import { readContentTranslations, type ContentTranslation } from './contentTranslations'
+import { mergeAboutHero, type AboutHeroFields } from './aboutHero'
 
-export type ValuesPageContent = {
+export type ValuesPageContent = AboutHeroFields & {
   blocks: NewsBlock[]
   translations: ContentTranslation[]
+}
+
+const defaultValuesHero: AboutHeroFields = {
+  heroTitle: 'ค่านิยมและวัฒนธรรมองค์กร',
+  heroAccent: 'แนวคิด Small & SMART',
+  heroLead: 'หล่อหลอมด้วยวิถีคิดแบบ "Technical Guys" บนหลักการรองรับการเปลี่ยนแปลง และค่านิยมหลัก SMART เพื่อการเติบโตอย่างมั่นคง',
+  heroStats: [
+    { value: 'Small & Smart', label: 'องค์กรขนาดกะทัดรัด คล่องตัวสูง' },
+    { value: 'Technical Guys', label: 'ทีมผู้เชี่ยวชาญด้านเทคโนโลยีแท้จริง' },
+    { value: 'S-M-A-R-T', label: '5 ค่านิยมหลักขับเคลื่อนองค์กร' },
+    { value: 'ISO 29110', label: 'มาตรฐานวิศวกรรมซอฟต์แวร์สากล' }
+  ]
 }
 
 export function defaultValuesBlocks(): NewsBlock[] {
@@ -76,5 +89,9 @@ export function mergeValuesPage(raw: unknown): ValuesPageContent {
   const blocks = Array.isArray(obj?.blocks) && obj.blocks.length > 0
     ? (obj.blocks as NewsBlock[])
     : defaultValuesBlocks()
-  return { blocks, translations: readContentTranslations(obj?.translations) }
+  return {
+    ...mergeAboutHero(obj, defaultValuesHero),
+    blocks,
+    translations: readContentTranslations(obj?.translations)
+  }
 }

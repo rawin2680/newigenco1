@@ -21,6 +21,7 @@ import {
   X
 } from 'lucide-vue-next'
 import { mergeCareersPage } from '~/shared/careersPage'
+import { mergeHeroStatsWithIcons } from '~/shared/aboutHero'
 import { localizedPageContent } from '~/shared/contentTranslations'
 import { plainFormattedText, type NewsBlock } from '~/shared/newsBlocks'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
@@ -160,11 +161,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 <template>
   <AboutHistoryLayout
     eyebrow="CAREERS AT IGENCO · สมัครงานและร่วมงานกับเรา"
-    :title="t('careersAndBenefits')"
-    :accent="t('companyName') + ' (IGENCO)'"
-    lead="คลิกเลือกตำแหน่งงานที่สนใจเพื่อดูหน้าที่ความรับผิดชอบและคุณสมบัติ หรือส่ง Resume ทาง E-mail: siraprapa@igenco.co.th"
+    :title="careersContent.heroTitle"
+    :accent="careersContent.heroAccent"
+    :lead="careersContent.heroLead"
     :crumb="t('careersAndBenefits')"
-    :stats="quickHighlights"
+    :stats="mergeHeroStatsWithIcons(careersContent.heroStats, quickHighlights)"
     :next="{ to: '/about/pdpa', label: 'อ่านการคุ้มครองข้อมูลส่วนบุคคล (PDPA) ต่อไป' }"
     :prev="{ to: '/about/organization', label: 'ย้อนกลับไปแผนผังการบริหาร' }"
   >

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 const confirmAdminAction = useAdminConfirmation()
-import { Redo2, Undo2, Save, RefreshCw, ExternalLink } from 'lucide-vue-next'
+import { Redo2, Undo2, Save, RefreshCw, ExternalLink, Upload, X, Image as ImageIcon } from 'lucide-vue-next'
 import { mergeCustomPage, type CustomPageData } from '~/shared/customPage'
+import { blankBlock } from '~/shared/newsBlocks'
+import { compressImageIfNeeded } from '~/shared/compressImage'
 import { localizedPageContent } from '~/shared/contentTranslations'
 import { mergeNavbarConfig } from '~/shared/navbarConfig'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
@@ -12,20 +14,33 @@ const props = defineProps<{
   slug: string
   defaultTitle?: string
   publicUrl?: string
+  historyLayout?: boolean
 }>()
 
 defineEmits<{ back: [] }>()
 
 const { showToast } = useTheme()
+const selectedBlock = ref('')
+const blockEditor = ref<{ select: (id: string) => void } | null>(null)
 const { data: fetchedNavbar } = useAsyncData('custom-page-editor-navbar', () => $fetch<{ data: unknown }>('/api/navbar-config'))
+const targetPagePath = computed(() => (props.publicUrl || `/pages/${props.slug}`).replace(/\/+$/, ''))
 const isAboutPage = computed(() => {
   const navbar = mergeNavbarConfig(fetchedNavbar.value?.data)
   const aboutNode = navbar.items.find(
     item => item.id === 'nav-about' || item.sectionId === 'about' || item.labelKey === 'about'
   )
-  const targetPath = (props.publicUrl || `/pages/${props.slug}`).replace(/\/+$/, '')
-  return Boolean(aboutNode?.children?.some(child => child.href?.replace(/\/+$/, '') === targetPath))
+  return Boolean(aboutNode?.children?.some(child => child.href?.replace(/\/+$/, '') === targetPagePath.value))
 })
+const parentTopic = computed(() => {
+  const navbar = mergeNavbarConfig(fetchedNavbar.value?.data)
+  for (const item of navbar.items) {
+    if (item.href?.startsWith('/pages/') && item.children?.some(child => child.href?.replace(/\/+$/, '') === targetPagePath.value)) {
+      return item
+    }
+  }
+  return null
+})
+const useHistoryLayout = computed(() => Boolean(props.historyLayout) || isAboutPage.value || Boolean(parentTopic.value))
 const form = ref<CustomPageData>(mergeCustomPage(null, props.defaultTitle || props.slug))
 const language = ref<'th' | 'en' | 'zh'>('th')
 const translationSource = computed(() => localizedPageContent(form.value, 'th'))
@@ -40,6 +55,35 @@ const outlineBottom = [{ id: 'page-seo', icon: 'seo' as const, label: 'ลิง
 const loading = ref(true)
 const saving = ref(false)
 const mediaBusy = ref(false)
+const uploadingCover = ref(false)
+
+async function uploadCoverImage(event: Event) {
+  const input = event.target as HTMLInputElement
+  const rawFile = input.files?.[0]
+  input.value = ''
+  if (!rawFile) return
+  mediaBusy.value = true
+  uploadingCover.value = true
+  try {
+    const file = await compressImageIfNeeded(rawFile)
+    const fd = new FormData()
+    fd.append('files', file, file.name)
+    const res = await $fetch<{ files?: { url: string }[] }>('/api/admin/upload', {
+      method: 'POST',
+      body: fd
+    })
+    const url = res?.files?.[0]?.url
+    if (url) {
+      form.value.coverImage = url
+      showToast('อัปโหลดรูปปกสำเร็จ')
+    }
+  } catch (err: any) {
+    showToast(err?.data?.statusMessage || 'อัปโหลดรูปปกไม่สำเร็จ', 'error')
+  } finally {
+    mediaBusy.value = false
+    uploadingCover.value = false
+  }
+}
 const loadError = ref('')
 const saveError = ref('')
 const savedFromDb = ref(false)
@@ -52,7 +96,16 @@ async function load() {
   try {
     const res = await $fetch<{ data: unknown; saved?: boolean }>(`/api/admin/custom-pages/${encodeURIComponent(props.slug)}`)
     savedFromDb.value = Boolean(res?.saved ?? res?.data)
-    form.value = mergeCustomPage(res?.data, props.defaultTitle || props.slug)
+    const merged = mergeCustomPage(res?.data, props.defaultTitle || props.slug)
+    if (useHistoryLayout.value && merged.blocks.length === 0) {
+      const h = blankBlock('heading')
+      h.data.level = 'h2'
+      h.data.title = '01 - ' + (merged.title || 'หัวข้อแรก')
+      const p = blankBlock('paragraph')
+      p.data.text = 'รายละเอียดเนื้อหา...'
+      merged.blocks = [h, p]
+    }
+    form.value = merged
   } catch (err: any) {
     loadError.value = 'โหลดข้อมูลไม่สำเร็จ: ' + (err?.data?.statusMessage || err?.statusMessage || 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')
     form.value = mergeCustomPage(null, props.defaultTitle || props.slug)
@@ -148,39 +201,77 @@ defineExpose({ isDirty })
       <AdminContentEditorLayout :loading="loading" :preview-label="props.publicUrl || `/pages/${slug}`">
         <template #default="{ wide }">
           <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" />
-          <NewsBlockEditor v-show="language === 'th'" v-model="form.blocks" :wide="wide"
-            :top="outlineTop" :bottom="outlineBottom" top-label="ข้อมูลหลัก" content-label="เนื้อหาหน้าเว็บ"
-            @busy="mediaBusy = $event">
-            <template #panel="{ id }">
-              <section v-if="id === 'page-heading'" class="space-y-4 rounded-2xl border border-current/10 bg-white p-4 sm:p-5 dark:bg-[#061811]">
-                <h3 class="text-base font-extrabold">หัวข้อและคำอธิบาย</h3>
-                <div class="text-xs font-bold">
-                  <span class="mb-1 block">หัวข้อหน้า *</span>
-                  <AdminRichTextEditor v-model="form.title" v-model:paragraph-format="form.titleFormat" paragraph-tools :rows="1" :maxlength="200" single-line links aria-label="หัวข้อหน้า" />
+          <div v-show="language === 'th'" class="min-w-0 space-y-4">
+            <template v-if="useHistoryLayout">
+              <AboutHeroEditorCard v-model:title="form.title" v-model:accent="form.heroAccent" v-model:lead="form.subtitle" v-model:stats="form.heroStats" />
+              <div v-if="props.historyLayout" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-3 shadow-xs dark:border-white/10 dark:bg-slate-900/75">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-current/15 bg-slate-50 dark:bg-slate-900">
+                    <img v-if="form.coverImage" :src="form.coverImage" :alt="form.title" class="h-full w-full object-cover" />
+                    <ImageIcon v-else class="size-5 opacity-35" />
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold">รูปปกการ์ด (แสดงบนหน้าหัวข้อ)</p>
+                    <p class="text-[11px] opacity-60">แนะนำสัดส่วนแนวนอนหรือ 16:10</p>
+                  </div>
                 </div>
-                <div class="text-xs font-bold">
-                  <span class="mb-1 block">คำอธิบายใต้หัวข้อ (ไม่บังคับ)</span>
-                  <AdminRichTextEditor v-model="form.subtitle" v-model:paragraph-format="form.subtitleFormat" paragraph-tools :rows="2" :maxlength="1000" links aria-label="คำอธิบายใต้หัวข้อ" />
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 rounded-xl bg-[#00C864] px-3 py-1.5 text-xs font-bold text-[#022C22] hover:bg-[#00b359] cursor-pointer">
+                    <Upload class="size-3.5" />
+                    {{ uploadingCover ? 'กำลังอัปโหลด...' : 'อัปโหลดรูปปก' }}
+                    <input type="file" accept="image/*" class="hidden" @change="uploadCoverImage" />
+                  </label>
+                  <button v-if="form.coverImage" type="button" class="inline-flex items-center gap-1 rounded-xl border border-red-500/30 px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-500/10 cursor-pointer" @click="form.coverImage = ''">
+                    <X class="size-3.5" />ลบรูป
+                  </button>
                 </div>
-              </section>
-              <div v-else-if="id === 'page-seo'" class="space-y-3">
-                <label class="block text-xs font-bold">หัวข้อ SEO<input v-model="form.seoTitle" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm" maxlength="120"></label>
-                <label class="block text-xs font-bold">คำอธิบาย SEO<textarea v-model="form.seoDescription" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm" rows="2" maxlength="320" /></label>
               </div>
             </template>
-          </NewsBlockEditor>
+            <NewsBlockEditor
+              ref="blockEditor"
+              v-model="form.blocks"
+              v-model:selected="selectedBlock"
+              :wide="wide"
+              :top="useHistoryLayout ? undefined : outlineTop"
+              :bottom="useHistoryLayout ? undefined : outlineBottom"
+              :top-label="useHistoryLayout ? undefined : 'ข้อมูลหลัก'"
+              content-label="เนื้อหาหน้าเว็บ"
+              @busy="mediaBusy = $event"
+            >
+              <template v-if="!useHistoryLayout" #panel="{ id }">
+                <section v-if="id === 'page-heading'" class="space-y-4 rounded-2xl border border-current/10 bg-white p-4 sm:p-5 dark:bg-[#061811]">
+                  <h3 class="text-base font-extrabold">หัวข้อและคำอธิบาย</h3>
+                  <div class="text-xs font-bold">
+                    <span class="mb-1 block">หัวข้อหน้า *</span>
+                    <AdminRichTextEditor v-model="form.title" v-model:paragraph-format="form.titleFormat" paragraph-tools :rows="1" :maxlength="200" single-line links aria-label="หัวข้อหน้า" />
+                  </div>
+                  <div class="text-xs font-bold">
+                    <span class="mb-1 block">คำอธิบายใต้หัวข้อ (ไม่บังคับ)</span>
+                    <AdminRichTextEditor v-model="form.subtitle" v-model:paragraph-format="form.subtitleFormat" paragraph-tools :rows="2" :maxlength="1000" links aria-label="คำอธิบายใต้หัวข้อ" />
+                  </div>
+                </section>
+                <div v-else-if="id === 'page-seo'" class="space-y-3">
+                  <label class="block text-xs font-bold">หัวข้อ SEO<input v-model="form.seoTitle" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm" maxlength="120"></label>
+                  <label class="block text-xs font-bold">คำอธิบาย SEO<textarea v-model="form.seoDescription" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/50 border border-current/15 text-sm" rows="2" maxlength="320" /></label>
+                </div>
+              </template>
+            </NewsBlockEditor>
+          </div>
         </template>
         <template #preview>
-          <AboutHistoryLayout
-            v-if="isAboutPage"
-            class="rounded-xl overflow-hidden"
-            preview
-            eyebrow="เกี่ยวกับเรา"
-            :title="preview.title"
-            :lead="preview.subtitle"
-          >
-            <AboutChapters :blocks="preview.blocks" :label="preview.title" layout="history" />
-          </AboutHistoryLayout>
+          <template v-if="useHistoryLayout">
+            <AdminSitePreviewFrame
+              :focus-id="selectedBlock"
+              src="/admin/about-preview?layout=history"
+              :title="`พรีวิวหน้า ${preview.title || slug}`"
+              message-type="igenco-about-preview"
+              :payload="{ blocks: preview.blocks, label: parentTopic?.label || preview.title || slug, heroTitle: preview.title, heroAccent: preview.heroAccent, heroLead: preview.subtitle, heroStats: (preview.heroStats || []).filter(s => s.value.trim() || s.label.trim()) }"
+              fit
+              :height="1600"
+              @pick="blockEditor?.select($event)"
+            />
+            <a :href="props.publicUrl || `/pages/${slug}`" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
+          </template>
           <NewsArticleShowcase v-else class="rounded-xl" :custom-page="preview" preview />
         </template>
       </AdminContentEditorLayout>

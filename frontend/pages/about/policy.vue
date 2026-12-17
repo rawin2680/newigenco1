@@ -14,6 +14,7 @@ import {
   Sparkles
 } from 'lucide-vue-next'
 import { mergePolicyPage } from '~/shared/policyPage'
+import { mergeHeroStatsWithIcons } from '~/shared/aboutHero'
 import { localizedPageContent } from '~/shared/contentTranslations'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
@@ -87,11 +88,11 @@ const policyPillars = [
 <template>
   <AboutHistoryLayout
     eyebrow="CORPORATE POLICY · นโยบายและเจตนารมณ์องค์กร"
-    :title="t('companyPolicy')"
-    :accent="t('visionAndMission') + ' (IGENCO)'"
-    lead="เจตนารมณ์ วิสัยทัศน์ และพันธกิจในการขับเคลื่อนวิศวกรรมซอฟต์แวร์ไทยสู่ความเป็นเลิศตามมาตรฐานสากล ภายใต้หลักบรรษัทภิบาล"
+    :title="policyContent.heroTitle"
+    :accent="policyContent.heroAccent"
+    :lead="policyContent.heroLead"
     :crumb="t('companyPolicy')"
-    :stats="quickHighlights"
+    :stats="mergeHeroStatsWithIcons(policyContent.heroStats, quickHighlights)"
     :next="{ to: '/about/values', label: 'อ่านค่านิยมและวัฒนธรรมองค์กร (SMART) ต่อไป' }"
     :prev="{ to: '/about/history', label: 'ย้อนกลับไปประวัติความเป็นมา' }"
   >

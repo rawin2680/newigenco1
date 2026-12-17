@@ -7,10 +7,9 @@ import {
   Sparkles,
   Briefcase,
   ShieldCheck,
-  ArrowUpRight,
-  Quote
+  Network
 } from 'lucide-vue-next'
-import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
+import { mergeNavbarConfig } from '~/shared/navbarConfig'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
 type Stat = { icon?: any; value: string; label: string; accent?: boolean }
@@ -23,11 +22,10 @@ const props = defineProps<{
   lead?: string
   crumb?: string
   stats?: Stat[]
-  quote?: string
-  quoteFooter?: string
   next?: LinkItem
   prev?: LinkItem
   preview?: boolean
+  customParentHref?: string
 }>()
 
 const route = useRoute()
@@ -39,6 +37,7 @@ const aboutIconMap: Record<string, any> = {
   '/about/history': History,
   '/about/policy': FileText,
   '/about/values': Sparkles,
+  '/about/organization': Network,
   '/about/careers': Briefcase,
   '/about/pdpa': ShieldCheck
 }
@@ -46,10 +45,12 @@ const aboutIconMap: Record<string, any> = {
 const currentPath = computed(() => route.path.replace(/\/+$/, '') || '/')
 
 const sectionLinks = computed(() => {
-  const aboutNode = navbar.value.items.find(
-    item => item.id === 'nav-about' || item.sectionId === 'about' || item.labelKey === 'about'
-  )
-  const children = (aboutNode?.children || []).filter(
+  const parentNode = props.customParentHref
+    ? navbar.value.items.find(item => item.href?.replace(/\/+$/, '') === props.customParentHref?.replace(/\/+$/, ''))
+    : navbar.value.items.find(
+        item => item.id === 'nav-about' || item.sectionId === 'about' || item.labelKey === 'about'
+      )
+  const children = (parentNode?.children || []).filter(
     item => item.href && item.visible !== false && item.pagePublished !== false
   )
   return children.map(item => {
@@ -66,12 +67,13 @@ const sectionLinks = computed(() => {
 </script>
 
 <template>
-  <div class="history-page min-h-screen overflow-x-clip text-slate-900 dark:text-slate-100">
+  <div class="history-page relative min-h-screen overflow-x-clip text-slate-900 dark:text-slate-100">
+    <ProductParticleField v-if="!preview" accent="#00a854" />
     <AppHeader v-if="!preview" />
 
-    <header class="history-hero" :class="preview && '!pt-10 !pb-12'">
+    <header class="history-hero relative z-10" :class="preview && '!pt-10 !pb-12'">
       <div class="history-shell relative">
-        <NuxtLink to="/#about" class="inline-block rounded-full border border-emerald-300/50 px-3 py-1 text-xs font-bold text-emerald-100">
+        <NuxtLink :to="customParentHref || '/#about'" class="inline-block rounded-full border border-emerald-300/50 px-3 py-1 text-xs font-bold text-emerald-100">
           {{ eyebrow || 'เกี่ยวกับเรา' }}
         </NuxtLink>
         <h1 class="mt-4 max-w-4xl font-display text-[clamp(2rem,5.2vw,4.5rem)] font-black leading-[1.18] tracking-tight">
@@ -95,7 +97,7 @@ const sectionLinks = computed(() => {
       </div>
     </header>
 
-    <main class="history-shell pb-14">
+    <main class="history-shell relative z-10 pb-14">
       <nav v-if="sectionLinks.length" class="history-nav" aria-label="เมนูเกี่ยวกับเรา">
         <NuxtLink
           v-for="link in sectionLinks"
@@ -110,27 +112,6 @@ const sectionLinks = computed(() => {
       <section id="overview" class="history-stack scroll-mt-24">
         <slot />
       </section>
-
-      <section v-if="quote" class="history-panel mt-5">
-        <div class="space-y-4">
-          <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[#00a854]">
-            <Quote class="size-4" />CORPORATE TRUST · ความไว้วางใจจากลูกค้า
-          </div>
-          <blockquote class="text-lg font-medium leading-[1.9] text-slate-900 dark:text-slate-100 sm:text-xl lg:text-2xl">
-            {{ quote }}
-          </blockquote>
-          <div v-if="quoteFooter" class="flex items-center gap-2 border-t border-slate-900/10 pt-4 text-xs font-bold text-slate-600 dark:text-slate-300">
-            <span class="size-2 rounded-full bg-[#00a854]" />{{ quoteFooter }}
-          </div>
-        </div>
-      </section>
-
-      <div v-if="!preview && isPathPublished(navbar.items, '/contact')" class="history-cta">
-        <h2 class="text-xl font-black">สนใจข้อมูลเพิ่มเติมหรือต้องการคำปรึกษา?</h2>
-        <NuxtLink to="/contact" class="inline-flex items-center gap-2 rounded-xl bg-emerald-300 px-4 py-2 font-bold text-emerald-950">
-          {{ t('contactUs') || 'ติดต่อสอบถาม' }} <ArrowUpRight class="size-4" aria-hidden="true" />
-        </NuxtLink>
-      </div>
     </main>
 
     <ContactFooter v-if="!preview" />
@@ -152,7 +133,6 @@ const sectionLinks = computed(() => {
 .history-nav a { display: inline-flex; flex: 1 0 auto; justify-content: center; align-items: center; gap: .45rem; padding: .7rem .85rem; border-radius: .7rem; font-size: .875rem; font-weight: 700; }
 .history-nav a.is-active, .history-nav a:hover { background: #c6f3e3; color: #064b38; }
 .history-panel { padding: clamp(1.1rem, 3vw, 2rem); border-radius: 1.25rem; border: 1px solid #fff; background: #f7fbff; box-shadow: 0 12px 30px #1438500e; }
-.history-cta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 1.25rem; padding: clamp(1.25rem, 4vw, 2.5rem); border-radius: 1.15rem; color: white; background: linear-gradient(125deg, #091f2c, #105448); }
 :global(.dark) .history-page { background: #0b1d27; }
 :global(.dark) .history-panel, :global(.dark) .history-nav { border-color: #345261; background: #142b37; }
 @media (max-width: 640px) {

@@ -51,13 +51,13 @@ async function save() {
 </script>
 
 <template>
-  <form v-if="node" class="mx-auto flex w-full max-w-7xl flex-wrap items-end gap-3 border-b border-current/10 bg-emerald-500/[0.04] px-5 py-3 sm:px-8 lg:px-10" @submit.prevent="save">
-    <label class="grid min-w-0 grow gap-1 text-sm font-bold sm:max-w-md">
+  <form v-if="node" class="mx-auto flex w-full max-w-7xl flex-wrap items-end gap-3 border-b border-slate-200/80 bg-slate-50/80 px-5 py-3.5 dark:border-white/10 dark:bg-[#071f16] sm:px-8 lg:px-10" @submit.prevent="save">
+    <label class="grid min-w-0 grow gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 sm:max-w-md">
       ชื่อที่แสดงบนเมนูเว็บ
-      <input v-model="draft" required maxlength="80" class="min-w-0 rounded-lg border border-current/20 bg-transparent px-3 py-2 font-normal">
+      <input v-model="draft" required maxlength="80" class="min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-900 outline-none transition focus:border-[#00A854] dark:border-slate-700 dark:bg-slate-900 dark:text-white">
     </label>
     <button type="submit" :disabled="saving || !draft.trim() || draft.trim() === node.label"
-      class="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">บันทึกชื่อเมนู</button>
-    <p v-if="message" role="status" class="text-xs opacity-80">{{ message }}</p>
+      class="rounded-xl bg-[#00C864] px-4 py-2.5 text-xs font-bold text-[#022C22] shadow-xs transition hover:bg-[#00b359] disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none dark:disabled:bg-slate-800 dark:disabled:text-slate-500 cursor-pointer disabled:cursor-not-allowed">บันทึกชื่อเมนู</button>
+    <p v-if="message" role="status" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">{{ message }}</p>
   </form>
 </template>

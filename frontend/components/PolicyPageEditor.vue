@@ -12,7 +12,13 @@ import { useTheme } from '~/composables/useTheme'
 const { showToast } = useTheme()
 const form = ref<PolicyPageContent>(mergePolicyPage(null))
 const language = ref<'th' | 'en' | 'zh'>('th')
-const translationSource = computed(() => ({ blocks: form.value.blocks }))
+const translationSource = computed(() => ({
+  heroTitle: form.value.heroTitle,
+  heroAccent: form.value.heroAccent,
+  heroLead: form.value.heroLead,
+  heroStats: form.value.heroStats,
+  blocks: form.value.blocks
+}))
 const preview = computed(() => translatedContent(translationSource.value, form.value.translations, language.value))
 const loading = ref(true)
 const saving = ref(false)
@@ -124,12 +130,13 @@ defineExpose({ isDirty })
           <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" />
           <div v-show="language === 'th'" class="min-w-0 space-y-4">
             <AdminFieldWhere warn="แถบการ์ด “หลักการสำคัญของนโยบาย” ยังเขียนไว้ในโค้ด แก้จากที่นี่ไม่ได้" />
+            <AboutHeroEditorCard v-model:title="form.heroTitle" v-model:accent="form.heroAccent" v-model:lead="form.heroLead" v-model:stats="form.heroStats" />
             <NewsBlockEditor ref="blockEditor" v-model="form.blocks" v-model:selected="selectedBlock" :wide="wide" content-label="เนื้อหาหน้าเว็บ" @busy="mediaBusy = $event" />
           </div>
         </template>
         <template #preview>
           <AdminSitePreviewFrame :focus-id="selectedBlock" @pick="blockEditor?.select($event)" src="/admin/about-preview" title="พรีวิวหน้านโยบายบริษัท" message-type="igenco-about-preview"
-            :payload="{ blocks: preview.blocks, label: 'นโยบายบริษัท' }" fit :height="1600" />
+            :payload="{ blocks: preview.blocks, label: 'นโยบายบริษัท', heroTitle: preview.heroTitle, heroAccent: preview.heroAccent, heroLead: preview.heroLead, heroStats: preview.heroStats }" fit :height="1600" />
           <a href="/about/policy" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
         </template>
       </AdminContentEditorLayout>

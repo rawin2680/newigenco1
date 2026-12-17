@@ -70,7 +70,7 @@ onBeforeUnmount(() => { document.removeEventListener('mousedown', outside); docu
         <template v-for="(day, i) in days" :key="i">
           <span v-if="!day" />
           <button v-else type="button" class="h-8 rounded-lg text-sm"
-            :class="isPicked(day) ? 'bg-emerald-700 font-bold text-white' : isToday(day) ? 'bg-transparent font-bold text-emerald-700 ring-1 ring-emerald-600/40 dark:text-emerald-300' : 'bg-transparent hover:bg-emerald-500/10'"
+            :class="isPicked(day) ? 'bg-[#00C864] font-bold text-[#022C22]' : isToday(day) ? 'bg-transparent font-bold text-[#00A854] ring-1 ring-[#00C864]/50 dark:text-[#00FF88]' : 'bg-transparent hover:bg-[#00C864]/10'"
             @click="choose(view.y, view.m, day)">{{ day }}</button>
         </template>
       </div>

@@ -157,7 +157,7 @@ provide('admin:account', {
 // =========================================================================
 const adminTabs = [
   'dashboard', 'activity', 'profile', 'inquiries', 'news', 'products', 'website-pages', 'topic', 'site-cover', 'contact-pages', 'about-pages', 'contact', 'contact-location',
-  'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-careers',
+  'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-organization', 'about-careers',
   'about-pdpa', 'email-template', 'trash', 'users'
 ] as const
 type AdminTab = typeof adminTabs[number]
@@ -375,6 +375,16 @@ watch(selectedWebsiteSection, () => { sectionLabelDraft.value = null })
 const customPageLinks = computed(() => extractCustomPageLinks(navbarConfigState.value.items))
 
 const activeCustomPageSlug = computed(() => normalizeCustomPageSlug(String(router.currentRoute.value.query.slug || '')))
+const activeCustomPageParentTopic = computed(() => {
+  if (!activeCustomPageSlug.value) return ''
+  const targetPath = `/pages/${activeCustomPageSlug.value}`
+  for (const item of navbarConfigState.value.items) {
+    if (item.href?.startsWith('/pages/') && item.children?.some(child => child.href?.replace(/\/+$/, '') === targetPath)) {
+      return item.href.slice('/pages/'.length).replace(/\/+$/, '')
+    }
+  }
+  return ''
+})
 const directoryConfig = computed(() => ({ ...navbarConfigState.value, contactDirectory: contactDirectoryState.value }))
 const contactDirectoryRows = computed(() => directoryPages(directoryConfig.value, 'contact'))
 const aboutDirectoryRows = computed(() => directoryPages(directoryConfig.value, 'about'))
@@ -385,7 +395,7 @@ const topicRow = computed(() => websiteDirectoryRows.value.find(page => page.slu
 const topicChildSlugs = computed(() => new Set(websiteDirectoryRows.value.flatMap(page => page.slug ? topicChildPages(directoryConfig.value, page.slug).map(child => child.slug) : [])))
 const editorMenuHrefByTab: Partial<Record<AdminTab, string>> = {
   contact: '/contact', 'contact-location': '/contact/location', history: '/about/history', 'about-policy': '/about/policy',
-  'about-values': '/about/values', 'about-careers': '/about/careers', 'about-pdpa': '/about/pdpa'
+  'about-values': '/about/values', 'about-organization': '/about/organization', 'about-careers': '/about/careers', 'about-pdpa': '/about/pdpa'
 }
 const editorMenuHref = computed(() => activeTab.value === 'custom-page' && activeCustomPageSlug.value
   ? categoryCustomPages[activeCustomPageSlug.value]?.url ?? '/pages/' + activeCustomPageSlug.value : editorMenuHrefByTab[activeTab.value] ?? '')
@@ -406,9 +416,28 @@ const contactPageSize = ref(10)
 const contactPending = ref(false)
 const contactError = ref('')
 const draggedContactHref = ref('')
+const editingDirectoryHref = ref('')
+const editingDirectoryTitle = ref('')
+
+function startDirectoryRename(page: { href: string; title: string }) {
+  editingDirectoryHref.value = page.href
+  editingDirectoryTitle.value = page.title
+}
+
+async function saveDirectoryRename(page: { href: string; title: string }) {
+  const nextTitle = editingDirectoryTitle.value.trim()
+  if (!nextTitle || nextTitle === page.title || contactPending.value) {
+    editingDirectoryHref.value = ''
+    return
+  }
+  const ok = await changeContactPage({ action: 'rename-page', href: page.href, title: nextTitle })
+  if (ok) {
+    editingDirectoryHref.value = ''
+    showToast('บันทึกชื่อเมนูแล้ว')
+  }
+}
 const newContactDialog = ref<HTMLDialogElement>()
 const newContactTitle = ref('')
-const newContactSlug = ref('')
 const filteredContactPages = computed(() => {
   const search = contactPageSearch.value.trim().toLowerCase()
   return contactPages.value.filter(page => (contactFilter.value === 'all' || page.published === (contactFilter.value === 'published')) &&
@@ -525,7 +554,6 @@ async function reorderWebsiteSections(fromId: string, toId: string) {
 
 function openNewDirectoryPage() {
   newContactTitle.value = ''
-  newContactSlug.value = ''
   contactError.value = ''
   newContactDialog.value?.showModal()
 }
@@ -562,7 +590,19 @@ async function createContactPage() {
     return
   }
   newContactDialog.value?.showModal()
-  const result = await changeContactPage({ action: 'create', title: newContactTitle.value, slug: newContactSlug.value })
+  const existingSlugs = new Set(customPageLinks.value.map(item => item.slug))
+  const asciiBase = newContactTitle.value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+  const prefix = activeTab.value === 'website-pages' ? 'topic' : directorySection.value === 'about' ? 'about' : 'page'
+  let autoSlug = asciiBase || `${prefix}-${Date.now().toString(36)}`
+  if (existingSlugs.has(autoSlug)) {
+    autoSlug = `${autoSlug}-${Date.now().toString(36).slice(-4)}`
+  }
+  const result = await changeContactPage({ action: 'create', title: newContactTitle.value, slug: autoSlug })
   if (result?.slug) {
     newContactDialog.value?.close()
     // หน้าใหม่เป็นฉบับร่างและไม่ขึ้นบนเว็บ ถามเลยว่าจะเผยแพร่ตอนนี้ไหม จะได้ไม่งงว่าทำไมไม่เห็นบนเว็บ
@@ -1958,6 +1998,7 @@ const historyEditor = ref<{ isDirty: () => boolean } | null>(null)
 const siteCoverEditor = ref<{ isDirty: () => boolean } | null>(null)
 const policyEditor = ref<{ isDirty: () => boolean } | null>(null)
 const valuesEditor = ref<{ isDirty: () => boolean } | null>(null)
+const organizationEditor = ref<{ isDirty: () => boolean } | null>(null)
 const careersEditor = ref<{ isDirty: () => boolean } | null>(null)
 const pdpaEditor = ref<{ isDirty: () => boolean } | null>(null)
 const emailTemplateEditor = ref<{ isDirty: () => boolean } | null>(null)
@@ -2006,6 +2047,7 @@ function hasUnsavedAdminChanges() {
     history: historyEditor,
     'about-policy': policyEditor,
     'about-values': valuesEditor,
+    'about-organization': organizationEditor,
     'about-careers': careersEditor,
     'about-pdpa': pdpaEditor,
     'site-cover': siteCoverEditor
@@ -2603,23 +2645,23 @@ onMounted(() => {
           <AdminProfilePage />
         </div>
         <div v-if="selectedSectionState && !newsModalOpen && !productModalOpen" :class="[adminListContent, '!pb-0']">
-          <form class="flex flex-wrap items-end gap-3 rounded-xl border border-current/15 p-3" @submit.prevent="renameWebsiteMenu">
-            <label class="grid min-w-0 grow gap-1 text-sm font-bold">
+          <form class="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-xs dark:border-white/10 dark:bg-slate-900/75" @submit.prevent="renameWebsiteMenu">
+            <label class="grid min-w-0 grow gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
               ชื่อเมนูหลักบนเว็บไซต์
               <input :value="sectionLabelDraft ?? selectedSectionState.label" required maxlength="80"
-                class="min-w-0 rounded-lg border border-current/20 bg-transparent px-3 py-2"
+                class="min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-900 outline-none transition focus:border-[#00A854] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 @input="sectionLabelDraft = ($event.target as HTMLInputElement).value">
             </label>
             <button type="submit" :disabled="contactPending || !sectionLabelDraft?.trim() || sectionLabelDraft.trim() === selectedSectionState.label"
-              class="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">บันทึกชื่อเมนู</button>
+              class="rounded-xl bg-[#00C864] px-4 py-2.5 text-xs font-bold text-[#022C22] shadow-xs transition hover:bg-[#00b359] disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none dark:disabled:bg-slate-800 dark:disabled:text-slate-500 cursor-pointer disabled:cursor-not-allowed">บันทึกชื่อเมนู</button>
             <button type="button" :disabled="contactPending"
-              class="inline-flex items-center gap-2 rounded-lg border border-current/20 px-3 py-2 text-sm font-bold hover:bg-current/5 disabled:opacity-50"
+              class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
               @click="toggleWebsiteSection">
               <BrandIcon :name="selectedSectionState.hidden ? 'eye-off' : 'eye'" class="size-4" aria-hidden="true" />
               {{ selectedSectionState.hidden ? 'แสดงทั้งหมวด' : 'ซ่อนทั้งหมวด' }}
             </button>
             <button type="button" :disabled="contactPending || Boolean(selectedSectionState.deletedAt)"
-              class="inline-flex items-center gap-2 rounded-lg border border-red-600/30 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-500/10 disabled:opacity-50 dark:text-red-300"
+              class="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-xs font-bold text-red-600 transition hover:bg-red-100/80 disabled:opacity-50 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300 cursor-pointer"
               @click="deleteWebsiteSection">
               <BrandIcon name="trash" class="size-4" aria-hidden="true" />ลบหมวด
             </button>
@@ -2629,19 +2671,15 @@ onMounted(() => {
         </div>
 
         <div v-if="activeTab === 'topic' && topicRow" :class="[adminListContent, '!pb-0']">
-          <form class="flex flex-wrap items-end gap-3 rounded-xl border border-current/15 p-3" @submit.prevent="renameTopic">
-            <label class="grid min-w-0 grow gap-1 text-sm font-bold">
+          <form class="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-xs dark:border-white/10 dark:bg-slate-900/75" @submit.prevent="renameTopic">
+            <label class="grid min-w-0 grow gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
               ชื่อเมนูหลักบนเว็บไซต์
               <input :value="topicLabelDraft ?? topicRow.title" required maxlength="80"
-                class="min-w-0 rounded-lg border border-current/20 bg-transparent px-3 py-2"
+                class="min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-900 outline-none transition focus:border-[#00A854] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                 @input="topicLabelDraft = ($event.target as HTMLInputElement).value">
             </label>
             <button type="submit" :disabled="contactPending || !topicLabelDraft?.trim() || topicLabelDraft.trim() === topicRow.title"
-              class="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">บันทึกชื่อเมนู</button>
-            <NuxtLink :to="{ path: adminPath, query: { tab: 'custom-page', slug: topicRow.slug } }"
-              class="inline-flex items-center gap-2 rounded-lg border border-current/20 px-3 py-2 text-sm font-bold hover:bg-current/5">
-              <BrandIcon name="edit" class="size-4" aria-hidden="true" />แก้หน้าหลักของเมนู
-            </NuxtLink>
+              class="rounded-xl bg-[#00C864] px-4 py-2.5 text-xs font-bold text-[#022C22] shadow-xs transition hover:bg-[#00b359] disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none dark:disabled:bg-slate-800 dark:disabled:text-slate-500 cursor-pointer disabled:cursor-not-allowed">บันทึกชื่อเมนู</button>
             <button type="button" :disabled="contactPending"
               class="inline-flex items-center gap-2 rounded-lg border border-current/20 px-3 py-2 text-sm font-bold hover:bg-current/5 disabled:opacity-50"
               @click="toggleTopic">
@@ -2658,117 +2696,207 @@ onMounted(() => {
           </form>
         </div>
 
-        <div v-if="activeTab === 'dashboard'" :class="[adminListContent, 'space-y-8']">
-          <!-- KPI Bento Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-            <div
-              class="p-6 rounded-3xl spatial-glass border border-[#00C864]/25 shadow-lg space-y-2 cursor-pointer hover:-translate-y-1 transition-all"
+        <div v-if="activeTab === 'dashboard'" :class="[adminListContent, 'space-y-6']">
+          <!-- Row 1: 4 Apple/Stripe Summary Metric Cards -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <button
+              type="button"
+              class="group rounded-2xl border border-slate-200/90 bg-white p-5 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-[#00C864]/50 hover:shadow-md dark:border-white/10 dark:bg-[#061811] cursor-pointer"
               @click="goTab('inquiries')"
             >
-              <div class="flex items-center justify-between text-xs font-mono opacity-70">
-                <span>ข้อความติดต่อลูกค้า</span>
-                <BrandIcon name="mail" class="w-4 h-4 text-[#00C864]" />
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">ข้อความรอติดต่อกลับ</span>
+                <span class="flex size-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                  <BrandIcon name="mail" class="size-4" />
+                </span>
               </div>
-              <div class="text-3xl font-black font-display">{{ inquiriesUnfilteredTotal }}</div>
-              <div class="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                รอติดต่อกลับ {{ pendingCount }} รายการ
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="font-display text-3xl font-black tracking-tight text-slate-900 dark:text-white">{{ pendingCount }}</span>
+                <span class="text-xs font-medium text-slate-400">/ {{ inquiriesUnfilteredTotal }} ทั้งหมด</span>
               </div>
-            </div>
+              <div class="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                <span class="size-1.5 rounded-full bg-amber-500" />
+                {{ pendingCount > 0 ? 'รอดำเนินการ' : 'จัดการครบแล้ว' }}
+              </div>
+            </button>
 
-            <div
-              class="p-6 rounded-3xl spatial-glass border border-[#00C864]/25 shadow-lg space-y-2 cursor-pointer hover:-translate-y-1 transition-all"
+            <button
+              type="button"
+              class="group rounded-2xl border border-slate-200/90 bg-white p-5 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-[#00C864]/50 hover:shadow-md dark:border-white/10 dark:bg-[#061811] cursor-pointer"
               @click="goTab('news')"
             >
-              <div class="flex items-center justify-between text-xs font-mono opacity-70">
-                <span>ข่าวสารและกิจกรรม</span>
-                <BrandIcon name="news" class="w-4 h-4 text-[#00C864]" />
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">ข่าวสารและกิจกรรม</span>
+                <span class="flex size-8 items-center justify-center rounded-xl bg-emerald-500/10 text-[#00A854] dark:text-[#00FF88]">
+                  <BrandIcon name="news" class="size-4" />
+                </span>
               </div>
-              <div class="text-3xl font-black font-display">{{ newsUnfilteredTotal }}</div>
-              <div class="text-xs opacity-70">เผยแพร่บนหน้าแรก &amp; หน้าข่าว</div>
-            </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="font-display text-3xl font-black tracking-tight text-slate-900 dark:text-white">{{ newsUnfilteredTotal }}</span>
+                <span class="text-xs font-medium text-slate-400">บทความ</span>
+              </div>
+              <div class="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                <span class="size-1.5 rounded-full bg-[#00C864]" />เผยแพร่หน้าเว็บ
+              </div>
+            </button>
 
-            <div
-              class="p-6 rounded-3xl spatial-glass border border-[#00C864]/25 shadow-lg space-y-2 cursor-pointer hover:-translate-y-1 transition-all"
+            <button
+              type="button"
+              class="group rounded-2xl border border-slate-200/90 bg-white p-5 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-[#00C864]/50 hover:shadow-md dark:border-white/10 dark:bg-[#061811] cursor-pointer"
               @click="goTab('products')"
             >
-              <div class="flex items-center justify-between text-xs font-mono opacity-70">
-                <span>สินค้าและบริการ</span>
-                <BrandIcon name="product" class="w-4 h-4 text-[#00C864]" />
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">สินค้าและบริการ</span>
+                <span class="flex size-8 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                  <BrandIcon name="product" class="size-4" />
+                </span>
               </div>
-              <div class="text-3xl font-black font-display">{{ productsUnfilteredTotal }}</div>
-              <div class="text-xs opacity-70">รายการในแคตตาล็อก</div>
-            </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="font-display text-3xl font-black tracking-tight text-slate-900 dark:text-white">{{ productsUnfilteredTotal }}</span>
+                <span class="text-xs font-medium text-slate-400">ระบบ</span>
+              </div>
+              <div class="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                <span class="size-1.5 rounded-full bg-[#00C864]" />แคตตาล็อกออนไลน์
+              </div>
+            </button>
+
+            <button
+              type="button"
+              class="group rounded-2xl border border-slate-200/90 bg-white p-5 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-[#00C864]/50 hover:shadow-md dark:border-white/10 dark:bg-[#061811] cursor-pointer"
+              @click="goTab('about-pages')"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">หน้าเกี่ยวกับเรา</span>
+                <span class="flex size-8 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                  <Building2 class="size-4" />
+                </span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="font-display text-3xl font-black tracking-tight text-slate-900 dark:text-white">{{ aboutDirectoryRows.filter(p => !p.deletedAt).length }}</span>
+                <span class="text-xs font-medium text-slate-400">หน้า</span>
+              </div>
+              <div class="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                <span class="size-1.5 rounded-full bg-[#00C864]" />แสดงผล {{ aboutDirectoryRows.filter(p => !p.deletedAt && p.published).length }} หน้า
+              </div>
+            </button>
           </div>
 
-          <!-- Quick Actions + Recent Inquiries -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-7 p-6 rounded-3xl spatial-glass border border-current/10 space-y-4">
-              <div class="flex items-center justify-between">
-                <h2 class="font-bold text-base flex items-center gap-2">
-                  <BrandIcon name="mail" class="w-4 h-4 text-[#00C864]" />
-                  <span>ข้อความติดต่อสอบถามล่าสุด</span>
-                </h2>
-                <button type="button" class="text-xs font-bold text-[#00A854] dark:text-[#00FF88] hover:underline cursor-pointer" @click="goTab('inquiries')">
+          <!-- Row 2: Recent Inquiries (65%) + Website Section Status (35%) -->
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <!-- Left: Recent Customer Inquiries -->
+            <section class="lg:col-span-7 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs dark:border-white/10 dark:bg-[#061811] sm:p-6 flex flex-col">
+              <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5 dark:border-white/10">
+                <div>
+                  <h2 class="text-base font-black text-slate-900 dark:text-white">ข้อความติดต่อลูกค้าล่าสุด</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">คลิกที่รายการเพื่อเปิดอ่านและตอบกลับอีเมลได้ทันที</p>
+                </div>
+                <button
+                  type="button"
+                  class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-[#00A854] hover:text-[#00A854] dark:border-white/15 dark:text-slate-200 cursor-pointer shrink-0"
+                  @click="goTab('inquiries')"
+                >
                   ดูทั้งหมด →
                 </button>
               </div>
-              <div v-if="recentInquiries.length === 0" class="py-8 text-center text-xs opacity-60">
+
+              <div v-if="recentInquiries.length === 0" class="flex flex-1 items-center justify-center py-12 text-xs text-slate-400">
                 ยังไม่มีข้อความติดต่อเข้ามา
               </div>
-              <div v-else class="space-y-2.5">
+              <div v-else class="divide-y divide-slate-100 dark:divide-white/10">
                 <div
                   v-for="inq in recentInquiries"
                   :key="inq.id"
-                  class="p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10 hover:border-[#00C864]/50 flex items-center justify-between gap-3 cursor-pointer transition-all"
+                  class="group flex flex-wrap items-center justify-between gap-3 py-3.5 transition hover:bg-slate-50/70 dark:hover:bg-white/[0.02] rounded-xl px-2 -mx-2 cursor-pointer"
                   @click="openInquiryModal(inq)"
                 >
-                  <div class="min-w-0">
-                    <div class="text-sm font-bold truncate">{{ inq.name }}</div>
-                    <div class="text-xs opacity-70 truncate">{{ inq.projectSummary }}</div>
+                  <div class="flex min-w-0 flex-1 items-center gap-3">
+                    <div class="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-xs font-black text-[#00A854]">
+                      {{ (inq.name || '?').slice(0, 1).toUpperCase() }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2">
+                        <span class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ inq.name }}</span>
+                        <span :class="['px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0', statusLabels[inquiryStatusOf(inq)].color]">
+                          {{ statusLabels[inquiryStatusOf(inq)].label }}
+                        </span>
+                      </div>
+                      <p class="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{{ inq.projectSummary }}</p>
+                    </div>
                   </div>
-                  <span :class="['px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0', statusLabels[inquiryStatusOf(inq)].color]">
-                    {{ statusLabels[inquiryStatusOf(inq)].label }}
+                  <span class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 transition group-hover:border-[#00A854] group-hover:text-[#00A854] dark:border-white/15 dark:bg-slate-900 dark:text-slate-300 shrink-0">
+                    เปิดดู / ตอบกลับ
                   </span>
                 </div>
               </div>
-            </div>
+            </section>
 
-            <div class="lg:col-span-5 p-6 rounded-3xl spatial-glass border border-current/10 space-y-4">
-              <h2 class="font-bold text-base flex items-center gap-2">
-                <Sparkles class="w-4 h-4 text-[#00C864]" />
-                <span>ทางลัดการทำงานด่วน</span>
-              </h2>
-              <div class="space-y-2.5">
+            <!-- Right: Website Sections Status & Quick Actions -->
+            <section class="lg:col-span-5 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs dark:border-white/10 dark:bg-[#061811] sm:p-6 flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 dark:border-white/10">
+                  <div>
+                    <h2 class="text-base font-black text-slate-900 dark:text-white">สถานะหน้าเว็บ</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">แสดงผล / ซ่อนตามการตั้งค่าล่าสุด</p>
+                  </div>
+                  <a href="/" target="_blank" rel="noopener" class="text-xs font-bold text-[#00A854] hover:underline">
+                    เปิดเว็บจริง ↗
+                  </a>
+                </div>
+
+                <div class="space-y-2">
+                  <button
+                    v-for="row in [
+                      { label: 'หน้าปกเว็บ (Hero / ธีม)', tab: 'site-cover' as AdminTab, published: true },
+                      { label: sectionState('products').label, tab: 'products' as AdminTab, published: !sectionState('products').hidden },
+                      { label: sectionState('news').label, tab: 'news' as AdminTab, published: !sectionState('news').hidden },
+                      { label: sectionState('about').label, tab: 'about-pages' as AdminTab, published: !sectionState('about').hidden },
+                      { label: 'แผนผังการบริหาร', tab: 'about-organization' as AdminTab, published: true },
+                      { label: sectionState('contact').label, tab: 'contact-pages' as AdminTab, published: !sectionState('contact').hidden }
+                    ]"
+                    :key="row.label"
+                    type="button"
+                    class="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-left transition hover:border-[#00C864]/50 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.06] cursor-pointer"
+                    @click="goTab(row.tab)"
+                  >
+                    <span class="truncate text-xs font-bold text-slate-700 dark:text-slate-200">{{ row.label }}</span>
+                    <span
+                      class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0"
+                      :class="row.published ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'"
+                    >
+                      <span class="size-1.5 rounded-full" :class="row.published ? 'bg-[#00C864]' : 'bg-slate-400'" />
+                      {{ row.published ? 'แสดงบนเว็บ' : 'ซ่อนอยู่' }}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3.5 dark:border-white/10">
                 <button
                   type="button"
-                  class="w-full p-4 rounded-2xl bg-[#00C864]/10 hover:bg-[#00C864]/20 border border-[#00C864]/30 text-left flex items-center justify-between transition-all cursor-pointer"
+                  class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#00C864] px-3 py-2 text-xs font-bold text-[#022C22] transition hover:bg-[#00b359] cursor-pointer"
                   @click="navigateToEditor('news')"
                 >
-                  <div>
-                    <div class="text-sm font-bold">+ โพสต์ข่าวสาร / กิจกรรมใหม่</div>
-                    <div class="text-xs opacity-70">อัปโหลดรูปและขึ้นหน้าแรกทันที</div>
-                  </div>
-                  <Plus class="w-5 h-5 text-[#00C864]" />
+                  <Plus class="size-3.5" />โพสต์ข่าวใหม่
                 </button>
                 <button
                   type="button"
-                  class="w-full p-4 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] hover:border-[#00C864]/50 border border-current/10 text-left flex items-center justify-between transition-all cursor-pointer"
+                  class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-[#00A854] hover:text-[#00A854] dark:border-white/15 dark:bg-slate-900 dark:text-slate-200 cursor-pointer"
                   @click="navigateToEditor('products')"
                 >
-                  <div>
-                    <div class="text-sm font-bold">+ เพิ่มสินค้าและบริการใหม่</div>
-                    <div class="text-xs opacity-70">อัปเดตแคตตาล็อกสินค้าหน้าแรก</div>
-                  </div>
-                  <Plus class="w-5 h-5 text-[#00C864]" />
+                  <Plus class="size-3.5" />เพิ่มสินค้าใหม่
+                </button>
+                <button
+                  v-if="canViewActivityLogs"
+                  type="button"
+                  class="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-[#00A854] hover:text-[#00A854] dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 cursor-pointer"
+                  @click="goTab('activity')"
+                >
+                  <Activity class="size-3.5 text-[#00A854]" aria-hidden="true" />
+                  ดูประวัติการใช้งานทั้งหมด
                 </button>
               </div>
-            </div>
+            </section>
           </div>
-
-          <button v-if="canViewActivityLogs" type="button" class="inline-flex items-center gap-2 rounded-xl border border-current/15 bg-white px-4 py-3 text-sm font-bold hover:border-emerald-600 dark:bg-[#061811]" @click="goTab('activity')">
-            <Activity class="size-4 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
-            ดูประวัติการใช้งาน
-          </button>
         </div>
 
         <AdminActivityLogs v-if="activeTab === 'activity' && canViewActivityLogs" :key="String(isMyActivity)" :mine="isMyActivity" ref="activityPage" :class="adminListContent" />
@@ -3334,7 +3462,29 @@ onMounted(() => {
                   <component :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
                 </div>
                 <div class="min-w-0 flex-1 space-y-1">
-                  <h2 class="break-words text-sm font-bold sm:text-base"><FormattedText :text="page.title" /></h2>
+                  <form v-if="editingDirectoryHref === page.href" class="flex flex-wrap items-center gap-2" @submit.prevent="saveDirectoryRename(page)">
+                    <input
+                      v-model="editingDirectoryTitle"
+                      required
+                      maxlength="80"
+                      class="min-w-0 flex-1 rounded-lg border border-[#00A854] bg-white px-2.5 py-1 text-sm font-bold text-slate-900 outline-none dark:bg-slate-950 dark:text-white sm:max-w-xs"
+                      @keydown.escape.prevent="editingDirectoryHref = ''"
+                    />
+                    <button type="submit" :disabled="contactPending || !editingDirectoryTitle.trim()" class="rounded-lg bg-[#00C864] px-2.5 py-1 text-xs font-bold text-[#022C22] hover:bg-[#00b359] disabled:opacity-50 cursor-pointer">บันทึก</button>
+                    <button type="button" class="rounded-lg border border-current/15 px-2.5 py-1 text-xs font-bold hover:bg-current/5 cursor-pointer" @click="editingDirectoryHref = ''">ยกเลิก</button>
+                  </form>
+                  <div v-else class="flex flex-wrap items-center gap-1.5">
+                    <h2 class="break-words text-sm font-bold sm:text-base"><FormattedText :text="page.title" /></h2>
+                    <button
+                      type="button"
+                      title="แก้ไขชื่อที่แสดงบนเมนูเว็บ"
+                      aria-label="แก้ไขชื่อที่แสดงบนเมนูเว็บ"
+                      class="inline-flex items-center gap-1 rounded-lg border border-current/15 px-2 py-0.5 text-[11px] font-bold opacity-70 transition hover:border-[#00A854] hover:text-[#00A854] hover:opacity-100 cursor-pointer"
+                      @click="startDirectoryRename(page)"
+                    >
+                      <BrandIcon name="edit" class="size-3" aria-hidden="true" />แก้ชื่อ
+                    </button>
+                  </div>
                   <p class="flex flex-wrap items-center gap-x-2 text-xs">
                     <span class="opacity-75">{{ page.published ? 'แสดงบนเว็บ' : 'ซ่อนจากเว็บ' }}</span>
                     <a v-if="page.published" :href="page.href" target="_blank" rel="noopener" class="break-all font-semibold text-[#00A854] hover:underline dark:text-[#00FF88]">{{ page.href }}</a>
@@ -3374,12 +3524,11 @@ onMounted(() => {
           <dialog ref="newContactDialog" aria-labelledby="new-contact-page-title" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-[#022C22] shadow-xl backdrop:bg-black/50 dark:bg-[#061811] dark:text-white" @cancel="contactPending && $event.preventDefault()">
             <form class="space-y-4" @submit.prevent="createContactPage">
               <h2 id="new-contact-page-title" class="text-lg font-extrabold">{{ activeTab === 'topic' ? 'เพิ่มรายการใหม่ในเมนูนี้' : directorySection === 'website' ? 'เพิ่มหัวข้อเว็บไซต์' : 'เพิ่มหน้า' + directoryLabel }}</h2>
-              <label class="block text-sm font-bold">ชื่อหน้า<input v-model="newContactTitle" required maxlength="200" class="mt-1 w-full rounded-xl border border-current/20 bg-transparent p-2"></label>
-              <label class="block text-sm font-bold">ส่วนท้าย URL (อักษรอังกฤษพิมพ์เล็ก ตัวเลข หรือขีดกลาง)<input v-model="newContactSlug" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" :placeholder="directorySection === 'about' ? 'about-team' : directorySection === 'website' ? 'our-team' : 'contact-team'" class="mt-1 w-full rounded-xl border border-current/20 bg-transparent p-2"></label>
+              <label class="block text-sm font-bold">ชื่อหน้า<input v-model="newContactTitle" required maxlength="200" class="mt-1 w-full rounded-xl border border-current/20 bg-transparent p-2" placeholder="เช่น ทดลอง หรือ ผลงานของเรา"></label>
               <p v-if="contactError" role="alert" class="text-sm text-red-700 dark:text-red-300">{{ contactError }}</p>
               <div class="flex justify-end gap-2">
                 <button type="button" :disabled="contactPending" class="rounded-xl px-3 py-2 text-xs font-bold" @click="newContactDialog?.close()">ยกเลิก</button>
-                <button type="submit" :disabled="contactPending" class="rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{{ contactPending ? 'กำลังสร้าง…' : 'สร้างฉบับร่าง' }}</button>
+                <button type="submit" :disabled="contactPending" class="rounded-xl bg-[#00C864] px-3.5 py-2 text-xs font-bold text-[#022C22] hover:bg-[#00b359] disabled:opacity-50 cursor-pointer">{{ contactPending ? 'กำลังสร้าง…' : 'สร้างฉบับร่าง' }}</button>
               </div>
             </form>
           </dialog>
@@ -3399,7 +3548,8 @@ onMounted(() => {
           :slug="activeCustomPageSlug"
           :default-title="activeCustomPageTitle"
           :public-url="activeCustomPagePublicUrl"
-          @back="editorDirectoryTab ? returnFromSectionEditor() : goTab('dashboard')"
+          :history-layout="Boolean(activeCustomPageParentTopic)"
+          @back="editorDirectoryTab ? returnFromSectionEditor() : activeCustomPageParentTopic ? router.push({ path: adminPath, query: { tab: 'topic', slug: activeCustomPageParentTopic } }) : goTab('dashboard')"
         />
 
         <SiteCoverEditor v-if="activeTab === 'site-cover'" ref="siteCoverEditor" />
@@ -3409,6 +3559,8 @@ onMounted(() => {
         <PolicyPageEditor v-if="activeTab === 'about-policy'" ref="policyEditor" @back="returnFromSectionEditor" />
 
         <ValuesPageEditor v-if="activeTab === 'about-values'" ref="valuesEditor" @back="returnFromSectionEditor" />
+
+        <OrganizationPageEditor v-if="activeTab === 'about-organization'" ref="organizationEditor" @back="returnFromSectionEditor" />
 
         <CareersPageEditor v-if="activeTab === 'about-careers'" ref="careersEditor" @back="returnFromSectionEditor" />
 

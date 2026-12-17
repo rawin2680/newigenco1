@@ -100,6 +100,7 @@ const categoryIcon = computed(() => {
 
 <template>
   <div class="relative min-h-screen overflow-x-clip">
+    <ProductParticleField accent="#00a854" />
     <AppHeader />
 
     <main class="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-28 sm:px-6 sm:pt-32">

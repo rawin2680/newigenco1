@@ -12,6 +12,7 @@ import {
   Users2
 } from 'lucide-vue-next'
 import { mergeValuesPage } from '~/shared/valuesPage'
+import { mergeHeroStatsWithIcons } from '~/shared/aboutHero'
 import { localizedPageContent } from '~/shared/contentTranslations'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
@@ -64,11 +65,11 @@ const quickHighlights = [
 <template>
   <AboutHistoryLayout
     eyebrow="CULTURE & CORE VALUES · ค่านิยมและวัฒนธรรมองค์กร"
-    :title="t('companyCulture')"
-    :accent="'แนวคิด Small & SMART'"
-    lead="หล่อหลอมด้วยวิถีคิดแบบ &quot;Technical Guys&quot; บนหลักการรองรับการเปลี่ยนแปลง และค่านิยมหลัก SMART เพื่อการเติบโตอย่างมั่นคง"
+    :title="valuesContent.heroTitle"
+    :accent="valuesContent.heroAccent"
+    :lead="valuesContent.heroLead"
     :crumb="t('companyCulture')"
-    :stats="quickHighlights"
+    :stats="mergeHeroStatsWithIcons(valuesContent.heroStats, quickHighlights)"
     :next="{ to: '/about/organization', label: 'ดูแผนผังและโครงสร้างการบริหารงานต่อไป' }"
     :prev="{ to: '/about/policy', label: 'ย้อนกลับไปนโยบายบริษัท' }"
   >

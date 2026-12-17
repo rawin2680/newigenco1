@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Calendar, Landmark, Briefcase, Users } from 'lucide-vue-next'
 import { mergeHistoryPage } from '~/shared/historyPage'
+import { mergeHeroStatsWithIcons } from '~/shared/aboutHero'
 import { localizedPageContent } from '~/shared/contentTranslations'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
@@ -30,17 +31,16 @@ const quickStats = [
   { icon: Briefcase, value: '100+ องค์กร', label: 'ภาครัฐ รัฐวิสาหกิจ และเอกชน' },
   { icon: Landmark, value: 'MOF 4232', label: 'ที่ปรึกษาระดับ 2 กระทรวงการคลัง' }
 ]
+const mergedStats = computed(() => mergeHeroStatsWithIcons(historyContent.value.heroStats, quickStats))
 </script>
 
 <template>
   <AboutHistoryLayout
     eyebrow="เกี่ยวกับเรา"
-    :title="t('companyHistory')"
-    :accent="`${t('companyName')} (IGENCO)`"
-    lead="ผู้ให้บริการที่ปรึกษา ออกแบบและพัฒนาระบบคอมพิวเตอร์ เครือข่ายสารสนเทศ และ Web Application คุณภาพสูง มุ่งมั่นส่งมอบผลงานที่เหนือความประทับใจ"
-    :stats="quickStats"
-    quote='"ด้วยความใส่ใจในทุกขั้นตอนของการพัฒนาและบริการ IGENCO จึงได้รับความไว้วางใจจากองค์กรขนาดใหญ่ทั้งภาครัฐและเอกชน ให้พัฒนาระบบสารสนเทศที่ช่วยลดขั้นตอนการทำงาน บูรณาการข้อมูล และยกระดับประสิทธิภาพการบริหารองค์กรอย่างยั่งยืน"'
-    :quote-footer="`${t('companyName')} (IGENCO) · ส่งมอบความสำเร็จและบูรณาการข้อมูลเพื่อการบริหาร`"
+    :title="historyContent.heroTitle"
+    :accent="historyContent.heroAccent"
+    :lead="historyContent.heroLead"
+    :stats="mergedStats"
   >
     <AboutChapters :blocks="historyContent.blocks" :label="t('companyHistory')" layout="history" />
   </AboutHistoryLayout>

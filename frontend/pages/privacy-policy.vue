@@ -21,10 +21,11 @@ useHead({
 </script>
 
 <template>
-  <div class="min-h-screen text-[#022C22] dark:text-[#F4FBF7] transition-colors selection:bg-[#00C864] selection:text-[#022C22]">
+  <div class="relative min-h-screen overflow-x-clip text-[#022C22] dark:text-[#F4FBF7] transition-colors selection:bg-[#00C864] selection:text-[#022C22]">
+    <ProductParticleField accent="#00a854" />
     <AppHeader />
 
-    <main class="mx-auto max-w-[1200px] px-5 pb-20 pt-28 sm:px-10 lg:px-16">
+    <main class="relative z-10 mx-auto max-w-[1200px] px-5 pb-20 pt-28 sm:px-10 lg:px-16">
       <!-- Breadcrumb -->
       <nav aria-label="เส้นทางนำทาง" class="mb-8 flex flex-wrap items-center gap-2 border-b border-current/10 pb-4 text-sm">
         <NuxtLink to="/" class="inline-flex items-center gap-1.5 font-bold text-emerald-800 hover:underline dark:text-emerald-300">

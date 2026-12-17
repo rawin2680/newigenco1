@@ -14,6 +14,7 @@ import {
   Users
 } from 'lucide-vue-next'
 import { mergePdpaPage } from '~/shared/pdpaPage'
+import { mergeHeroStatsWithIcons } from '~/shared/aboutHero'
 import { localizedPageContent } from '~/shared/contentTranslations'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
@@ -73,11 +74,11 @@ const pdpaDocuments = [
 <template>
   <AboutHistoryLayout
     eyebrow="PDPA & PRIVACY · การคุ้มครองข้อมูลส่วนบุคคล"
-    :title="t('personalData')"
-    :accent="t('privacyPolicy') + ' (PDPA)'"
-    lead="บริษัท ไอเจนโก้ จำกัด ให้ความสำคัญอย่างยิ่งต่อการคุ้มครองข้อมูลส่วนบุคคลของท่านตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562"
+    :title="pdpaContent.heroTitle"
+    :accent="pdpaContent.heroAccent"
+    :lead="pdpaContent.heroLead"
     :crumb="t('personalData')"
-    :stats="quickHighlights"
+    :stats="mergeHeroStatsWithIcons(pdpaContent.heroStats, quickHighlights)"
     :next="{ to: '/cookie-policy', label: 'อ่านนโยบายการใช้คุกกี้ (Cookie Policy)' }"
     :prev="{ to: '/about/careers', label: 'ย้อนกลับไปสมัครงาน' }"
   >

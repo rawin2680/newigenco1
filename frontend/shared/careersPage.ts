@@ -1,9 +1,22 @@
 import type { NewsBlock } from './newsBlocks'
 import { readContentTranslations, type ContentTranslation } from './contentTranslations'
+import { mergeAboutHero, type AboutHeroFields } from './aboutHero'
 
-export type CareersPageContent = {
+export type CareersPageContent = AboutHeroFields & {
   blocks: NewsBlock[]
   translations: ContentTranslation[]
+}
+
+const defaultCareersHero: AboutHeroFields = {
+  heroTitle: 'ร่วมงานกับเรา',
+  heroAccent: 'บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  heroLead: 'คลิกเลือกตำแหน่งงานที่สนใจเพื่อดูหน้าที่ความรับผิดชอบและคุณสมบัติ หรือส่ง Resume ทาง E-mail: siraprapa@igenco.co.th',
+  heroStats: [
+    { value: 'Small & Smart', label: 'วัฒนธรรมองค์กรคล่องตัว ทันสมัย' },
+    { value: 'สวัสดิการครบ', label: 'ดูแลสุขภาพ โบนัส และวันหยุด' },
+    { value: 'เติบโตไว', label: 'เรียนรู้เทคโนโลยีใหม่ร่วมกับทีมผู้เชี่ยวชาญ' },
+    { value: '20+ ปี', label: 'ความมั่นคงขององค์กรเทคโนโลยีไทย' }
+  ]
 }
 
 export function defaultCareersBlocks(): NewsBlock[] {
@@ -275,5 +288,9 @@ export function mergeCareersPage(raw: unknown): CareersPageContent {
   const blocks = Array.isArray(obj?.blocks) && obj.blocks.length > 0
     ? (obj.blocks as NewsBlock[])
     : defaultCareersBlocks()
-  return { blocks, translations: readContentTranslations(obj?.translations) }
+  return {
+    ...mergeAboutHero(obj, defaultCareersHero),
+    blocks,
+    translations: readContentTranslations(obj?.translations)
+  }
 }

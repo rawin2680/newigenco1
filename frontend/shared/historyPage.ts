@@ -1,9 +1,22 @@
 import type { NewsBlock } from './newsBlocks'
 import { readContentTranslations, type ContentTranslation } from './contentTranslations'
+import { mergeAboutHero, type AboutHeroFields } from './aboutHero'
 
-export type HistoryPageContent = {
+export type HistoryPageContent = AboutHeroFields & {
   blocks: NewsBlock[]
   translations: ContentTranslation[]
+}
+
+const defaultHistoryHero: AboutHeroFields = {
+  heroTitle: 'ประวัติความเป็นมา',
+  heroAccent: 'บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  heroLead: 'ผู้ให้บริการที่ปรึกษา ออกแบบและพัฒนาระบบคอมพิวเตอร์ เครือข่ายสารสนเทศ และ Web Application คุณภาพสูง มุ่งมั่นส่งมอบผลงานที่เหนือความประทับใจ',
+  heroStats: [
+    { value: '15 มี.ค. 2553', label: 'วันจัดตั้งบริษัท IGENCO' },
+    { value: '20+ ปี', label: 'ประสบการณ์ทีมงานในสายงาน IT' },
+    { value: '100+ องค์กร', label: 'ภาครัฐ รัฐวิสาหกิจ และเอกชน' },
+    { value: 'MOF 4232', label: 'ที่ปรึกษาระดับ 2 กระทรวงการคลัง' }
+  ]
 }
 
 export function defaultHistoryBlocks(): NewsBlock[] {
@@ -174,5 +187,9 @@ export function mergeHistoryPage(raw: unknown): HistoryPageContent {
   const blocks = Array.isArray(obj?.blocks) && obj.blocks.length > 0
     ? (obj.blocks as NewsBlock[])
     : defaultHistoryBlocks()
-  return { blocks, translations: readContentTranslations(obj?.translations) }
+  return {
+    ...mergeAboutHero(obj, defaultHistoryHero),
+    blocks,
+    translations: readContentTranslations(obj?.translations)
+  }
 }

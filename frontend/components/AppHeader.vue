@@ -133,8 +133,11 @@ interface NavItem {
   children?: NavSubItem[]
 }
 
-const { getProducts } = useStrapiContent()
-const publishedProducts = await useStablePublishedData('shared-published-products', getProducts)
+const { getProducts, getNewsArticles } = useStrapiContent()
+const [publishedProducts, publishedNews] = await Promise.all([
+  useStablePublishedData('shared-published-products', getProducts),
+  useStablePublishedData('shared-published-news', getNewsArticles)
+])
 const { navbarConfig } = await useSharedNavbar()
 
 const shortProductName = (name: string) =>
@@ -205,11 +208,31 @@ const publishedProductPaths = computed(() => new Set(
 
 const viewAllText = computed(() => navbarConfig.value.items.find(item => item.id === 'nav-products')?.viewAllLabel || headerCopy.value.allProducts)
 
+const newsDropdownItems = computed<NavSubItem[]>(() => {
+  const items: NavSubItem[] = (publishedNews.value || [])
+    .slice(0, 8)
+    .map(article => ({
+      name: article.title,
+      href: newsPath(article)
+    }))
+    .filter(item => Boolean(item.href && item.name))
+  if (items.length > 0 || isPathPublished(navbarConfig.value.items, '/news')) {
+    items.push({
+      name: locale.value === 'en' ? 'View All News' : locale.value === 'zh' ? '查看全部新闻' : 'ดูข่าวสารทั้งหมด',
+      href: '/news'
+    })
+  }
+  return items
+})
+
 const navLinks = computed<NavItem[]>(() => {
   return navbarConfig.value.items
     .filter(item => item.visible && item.pagePublished !== false)
     .map(item => {
-      const children = mapSubNodes(item.children)
+      let children = mapSubNodes(item.children)
+      if ((item.id === 'nav-news' || item.sectionId === 'news') && children.length === 0) {
+        children = newsDropdownItems.value
+      }
       return {
         name: resolveNodeLabel(item),
         href: item.href,

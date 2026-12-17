@@ -77,7 +77,7 @@ onMounted(load)
             type="button"
             :aria-pressed="filter === option.value"
             class="rounded-xl border border-current/10 px-4 py-2 text-xs font-bold"
-            :class="filter === option.value ? 'bg-emerald-700 text-white' : 'bg-current/5'"
+            :class="filter === option.value ? 'bg-[#00C864] text-[#022C22] border-[#00C864]' : 'bg-current/5'"
             @click="filter = option.value"
           >{{ option.label }}</button>
         </div>
@@ -101,7 +101,7 @@ onMounted(load)
           <button
             type="button"
             :disabled="!!restoringId"
-            class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white disabled:opacity-50"
+            class="inline-flex items-center gap-2 rounded-xl bg-[#00C864] px-3.5 py-2 text-xs font-bold text-[#022C22] hover:bg-[#00b359] disabled:opacity-50"
             @click="restore(item)"
           >
             <RotateCcw class="size-4" aria-hidden="true" />

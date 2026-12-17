@@ -1,9 +1,22 @@
 import type { NewsBlock } from './newsBlocks'
 import { readContentTranslations, type ContentTranslation } from './contentTranslations'
+import { mergeAboutHero, type AboutHeroFields } from './aboutHero'
 
-export type PdpaPageContent = {
+export type PdpaPageContent = AboutHeroFields & {
   blocks: NewsBlock[]
   translations: ContentTranslation[]
+}
+
+const defaultPdpaHero: AboutHeroFields = {
+  heroTitle: 'การคุ้มครองข้อมูลส่วนบุคคล',
+  heroAccent: 'นโยบายความเป็นส่วนตัว (PDPA)',
+  heroLead: 'บริษัท ไอเจนโก้ จำกัด ให้ความสำคัญอย่างยิ่งต่อการคุ้มครองข้อมูลส่วนบุคคลของท่านตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562',
+  heroStats: [
+    { value: 'พ.ร.บ. 2562', label: 'ปฏิบัติตามกฎหมาย PDPA ครบถ้วน' },
+    { value: 'Security', label: 'เข้ารหัสและควบคุมสิทธิ์การเข้าถึง' },
+    { value: 'Consent', label: 'โปร่งใสและขอความยินยอมชัดเจน' },
+    { value: 'DPO', label: 'มีช่องทางติดต่อเจ้าหน้าที่คุ้มครองข้อมูล' }
+  ]
 }
 
 export function defaultPdpaBlocks(): NewsBlock[] {
@@ -128,5 +141,9 @@ export function mergePdpaPage(raw: unknown): PdpaPageContent {
   const blocks = Array.isArray(obj?.blocks) && obj.blocks.length > 0
     ? (obj.blocks as NewsBlock[])
     : defaultPdpaBlocks()
-  return { blocks, translations: readContentTranslations(obj?.translations) }
+  return {
+    ...mergeAboutHero(obj, defaultPdpaHero),
+    blocks,
+    translations: readContentTranslations(obj?.translations)
+  }
 }

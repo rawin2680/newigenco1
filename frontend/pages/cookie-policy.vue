@@ -14,10 +14,11 @@ useHead({
 </script>
 
 <template>
-  <div class="min-h-screen  text-[#022C22] dark:text-[#F4FBF7] transition-colors selection:bg-[#00C864] selection:text-[#022C22]">
+  <div class="relative min-h-screen overflow-x-clip text-[#022C22] dark:text-[#F4FBF7] transition-colors selection:bg-[#00C864] selection:text-[#022C22]">
+    <ProductParticleField accent="#00a854" />
     <AppHeader />
 
-    <main class="pt-28 pb-20 px-5 sm:px-10 lg:px-16 max-w-4xl mx-auto">
+    <main class="relative z-10 pt-28 pb-20 px-5 sm:px-10 lg:px-16 max-w-4xl mx-auto">
       <!-- Breadcrumb -->
       <div class="flex items-center gap-2 text-xs font-mono mb-8 opacity-70">
         <NuxtLink to="/" class="hover:text-[#00C864] dark:hover:text-[#00FF88] flex items-center gap-1">

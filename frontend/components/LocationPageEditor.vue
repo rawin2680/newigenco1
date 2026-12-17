@@ -1,7 +1,9 @@
 <script setup lang="ts">
 const confirmAdminAction = useAdminConfirmation()
-import { Redo2, Undo2, Save, RefreshCw, ExternalLink } from 'lucide-vue-next'
+import { Redo2, Undo2, Save, RefreshCw, ExternalLink, MapPin, Phone, Clock, Navigation } from 'lucide-vue-next'
 import { mergeLocationPage, type LocationPageContent } from '~/shared/locationPage'
+import { mergeContactPage } from '~/shared/contactPage'
+import { useStrapiContent } from '~/composables/useStrapiContent'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
@@ -9,6 +11,14 @@ import { useTheme } from '~/composables/useTheme'
 import { editablePageHeading, paragraphTextStyle } from '~/shared/newsBlocks'
 
 const { showToast } = useTheme()
+const { getContactPage } = useStrapiContent()
+const { data: fetchedContact } = useAsyncData('admin-location-contact-preview', getContactPage)
+const contact = computed(() => fetchedContact.value || mergeContactPage(null))
+const mapEmbedUrl = computed(() => {
+  const m = /([-\d.]+),\s*([-\d.]+)\s*$/.exec(contact.value.directionsUrl || '')
+  const q = m ? `${m[1]},${m[2]}` : contact.value.address
+  return q ? `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=16&output=embed` : ''
+})
 const form = ref<LocationPageContent>(mergeLocationPage(null))
 const heading = computed({
   get: () => form.value.heading ?? editablePageHeading(form.value.headingMain, form.value.headingHighlight),
@@ -59,7 +69,7 @@ async function save() {
   try {
     await $fetch('/api/admin/location-page', {
       method: 'PUT',
-      body: { data: { blocks: form.value.blocks } }
+      body: { data: form.value }
     })
     savedFromDb.value = true
     showToast('บันทึกหน้าตำแหน่งที่ตั้ง สำนักงานใหญ่ เรียบร้อยแล้ว หน้าเว็บจะอัปเดตทันที')
@@ -160,11 +170,8 @@ defineExpose({ isDirty })
           </div>
 
           <div class="rounded-xl border border-current/10 bg-black/[0.03] dark:bg-white/[0.04] p-3 text-[11.5px] leading-relaxed">
-            <p class="font-bold">ส่วนอื่นของหน้านี้แก้ที่ไหน</p>
-            <ul class="mt-1 list-disc space-y-0.5 pl-4 opacity-80">
-              <li>ที่อยู่ แผนที่ เบอร์โทร อีเมล เวลาทำการ: แก้ที่เมนู <b>ติดต่อเรา › ติดต่อสอบถามหรือขอคำปรึกษา</b></li>
-              <li>กล่อง "เส้นทางขับรถทีละขั้น", "การเดินทางสาธารณะและที่จอดรถ" และ "การเชื่อมต่อการเดินทาง" ที่มีป้าย <b>ตัวอย่าง</b> ยังเขียนไว้ในโค้ด แก้จากหลังบ้านไม่ได้</li>
-            </ul>
+            <p class="font-bold">หมายเหตุ</p>
+            <p class="mt-0.5 opacity-80">ที่อยู่ แผนที่ เบอร์โทร อีเมล และเวลาทำการ ใช้ข้อมูลชุดเดียวกับเมนู <b>ติดต่อเรา › ติดต่อสอบถามหรือขอคำปรึกษา</b></p>
           </div>
           <NewsBlockEditor v-model="form.blocks" v-model:selected="selectedBlock" :wide="wide" content-label="เนื้อหาหน้าเว็บ" @busy="mediaBusy = $event" />
           </div>
@@ -173,20 +180,48 @@ defineExpose({ isDirty })
           <p v-if="activePreviewField" class="text-xs font-bold text-emerald-900 dark:text-emerald-200">
             กำลังดูตัวอย่าง · {{ previewFields[activePreviewField] }}
           </p>
-          <div class="rounded-2xl border border-current/10 bg-emerald-950/[0.02] dark:bg-white/[0.03] p-4 space-y-2">
-            <span v-if="form.badge || activePreviewField === 'badge'" class="inline-block rounded-full bg-[#00C864]/15 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#008A45] dark:text-[#00FF88]"
-              :class="activePreviewField === 'badge' && previewHighlight">
-              <FormattedText v-if="form.badge" :text="form.badge" links />
-              <span v-else>ยังไม่ได้กรอกป้าย</span>
-            </span>
-            <h4 class="text-lg font-extrabold leading-snug" :class="activePreviewField === 'heading' && previewHighlight" :style="paragraphTextStyle(form.headingFormat)">
-              <FormattedText :text="heading || (activePreviewField === 'heading' ? 'ยังไม่ได้กรอกหัวข้อ' : '')" links />
-            </h4>
-            <p v-if="form.intro || activePreviewField === 'intro'" class="text-xs leading-relaxed" :class="activePreviewField === 'intro' ? previewHighlight : 'opacity-75'" :style="paragraphTextStyle(form.introFormat)">
-              <FormattedText :text="form.intro || 'ยังไม่ได้กรอกคำอธิบาย'" links />
-            </p>
+          <div class="space-y-4 rounded-2xl border border-current/10 bg-[#f6f8fb] p-4 text-[#0b1424] dark:bg-slate-900/80 dark:text-slate-100">
+            <div class="space-y-2">
+              <span v-if="form.badge || activePreviewField === 'badge'" class="inline-block rounded-full bg-[#00C864]/15 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#008A45] dark:text-[#00FF88]"
+                :class="activePreviewField === 'badge' && previewHighlight">
+                <FormattedText v-if="form.badge" :text="form.badge" links />
+                <span v-else>ยังไม่ได้กรอกป้าย</span>
+              </span>
+              <h4 class="text-lg font-black leading-snug" :class="activePreviewField === 'heading' && previewHighlight" :style="paragraphTextStyle(form.headingFormat)">
+                <FormattedText :text="heading || (activePreviewField === 'heading' ? 'ยังไม่ได้กรอกหัวข้อ' : '')" links />
+              </h4>
+              <p v-if="form.intro || activePreviewField === 'intro'" class="text-xs leading-relaxed" :class="activePreviewField === 'intro' ? previewHighlight : 'opacity-75'" :style="paragraphTextStyle(form.introFormat)">
+                <FormattedText :text="form.intro || 'ยังไม่ได้กรอกคำอธิบาย'" links />
+              </p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200/80 bg-white p-3.5 text-xs space-y-2 dark:border-slate-800 dark:bg-slate-950/70">
+              <p class="font-extrabold text-sm">ข้อมูลสำนักงานใหญ่</p>
+              <div class="flex items-start gap-2">
+                <MapPin class="mt-0.5 size-3.5 shrink-0 text-[#00a854]" />
+                <span>{{ contact.address }}</span>
+              </div>
+              <div v-if="contact.phones[0]" class="flex items-start gap-2">
+                <Phone class="mt-0.5 size-3.5 shrink-0 text-[#00a854]" />
+                <span>{{ contact.phones.map(p => p.number).join(' · ') }}</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <Clock class="mt-0.5 size-3.5 shrink-0 text-[#00a854]" />
+                <span><FormattedText :text="contact.officeHours" links /></span>
+              </div>
+            </div>
+
+            <div v-if="mapEmbedUrl" class="overflow-hidden rounded-xl border border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950/70">
+              <iframe :src="mapEmbedUrl" title="แผนที่สำนักงานใหญ่" class="h-44 w-full border-0" loading="lazy" />
+              <div v-if="contact.directionsUrl || contact.mapUrl" class="flex items-center justify-center gap-1.5 border-t border-slate-100 py-2 text-[11px] font-bold text-[#00a854] dark:border-slate-800">
+                <Navigation class="size-3.5" />เปิดนำทางด้วย Google Maps
+              </div>
+            </div>
+
+            <div v-if="form.blocks.length" class="rounded-xl border border-slate-200/80 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-950/70">
+              <NewsBlockArticle :blocks="form.blocks" :focus-id="activePreviewField ? undefined : selectedBlock" />
+            </div>
           </div>
-          <NewsBlockArticle :blocks="form.blocks" :focus-id="activePreviewField ? undefined : selectedBlock" />
           <a href="/contact/location" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
         </template>
       </AdminContentEditorLayout>

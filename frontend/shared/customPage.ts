@@ -1,10 +1,14 @@
 import { blankBlock, normalizeParagraphFormat, type NewsBlock, type ParagraphFormat } from './newsBlocks'
 import type { NavbarMenuNode } from './navbarConfig'
 import { readContentTranslations, type ContentTranslation } from './contentTranslations'
+import type { AboutHeroStat } from './aboutHero'
 
 export interface CustomPageData {
   title: string
   subtitle: string
+  heroAccent?: string
+  heroStats?: AboutHeroStat[]
+  coverImage?: string
   titleFormat?: ParagraphFormat
   subtitleFormat?: ParagraphFormat
   blocks: NewsBlock[]
@@ -64,6 +68,14 @@ export function defaultCustomPage(title = 'หน้าใหม่'): CustomPag
   return {
     title,
     subtitle: '',
+    heroAccent: '',
+    heroStats: [
+      { value: '', label: '' },
+      { value: '', label: '' },
+      { value: '', label: '' },
+      { value: '', label: '' }
+    ],
+    coverImage: '',
     blocks: [],
     seoTitle: title,
     seoDescription: '',
@@ -94,9 +106,21 @@ export function mergeCustomPage(raw: unknown, fallbackTitle = 'หน้าใ�
         }
       }
     })
+  const rawStats = Array.isArray(obj.heroStats) ? obj.heroStats : []
+  const heroStats: AboutHeroStat[] = [0, 1, 2, 3].map((idx) => {
+    const item = rawStats[idx] as Record<string, unknown> | undefined
+    return {
+      value: typeof item?.value === 'string' ? item.value : '',
+      label: typeof item?.label === 'string' ? item.label : ''
+    }
+  })
+
   return {
     title,
     subtitle,
+    heroAccent: typeof obj.heroAccent === 'string' ? obj.heroAccent : '',
+    heroStats,
+    coverImage: typeof obj.coverImage === 'string' ? obj.coverImage.trim() : '',
     titleFormat: normalizeParagraphFormat(obj.titleFormat),
     subtitleFormat: normalizeParagraphFormat(obj.subtitleFormat),
     blocks,

@@ -145,6 +145,14 @@ model CmsPdpaPage {
   @@map("cms_pdpa_page")
 }
 
+model CmsOrganizationPage {
+  id        Int       @id @default(1)
+  data      Json
+  updatedAt DateTime? @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("cms_organization_page")
+}
+
 model CmsLocationPage {
   id        Int       @id @default(1)
   data      Json

@@ -131,7 +131,7 @@ const close = () => { if (!props.busy) emit('cancel') }
         </div>
         <footer class="flex items-center justify-end gap-2 border-t border-current/10 px-4 py-3">
           <button type="button" class="rounded-lg px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-500/10 disabled:opacity-50 dark:text-emerald-300" :disabled="busy" @click="close">{{ cancelLabel }}</button>
-          <button type="button" class="rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60" :disabled="busy || !src" @click="emit('save', draft)">{{ busy ? 'กำลังอัปโหลด...' : confirmLabel }}</button>
+          <button type="button" class="rounded-lg bg-[#00C864] px-5 py-2.5 text-sm font-bold text-[#022C22] hover:bg-[#00b359] disabled:opacity-60" :disabled="busy || !src" @click="emit('save', draft)">{{ busy ? 'กำลังอัปโหลด...' : confirmLabel }}</button>
         </footer>
       </div>
     </div>

@@ -10,7 +10,13 @@ import { useTheme } from '~/composables/useTheme'
 const { showToast } = useTheme()
 const form = ref<CareersPageContent>(mergeCareersPage(null))
 const language = ref<'th' | 'en' | 'zh'>('th')
-const translationSource = computed(() => ({ blocks: form.value.blocks }))
+const translationSource = computed(() => ({
+  heroTitle: form.value.heroTitle,
+  heroAccent: form.value.heroAccent,
+  heroLead: form.value.heroLead,
+  heroStats: form.value.heroStats,
+  blocks: form.value.blocks
+}))
 const preview = computed(() => translatedContent(translationSource.value, form.value.translations, language.value))
 const loading = ref(true)
 const saving = ref(false)
@@ -121,6 +127,7 @@ defineExpose({ isDirty })
         <template #default="{ wide }">
           <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" />
           <div v-show="language === 'th'" class="min-w-0 space-y-4">
+            <AboutHeroEditorCard v-model:title="form.heroTitle" v-model:accent="form.heroAccent" v-model:lead="form.heroLead" v-model:stats="form.heroStats" />
             <p class="rounded-xl border border-current/10 bg-white p-3 text-xs dark:bg-[#061811]">แต่ละหัวข้อจะแสดงเป็นการ์ดสมัครงาน เมื่อกดการ์ดจะเห็นข้อความและรูปที่อยู่ใต้หัวข้อนั้น</p>
             <NewsBlockEditor v-model="form.blocks" :wide="wide" content-label="เนื้อหาหน้าเว็บ" @busy="mediaBusy = $event" />
           </div>

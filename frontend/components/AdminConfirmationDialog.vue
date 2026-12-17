@@ -72,8 +72,8 @@ onBeforeUnmount(() => {
       <button type="button" autofocus class="cursor-pointer rounded-xl bg-current/5 px-4 py-2 text-xs font-bold" @click="emit('resolve', false)">ยกเลิก</button>
       <button
         type="button"
-        class="cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-white"
-        :class="destructive ? 'bg-red-700 hover:bg-red-800' : 'bg-emerald-700 hover:bg-emerald-800'"
+        class="cursor-pointer rounded-xl px-4 py-2 text-xs font-bold"
+        :class="destructive ? 'bg-red-700 text-white hover:bg-red-800' : 'bg-[#00C864] text-[#022C22] hover:bg-[#00b359]'"
         @click="emit('resolve', true)"
       >{{ confirmLabel || 'ยืนยันการบันทึก' }}</button>
     </div>

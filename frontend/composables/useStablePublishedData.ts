@@ -10,6 +10,8 @@ export async function useStablePublishedData<T>(key: string, fetchItems: () => P
   items.value = data.value?.items ?? null
   if (import.meta.client) {
     onMounted(async () => {
+      // Only fetch on client mount if SSR payload was empty (avoids duplicate POST on every page load)
+      if (items.value !== null) return
       const latest = await fetchItems()
       if (latest !== null) items.value = latest
     })

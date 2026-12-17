@@ -2,6 +2,7 @@ import { defineEventHandler, readBody } from 'h3'
 import { requireAdminUser } from '../../utils/auth'
 import { getPrisma } from '../../utils/prisma'
 import { logActivity } from '../../utils/activityLog'
+import { invalidatePublicCache } from '../../utils/publicCache'
 
 export default defineEventHandler(async (event) => {
   const actor = requireAdminUser(event)
@@ -14,6 +15,8 @@ export default defineEventHandler(async (event) => {
     create: { id: 1, data: payload },
     update: { data: payload, updatedAt: new Date() }
   })
+
+  invalidatePublicCache('page:location')
 
   await logActivity(event, {
     actor,

@@ -10,6 +10,7 @@ export const aboutPageDefaults = [
   { href: '/about/history', title: 'ประวัติความเป็นมา', description: 'ประวัติการก่อตั้งและพัฒนาการของบริษัท', tab: 'history' },
   { href: '/about/policy', title: 'นโยบายบริษัท', description: 'นโยบายและแนวทางการดำเนินงาน', tab: 'about-policy' },
   { href: '/about/values', title: 'ค่านิยมและวัฒนธรรมองค์กร', description: 'ค่านิยมและวัฒนธรรมการทำงาน', tab: 'about-values' },
+  { href: '/about/organization', title: 'แผนผังการบริหาร', description: 'โครงสร้างองค์กรและสายงานการบริหาร', tab: 'about-organization' },
   { href: '/about/careers', title: 'สมัครงาน', description: 'ตำแหน่งงานและข้อมูลการสมัคร', tab: 'about-careers' },
   { href: '/about/pdpa', title: 'การคุ้มครองข้อมูลส่วนบุคคล', description: 'นโยบายด้านข้อมูลส่วนบุคคล', tab: 'about-pdpa' }
 ] as const

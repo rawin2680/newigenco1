@@ -8,9 +8,10 @@ export function localizedPageContent<T extends { translations: ContentTranslatio
 }
 
 const textFields = new Set([
-  'name', 'title', 'shortDesc', 'fullDetails', 'badge', 'features', 'excerpt', 'content',
+  'name', 'title', 'shortTitle', 'shortDesc', 'fullDetails', 'badge', 'features', 'excerpt', 'content',
   'subtitle', 'text', 'label', 'alt', 'caption', 'columns', 'rows', 'seoTitle', 'seoDescription',
-  'detailHeading', 'summary', 'fullContent', 'desc', 'detailedDesc'
+  'detailHeading', 'summary', 'fullContent', 'desc', 'detailedDesc', 'responsibilities',
+  'heroTitle', 'heroAccent', 'heroLead', 'value'
 ])
 
 export function mapContentText<T>(value: T, mapText: (source: string, field: string) => string, field = ''): T {

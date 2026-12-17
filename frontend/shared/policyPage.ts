@@ -1,9 +1,22 @@
 import type { NewsBlock } from './newsBlocks'
 import { readContentTranslations, type ContentTranslation } from './contentTranslations'
+import { mergeAboutHero, type AboutHeroFields } from './aboutHero'
 
-export type PolicyPageContent = {
+export type PolicyPageContent = AboutHeroFields & {
   blocks: NewsBlock[]
   translations: ContentTranslation[]
+}
+
+const defaultPolicyHero: AboutHeroFields = {
+  heroTitle: 'นโยบายบริษัท',
+  heroAccent: 'วิสัยทัศน์และพันธกิจ (IGENCO)',
+  heroLead: 'เจตนารมณ์ วิสัยทัศน์ และพันธกิจในการขับเคลื่อนวิศวกรรมซอฟต์แวร์ไทยสู่ความเป็นเลิศตามมาตรฐานสากล ภายใต้หลักบรรษัทภิบาล',
+  heroStats: [
+    { value: 'VISION', label: 'ผู้นำด้านระบบเทคโนโลยีสารสนเทศ' },
+    { value: '4 พันธกิจ', label: 'ส่งมอบคุณค่าและโซลูชันทันสมัย' },
+    { value: 'ISO 29110', label: 'ควบคุมคุณภาพตามมาตรฐานสากล' },
+    { value: 'ธรรมาภิบาล', label: 'ซื่อสัตย์ โปร่งใส ตรวจสอบได้' }
+  ]
 }
 
 export function defaultPolicyBlocks(): NewsBlock[] {
@@ -116,5 +129,9 @@ export function mergePolicyPage(raw: unknown): PolicyPageContent {
   const blocks = Array.isArray(obj?.blocks) && obj.blocks.length > 0
     ? (obj.blocks as NewsBlock[])
     : defaultPolicyBlocks()
-  return { blocks, translations: readContentTranslations(obj?.translations) }
+  return {
+    ...mergeAboutHero(obj, defaultPolicyHero),
+    blocks,
+    translations: readContentTranslations(obj?.translations)
+  }
 }
