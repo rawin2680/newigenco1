@@ -26,6 +26,14 @@ function collectMediaIdsFromText(input: unknown, target: Set<number>) {
   }
 }
 
+const ACTIVITY_LOG_RETENTION_DAYS = Math.max(30, Number(process.env.ACTIVITY_LOG_RETENTION_DAYS) || 180)
+const ACTIVITY_LOG_RETENTION_MS = ACTIVITY_LOG_RETENTION_DAYS * 24 * 60 * 60 * 1000
+
+export async function purgeOldActivityLogs(prisma: PrismaClient, now = new Date()) {
+  const cutoff = new Date(now.getTime() - ACTIVITY_LOG_RETENTION_MS)
+  await prisma.activityLog.deleteMany({ where: { createdAt: { lte: cutoff } } })
+}
+
 export async function purgeExpiredTrash(prisma: PrismaClient, now = new Date()) {
   const cutoff = new Date(now.getTime() - TRASH_RETENTION_MS)
   const [expiredProducts, expiredNews] = await Promise.all([
@@ -254,6 +262,7 @@ export const ensureDbReady = async (prisma: PrismaClient): Promise<void> => {
     initPromise = (async () => {
       await seedFromBackupsIfEmpty(prisma)
       await purgeExpiredTrash(prisma)
+      await purgeOldActivityLogs(prisma)
     })().catch((err) => {
       initPromise = null
       throw err
