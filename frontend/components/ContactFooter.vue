@@ -63,7 +63,7 @@ const toggleSolutionCategory = (category: string) => {
 }
 useLiveRefresh(async () => { await refreshContact() })
 const { showToast } = useTheme()
-const { t, categoryText } = useSiteText()
+const { t, categoryText, tr } = useSiteText()
 
 const solutionOptions = computed(() => ['ปรึกษาเรื่องทั่วไป', ...solutionLinks.value.map(item => item.name)])
 const showLink = (path: string) => isPathPublished(navbarConfig.value.items, path)
@@ -112,11 +112,11 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
     navigator.clipboard.writeText(text)
     if (type === 'phone') {
       copiedPhone.value = true
-      showToast(`คัดลอกเบอร์โทร ${text} เรียบร้อยแล้ว`)
+      showToast(`${tr('คัดลอกเบอร์โทรแล้ว')}: ${text}`)
       setTimeout(() => { copiedPhone.value = false }, 2500)
     } else {
       copiedEmail.value = true
-      showToast(`คัดลอกอีเมล ${text} เรียบร้อยแล้ว`)
+      showToast(`${tr('คัดลอกอีเมลแล้ว')}: ${text}`)
       setTimeout(() => { copiedEmail.value = false }, 2500)
     }
   }
@@ -245,7 +245,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                     :value="opt"
                     class="text-[#0A1A12] dark:text-[#F8FAFC] bg-white dark:bg-[#0A1A12] py-1.5"
                   >
-                    {{ opt === 'ปรึกษาเรื่องทั่วไป' ? t('inquiryGeneral') : opt }}
+                    {{ opt === 'ปรึกษาเรื่องทั่วไป' ? t('inquiryGeneral') : tr(opt) }}
                   </option>
                 </select>
                 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-current opacity-60">
@@ -301,7 +301,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
             </NuxtLink>
 
             <p class="text-sm text-slate-300 leading-relaxed max-w-sm">
-              บริษัท ไอเจนโก้ จำกัด (IGENCO.Co.,Ltd) มุ่งมั่นส่งมอบระบบซอฟต์แวร์บริหารจัดการระดับองค์กร โครงสร้างฐานข้อมูลความปลอดภัยสูง และนวัตกรรมดิจิทัลที่ขับเคลื่อนธุรกิจสู่ความสำเร็จ
+              {{ tr('บริษัท ไอเจนโก้ จำกัด (IGENCO.Co.,Ltd) มุ่งมั่นส่งมอบระบบซอฟต์แวร์บริหารจัดการระดับองค์กร โครงสร้างฐานข้อมูลความปลอดภัยสูง และนวัตกรรมดิจิทัลที่ขับเคลื่อนธุรกิจสู่ความสำเร็จ') }}
             </p>
 
             <!-- ISO Certification Badge Card -->
@@ -319,38 +319,38 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
             <!-- Tax ID -->
             <div class="text-xs font-mono text-slate-400 flex items-center gap-2">
               <FileText class="w-3.5 h-3.5 text-[#00FF88]" />
-              <span>เลขประจำตัวผู้เสียภาษี : 0115553003741</span>
+              <span>{{ tr('เลขประจำตัวผู้เสียภาษี : 0115553003741') }}</span>
             </div>
           </div>
 
           <!-- Column 2: Navigation Links (Essential links + Expandable More) -->
           <div class="lg:col-span-2 space-y-3">
             <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88] pb-2 border-b border-white/10">
-              NAVIGATION // เมนูหลัก
+              {{ tr('NAVIGATION // เมนูหลัก') }}
             </h3>
             <ul class="space-y-2 text-sm text-slate-300">
               <li>
                 <NuxtLink to="/" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>หน้าแรก</span>
+                  <span>{{ tr('หน้าแรก') }}</span>
                 </NuxtLink>
               </li>
               <li v-if="showLink('/products')">
                 <NuxtLink to="/products" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>ผลิตภัณฑ์</span>
+                  <span>{{ tr('ผลิตภัณฑ์') }}</span>
                 </NuxtLink>
               </li>
               <li v-if="showLink('/news')">
                 <NuxtLink to="/news" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>ข่าวสาร</span>
+                  <span>{{ tr('ข่าวสาร') }}</span>
                 </NuxtLink>
               </li>
               <li v-if="showLink('/contact')">
                 <NuxtLink to="/contact" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>ติดต่อเรา</span>
+                  <span>{{ tr('ติดต่อเรา') }}</span>
                 </NuxtLink>
               </li>
             </ul>
@@ -361,7 +361,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl !bg-[#06261c] hover:!bg-[#0a3628] border border-white/15 hover:border-[#00FF88]/40 text-xs font-semibold !text-slate-200 transition-all cursor-pointer"
               @click="toggleFooterSection('nav')"
             >
-              <span>เมนูอื่นๆ</span>
+              <span>{{ tr('เมนูอื่นๆ') }}</span>
               <ChevronDown
                 :class="[
                   'w-3.5 h-3.5 text-[#00FF88] shrink-0 transition-transform duration-300',
@@ -376,31 +376,31 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               <li v-if="isSectionPublished(navbarConfig.items, 'about')">
                 <NuxtLink to="/#about" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>เกี่ยวกับเรา</span>
+                  <span>{{ tr('เกี่ยวกับเรา') }}</span>
                 </NuxtLink>
               </li>
               <li>
                 <NuxtLink to="/#clients" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>กลุ่มผู้ใช้ผลิตภัณฑ์</span>
+                  <span>{{ tr('กลุ่มผู้ใช้ผลิตภัณฑ์') }}</span>
                 </NuxtLink>
               </li>
               <li v-if="showLink('/contact/location')">
                 <NuxtLink to="/contact/location" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>ตำแหน่งที่ตั้งสำนักงาน</span>
+                  <span>{{ tr('ตำแหน่งที่ตั้งสำนักงาน') }}</span>
                 </NuxtLink>
               </li>
               <li v-if="showLink('/careers')">
                 <NuxtLink to="/careers" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>สมัครงาน</span>
+                  <span>{{ tr('สมัครงาน') }}</span>
                 </NuxtLink>
               </li>
               <li>
                 <NuxtLink to="/privacy-policy" class="hover:text-[#00FF88] transition-colors flex items-center gap-1.5">
                   <ChevronRight class="w-3.5 h-3.5 text-[#00FF88]/60" />
-                  <span>นโยบายความเป็นส่วนตัว</span>
+                  <span>{{ tr('นโยบายความเป็นส่วนตัว') }}</span>
                 </NuxtLink>
               </li>
             </ul>
@@ -409,7 +409,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
           <!-- Column 3: Solutions Grouped by Category (Click category to expand sub-items) -->
           <div v-if="solutionGroups.length" class="space-y-3 lg:col-span-3">
             <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88] pb-2 border-b border-white/10">
-              SOLUTIONS // ผลิตภัณฑ์
+              {{ tr('SOLUTIONS // ผลิตภัณฑ์') }}
             </h3>
             <div class="space-y-2">
               <div
@@ -423,9 +423,9 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs sm:text-sm font-semibold !bg-transparent hover:!bg-white/5 !text-white transition-colors cursor-pointer"
                   @click="toggleSolutionCategory(group.category)"
                 >
-                  <span>{{ group.label }}</span>
+                  <span>{{ tr(group.label) }}</span>
                   <span class="flex items-center gap-1.5 shrink-0">
-                    <span class="px-1.5 py-0.5 rounded-md bg-[#00FF88]/15 text-[11px] font-mono text-[#00FF88]">{{ group.items.length }}</span>
+                    <span class="px-1.5 py-0.5 rounded-md bg-[#00FF88]/15 text-[11px] font-mono text-[#00FF88]">{{ tr(group.items.length) }}</span>
                     <ChevronDown
                       :class="[
                         'w-4 h-4 text-[#00FF88] transition-transform duration-300',
@@ -443,7 +443,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                       :to="item.path"
                       class="block py-1 hover:text-[#00FF88] transition-colors"
                     >
-                      {{ item.name }}
+                      {{ tr(item.name) }}
                     </NuxtLink>
                   </li>
                 </ul>
@@ -453,7 +453,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                 to="/products"
                 class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#00C864]/15 hover:bg-[#00FF88] text-[#00FF88] hover:text-[#020806] border border-[#00FF88]/30 text-xs font-bold transition-all"
               >
-                <span>ดูผลิตภัณฑ์ทั้งหมด ({{ solutionLinks.length }} ระบบ)</span>
+                <span>{{ tr('ดูผลิตภัณฑ์ทั้งหมด') }} ({{ solutionLinks.length }} {{ tr('ระบบ') }})</span>
                 <ArrowUpRight class="w-3.5 h-3.5" />
               </NuxtLink>
             </div>
@@ -462,12 +462,12 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
           <!-- Column 4: Contact & Location in Don Mueang (Compact Summary + Expandable Details) -->
           <div :class="solutionLinks.length ? 'lg:col-span-3' : 'lg:col-span-6'" class="space-y-3">
             <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#00FF88] pb-2 border-b border-white/10">
-              HEADQUARTERS // ที่ตั้งสำนักงาน
+              {{ tr('HEADQUARTERS // ที่ตั้งสำนักงาน') }}
             </h3>
 
             <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
               <BrandIcon name="pin" class="w-4 h-4 text-[#00FF88] shrink-0 mt-0.5" />
-              <span><FormattedText :text="contact.address" /></span>
+              <span><FormattedText :text="tr(contact.address)" /></span>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -480,7 +480,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               </a>
               <button
                 type="button"
-                title="คัดลอกอีเมล"
+                :title="tr('คัดลอกอีเมล')"
                 class="p-1.5 rounded-xl !bg-[#06261c] hover:!bg-[#00FF88] !text-slate-200 hover:!text-[#020806] border border-white/15 transition-all text-xs cursor-pointer"
                 @click="copyToClipboard('sales@igenco.co.th', 'email')"
               >
@@ -495,7 +495,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               class="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl !bg-[#06261c] hover:!bg-[#0a3628] border border-white/15 hover:border-[#00FF88]/40 text-xs font-semibold !text-slate-200 transition-all cursor-pointer"
               @click="toggleFooterSection('hq')"
             >
-              <span>เบอร์โทรทั้งหมด &amp; แผนที่สำนักงาน</span>
+              <span>{{ tr('เบอร์โทรทั้งหมด &amp; แผนที่สำนักงาน') }}</span>
               <ChevronDown
                 :class="[
                   'w-4 h-4 text-[#00FF88] shrink-0 transition-transform duration-300',
@@ -511,17 +511,17 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                   v-for="(phone, i) in contact.phones"
                   :key="phone.number + phone.label"
                   :href="'tel:' + telDigits(phone.number)"
-                  :title="'โทร ' + phone.number + (phone.label ? ' (' + phone.label + ')' : '')"
+                  :title="tr('โทร') + ' ' + phone.number + (phone.label ? ' (' + tr(phone.label) + ')' : '')"
                   class="px-3 py-1.5 rounded-xl bg-[#06261c] hover:bg-[#00FF88] text-slate-200 hover:text-[#020806] border border-white/15 text-xs font-mono font-semibold transition-all"
                   :class="i === 0 && 'flex items-center gap-1.5'"
                 >
                   <BrandIcon name="phone" v-if="i === 0" class="w-3 h-3 text-[#00FF88]" />
-                  <span>{{ phone.number }}{{ phone.label ? ' (' + phone.label + ')' : '' }}</span>
+                  <span>{{ tr(phone.number) }}{{ phone.label ? ' (' + tr(phone.label) + ')' : '' }}</span>
                 </a>
 
                 <button
                   type="button"
-                  title="คัดลอกเบอร์โทรติดต่อทั้งหมด"
+                  :title="tr('คัดลอกเบอร์โทรติดต่อทั้งหมด')"
                   class="p-1.5 rounded-xl !bg-[#06261c] hover:!bg-[#00FF88] !text-slate-200 hover:!text-[#020806] border border-white/15 transition-all text-xs cursor-pointer"
                   @click="copyToClipboard(contact.phones.map(phone => phone.number).join(', '), 'phone')"
                 >
@@ -535,7 +535,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#06261c] hover:bg-[#00FF88] text-slate-200 hover:text-[#020806] border border-white/15 text-xs font-semibold transition-all group"
               >
                 <Compass class="w-3.5 h-3.5 text-[#00FF88] group-hover:text-[#020806]" />
-                <span>ดูตำแหน่งที่ตั้งและแผนที่สำนักงาน</span>
+                <span>{{ tr('ดูตำแหน่งที่ตั้งและแผนที่สำนักงาน') }}</span>
                 <ArrowUpRight class="w-3.5 h-3.5" />
               </NuxtLink>
             </div>
@@ -547,7 +547,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
         <div class="pt-8 pb-14 sm:pb-2 sm:pr-44 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-mono">
           <div class="flex min-w-0 items-center gap-2 text-center sm:text-left">
             <span class="w-2 h-2 shrink-0 rounded-full bg-[#00FF88] animate-pulse" />
-            <span>© 2026 บริษัท ไอเจนโก้ จำกัด (IGENCO.Co.,Ltd) — ALL RIGHTS RESERVED</span>
+            <span>{{ tr('© 2026 บริษัท ไอเจนโก้ จำกัด (IGENCO.Co.,Ltd) — ALL RIGHTS RESERVED') }}</span>
           </div>
 
           <div class="flex shrink-0 items-center gap-4 whitespace-nowrap">
@@ -557,7 +557,7 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
               class="!bg-transparent hover:!bg-white/10 !text-slate-300 hover:!text-[#00FF88] px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 font-bold cursor-pointer"
               @click="scrollToTop"
             >
-              <span>กลับขึ้นด้านบน</span>
+              <span>{{ tr('กลับขึ้นด้านบน') }}</span>
               <ArrowUpRight class="w-3.5 h-3.5" />
             </button>
           </div>

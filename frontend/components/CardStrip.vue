@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 
 // แถบการ์ด 3D ทรงกระบอก ลาก/เลื่อน/กดลูกศรได้ ใช้ซ้ำหลายหน้า (หน้าแรก เกี่ยวกับเรา)
@@ -74,7 +75,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 </script>
 
 <template>
-  <div class="cs-root select-none" aria-roledescription="carousel" :aria-label="label">
+  <div class="cs-root select-none" aria-roledescription="carousel" :aria-label="tr(label)">
     <div
       class="cs-stage"
       :class="{ 'cs-stage--drag': dragging }"
@@ -101,32 +102,32 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
           <img v-if="item.image" :src="item.image" alt="" draggable="false" loading="lazy" class="absolute inset-0 h-full w-full" :class="item.fit === 'contain' ? 'object-contain p-5' : 'object-cover'">
           <div v-else class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
             <span v-if="item.icon" class="cs-ico"><component :is="item.icon" class="size-7" /></span>
-            <span v-if="item.value" class="cs-val">{{ item.value }}</span>
+            <span v-if="item.value" class="cs-val">{{ tr(item.value) }}</span>
           </div>
         </div>
         <div class="mt-3 flex items-center justify-between gap-2">
           <span class="cs-num">{{ String(i + 1).padStart(2, '0') }}</span>
-          <span v-if="item.tag" class="cs-tag">{{ item.tag }}</span>
+          <span v-if="item.tag" class="cs-tag">{{ tr(item.tag) }}</span>
         </div>
-        <h3 class="mt-2 line-clamp-2 text-[0.95rem] font-extrabold leading-snug"><FormattedText :text="item.title" /></h3>
-        <p v-if="item.desc" class="mt-1 line-clamp-2 text-xs leading-snug text-slate-500"><FormattedText :text="item.desc" /></p>
+        <h3 class="mt-2 line-clamp-2 text-[0.95rem] font-extrabold leading-snug"><FormattedText :text="tr(item.title)" /></h3>
+        <p v-if="item.desc" class="mt-1 line-clamp-2 text-xs leading-snug text-slate-500"><FormattedText :text="tr(item.desc)" /></p>
       </component>
     </div>
 
     <div v-if="detail && selected" class="mx-auto flex w-full max-w-[760px] flex-col items-center px-5 pt-8 text-center" :style="{ '--pm': accentOf(current) }">
-      <h3 class="text-xl font-black tracking-tight sm:text-2xl"><FormattedText :text="selected.title" /></h3>
-      <p v-if="selected.desc" class="mt-3 line-clamp-4 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="selected.desc" /></p>
+      <h3 class="text-xl font-black tracking-tight sm:text-2xl"><FormattedText :text="tr(selected.title)" /></h3>
+      <p v-if="selected.desc" class="mt-3 line-clamp-4 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="tr(selected.desc)" /></p>
       <div class="mt-6 flex items-center gap-4">
-        <button type="button" class="cs-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
-        <NuxtLink v-if="selected.to" :to="selected.to" class="cs-cta">{{ cta }}<ArrowRight class="size-4" /></NuxtLink>
+        <button type="button" class="cs-round" :disabled="current <= 0" :aria-label="tr('ก่อนหน้า')" @click="go(-1)"><ChevronLeft class="size-5" /></button>
+        <NuxtLink v-if="selected.to" :to="selected.to" class="cs-cta">{{ tr(cta) }}<ArrowRight class="size-4" /></NuxtLink>
         <span v-else class="cs-mono text-xs font-semibold tracking-widest text-slate-500">{{ String(current + 1).padStart(2, '0') }} / {{ String(count).padStart(2, '0') }}</span>
-        <button type="button" class="cs-round" :disabled="current >= count - 1" aria-label="ถัดไป" @click="go(1)"><ChevronRight class="size-5" /></button>
+        <button type="button" class="cs-round" :disabled="current >= count - 1" :aria-label="tr('ถัดไป')" @click="go(1)"><ChevronRight class="size-5" /></button>
       </div>
     </div>
     <div v-else-if="!detail && count > 1" class="mt-6 flex items-center justify-center gap-4">
-      <button type="button" class="cs-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
+      <button type="button" class="cs-round" :disabled="current <= 0" :aria-label="tr('ก่อนหน้า')" @click="go(-1)"><ChevronLeft class="size-5" /></button>
       <span class="cs-mono text-xs font-semibold tracking-widest text-slate-500">{{ String(current + 1).padStart(2, '0') }} / {{ String(count).padStart(2, '0') }}</span>
-      <button type="button" class="cs-round" :disabled="current >= count - 1" aria-label="ถัดไป" @click="go(1)"><ChevronRight class="size-5" /></button>
+      <button type="button" class="cs-round" :disabled="current >= count - 1" :aria-label="tr('ถัดไป')" @click="go(1)"><ChevronRight class="size-5" /></button>
     </div>
   </div>
 </template>

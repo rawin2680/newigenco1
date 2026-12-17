@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import { ArrowUpRight, ChevronRight, House, History, FileText, Sparkles, Network, Briefcase, ShieldCheck } from 'lucide-vue-next'
 import { isPathPublished, isPathVisibleInMenu, mergeNavbarConfig } from '~/shared/navbarConfig'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
@@ -40,29 +41,29 @@ const links = computed(() => allLinks.filter(item =>
 
     <header class="relative z-10 mx-auto w-full max-w-[1180px] px-5 pb-10 pt-28 sm:px-10 lg:px-14">
       <nav aria-label="breadcrumb" class="mb-8 flex items-center gap-2 text-xs text-slate-600">
-        <NuxtLink to="/" aria-label="หน้าแรก"><House class="size-4" /></NuxtLink><ChevronRight class="size-3 shrink-0" />
-        <NuxtLink to="/#about" class="whitespace-nowrap font-bold">เกี่ยวกับเรา</NuxtLink><ChevronRight class="size-3 shrink-0" />
-        <span aria-current="page" class="truncate">{{ crumb }}</span>
+        <NuxtLink to="/" :aria-label="tr('หน้าแรก')"><House class="size-4" /></NuxtLink><ChevronRight class="size-3 shrink-0" />
+        <NuxtLink to="/#about" class="whitespace-nowrap font-bold">{{ tr('เกี่ยวกับเรา') }}</NuxtLink><ChevronRight class="size-3 shrink-0" />
+        <span aria-current="page" class="truncate">{{ tr(crumb) }}</span>
       </nav>
-      <span class="ab-rise ab-tag">{{ eyebrow }}</span>
+      <span class="ab-rise ab-tag">{{ tr(eyebrow) }}</span>
       <h1 class="ab-rise mt-5 text-[clamp(2.1rem,4.4vw,3.7rem)] font-black leading-[1.1] tracking-tight lg:max-w-[60%]" style="animation-delay:.08s">
-        {{ title }}<template v-if="accent"><br><span class="text-[#00a854]">{{ accent }}</span></template>
+        {{ tr(title) }}<template v-if="accent"><br><span class="text-[#00a854]">{{ tr(accent) }}</span></template>
       </h1>
-      <p v-if="lead" class="ab-rise mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:max-w-[50%]" style="animation-delay:.16s">{{ lead }}</p>
+      <p v-if="lead" class="ab-rise mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:max-w-[50%]" style="animation-delay:.16s">{{ tr(lead) }}</p>
 
       <div v-if="stats?.length" class="ab-rise mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:max-w-[62%] lg:grid-cols-4" style="animation-delay:.24s">
         <div v-for="stat in stats" :key="stat.label" class="ab-stat">
           <component :is="stat.icon" v-if="stat.icon" class="mb-2 size-4 text-[#00a854]" />
-          <div class="ab-mono text-base font-extrabold leading-tight sm:text-lg">{{ stat.value }}</div>
-          <div class="mt-1 text-xs font-medium leading-snug text-slate-600">{{ stat.label }}</div>
+          <div class="ab-mono text-base font-extrabold leading-tight sm:text-lg">{{ tr(stat.value) }}</div>
+          <div class="mt-1 text-xs font-medium leading-snug text-slate-600">{{ tr(stat.label) }}</div>
         </div>
       </div>
     </header>
 
     <div class="relative z-10 mx-auto max-w-[1180px] px-5 sm:px-10 lg:px-14">
-      <nav class="mb-4 flex flex-wrap gap-2" aria-label="เมนูเกี่ยวกับเรา">
+      <nav class="mb-4 flex flex-wrap gap-2" :aria-label="tr('เมนูเกี่ยวกับเรา')">
         <NuxtLink v-for="(item, index) in links" :key="item.to" :to="item.to" class="ab-chip" :class="{ 'ab-chip--on': item.to === route.path }">
-          <b>{{ String(index + 1).padStart(2, '0') }}</b>{{ item.title }}
+          <b>{{ String(index + 1).padStart(2, '0') }}</b>{{ tr(item.title) }}
         </NuxtLink>
       </nav>
     </div>
@@ -71,8 +72,8 @@ const links = computed(() => allLinks.filter(item =>
       <slot />
 
       <nav v-if="next || prev" class="ab-nav mt-10 flex flex-wrap justify-between gap-4">
-        <NuxtLink v-if="prev" :to="prev.to">← {{ prev.label }}</NuxtLink><span v-else />
-        <NuxtLink v-if="next" :to="next.to" class="ab-nav--next">{{ next.label }} <ArrowUpRight class="size-4" /></NuxtLink>
+        <NuxtLink v-if="prev" :to="prev.to">← {{ tr(prev.label) }}</NuxtLink><span v-else />
+        <NuxtLink v-if="next" :to="next.to" class="ab-nav--next">{{ tr(next.label) }} <ArrowUpRight class="size-4" /></NuxtLink>
       </nav>
     </main>
 

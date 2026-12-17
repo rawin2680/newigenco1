@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { Contrast, Menu, X, ArrowUpRight, ArrowRight, Home, Box, Newspaper, Mail, Building2, ChevronDown, ChevronRight } from 'lucide-vue-next'
@@ -453,7 +454,7 @@ onBeforeUnmount(() => {
             ]"
             @click="onTabClick(idx, link.sectionId, link.href)"
           >
-            <span>{{ link.name }}</span>
+            <span>{{ tr(link.name) }}</span>
             <ChevronDown
               v-if="link.hasDropdown"
               :class="[
@@ -481,11 +482,11 @@ onBeforeUnmount(() => {
                 >
                   <div v-if="sub.href === '/about/pdpa'" class="flex items-stretch rounded-xl text-xs font-semibold text-[#0F172A] hover:bg-[#00C864]/10 dark:text-white dark:hover:bg-[#00FF88]/15">
                     <NuxtLink :to="sub.href" class="flex-1 rounded-l-xl px-3.5 py-2.5 hover:text-[#008A45] dark:hover:text-[#00FF88]" @click="closeAllDropdowns">
-                      {{ sub.name }}
+                      {{ tr(sub.name) }}
                     </NuxtLink>
                     <button
                       type="button"
-                      :aria-label="sub.name"
+                      :aria-label="tr(sub.name)"
                       :aria-expanded="activeSubmenu === sub.name"
                       class="rounded-r-xl px-3 hover:text-[#008A45] dark:hover:text-[#00FF88]"
                       @click="activeSubmenu = activeSubmenu === sub.name ? null : sub.name"
@@ -506,7 +507,7 @@ onBeforeUnmount(() => {
                     @click="activeSubmenu = sub.name"
                     @focus="activeSubmenu = sub.name"
                   >
-                    <span>{{ sub.name }}</span>
+                    <span>{{ tr(sub.name) }}</span>
                     <ChevronRight class="w-3.5 h-3.5 opacity-60" />
                   </button>
 
@@ -523,7 +524,7 @@ onBeforeUnmount(() => {
                       class="block px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#0F172A] dark:text-white hover:bg-[#00C864]/10 dark:hover:bg-[#00FF88]/15 hover:text-[#008A45] dark:hover:text-[#00FF88] transition-all"
                       @click="closeAllDropdowns"
                     >
-                      {{ child.name }}
+                      {{ tr(child.name) }}
                     </NuxtLink>
                     <NuxtLink
                       v-if="link.sectionId === 'products'"
@@ -531,7 +532,7 @@ onBeforeUnmount(() => {
                       class="block rounded-xl border-t border-current/10 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
                       @click="closeAllDropdowns"
                     >
-                      {{ viewAllText }} ({{ sub.children?.length || 0 }})
+                      {{ tr(viewAllText) }} ({{ sub.children?.length || 0 }})
                     </NuxtLink>
                     </div>
                   </div>
@@ -546,7 +547,7 @@ onBeforeUnmount(() => {
                   @mouseenter="activeSubmenu = null"
                 >
                   <div class="text-xs font-semibold text-[#0F172A] dark:text-white group-hover:text-[#008A45] dark:group-hover:text-[#00FF88] flex items-center justify-between">
-                    <span>{{ sub.name }}</span>
+                    <span>{{ tr(sub.name) }}</span>
                     <ArrowUpRight v-if="sub.desc" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#00C864] dark:text-[#00FF88]" />
                   </div>
                 </NuxtLink>
@@ -560,7 +561,7 @@ onBeforeUnmount(() => {
                 @mouseenter="activeSubmenu = null"
                 @click="closeAllDropdowns"
               >
-                <span>{{ viewAllText }} ({{ [...productsByCategory.values()].reduce((total, products) => total + products.length, 0) }})</span>
+                <span>{{ tr(viewAllText) }} ({{ [...productsByCategory.values()].reduce((total, products) => total + products.length, 0) }})</span>
                 <ArrowRight class="w-3.5 h-3.5" />
               </NuxtLink>
             </div>
@@ -573,7 +574,7 @@ onBeforeUnmount(() => {
         <!-- Sliding Glass Pill Language Switcher -->
         <div
           role="group"
-          aria-label="เลือกภาษา"
+          :aria-label="tr('เลือกภาษา')"
           :class="[
             'relative inline-grid grid-cols-3 p-[3px] rounded-full border backdrop-blur-md text-[11px] font-bold transition-colors',
             isHeroTop
@@ -606,7 +607,7 @@ onBeforeUnmount(() => {
             ]"
             @click="setLocale(lang.code)"
           >
-            {{ lang.label }}
+            {{ tr(lang.label) }}
           </button>
         </div>
 
@@ -630,7 +631,7 @@ onBeforeUnmount(() => {
       <div class="flex shrink-0 items-center gap-1.5 max-[359px]:gap-1 lg:hidden">
         <div
           role="group"
-          aria-label="เลือกภาษา"
+          :aria-label="tr('เลือกภาษา')"
           :class="[
             'relative inline-grid grid-cols-3 p-[2px] rounded-full border backdrop-blur-md text-[10px] font-bold',
             isHeroTop
@@ -661,7 +662,7 @@ onBeforeUnmount(() => {
             ]"
             @click="setLocale(lang.code)"
           >
-            {{ lang.label }}
+            {{ tr(lang.label) }}
           </button>
         </div>
         <button
@@ -704,7 +705,7 @@ onBeforeUnmount(() => {
             @click="isMobileMenuOpen = false"
           >
             <component :is="link.icon" class="w-4 h-4 text-[#00C864] dark:text-[#00FF88]" />
-            <span>{{ link.name }}</span>
+            <span>{{ tr(link.name) }}</span>
           </NuxtLink>
           <button
             v-if="link.hasDropdown"
@@ -731,18 +732,18 @@ onBeforeUnmount(() => {
               class="block text-xs opacity-80 hover:opacity-100 hover:text-[#00C864] dark:hover:text-[#00FF88] py-1 font-medium"
               @click="isMobileMenuOpen = false"
             >
-              • {{ sub.name }}
+              • {{ tr(sub.name) }}
             </NuxtLink>
 
             <!-- Nested Sublink (การคุ้มครองข้อมูลส่วนบุคคล) -->
             <div v-else class="pt-1">
               <div v-if="sub.href === '/about/pdpa'" class="flex min-h-10 items-center justify-between text-sm font-semibold text-emerald-800 dark:text-emerald-300">
                 <NuxtLink :to="sub.href" class="flex-1 py-2" @click="closeAllDropdowns">
-                  • {{ sub.name }}
+                  • {{ tr(sub.name) }}
                 </NuxtLink>
                 <button
                   type="button"
-                  :aria-label="sub.name"
+                  :aria-label="tr(sub.name)"
                   :aria-expanded="mobileSubDropdown === sub.name"
                   class="px-2 py-2"
                   @click="mobileSubDropdown = mobileSubDropdown === sub.name ? null : sub.name"
@@ -757,7 +758,7 @@ onBeforeUnmount(() => {
                 class="flex min-h-10 w-full items-center justify-between text-left text-sm font-semibold text-emerald-800 dark:text-emerald-300"
                 @click="mobileSubDropdown === sub.name ? mobileSubDropdown = null : mobileSubDropdown = sub.name"
               >
-                <span>• {{ sub.name }}</span>
+                <span>• {{ tr(sub.name) }}</span>
                 <ChevronDown :class="['w-3.5 h-3.5 transition-transform', mobileSubDropdown === sub.name ? 'rotate-180' : '']" />
               </button>
               <div v-if="mobileSubDropdown === sub.name" class="pl-4 pt-1 space-y-1">
@@ -768,10 +769,10 @@ onBeforeUnmount(() => {
                   class="block text-[11px] opacity-75 hover:opacity-100 hover:text-[#00C864] dark:hover:text-[#00FF88] py-1"
                   @click="isMobileMenuOpen = false"
                 >
-                  ▸ {{ child.name }}
+                  ▸ {{ tr(child.name) }}
                 </NuxtLink>
                 <NuxtLink v-if="link.sectionId === 'products'" :to="sub.href" class="block py-1 text-xs font-semibold" @click="closeAllDropdowns">
-                  ดูทั้งหมดในหมวด
+                  {{ tr('ดูทั้งหมดในหมวด') }}
                 </NuxtLink>
               </div>
             </div>
@@ -785,7 +786,7 @@ onBeforeUnmount(() => {
         class="block w-full py-3 text-center rounded-xl font-bold text-sm uppercase bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] shadow-md mt-4"
         @click="isMobileMenuOpen = false"
       >
-        สอบถาม / ขอคำปรึกษา
+        {{ tr('สอบถาม / ขอคำปรึกษา') }}
       </NuxtLink>
     </div>
   </header>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { clientLogos } from '~/shared/clientLogos'
 
@@ -86,16 +86,16 @@ onUnmounted(() => {
     <div class="relative z-20 max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 -mt-20 sm:-mt-24 pb-16 sm:pb-20">
       <div class="kb-mosaic">
         <template v-for="(item, idx) in slots" :key="idx">
-          <div class="kb-tile" :class="{ 'kb-tile--big': BIG_SLOTS.includes(idx) }" :title="item.name">
+          <div class="kb-tile" :class="{ 'kb-tile--big': BIG_SLOTS.includes(idx) }" :title="tr(item.name)">
             <Transition name="blur-focus" mode="out-in">
               <div :key="`${item.id}-${slotKeys[idx]}`" class="kb-tile-inner">
-                <div class="kb-logo"><img :src="item.image" :alt="item.name" loading="lazy" draggable="false"></div>
-                <span v-if="BIG_SLOTS.includes(idx)" class="kb-name">{{ item.name }}</span>
+                <div class="kb-logo"><img :src="item.image" :alt="tr(item.name)" loading="lazy" draggable="false"></div>
+                <span v-if="BIG_SLOTS.includes(idx)" class="kb-name">{{ tr(item.name) }}</span>
               </div>
             </Transition>
           </div>
           <div v-if="idx === 7" class="kb-stat">
-            <b>{{ clientCount }}+</b>
+            <b>{{ tr(clientCount) }}+</b>
             <span>{{ t('hlClientsText') }}</span>
           </div>
         </template>

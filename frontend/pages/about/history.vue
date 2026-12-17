@@ -4,7 +4,7 @@ import { mergeHistoryPage } from '~/shared/historyPage'
 import { localizedPageContent } from '~/shared/contentTranslations'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 
 const { data: fetchedHistory, refresh: refreshHistory } = await useAsyncData('history-page-content', () =>
   $fetch<{ data: unknown }>('/api/history-page')
@@ -15,11 +15,11 @@ const historyContent = computed(() => localizedPageContent(historySource.value, 
 useLiveRefresh(async () => { await refreshHistory() })
 
 useHead({
-  title: 'ประวัติความเป็นมา (Heritage & Journey) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: computed(() => tr('ประวัติความเป็นมา (Heritage & Journey) - บริษัท ไอเจนโก้ จำกัด (IGENCO)')),
   meta: [
     {
       name: 'description',
-      content: 'ประวัติการก่อตั้งบริษัท ไอเจนโก้ จำกัด (IGENCO) 15 มีนาคม 2553 บุคลากรผู้เชี่ยวชาญ IT ประสบการณ์กว่า 20 ปี ที่ปรึกษาขึ้นทะเบียนกระทรวงการคลัง มาตรฐาน ISO/IEC 29110 และการส่งเสริมการลงทุนจาก BOI'
+      content: computed(() => tr('ประวัติการก่อตั้งบริษัท ไอเจนโก้ จำกัด (IGENCO) 15 มีนาคม 2553 บุคลากรผู้เชี่ยวชาญ IT ประสบการณ์กว่า 20 ปี ที่ปรึกษาขึ้นทะเบียนกระทรวงการคลัง มาตรฐาน ISO/IEC 29110 และการส่งเสริมการลงทุนจาก BOI'))
     }
   ]
 })
@@ -34,13 +34,13 @@ const quickStats = [
 
 <template>
   <AboutHistoryLayout
-    eyebrow="เกี่ยวกับเรา"
+    :eyebrow="tr('เกี่ยวกับเรา')"
     :title="t('companyHistory')"
     :accent="`${t('companyName')} (IGENCO)`"
-    lead="ผู้ให้บริการที่ปรึกษา ออกแบบและพัฒนาระบบคอมพิวเตอร์ เครือข่ายสารสนเทศ และ Web Application คุณภาพสูง มุ่งมั่นส่งมอบผลงานที่เหนือความประทับใจ"
+    :lead="tr('ผู้ให้บริการที่ปรึกษา ออกแบบและพัฒนาระบบคอมพิวเตอร์ เครือข่ายสารสนเทศ และ Web Application คุณภาพสูง มุ่งมั่นส่งมอบผลงานที่เหนือความประทับใจ')"
     :stats="quickStats"
     quote='"ด้วยความใส่ใจในทุกขั้นตอนของการพัฒนาและบริการ IGENCO จึงได้รับความไว้วางใจจากองค์กรขนาดใหญ่ทั้งภาครัฐและเอกชน ให้พัฒนาระบบสารสนเทศที่ช่วยลดขั้นตอนการทำงาน บูรณาการข้อมูล และยกระดับประสิทธิภาพการบริหารองค์กรอย่างยั่งยืน"'
-    :quote-footer="`${t('companyName')} (IGENCO) · ส่งมอบความสำเร็จและบูรณาการข้อมูลเพื่อการบริหาร`"
+    :quote-footer="`${t('companyName')} (IGENCO) · ${tr('ส่งมอบความสำเร็จและบูรณาการข้อมูลเพื่อการบริหาร')}`"
   >
     <AboutChapters :blocks="historyContent.blocks" :label="t('companyHistory')" layout="history" />
   </AboutHistoryLayout>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 import { ref, computed } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
@@ -28,11 +28,11 @@ import {
 } from 'lucide-vue-next'
 
 useHead({
-  title: 'แผนผังการบริหาร (Interactive Org Chart) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: computed(() => tr('แผนผังการบริหาร (Interactive Org Chart) - บริษัท ไอเจนโก้ จำกัด (IGENCO)')),
   meta: [
     {
       name: 'description',
-      content: 'แผนผังและโครงสร้างการบริหารงานแบบอินเทอร์แอคทีฟ บริษัท ไอเจนโก้ จำกัด (IGENCO) โครงสร้างคล่องตัวและได้มาตรฐานสากล ISO/IEC 29110'
+      content: computed(() => tr('แผนผังและโครงสร้างการบริหารงานแบบอินเทอร์แอคทีฟ บริษัท ไอเจนโก้ จำกัด (IGENCO) โครงสร้างคล่องตัวและได้มาตรฐานสากล ISO/IEC 29110'))
     }
   ]
 })
@@ -74,7 +74,7 @@ interface DivisionNode {
 
 const ceoNode: OrgNodeDetail = {
   id: 'ceo',
-  title: 'กรรมการผู้จัดการบริษัท',
+  title: computed(() => tr('กรรมการผู้จัดการบริษัท')),
   en: 'Managing Director (CEO)',
   badge: 'EXECUTIVE LEADERSHIP',
   icon: Building2,
@@ -91,7 +91,7 @@ const ceoNode: OrgNodeDetail = {
 const divisions: DivisionNode[] = [
   {
     id: 'admin',
-    title: 'รองกรรมการสายบริหาร',
+    title: computed(() => tr('รองกรรมการสายบริหาร')),
     shortTitle: 'สายบริหาร',
     en: 'Deputy Managing Director - Administration',
     color: '#00C864',
@@ -160,7 +160,7 @@ const divisions: DivisionNode[] = [
   },
   {
     id: 'sales',
-    title: 'รองกรรมการสายการขายและการตลาด',
+    title: computed(() => tr('รองกรรมการสายการขายและการตลาด')),
     shortTitle: 'สายการขายและการตลาด',
     en: 'Deputy Managing Director - Sales & Marketing',
     color: '#0EA5E9',
@@ -216,7 +216,7 @@ const divisions: DivisionNode[] = [
   },
   {
     id: 'tech',
-    title: 'รองกรรมการสายสารสนเทศ',
+    title: computed(() => tr('รองกรรมการสายสารสนเทศ')),
     shortTitle: 'สายสารสนเทศ',
     en: 'Deputy Managing Director - Information Technology',
     color: '#8B5CF6',
@@ -370,10 +370,10 @@ function setAllExpanded(open: boolean) {
 
 <template>
   <AboutHistoryLayout
-    eyebrow="ORGANIZATION CHART · แผนผังการบริหาร"
+    :eyebrow="tr('ORGANIZATION CHART · แผนผังการบริหาร')"
     :title="t('orgStructure')"
     :accent="t('interactive') + ' (IGENCO)'"
-    lead="คลิกเลือกตำแหน่งหรือฝ่ายงานที่ต้องการเพื่อดูบทบาทหน้าที่และความรับผิดชอบของแต่ละสายงานภายใต้มาตรฐาน ISO/IEC 29110"
+    :lead="tr('คลิกเลือกตำแหน่งหรือฝ่ายงานที่ต้องการเพื่อดูบทบาทหน้าที่และความรับผิดชอบของแต่ละสายงานภายใต้มาตรฐาน ISO/IEC 29110')"
     :crumb="t('orgStructure')"
     :stats="quickHighlights"
     :next="{ to: '/about/careers', label: 'ดูตำแหน่งงานและร่วมงานกับเราต่อไป' }"
@@ -393,7 +393,7 @@ function setAllExpanded(open: boolean) {
             ]"
             @click="activeDivision = 'all'"
           >
-            ทั้งหมด (3 สายงาน)
+            {{ tr('ทั้งหมด (3 สายงาน)') }}
           </button>
           <button
             v-for="div in divisions"
@@ -407,7 +407,7 @@ function setAllExpanded(open: boolean) {
             ]"
             @click="activeDivision = div.id; expandedDivisions[div.id] = true"
           >
-            {{ div.shortTitle }}
+            {{ tr(div.shortTitle) }}
           </button>
         </div>
 
@@ -418,7 +418,7 @@ function setAllExpanded(open: boolean) {
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="ค้นหาฝ่าย, ตำแหน่ง, หน้าที่..."
+              :placeholder="tr('ค้นหาฝ่าย, ตำแหน่ง, หน้าที่...')"
               class="w-full pl-8 pr-16 py-2 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/15 text-xs focus:outline-none focus:border-[#00C864]"
             >
             <VoiceInputButton search @transcript="searchQuery = $event" />
@@ -426,7 +426,7 @@ function setAllExpanded(open: boolean) {
               v-if="searchQuery"
               type="button"
               class="absolute right-10 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100 cursor-pointer"
-              aria-label="ล้างคำค้นหา"
+              :aria-label="tr('ล้างคำค้นหา')"
               @click="searchQuery = ''"
             >
               <X class="w-3.5 h-3.5" />
@@ -443,7 +443,7 @@ function setAllExpanded(open: boolean) {
               @click="viewMode = 'tree'"
             >
               <GitFork class="w-3.5 h-3.5" />
-              <span>ผังโครงสร้าง</span>
+              <span>{{ tr('ผังโครงสร้าง') }}</span>
             </button>
             <button
               type="button"
@@ -454,7 +454,7 @@ function setAllExpanded(open: boolean) {
               @click="viewMode = 'grid'"
             >
               <BrandIcon name="grid" class="w-3.5 h-3.5" />
-              <span>มุมมองการ์ด</span>
+              <span>{{ tr('มุมมองการ์ด') }}</span>
             </button>
           </div>
 
@@ -464,14 +464,14 @@ function setAllExpanded(open: boolean) {
               class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-[11px] font-bold hover:border-[#00C864] cursor-pointer"
               @click="setAllExpanded(true)"
             >
-              กางทั้งหมด
+              {{ tr('กางทั้งหมด') }}
             </button>
             <button
               type="button"
               class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-[11px] font-bold hover:border-[#00C864] cursor-pointer"
               @click="setAllExpanded(false)"
             >
-              ย่อทั้งหมด
+              {{ tr('ย่อทั้งหมด') }}
             </button>
           </div>
         </div>
@@ -496,17 +496,17 @@ function setAllExpanded(open: boolean) {
                 @click="selectCeo"
               >
                 <div class="w-14 h-14 rounded-2xl overflow-hidden bg-emerald-100 dark:bg-[#00FF88]/15 border border-[#00C864]/30 shrink-0 flex items-center justify-center">
-                  <img v-if="ceoNode.image" :src="ceoNode.image" :alt="ceoNode.title" class="w-full h-full object-cover">
+                  <img v-if="ceoNode.image" :src="ceoNode.image" :alt="tr(ceoNode.title)" class="w-full h-full object-cover">
                   <BrandIcon name="office" v-else class="w-6 h-6 text-[#00A854]" />
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
-                    {{ ceoNode.badge }}
+                    {{ tr(ceoNode.badge) }}
                   </div>
                   <div class="text-base sm:text-lg font-extrabold text-[#022C22] dark:text-white truncate">
-                    {{ ceoNode.title }}
+                    {{ tr(ceoNode.title) }}
                   </div>
-                  <div class="text-xs font-mono opacity-60 truncate">{{ ceoNode.en }}</div>
+                  <div class="text-xs font-mono opacity-60 truncate">{{ tr(ceoNode.en) }}</div>
                 </div>
               </button>
 
@@ -516,9 +516,9 @@ function setAllExpanded(open: boolean) {
 
             <!-- Empty Search State -->
             <div v-if="filteredDivisions.length === 0" class="p-10 rounded-3xl bg-white dark:bg-[#071c14] border border-slate-200 dark:border-white/10 text-center space-y-2">
-              <p class="text-sm font-bold">ไม่พบสายงานหรือฝ่ายที่ตรงกับ "{{ searchQuery }}"</p>
+              <p class="text-sm font-bold">ไม่พบสายงานหรือฝ่ายที่ตรงกับ "{{ tr(searchQuery) }}"</p>
               <button type="button" class="text-xs font-bold text-[#00A854] hover:underline cursor-pointer" @click="searchQuery = ''; activeDivision = 'all'">
-                แสดงโครงสร้างทั้งหมด
+                {{ tr('แสดงโครงสร้างทั้งหมด') }}
               </button>
             </div>
 
@@ -550,27 +550,27 @@ function setAllExpanded(open: boolean) {
                       class="w-10 h-10 rounded-xl overflow-hidden shrink-0 flex items-center justify-center border"
                       :style="{ backgroundColor: `${div.color}15`, borderColor: `${div.color}35`, color: div.color }"
                     >
-                      <img v-if="div.image" :src="div.image" :alt="div.title" class="w-full h-full object-cover">
+                      <img v-if="div.image" :src="div.image" :alt="tr(div.title)" class="w-full h-full object-cover">
                       <component :is="div.icon" v-else class="w-5 h-5" />
                     </div>
                     <div class="min-w-0 flex-1">
                       <div class="text-sm font-extrabold text-[#022C22] dark:text-white leading-snug">
-                        {{ div.title }}
+                        {{ tr(div.title) }}
                       </div>
-                      <div class="text-[10px] font-mono opacity-55 truncate mt-0.5">{{ div.en }}</div>
+                      <div class="text-[10px] font-mono opacity-55 truncate mt-0.5">{{ tr(div.en) }}</div>
                     </div>
                   </div>
 
                   <div class="flex items-center justify-between px-1">
                     <span class="text-[11px] font-mono font-bold opacity-60">
-                      {{ div.departments.length }} ฝ่ายงาน
+                      {{ div.departments.length }} {{ tr('ฝ่ายงาน') }}
                     </span>
                     <button
                       type="button"
                       class="inline-flex items-center gap-1 text-[11px] font-bold text-[#00A854] dark:text-[#00FF88] hover:underline cursor-pointer"
                       @click="toggleDivision(div.id)"
                     >
-                      <span>{{ expandedDivisions[div.id] || searchQuery ? 'ซ่อนฝ่าย' : 'แสดงฝ่าย' }}</span>
+                      <span>{{ expandedDivisions[div.id] || searchQuery ? tr('ซ่อนฝ่าย') : tr('แสดงฝ่าย') }}</span>
                       <ChevronDown
                         class="w-3.5 h-3.5 transition-transform duration-200"
                         :class="{ 'rotate-180': expandedDivisions[div.id] || searchQuery }"
@@ -604,9 +604,9 @@ function setAllExpanded(open: boolean) {
                     </span>
                     <div class="min-w-0 flex-1">
                       <div class="text-xs font-bold text-[#022C22] dark:text-white truncate">
-                        {{ dept.name }}
+                        {{ tr(dept.name) }}
                       </div>
-                      <div class="text-[10px] font-mono opacity-55 truncate">{{ dept.en }}</div>
+                      <div class="text-[10px] font-mono opacity-55 truncate">{{ tr(dept.en) }}</div>
                     </div>
                   </button>
                 </div>
@@ -617,9 +617,9 @@ function setAllExpanded(open: boolean) {
           <!-- GRID DIRECTORY MODE -->
           <div v-else class="space-y-6">
             <div v-if="filteredDivisions.length === 0" class="p-10 rounded-3xl bg-white dark:bg-[#071c14] border border-slate-200 dark:border-white/10 text-center space-y-2">
-              <p class="text-sm font-bold">ไม่พบสายงานหรือฝ่ายที่ตรงกับ "{{ searchQuery }}"</p>
+              <p class="text-sm font-bold">ไม่พบสายงานหรือฝ่ายที่ตรงกับ "{{ tr(searchQuery) }}"</p>
               <button type="button" class="text-xs font-bold text-[#00A854] hover:underline cursor-pointer" @click="searchQuery = ''; activeDivision = 'all'">
-                แสดงโครงสร้างทั้งหมด
+                {{ tr('แสดงโครงสร้างทั้งหมด') }}
               </button>
             </div>
 
@@ -637,8 +637,8 @@ function setAllExpanded(open: boolean) {
                     <component :is="div.icon" class="w-4 h-4" />
                   </span>
                   <div>
-                    <h2 class="text-base font-extrabold text-[#022C22] dark:text-white">{{ div.title }}</h2>
-                    <div class="text-[11px] font-mono opacity-55">{{ div.en }}</div>
+                    <h2 class="text-base font-extrabold text-[#022C22] dark:text-white">{{ tr(div.title) }}</h2>
+                    <div class="text-[11px] font-mono opacity-55">{{ tr(div.en) }}</div>
                   </div>
                 </div>
                 <button
@@ -646,7 +646,7 @@ function setAllExpanded(open: boolean) {
                   class="text-xs font-bold text-[#00A854] dark:text-[#00FF88] hover:underline cursor-pointer"
                   @click="selectDivision(div)"
                 >
-                  ดูรายละเอียดสายงาน
+                  {{ tr('ดูรายละเอียดสายงาน') }}
                 </button>
               </div>
 
@@ -670,9 +670,9 @@ function setAllExpanded(open: boolean) {
                     <component :is="dept.icon" class="w-4 h-4" />
                   </span>
                   <div class="min-w-0 flex-1 space-y-1">
-                    <div class="text-sm font-bold text-[#022C22] dark:text-white">{{ dept.name }}</div>
-                    <div class="text-[11px] font-mono opacity-55">{{ dept.en }}</div>
-                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">{{ dept.desc }}</p>
+                    <div class="text-sm font-bold text-[#022C22] dark:text-white">{{ tr(dept.name) }}</div>
+                    <div class="text-[11px] font-mono opacity-55">{{ tr(dept.en) }}</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">{{ tr(dept.desc) }}</p>
                   </div>
                 </button>
               </div>
@@ -686,30 +686,30 @@ function setAllExpanded(open: boolean) {
           <div class="p-6 rounded-3xl bg-white dark:bg-[#071c14] border border-[#00C864]/35 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-3">
               <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
-                {{ selectedNode.badge }}
+                {{ tr(selectedNode.badge) }}
               </span>
               <span class="text-[10px] font-mono opacity-50">NODE DETAILS</span>
             </div>
 
             <div class="flex items-center gap-3.5">
               <div class="w-14 h-14 rounded-2xl overflow-hidden bg-emerald-50 dark:bg-[#00FF88]/15 border border-[#00C864]/30 shrink-0 flex items-center justify-center">
-                <img v-if="selectedNode.image" :src="selectedNode.image" :alt="selectedNode.title" class="w-full h-full object-cover">
+                <img v-if="selectedNode.image" :src="selectedNode.image" :alt="tr(selectedNode.title)" class="w-full h-full object-cover">
                 <component :is="selectedNode.icon" v-else class="w-6 h-6 text-[#00A854] dark:text-[#00FF88]" />
               </div>
               <div class="min-w-0">
                 <h3 class="text-base sm:text-lg font-extrabold text-[#022C22] dark:text-white leading-snug">
-                  {{ selectedNode.title }}
+                  {{ tr(selectedNode.title) }}
                 </h3>
-                <div class="text-xs font-mono opacity-60 truncate">{{ selectedNode.en }}</div>
+                <div class="text-xs font-mono opacity-60 truncate">{{ tr(selectedNode.en) }}</div>
               </div>
             </div>
 
             <p v-if="selectedNode.desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {{ selectedNode.desc }}
+              {{ tr(selectedNode.desc) }}
             </p>
 
             <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10">
-              <div class="text-xs font-bold text-[#022C22] dark:text-white">บทบาทและความรับผิดชอบหลัก:</div>
+              <div class="text-xs font-bold text-[#022C22] dark:text-white">{{ tr('บทบาทและความรับผิดชอบหลัก:') }}</div>
               <ul class="space-y-2">
                 <li
                   v-for="(item, idx) in selectedNode.responsibilities"
@@ -717,7 +717,7 @@ function setAllExpanded(open: boolean) {
                   class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
                 >
                   <BrandIcon name="check" class="w-3.5 h-3.5 text-[#00A854] dark:text-[#00FF88] shrink-0 mt-0.5" />
-                  <span>{{ item }}</span>
+                  <span>{{ tr(item) }}</span>
                 </li>
               </ul>
             </div>

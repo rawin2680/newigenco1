@@ -36,7 +36,7 @@ if (!categoryMeta.value) {
   throw createError({ statusCode: 404, statusMessage: 'ไม่พบหมวดหมู่สินค้าที่ต้องการ' })
 }
 
-const { t, categoryText } = useSiteText()
+const { t, categoryText, tr } = useSiteText()
 const productText = useProductText()
 const { getProducts } = useStrapiContent()
 const requestFetch = useRequestFetch()
@@ -107,11 +107,11 @@ const categoryIcon = computed(() => {
       <div class="mb-6 flex flex-wrap items-center gap-2 text-xs font-bold opacity-75">
         <NuxtLink to="/" class="inline-flex items-center gap-1.5 hover:text-[#00A854] dark:hover:text-[#00FF88] transition-colors">
           <ArrowLeft class="h-3.5 w-3.5" />
-          กลับหน้าแรก
+          {{ tr('กลับหน้าแรก') }}
         </NuxtLink>
         <span>/</span>
         <NuxtLink to="/products" class="hover:text-[#00A854] dark:hover:text-[#00FF88] transition-colors">
-          ผลิตภัณฑ์และบริการ
+          {{ tr('ผลิตภัณฑ์และบริการ') }}
         </NuxtLink>
         <span>/</span>
         <span class="text-[#008A45] dark:text-[#00FF88]">{{ categoryText(categoryMeta?.name || '') }}</span>
@@ -121,11 +121,11 @@ const categoryIcon = computed(() => {
       <header class="mb-10 space-y-3 border-b border-current/10 pb-8">
         <div class="inline-flex items-center gap-2 rounded-full border border-[#00C864]/30 bg-[#00C864]/10 px-3.5 py-1.5 text-xs font-mono font-bold text-[#008A45] dark:text-[#00FF88]">
           <component :is="categoryIcon" class="h-3.5 w-3.5" />
-          <span>{{ categoryMeta?.name }}</span>
-          <span class="opacity-60">· {{ categoryProducts.length }} ระบบ</span>
+          <span>{{ tr(categoryMeta?.name) }}</span>
+          <span class="opacity-60">· {{ tr(categoryProducts.length) }} ระบบ</span>
         </div>
         <h1 class="font-display text-3xl font-extrabold tracking-tight text-[#022C22] dark:text-white sm:text-5xl">
-          <FormattedText :text="pageContent.title" />
+          <FormattedText :text="tr(pageContent.title)" />
         </h1>
         <p class="max-w-3xl text-sm leading-relaxed opacity-75 sm:text-base">
           <FormattedText :text="pageContent.subtitle || categoryMeta?.defaultSubtitle" links />
@@ -182,7 +182,7 @@ const categoryIcon = computed(() => {
             <img
               v-if="product.image"
               :src="product.image"
-              :alt="product.title"
+              :alt="tr(product.title)"
               class="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
               loading="lazy"
             >
@@ -203,7 +203,7 @@ const categoryIcon = computed(() => {
       </div>
 
       <div v-else class="rounded-2xl border border-current/10 bg-white/80 p-10 text-center text-sm opacity-75 dark:bg-[#061811]">
-        ยังไม่มีสินค้าในหมวดหมู่ {{ categoryMeta?.name }} ที่เปิดแสดงผลบนเว็บ
+        ยังไม่มีสินค้าในหมวดหมู่ {{ tr(categoryMeta?.name) }} ที่เปิดแสดงผลบนเว็บ
       </div>
     </main>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next'
 import type { CoverLocale, PopupDisplay } from '~/shared/siteCover'
 
@@ -66,13 +67,13 @@ watch([key, () => JSON.stringify(images.value)], () => {
         <img :key="currentImage" :src="currentImage" :alt="caption || 'ภาพประกาศวันสำคัญ'"
           :style="{ width: imageWidth }" class="block h-auto max-h-[var(--popup-height)] w-auto max-w-[calc(100vw-2*var(--popup-gap))] rounded-xl object-contain"
           @load="measureImage">
-        <button type="button" aria-label="ปิด" class="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-black/65 text-white hover:bg-black/85" @click="close">
+        <button type="button" :aria-label="tr('ปิด')" class="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-black/65 text-white hover:bg-black/85" @click="close">
           <X class="size-5" aria-hidden="true" />
         </button>
         <template v-if="images.length > 1">
-          <button type="button" aria-label="รูปก่อนหน้า" class="absolute left-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-black/65 text-white hover:bg-black/85" @click="move(-1)"><ChevronLeft class="size-5" aria-hidden="true" /></button>
-          <button type="button" aria-label="รูปถัดไป" class="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-black/65 text-white hover:bg-black/85" @click="move(1)"><ChevronRight class="size-5" aria-hidden="true" /></button>
-          <span class="sr-only" aria-live="polite">รูป {{ index + 1 }} / {{ images.length }}</span>
+          <button type="button" :aria-label="tr('รูปก่อนหน้า')" class="absolute left-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-black/65 text-white hover:bg-black/85" @click="move(-1)"><ChevronLeft class="size-5" aria-hidden="true" /></button>
+          <button type="button" :aria-label="tr('รูปถัดไป')" class="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-black/65 text-white hover:bg-black/85" @click="move(1)"><ChevronRight class="size-5" aria-hidden="true" /></button>
+          <span class="sr-only" aria-live="polite">รูป {{ index + 1 }} / {{ tr(images.length) }}</span>
         </template>
       </div>
     </div>

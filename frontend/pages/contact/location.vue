@@ -10,7 +10,7 @@ import { mergeContactPage, telDigits } from '~/shared/contactPage'
 import { mergeLocationPage } from '~/shared/locationPage'
 import { paragraphTextStyle } from '~/shared/newsBlocks'
 
-const { t } = useSiteText()
+const { t, tr, trDeep } = useSiteText()
 const { locale } = useLocale()
 
 useHead({
@@ -20,7 +20,7 @@ useHead({
   meta: [
     {
       name: 'description',
-      content: 'แผนที่และตำแหน่งที่ตั้งสำนักงานใหญ่ บริษัท ไอเจนโก้ จำกัด 89/35 อาคารจูเคี่ยวเล้ง ชั้น 3 ถนนวิภาวดีรังสิต แขวงสนามบิน เขตดอนเมือง กรุงเทพมหานคร โทร 0-2523-3559 หรือ 063-525-4850'
+      content: computed(() => tr('แผนที่และตำแหน่งที่ตั้งสำนักงานใหญ่ บริษัท ไอเจนโก้ จำกัด 89/35 อาคารจูเคี่ยวเล้ง ชั้น 3 ถนนวิภาวดีรังสิต แขวงสนามบิน เขตดอนเมือง กรุงเทพมหานคร โทร 0-2523-3559 หรือ 063-525-4850'))
     }
   ]
 })
@@ -35,7 +35,7 @@ const { data: fetchedLocation, refresh: refreshLocation } = await useAsyncData('
   $fetch<{ data: unknown }>('/api/location-page')
 )
 const contact = computed(() => contactText(fetchedContact.value || mergeContactPage(null)))
-const locationContent = computed(() => mergeLocationPage(fetchedLocation.value?.data))
+const locationContent = computed(() => trDeep(mergeLocationPage(fetchedLocation.value?.data)))
 useLiveRefresh(async () => {
   await Promise.all([refreshContact(), refreshLocation()])
 })
@@ -93,51 +93,51 @@ const copyAddress = () => {
         <!-- ซ้าย: ข้อมูลและเส้นทาง -->
         <div class="min-w-0 space-y-6">
           <div>
-            <span v-if="locationContent.badge" class="lc-rise lc-tag"><FormattedText :text="locationContent.badge" links /></span>
+            <span v-if="locationContent.badge" class="lc-rise lc-tag"><FormattedText :text="tr(locationContent.badge)" links /></span>
             <h1 class="lc-rise mt-5 text-[clamp(2rem,4vw,3.4rem)] font-black leading-[1.1] tracking-tight" :style="{ animationDelay: '.08s', ...paragraphTextStyle(locationContent.headingFormat) }">
-              <FormattedText v-if="locationContent.heading !== undefined" :text="locationContent.heading" links />
-              <template v-else><FormattedText :text="locationContent.headingMain" links /><template v-if="locationContent.headingHighlight"><br><span class="text-[#00a854]"><FormattedText :text="locationContent.headingHighlight" links /></span></template></template>
+              <FormattedText v-if="locationContent.heading !== undefined" :text="tr(locationContent.heading)" links />
+              <template v-else><FormattedText :text="tr(locationContent.headingMain)" links /><template v-if="locationContent.headingHighlight"><br><span class="text-[#00a854]"><FormattedText :text="tr(locationContent.headingHighlight)" links /></span></template></template>
             </h1>
             <p v-if="locationContent.intro" class="lc-rise mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg" :style="{ animationDelay: '.16s', ...paragraphTextStyle(locationContent.introFormat) }">
-              <FormattedText :text="locationContent.intro" links />
+              <FormattedText :text="tr(locationContent.intro)" links />
             </p>
           </div>
 
           <section class="lc-card">
-            <h2 class="lc-h">ข้อมูลสำนักงานใหญ่</h2>
+            <h2 class="lc-h">{{ tr('ข้อมูลสำนักงานใหญ่') }}</h2>
             <div class="lc-info">
               <span class="lc-ico lc-ico--sm"><MapPin class="size-5" /></span>
-              <div><div class="lc-lab">{{ t('locAddress') }}</div><p class="font-bold leading-relaxed">{{ companyAddress }}</p></div>
+              <div><div class="lc-lab">{{ t('locAddress') }}</div><p class="font-bold leading-relaxed">{{ tr(companyAddress) }}</p></div>
             </div>
             <div class="lc-info">
               <span class="lc-ico lc-ico--sm"><Phone class="size-5" /></span>
-              <div><div class="lc-lab">{{ contact.phonesLabel }}</div>
-                <p v-for="phone in contact.phones" :key="phone.number + phone.label" class="lc-mono font-bold">{{ phone.number }}<span v-if="phone.label" class="ml-2 text-xs font-normal text-slate-500">({{ phone.label }})</span></p>
+              <div><div class="lc-lab">{{ tr(contact.phonesLabel) }}</div>
+                <p v-for="phone in contact.phones" :key="phone.number + phone.label" class="lc-mono font-bold">{{ tr(phone.number) }}<span v-if="phone.label" class="ml-2 text-xs font-normal text-slate-500">({{ tr(phone.label) }})</span></p>
               </div>
             </div>
             <div class="lc-info">
               <span class="lc-ico lc-ico--sm"><Clock class="size-5" /></span>
-              <div><div class="lc-lab">{{ contact.officeHoursTitle }}</div><p class="font-bold leading-relaxed"><FormattedText :text="contact.officeHours" links /></p></div>
+              <div><div class="lc-lab">{{ tr(contact.officeHoursTitle) }}</div><p class="font-bold leading-relaxed"><FormattedText :text="tr(contact.officeHours)" links /></p></div>
             </div>
           </section>
 
           <section v-if="showSamples" class="lc-card">
-            <h2 class="lc-h"><Car class="size-5 text-[#00a854]" />เส้นทางขับรถทีละขั้น <span class="lc-sample">ตัวอย่าง · กรอกในแอดมิน</span></h2>
+            <h2 class="lc-h"><Car class="size-5 text-[#00a854]" />{{ tr('เส้นทางขับรถทีละขั้น') }} <span class="lc-sample">{{ tr('ตัวอย่าง · กรอกในแอดมิน') }}</span></h2>
             <ol class="lc-steps">
               <li v-for="(st, i) in driveSteps" :key="i" class="lc-step">
                 <span class="lc-stepnum">{{ String(i + 1).padStart(2, '0') }}</span>
-                <p><b>{{ st.title }}:</b> <span class="text-slate-500">{{ st.text }}</span></p>
+                <p><b>{{ tr(st.title) }}:</b> <span class="text-slate-500">{{ tr(st.text) }}</span></p>
               </li>
             </ol>
           </section>
 
           <section v-if="showSamples" class="lc-card">
-            <h2 class="lc-h">การเดินทางสาธารณะและที่จอดรถ <span class="lc-sample">ตัวอย่าง · กรอกในแอดมิน</span></h2>
+            <h2 class="lc-h">{{ tr('การเดินทางสาธารณะและที่จอดรถ') }} <span class="lc-sample">{{ tr('ตัวอย่าง · กรอกในแอดมิน') }}</span></h2>
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div v-for="c in transitCards" :key="c.title" class="lc-mini">
                 <component :is="c.icon" class="mb-3 size-7 text-[#00a854]" />
-                <div class="font-extrabold">{{ c.title }}</div>
-                <p class="mt-1 text-xs leading-snug text-slate-500">{{ c.text }}</p>
+                <div class="font-extrabold">{{ tr(c.title) }}</div>
+                <p class="mt-1 text-xs leading-snug text-slate-500">{{ tr(c.text) }}</p>
               </div>
             </div>
           </section>
@@ -150,35 +150,35 @@ const copyAddress = () => {
               <iframe v-if="mapSrc" :key="mapSrc" :src="mapSrc" :title="t('locAddress')" class="lc-iframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen />
               <span class="lc-mapph" aria-hidden="true"><MapPin class="size-10" /></span>
               <div class="lc-seg">
-                <button type="button" :class="{ on: mapTab === 'map' }" @click="mapTab = 'map'">แผนที่</button>
-                <button type="button" :class="{ on: mapTab === 'sat' }" @click="mapTab = 'sat'">ดาวเทียม</button>
+                <button type="button" :class="{ on: mapTab === 'map' }" @click="mapTab = 'map'">{{ tr('แผนที่') }}</button>
+                <button type="button" :class="{ on: mapTab === 'sat' }" @click="mapTab = 'sat'">{{ tr('ดาวเทียม') }}</button>
               </div>
               <button type="button" class="lc-expand" @click="mapBig = !mapBig">
-                <Minimize2 v-if="mapBig" class="size-4" /><Maximize2 v-else class="size-4" />{{ mapBig ? 'ย่อ' : 'ขยาย' }}
+                <Minimize2 v-if="mapBig" class="size-4" /><Maximize2 v-else class="size-4" />{{ mapBig ? tr('ย่อ') : tr('ขยาย') }}
               </button>
             </div>
           </section>
 
           <section class="lc-card">
             <div class="flex items-center justify-between gap-3">
-              <h2 class="lc-h !mb-0">ติดต่อด่วนและนำทาง</h2>
+              <h2 class="lc-h !mb-0">{{ tr('ติดต่อด่วนและนำทาง') }}</h2>
               <button type="button" class="lc-btn lc-btn--sm" @click="copyAddress">
                 <Check v-if="copiedAddress" class="size-4 text-[#00a854]" /><Copy v-else class="size-4" />{{ t('locCopyAddress') }}
               </button>
             </div>
             <div class="mt-4 flex flex-wrap gap-2">
-              <a v-if="contact.phones[0]" :href="'tel:' + telDigits(contact.phones[0].number)" class="lc-btn lc-btn--sm"><Phone class="size-4" />{{ contact.phones[0].number }}</a>
-              <a v-if="contact.emails[0]" :href="'mailto:' + contact.emails[0].address" class="lc-btn lc-btn--sm"><Mail class="size-4" />{{ contact.emails[0].address }}</a>
+              <a v-if="contact.phones[0]" :href="'tel:' + telDigits(contact.phones[0].number)" class="lc-btn lc-btn--sm"><Phone class="size-4" />{{ tr(contact.phones[0].number) }}</a>
+              <a v-if="contact.emails[0]" :href="'mailto:' + contact.emails[0].address" class="lc-btn lc-btn--sm"><Mail class="size-4" />{{ tr(contact.emails[0].address) }}</a>
             </div>
             <a v-if="googleMapsDirectionsUrl || googleMapsPinUrl" :href="googleMapsDirectionsUrl || googleMapsPinUrl" target="_blank" rel="noopener" class="lc-btn lc-btn--solid mt-4 w-full justify-center"><Navigation class="size-4" />{{ t('locNavigate') }}<ExternalLink class="size-4" /></a>
           </section>
 
           <section v-if="showSamples" class="lc-card">
-            <h2 class="lc-h">การเชื่อมต่อการเดินทาง <span class="lc-sample">ตัวอย่าง · กรอกในแอดมิน</span></h2>
+            <h2 class="lc-h">{{ tr('การเชื่อมต่อการเดินทาง') }} <span class="lc-sample">{{ tr('ตัวอย่าง · กรอกในแอดมิน') }}</span></h2>
             <div class="grid grid-cols-2 gap-3">
               <div v-for="c in transitCards" :key="'t' + c.title" class="lc-mini lc-mini--row">
                 <component :is="c.icon" class="size-5 shrink-0 text-[#00a854]" />
-                <div><div class="text-sm font-extrabold">{{ c.title }}</div><p class="text-xs text-slate-500">ระยะทาง · เวลา</p></div>
+                <div><div class="text-sm font-extrabold">{{ tr(c.title) }}</div><p class="text-xs text-slate-500">{{ tr('ระยะทาง · เวลา') }}</p></div>
               </div>
             </div>
           </section>

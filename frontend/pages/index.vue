@@ -8,6 +8,8 @@ import NewsSection from '~/components/NewsSection.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import HomePopup from '~/components/HomePopup.vue'
 import { isPathPublished, isSectionPublished } from '~/shared/navbarConfig'
+const { tr } = useSiteText()
+useHead({ title: computed(() => tr('IGENCO | บริษัท ไอเจนโก้ จำกัด — ซอฟต์แวร์องค์กรและโซลูชันดิจิทัล')) })
 const { navbarConfig } = await useSharedNavbar()
 const navItems = computed(() => navbarConfig.value.items)
 const showSection = (section: string) => isSectionPublished(navItems.value, section)

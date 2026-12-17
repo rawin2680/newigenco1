@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
@@ -26,11 +26,11 @@ const policyContent = computed(() => localizedPageContent(policySource.value, lo
 useLiveRefresh(async () => { await refreshPolicy() })
 
 useHead({
-  title: 'นโยบายบริษัท วิสัยทัศน์และพันธกิจ - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: computed(() => tr('นโยบายบริษัท วิสัยทัศน์และพันธกิจ - บริษัท ไอเจนโก้ จำกัด (IGENCO)')),
   meta: [
     {
       name: 'description',
-      content: 'นโยบายบริษัท วิสัยทัศน์ และพันธกิจ บริษัท ไอเจนโก้ จำกัด มุ่งสู่การเป็นผู้นำด้านการพัฒนาและให้บริการระบบเทคโนโลยีสารสนเทศตามมาตรฐานสากล ภายใต้บรรษัทภิบาล'
+      content: computed(() => tr('นโยบายบริษัท วิสัยทัศน์ และพันธกิจ บริษัท ไอเจนโก้ จำกัด มุ่งสู่การเป็นผู้นำด้านการพัฒนาและให้บริการระบบเทคโนโลยีสารสนเทศตามมาตรฐานสากล ภายใต้บรรษัทภิบาล'))
     }
   ]
 })
@@ -86,10 +86,10 @@ const policyPillars = [
 
 <template>
   <AboutHistoryLayout
-    eyebrow="CORPORATE POLICY · นโยบายและเจตนารมณ์องค์กร"
+    :eyebrow="tr('CORPORATE POLICY · นโยบายและเจตนารมณ์องค์กร')"
     :title="t('companyPolicy')"
     :accent="t('visionAndMission') + ' (IGENCO)'"
-    lead="เจตนารมณ์ วิสัยทัศน์ และพันธกิจในการขับเคลื่อนวิศวกรรมซอฟต์แวร์ไทยสู่ความเป็นเลิศตามมาตรฐานสากล ภายใต้หลักบรรษัทภิบาล"
+    :lead="tr('เจตนารมณ์ วิสัยทัศน์ และพันธกิจในการขับเคลื่อนวิศวกรรมซอฟต์แวร์ไทยสู่ความเป็นเลิศตามมาตรฐานสากล ภายใต้หลักบรรษัทภิบาล')"
     :crumb="t('companyPolicy')"
     :stats="quickHighlights"
     :next="{ to: '/about/values', label: 'อ่านค่านิยมและวัฒนธรรมองค์กร (SMART) ต่อไป' }"

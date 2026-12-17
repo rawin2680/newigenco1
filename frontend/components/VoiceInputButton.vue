@@ -16,6 +16,7 @@ let cancelActive: (() => void) | undefined
 <script setup lang="ts">
 import { Mic, MicOff } from 'lucide-vue-next'
 
+const { tr } = useSiteText()
 const props = defineProps<{ lang?: string; search?: boolean; disabled?: boolean; showLabel?: boolean }>()
 const emit = defineEmits<{ transcript: [text: string] }>()
 const locale = useState<'th' | 'en' | 'zh'>('site-locale')
@@ -25,7 +26,7 @@ const finishing = ref(false)
 const button = ref<HTMLButtonElement>()
 const message = ref('')
 const language = computed(() => props.lang || { th: 'th-TH', en: 'en-US', zh: 'zh-CN' }[locale.value ?? 'th'])
-const label = computed(() => listening.value ? 'หยุดรับเสียง' : props.search ? 'ค้นหาด้วยเสียง' : 'พิมพ์ด้วยเสียง')
+const label = computed(() => tr(listening.value ? 'หยุดรับเสียง' : props.search ? 'ค้นหาด้วยเสียง' : 'พิมพ์ด้วยเสียง'))
 const statusId = useId()
 let BrowserRecognition: (new () => Recognition) | undefined
 let recognition: Recognition | undefined
@@ -131,7 +132,7 @@ onBeforeUnmount(cancel)
       <span v-if="showLabel">{{ label }}</span>
     </button>
     <span v-if="listening || message" :id="statusId" role="status" class="absolute right-0 top-full z-20 mt-1 w-max max-w-56 rounded-lg border border-current/15 bg-white px-2 py-1 text-xs text-[#022C22] shadow-md dark:bg-[#061811] dark:text-white">
-      {{ finishing ? 'กำลังถอดเสียง…' : listening ? 'กำลังฟัง…' : message }}
+      {{ finishing ? tr('กำลังถอดเสียง…') : listening ? tr('กำลังฟัง…') : tr(message) }}
     </span>
   </span>
 </template>

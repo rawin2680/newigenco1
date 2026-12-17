@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { MessageSquare, X, Send, Sparkles, ArrowUpRight } from 'lucide-vue-next'
 import { useLocale } from '~/composables/useLocale'
@@ -47,7 +48,7 @@ const copy = computed(() => {
     }
   }
   return {
-    title: 'ผู้ช่วยอัจฉริยะ IGENCO',
+    title: computed(() => tr('ผู้ช่วยอัจฉริยะ IGENCO')),
     subtitle: 'สอบถามข้อมูลผลิตภัณฑ์ แนะนำระบบ หรือขอคำปรึกษา',
     placeholder: 'พิมพ์คำถาม เช่น ระบบคิว, สารบรรณ, HR, ติดต่อ...',
     greeting: 'สวัสดีครับ! ยินดีต้อนรับสู่ บริษัท ไอเจนโก้ จำกัด สนใจสอบถามระบบงานหรือโซลูชันด้านไหน แจ้งได้เลยครับ',
@@ -164,8 +165,8 @@ onBeforeUnmount(() => window.removeEventListener('igenco:ask-ai', onAskEvent))
             <Sparkles class="w-4 h-4 text-[#00FF88]" />
           </span>
           <div>
-            <div class="text-xs font-extrabold tracking-wide">{{ copy.title }}</div>
-            <div class="text-[11px] text-emerald-100/80">{{ copy.subtitle }}</div>
+            <div class="text-xs font-extrabold tracking-wide">{{ tr(copy.title) }}</div>
+            <div class="text-[11px] text-emerald-100/80">{{ tr(copy.subtitle) }}</div>
           </div>
         </div>
         <button
@@ -193,14 +194,14 @@ onBeforeUnmount(() => window.removeEventListener('igenco:ask-ai', onAskEvent))
                 : 'bg-black/5 dark:bg-white/10 text-[#0F172A] dark:text-slate-100 rounded-bl-sm'
             ]"
           >
-            <p>{{ msg.text }}</p>
+            <p>{{ tr(msg.text) }}</p>
             <NuxtLink
               v-if="msg.link"
               :to="msg.link.href"
               class="inline-flex items-center gap-1 font-bold text-[#008A45] dark:text-[#00FF88] hover:underline"
               @click="isOpen = false"
             >
-              <span>{{ msg.link.label }}</span>
+              <span>{{ tr(msg.link.label) }}</span>
               <ArrowUpRight class="w-3.5 h-3.5" />
             </NuxtLink>
           </div>
@@ -215,7 +216,7 @@ onBeforeUnmount(() => window.removeEventListener('igenco:ask-ai', onAskEvent))
             class="px-2.5 py-1 rounded-full border border-[#00C864]/30 bg-[#00C864]/10 hover:bg-[#00C864]/20 text-[11px] font-semibold text-[#008A45] dark:text-[#00FF88] transition-colors cursor-pointer"
             @click="sendQuery(item.label)"
           >
-            {{ item.label }}
+            {{ tr(item.label) }}
           </button>
         </div>
       </div>
@@ -225,7 +226,7 @@ onBeforeUnmount(() => window.removeEventListener('igenco:ask-ai', onAskEvent))
         <input
           v-model="input"
           type="text"
-          :placeholder="copy.placeholder"
+          :placeholder="tr(copy.placeholder)"
           class="flex-1 px-3 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-[#00C864]/50"
         >
         <button

@@ -2,7 +2,7 @@
 import { plainFormattedText } from '~/shared/newsBlocks'
 import { parseNewsTimestamp } from '~/shared/newsDate'
 
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 const { newsText } = useNewsText()
 import { ref, computed, watch, reactive, nextTick } from 'vue'
 import { ArrowRight, ChevronLeft, ChevronRight} from 'lucide-vue-next'
@@ -186,7 +186,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 class="ml-2 font-bold text-[#00C864] hover:underline cursor-pointer"
                 @click="selectCategory('ทั้งหมด')"
               >
-                ดูทั้งหมด
+                {{ tr('ดูทั้งหมด') }}
               </button>
             </div>
 
@@ -196,7 +196,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 to="/news"
                 class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-[#00C864] to-[#00A854] hover:opacity-95 text-white dark:from-[#00C864] dark:to-[#00FF88] dark:text-[#022C22] shadow-[0_10px_25px_rgba(0,200,100,0.28)] active:scale-95 transition-all"
               >
-                <span>{{ t('browseNews') }} ({{ activeNewsList.length }})</span>
+                <span>{{ t('browseNews') }} ({{ tr(activeNewsList.length) }})</span>
                 <ArrowRight class="w-4 h-4" />
               </NuxtLink>
 
@@ -207,19 +207,19 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 <button
                   type="button"
                   :disabled="currentPage === 1"
-                  aria-label="ข่าวชุดก่อนหน้า"
+                  :aria-label="tr('ข่าวชุดก่อนหน้า')"
                   class="w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 text-[#022C22] dark:text-white hover:bg-[#00C864] hover:text-white dark:hover:bg-[#00FF88] dark:hover:text-[#022C22]"
                   @click="prevPage"
                 >
                   <ChevronLeft class="w-4 h-4" />
                 </button>
                 <span class="text-xs font-mono font-bold px-2 text-slate-700 dark:text-emerald-100 select-none">
-                  {{ currentPage }} / {{ totalPages }}
+                  {{ tr(currentPage) }} / {{ tr(totalPages) }}
                 </span>
                 <button
                   type="button"
                   :disabled="currentPage === totalPages"
-                  aria-label="ข่าวชุดถัดไป"
+                  :aria-label="tr('ข่าวชุดถัดไป')"
                   class="w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer disabled:opacity-30 text-[#022C22] dark:text-white hover:bg-[#00C864] hover:text-white dark:hover:bg-[#00FF88] dark:hover:text-[#022C22]"
                   @click="nextPage"
                 >
@@ -275,8 +275,8 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                 <div v-if="filteredNews.length > 1" class="pointer-events-none absolute inset-x-3 sm:inset-x-4 top-1/2 -translate-y-1/2 flex items-center justify-between z-20">
                   <button
                     type="button"
-                    aria-label="ข่าวก่อนหน้า"
-                    title="ข่าวก่อนหน้า"
+                    :aria-label="tr('ข่าวก่อนหน้า')"
+                    :title="tr('ข่าวก่อนหน้า')"
                     class="pointer-events-auto w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#022C22]/75 hover:bg-[#00C864] text-white hover:text-[#022C22] border border-white/30 backdrop-blur-md flex items-center justify-center shadow-lg transition-all active:scale-90 cursor-pointer"
                     @click.prevent.stop="cycleFeaturedNews(-1)"
                   >
@@ -284,8 +284,8 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
                   </button>
                   <button
                     type="button"
-                    aria-label="ข่าวถัดไป"
-                    title="ข่าวถัดไป"
+                    :aria-label="tr('ข่าวถัดไป')"
+                    :title="tr('ข่าวถัดไป')"
                     class="pointer-events-auto w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#022C22]/75 hover:bg-[#00C864] text-white hover:text-[#022C22] border border-white/30 backdrop-blur-md flex items-center justify-center shadow-lg transition-all active:scale-90 cursor-pointer"
                     @click.prevent.stop="cycleFeaturedNews(1)"
                   >
@@ -341,7 +341,7 @@ const secondaryNews = computed(() => displayedNews.value.filter((_, idx) => idx 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div class="text-xs font-bold text-[#00C864] dark:text-[#00FF88]">
-                {{ t('latestUpdates') }} ({{ activeNewsList.length }} รายการ)
+                {{ t('latestUpdates') }} ({{ tr(activeNewsList.length) }} รายการ)
               </div>
               <h2 class="font-display font-black text-2xl sm:text-3xl text-[#022C22] dark:text-white">
                 {{ t('allNews') }}

@@ -9,7 +9,7 @@ import { clientLogos } from '~/shared/clientLogos'
 
 import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
 
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 const { getPortfolioCases, getProducts } = useStrapiContent()
 const cases = await useStablePublishedData('home-highlight-cases', getPortfolioCases)
 
@@ -66,7 +66,7 @@ const fill = (text: string, count: number) => text.replace('{count}', String(cou
           <h3>{{ fill(t('hlClientsTitle'), clientLogos.length) }}</h3>
           <p>{{ t('hlClientsText') }}</p>
           <div class="hh-avatars">
-            <span v-for="logo in logoPreview" :key="logo.id"><img :src="logo.image" :alt="logo.name" loading="lazy"></span>
+            <span v-for="logo in logoPreview" :key="logo.id"><img :src="logo.image" :alt="tr(logo.name)" loading="lazy"></span>
           </div>
         </a>
 
@@ -86,7 +86,7 @@ const fill = (text: string, count: number) => text.replace('{count}', String(cou
             <span class="hh-pill"><MapPin class="size-3.5" />{{ t('hlCasesPill') }}</span>
             <h3>{{ fill(t('hlCasesTitle'), caseList.length) }}</h3>
             <ul class="hh-case-list">
-              <li v-for="item in caseList.slice(0, 4)" :key="item.id">{{ item.clientName }}</li>
+              <li v-for="item in caseList.slice(0, 4)" :key="item.id">{{ tr(item.clientName) }}</li>
             </ul>
           </div>
         </div>

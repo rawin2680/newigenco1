@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import { translatedContent } from '~/shared/contentTranslations'
 import type { StrapiProductItem } from '~/types/strapi'
 import { normalizeProductSections } from '~/shared/productBlocks'
@@ -41,10 +42,10 @@ const accent = computed(() => {
 <template>
   <ProductDetailShowcase
     :product="displayProduct"
-    :title="title"
+    :title="tr(title)"
     :sections="detailBlocks == null ? null : sections"
     :catalog="catalog || []"
-    :accent="accent"
+    :accent="tr(accent)"
     :preview="preview"
   />
 </template>

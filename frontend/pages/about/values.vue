@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
@@ -24,11 +24,11 @@ const valuesContent = computed(() => localizedPageContent(valuesSource.value, lo
 useLiveRefresh(async () => { await refreshValues() })
 
 useHead({
-  title: 'ค่านิยมและวัฒนธรรมองค์กร (Small & Smart) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: computed(() => tr('ค่านิยมและวัฒนธรรมองค์กร (Small & Smart) - บริษัท ไอเจนโก้ จำกัด (IGENCO)')),
   meta: [
     {
       name: 'description',
-      content: 'ค่านิยมและวัฒนธรรมองค์กร บริษัท ไอเจนโก้ จำกัด ยึดถือแนวคิด Small & Smart บนหลักการรองรับการเปลี่ยนแปลง และค่านิยมหลัก SMART: Synergy, Morality, Accountability, Responsibility, Transparency'
+      content: computed(() => tr('ค่านิยมและวัฒนธรรมองค์กร บริษัท ไอเจนโก้ จำกัด ยึดถือแนวคิด Small & Smart บนหลักการรองรับการเปลี่ยนแปลง และค่านิยมหลัก SMART: Synergy, Morality, Accountability, Responsibility, Transparency'))
     }
   ]
 })
@@ -63,7 +63,7 @@ const quickHighlights = [
 
 <template>
   <AboutHistoryLayout
-    eyebrow="CULTURE & CORE VALUES · ค่านิยมและวัฒนธรรมองค์กร"
+    :eyebrow="tr('CULTURE & CORE VALUES · ค่านิยมและวัฒนธรรมองค์กร')"
     :title="t('companyCulture')"
     :accent="'แนวคิด Small & SMART'"
     lead="หล่อหลอมด้วยวิถีคิดแบบ &quot;Technical Guys&quot; บนหลักการรองรับการเปลี่ยนแปลง และค่านิยมหลัก SMART เพื่อการเติบโตอย่างมั่นคง"

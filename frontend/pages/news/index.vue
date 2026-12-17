@@ -10,7 +10,7 @@ const published = await useStablePublishedData('published-news-index', getNewsAr
 const strapiUrl = useRuntimeConfig().public.strapiUrl as string
 const articles = computed(() => mergePublishedNews(published.value || [], newsList, strapiUrl, true))
 
-const { t, categoryText } = useSiteText()
+const { t, categoryText, tr } = useSiteText()
 const { newsText } = useNewsText()
 const route = useRoute()
 const category = computed(() => typeof route.query.cat === 'string' ? route.query.cat : '')
@@ -89,7 +89,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
     <main class="pm-chapter relative z-10 flex-1">
       <!-- หัวข้อกลางหน้า -->
       <section class="mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pt-28 text-center sm:px-10">
-        <span class="nl-pill">{{ count }} {{ t('news') }}</span>
+        <span class="nl-pill">{{ tr(count) }} {{ t('news') }}</span>
         <p class="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#00a854]">{{ t('news') }}</p>
         <h1 class="mt-3 text-[clamp(2.4rem,6.6vw,5.6rem)] font-black leading-[1.02] tracking-tighter">{{ t('allNews') }}</h1>
         <div v-if="category" class="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -100,9 +100,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
       <!-- สลับมุมมอง: แถบเลื่อน / รวมทั้งหมด -->
       <div v-if="visibleArticles.length" class="mt-8 flex justify-center">
-        <div class="nl-switch" role="tablist" aria-label="มุมมองข่าว">
-          <button type="button" role="tab" :aria-selected="view === 'strip'" :class="{ 'nl-switch--on': view === 'strip' }" @click="view = 'strip'">แถบเลื่อน</button>
-          <button type="button" role="tab" :aria-selected="view === 'all'" :class="{ 'nl-switch--on': view === 'all' }" @click="view = 'all'">รวมทั้งหมด ({{ count }})</button>
+        <div class="nl-switch" role="tablist" :aria-label="tr('มุมมองข่าว')">
+          <button type="button" role="tab" :aria-selected="view === 'strip'" :class="{ 'nl-switch--on': view === 'strip' }" @click="view = 'strip'">{{ tr('แถบเลื่อน') }}</button>
+          <button type="button" role="tab" :aria-selected="view === 'all'" :class="{ 'nl-switch--on': view === 'all' }" @click="view = 'all'">{{ tr('รวมทั้งหมด') }} ({{ count }})</button>
         </div>
       </div>
 
@@ -125,7 +125,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
       <!-- แถบการ์ดข่าวเลื่อนได้ -->
       <section v-if="visibleArticles.length && view === 'strip'" class="relative mt-10 select-none" aria-roledescription="carousel" :aria-label="t('allNews')">
-        <span class="nl-note nl-note--r" aria-hidden="true">ลากเพื่อดูข่าวทั้งหมด
+        <span class="nl-note nl-note--r" aria-hidden="true">{{ tr('ลากเพื่อดูข่าวทั้งหมด') }}
           <svg viewBox="0 0 80 50" class="nl-arrow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6c26-8 52 4 62 30" /><path d="M56 32l11 6 3-12" /></svg>
         </span>
         <div
@@ -159,7 +159,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             <h2 class="mt-2 line-clamp-3 text-[0.95rem] font-extrabold leading-snug"><FormattedText :text="newsText(article).title" /></h2>
           </NuxtLink>
         </div>
-        <span class="nl-note nl-note--l" aria-hidden="true">แตะการ์ดเพื่ออ่านข่าว</span>
+        <span class="nl-note nl-note--l" aria-hidden="true">{{ tr('แตะการ์ดเพื่ออ่านข่าว') }}</span>
       </section>
       <p v-else class="mt-16 text-center text-sm text-slate-600">{{ t(category ? 'noNewsInCategory' : 'noNews') }}</p>
 
@@ -169,9 +169,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
         <h2 class="mt-3 text-2xl font-black tracking-tight sm:text-3xl"><FormattedText :text="newsText(selected).title" /></h2>
         <p v-if="selected.summary" class="mt-3 line-clamp-3 max-w-xl text-base leading-relaxed text-slate-600"><FormattedText :text="newsText(selected).summary" /></p>
         <div class="mt-7 flex items-center gap-4">
-          <button type="button" class="nl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
+          <button type="button" class="nl-round" :disabled="current <= 0" :aria-label="tr('ก่อนหน้า')" @click="go(-1)"><ChevronLeft class="size-5" /></button>
           <NuxtLink :to="newsPath(selected)" class="nl-cta">{{ t('details') }}<ArrowRight class="size-4" /></NuxtLink>
-          <button type="button" class="nl-round" :disabled="current >= count - 1" aria-label="ถัดไป" @click="go(1)"><ChevronRight class="size-5" /></button>
+          <button type="button" class="nl-round" :disabled="current >= count - 1" :aria-label="tr('ถัดไป')" @click="go(1)"><ChevronRight class="size-5" /></button>
         </div>
         <p class="nl-mono mt-5 text-xs font-semibold tracking-widest text-slate-500">{{ String(current + 1).padStart(2, '0') }} / {{ String(count).padStart(2, '0') }}</p>
       </section>

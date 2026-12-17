@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import { mergeCustomPage, normalizeCustomPageSlug } from '~/shared/customPage'
 import { localizedPageContent } from '~/shared/contentTranslations'
 import { mergeNavbarConfig } from '~/shared/navbarConfig'
@@ -40,11 +41,11 @@ useSeoMeta({
 <template>
   <AboutHistoryLayout
     v-if="isAboutPage"
-    eyebrow="เกี่ยวกับเรา"
-    :title="pageData.title"
-    :lead="pageData.subtitle"
+    :eyebrow="tr('เกี่ยวกับเรา')"
+    :title="tr(pageData.title)"
+    :lead="tr(pageData.subtitle)"
   >
-    <AboutChapters :blocks="pageData.blocks" :label="pageData.title" layout="history" />
+    <AboutChapters :blocks="pageData.blocks" :label="tr(pageData.title)" layout="history" />
   </AboutHistoryLayout>
   <NewsArticleShowcase v-else :custom-page="pageData" />
 </template>

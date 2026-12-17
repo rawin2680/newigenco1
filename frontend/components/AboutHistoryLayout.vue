@@ -31,7 +31,7 @@ const props = defineProps<{
 }>()
 
 const route = useRoute()
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 
 const { navbarConfig: navbar } = await useSharedNavbar()
 
@@ -75,35 +75,35 @@ const sectionLinks = computed(() => {
           {{ eyebrow || 'เกี่ยวกับเรา' }}
         </NuxtLink>
         <h1 class="mt-4 max-w-4xl font-display text-[clamp(2rem,5.2vw,4.5rem)] font-black leading-[1.18] tracking-tight">
-          <FormattedText :text="title" links />
+          <FormattedText :text="tr(title)" links />
           <span v-if="accent" class="mt-1 block text-[clamp(1.55rem,3.6vw,3.15rem)] text-emerald-300">
-            <FormattedText :text="accent" links />
+            <FormattedText :text="tr(accent)" links />
           </span>
         </h1>
         <p v-if="lead" class="mt-5 max-w-2xl text-base leading-relaxed text-emerald-50/85 sm:text-lg">
-          <FormattedText :text="lead" links />
+          <FormattedText :text="tr(lead)" links />
         </p>
         <ul v-if="stats && stats.length" class="mt-9 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <li v-for="stat in stats" :key="stat.label" class="history-stat">
             <span v-if="stat.icon" class="history-stat-icon">
               <component :is="stat.icon" class="size-5" aria-hidden="true" />
             </span>
-            <strong class="mt-3 block font-display text-base font-black sm:text-xl">{{ stat.value }}</strong>
-            <span class="mt-1 block text-xs leading-snug text-emerald-50/80 sm:text-sm">{{ stat.label }}</span>
+            <strong class="mt-3 block font-display text-base font-black sm:text-xl">{{ tr(stat.value) }}</strong>
+            <span class="mt-1 block text-xs leading-snug text-emerald-50/80 sm:text-sm">{{ tr(stat.label) }}</span>
           </li>
         </ul>
       </div>
     </header>
 
     <main class="history-shell pb-14">
-      <nav v-if="sectionLinks.length" class="history-nav" aria-label="เมนูเกี่ยวกับเรา">
+      <nav v-if="sectionLinks.length" class="history-nav" :aria-label="tr('เมนูเกี่ยวกับเรา')">
         <NuxtLink
           v-for="link in sectionLinks"
           :key="link.to + link.label"
           :to="preview ? '#overview' : link.to"
           :class="{ 'is-active': link.active }"
         >
-          <component :is="link.icon" class="size-4 shrink-0" aria-hidden="true" />{{ link.label }}
+          <component :is="link.icon" class="size-4 shrink-0" aria-hidden="true" />{{ tr(link.label) }}
         </NuxtLink>
       </nav>
 
@@ -114,19 +114,19 @@ const sectionLinks = computed(() => {
       <section v-if="quote" class="history-panel mt-5">
         <div class="space-y-4">
           <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[#00a854]">
-            <Quote class="size-4" />CORPORATE TRUST · ความไว้วางใจจากลูกค้า
+            <Quote class="size-4" />{{ tr('CORPORATE TRUST · ความไว้วางใจจากลูกค้า') }}
           </div>
           <blockquote class="text-lg font-medium leading-[1.9] text-slate-900 dark:text-slate-100 sm:text-xl lg:text-2xl">
-            {{ quote }}
+            {{ tr(quote) }}
           </blockquote>
           <div v-if="quoteFooter" class="flex items-center gap-2 border-t border-slate-900/10 pt-4 text-xs font-bold text-slate-600 dark:text-slate-300">
-            <span class="size-2 rounded-full bg-[#00a854]" />{{ quoteFooter }}
+            <span class="size-2 rounded-full bg-[#00a854]" />{{ tr(quoteFooter) }}
           </div>
         </div>
       </section>
 
       <div v-if="!preview && isPathPublished(navbar.items, '/contact')" class="history-cta">
-        <h2 class="text-xl font-black">สนใจข้อมูลเพิ่มเติมหรือต้องการคำปรึกษา?</h2>
+        <h2 class="text-xl font-black">{{ tr('สนใจข้อมูลเพิ่มเติมหรือต้องการคำปรึกษา?') }}</h2>
         <NuxtLink to="/contact" class="inline-flex items-center gap-2 rounded-xl bg-emerald-300 px-4 py-2 font-bold text-emerald-950">
           {{ t('contactUs') || 'ติดต่อสอบถาม' }} <ArrowUpRight class="size-4" aria-hidden="true" />
         </NuxtLink>

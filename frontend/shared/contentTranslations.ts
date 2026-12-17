@@ -1,3 +1,4 @@
+import { staticText } from './staticTranslations'
 export type ContentTranslation = { source: string; en: string; zh: string }
 
 export function localizedPageContent<T extends { translations: ContentTranslation[] }>(
@@ -10,7 +11,10 @@ export function localizedPageContent<T extends { translations: ContentTranslatio
 const textFields = new Set([
   'name', 'title', 'shortDesc', 'fullDetails', 'badge', 'features', 'excerpt', 'content',
   'subtitle', 'text', 'label', 'alt', 'caption', 'columns', 'rows', 'seoTitle', 'seoDescription',
-  'detailHeading', 'summary', 'fullContent', 'desc', 'detailedDesc'
+  'detailHeading', 'summary', 'fullContent', 'desc', 'detailedDesc',
+  'intro', 'headingMain', 'headingHighlight', 'heading', 'topicOptions', 'trustBadges', 'channelsTitle',
+  'phonesLabel', 'emailsLabel', 'officeHoursTitle', 'officeHours', 'locationTitle', 'locationSubtitle',
+  'address', 'formTitle', 'formSubtitle', 'eyebrow', 'lead', 'accent'
 ])
 
 export function mapContentText<T>(value: T, mapText: (source: string, field: string) => string, field = ''): T {
@@ -48,9 +52,8 @@ export function readContentTranslations(value: unknown): ContentTranslation[] {
 export function translatedContent<T>(value: T, translations: unknown, language: 'th' | 'en' | 'zh'): T {
   if (language === 'th') return value
   const entries = readContentTranslations(translations)
-  if (!entries.length) return value
   const bySource = new Map(entries.map(item => [item.source.trim(), item[language]]))
-  return mapContentText(value, source => bySource.get(source.trim()) || source)
+  return mapContentText(value, source => bySource.get(source.trim()) || staticText(source, language))
 }
 
 export function contentTranslationFields(value: Record<string, unknown>) {

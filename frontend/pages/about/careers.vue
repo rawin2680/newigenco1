@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
@@ -34,11 +34,11 @@ const careersContent = computed(() => localizedPageContent(careersSource.value, 
 useLiveRefresh(async () => { await refreshCareers() })
 
 useHead({
-  title: 'สมัครงาน (Interactive Careers) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: computed(() => tr('สมัครงาน (Interactive Careers) - บริษัท ไอเจนโก้ จำกัด (IGENCO)')),
   meta: [
     {
       name: 'description',
-      content: 'ร่วมงานกับบริษัท ไอเจนโก้ จำกัด (IGENCO) ตำแหน่ง Project Manager, System Analyst, Programmer, Implementer พร้อมสวัสดิการครบครัน ส่ง Resume ทาง siraprapa@igenco.co.th'
+      content: computed(() => tr('ร่วมงานกับบริษัท ไอเจนโก้ จำกัด (IGENCO) ตำแหน่ง Project Manager, System Analyst, Programmer, Implementer พร้อมสวัสดิการครบครัน ส่ง Resume ทาง siraprapa@igenco.co.th'))
     }
   ]
 })
@@ -104,7 +104,7 @@ const careerSections = computed<CareerSection[]>(() => {
       if (!current) {
         current = {
           id: 'careers-general',
-          title: 'ข้อมูลการสมัครงาน',
+          title: computed(() => tr('ข้อมูลการสมัครงาน')),
           category: 'info',
           badge: 'CAREERS INFO',
           summary: '',
@@ -159,10 +159,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <template>
   <AboutHistoryLayout
-    eyebrow="CAREERS AT IGENCO · สมัครงานและร่วมงานกับเรา"
+    :eyebrow="tr('CAREERS AT IGENCO · สมัครงานและร่วมงานกับเรา')"
     :title="t('careersAndBenefits')"
     :accent="t('companyName') + ' (IGENCO)'"
-    lead="คลิกเลือกตำแหน่งงานที่สนใจเพื่อดูหน้าที่ความรับผิดชอบและคุณสมบัติ หรือส่ง Resume ทาง E-mail: siraprapa@igenco.co.th"
+    :lead="tr('คลิกเลือกตำแหน่งงานที่สนใจเพื่อดูหน้าที่ความรับผิดชอบและคุณสมบัติ หรือส่ง Resume ทาง E-mail: siraprapa@igenco.co.th')"
     :crumb="t('careersAndBenefits')"
     :stats="quickHighlights"
     :next="{ to: '/about/pdpa', label: 'อ่านการคุ้มครองข้อมูลส่วนบุคคล (PDPA) ต่อไป' }"
@@ -188,7 +188,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             ]"
             @click="activeFilter = tab.key as any"
           >
-            {{ tab.label }}
+            {{ tr(tab.label) }}
           </button>
         </div>
 
@@ -198,7 +198,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="ค้นหาตำแหน่ง, ทักษะ, สวัสดิการ..."
+              :placeholder="tr('ค้นหาตำแหน่ง, ทักษะ, สวัสดิการ...')"
               class="w-full pl-8 pr-16 py-2 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/15 text-xs focus:outline-none focus:border-[#00C864]"
             >
             <VoiceInputButton search @transcript="searchQuery = $event" />
@@ -206,7 +206,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               v-if="searchQuery"
               type="button"
               class="absolute right-10 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100 cursor-pointer"
-              aria-label="ล้างคำค้นหา"
+              :aria-label="tr('ล้างคำค้นหา')"
               @click="searchQuery = ''"
             >
               <X class="w-3.5 h-3.5" />
@@ -223,7 +223,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               @click="viewMode = 'grid'"
             >
               <BrandIcon name="grid" class="w-3.5 h-3.5" />
-              <span>มุมมองการ์ด</span>
+              <span>{{ tr('มุมมองการ์ด') }}</span>
             </button>
             <button
               type="button"
@@ -234,7 +234,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               @click="viewMode = 'list'"
             >
               <ListTree class="w-3.5 h-3.5" />
-              <span>มุมมองรายการ</span>
+              <span>{{ tr('มุมมองรายการ') }}</span>
             </button>
           </div>
         </div>
@@ -245,9 +245,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <!-- Left Column: Position Selector + Spacious Full Details -->
         <div class="lg:col-span-8 space-y-8">
           <div v-if="filteredSections.length === 0" class="p-10 rounded-3xl bg-white dark:bg-[#071c14] border border-slate-200 dark:border-white/10 text-center space-y-2">
-            <p class="text-sm font-bold">ไม่พบตำแหน่งหรือข้อมูลที่ตรงกับ "{{ searchQuery }}"</p>
+            <p class="text-sm font-bold">ไม่พบตำแหน่งหรือข้อมูลที่ตรงกับ "{{ tr(searchQuery) }}"</p>
             <button type="button" class="text-xs font-bold text-[#00A854] hover:underline cursor-pointer" @click="searchQuery = ''; activeFilter = 'all'">
-              แสดงข้อมูลทั้งหมด
+              {{ tr('แสดงข้อมูลทั้งหมด') }}
             </button>
           </div>
 
@@ -274,15 +274,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                       class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider"
                       :style="{ backgroundColor: `${sec.color}15`, color: sec.color }"
                     >
-                      {{ sec.badge }}
+                      {{ tr(sec.badge) }}
                     </span>
                     <ArrowUpRight class="w-4 h-4 opacity-40 group-hover:opacity-100 group-hover:text-[#00A854] dark:group-hover:text-[#00FF88] transition-all shrink-0" />
                   </div>
                   <h2 class="text-sm sm:text-base font-extrabold text-[#022C22] dark:text-white group-hover:text-[#00A854] dark:group-hover:text-[#00FF88] leading-snug transition-colors">
-                    {{ sec.title }}
+                    {{ tr(sec.title) }}
                   </h2>
                   <p v-if="sec.summary" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
-                    {{ sec.summary }}
+                    {{ tr(sec.summary) }}
                   </p>
                 </div>
               </button>
@@ -295,16 +295,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <div class="p-6 rounded-3xl bg-gradient-to-br from-emerald-50/90 to-white dark:from-[#062419] dark:to-[#071c14] border border-[#00C864]/30 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-emerald-900/10 dark:border-white/10 pb-3">
               <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
-                APPLY NOW // สมัครงานออนไลน์
+                {{ tr('APPLY NOW // สมัครงานออนไลน์') }}
               </span>
             </div>
             <div class="space-y-1.5">
               <h3 class="text-base font-extrabold text-[#022C22] dark:text-white">
-                ส่ง Resume ทาง E-mail
+                {{ tr('ส่ง Resume ทาง E-mail') }}
               </h3>
               <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                ฝ่ายบุคคล: คุณศิรประภา เพชรทิม<br>
-                โทร: 0-2523-3559 / 063-5254850
+                {{ tr('ฝ่ายบุคคล: คุณศิรประภา เพชรทิม') }}<br>
+                {{ tr('โทร: 0-2523-3559 / 063-5254850') }}
               </p>
             </div>
             <a
@@ -345,10 +345,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               </span>
               <div class="min-w-0">
                 <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88]">
-                  {{ activeModalSection.badge }}
+                  {{ tr(activeModalSection.badge) }}
                 </div>
                 <h3 class="text-base sm:text-lg font-extrabold text-[#022C22] dark:text-white truncate">
-                  {{ activeModalSection.title }}
+                  {{ tr(activeModalSection.title) }}
                 </h3>
               </div>
             </div>
@@ -356,7 +356,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             <button
               type="button"
               class="p-2 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 cursor-pointer transition-colors shrink-0"
-              aria-label="ปิดหน้าต่าง"
+              :aria-label="tr('ปิดหน้าต่าง')"
               @click="activeModalId = null"
             >
               <X class="w-4 h-4" />
@@ -371,7 +371,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <!-- Modal Footer -->
           <div class="px-6 py-4 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-slate-50/70 dark:bg-black/20">
             <span class="text-xs text-slate-500 dark:text-slate-400">
-              ติดต่อฝ่ายบุคคล: 0-2523-3559 · siraprapa@igenco.co.th
+              {{ tr('ติดต่อฝ่ายบุคคล: 0-2523-3559 · siraprapa@igenco.co.th') }}
             </span>
             <div class="flex items-center gap-2">
               <button
@@ -379,14 +379,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 class="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/15 text-xs font-bold cursor-pointer hover:bg-black/5 dark:hover:bg-white/10"
                 @click="activeModalId = null"
               >
-                ปิดหน้าต่าง
+                {{ tr('ปิดหน้าต่าง') }}
               </button>
               <a
                 :href="`mailto:siraprapa@igenco.co.th?subject=${encodeURIComponent('สมัครงาน: ' + activeModalSection.title)}`"
                 class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] font-bold text-xs hover:opacity-90 transition-all shadow-sm"
               >
                 <BrandIcon name="mail" class="w-3.5 h-3.5" />
-                <span>ส่ง E-mail สมัครตำแหน่งนี้</span>
+                <span>{{ tr('ส่ง E-mail สมัครตำแหน่งนี้') }}</span>
               </a>
             </div>
           </div>

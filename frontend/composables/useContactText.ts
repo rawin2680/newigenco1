@@ -1,4 +1,5 @@
 import { useLocale } from './useLocale'
+import { staticDeep } from '~/shared/staticTranslations'
 import { defaultContactPage, type ContactPageContent } from '~/shared/contactPage'
 
 const defaults = defaultContactPage()
@@ -24,11 +25,12 @@ export const useContactText = () => {
   const { locale } = useLocale()
   return (content: ContactPageContent): ContactPageContent => {
     if (locale.value === 'th') return content
+    const language = locale.value
     const languageIndex = locale.value === 'en' ? 0 : 1
     const localized = { ...content }
     for (const key of Object.keys(messages) as (keyof typeof messages)[]) {
       if (content[key] === defaults[key]) localized[key] = messages[key][languageIndex]
     }
-    return localized
+    return staticDeep(localized, language)
   }
 }
