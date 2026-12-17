@@ -18,3 +18,11 @@ Thai is the source language. English and Chinese text comes from three places, c
 
 - The `zh` (Simplified Chinese) texts are a **draft** and need review by a native speaker.
 - Thai mode is unchanged: `tr()` returns the Thai text as is.
+
+## New content added in admin (news, products, pages)
+
+- On **save**, empty EN/ZH boxes are filled with free machine translation (`server/utils/autoTranslate.ts`). Boxes an admin typed are never replaced.
+- The **"แปลให้อัตโนมัติ"** button in the EN/ZH tab does the same before saving, so the admin can review and edit.
+- Uses the free Google Translate web endpoint (no key, no cost). It is unofficial: it may be rate-limited or blocked. If it fails, the box stays empty and the site shows Thai.
+- The Thai text is sent to Google when translating. Set `AUTO_TRANSLATE=off` to disable and type EN/ZH by hand.
+- Known dictionary entries are used first, so repeated phrases are not sent out.
