@@ -151,15 +151,9 @@ const divisionGridClass = computed(() => {
           @click="selectCeo"
         >
           <div
-            class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-emerald-500/30 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+            class="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-emerald-500/30 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
           >
-            <img
-              v-if="content.ceo.image && !failedImages['ceo']"
-              :src="content.ceo.image"
-              :alt="content.ceo.title"
-              class="h-full w-full object-cover"
-              @error="markImageError('ceo')"
-            />
+            <FramedImage v-if="content.ceo.image && !failedImages['ceo']" :src="content.ceo.image" :alt="content.ceo.title" @error="markImageError('ceo')" />
             <component :is="resolveIcon(content.ceo.icon)" v-else class="size-7" />
           </div>
           <div class="min-w-0 flex-1">
@@ -207,15 +201,9 @@ const divisionGridClass = computed(() => {
             @click="selectDivision(div, divIdx)"
           >
             <div
-              class="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+              class="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
             >
-              <img
-                v-if="div.image && !failedImages[`div-${div.id}`]"
-                :src="div.image"
-                :alt="div.title"
-                class="h-full w-full object-cover"
-                @error="markImageError(`div-${div.id}`)"
-              />
+              <FramedImage v-if="div.image && !failedImages[`div-${div.id}`]" :src="div.image" :alt="div.title" @error="markImageError(`div-${div.id}`)" />
               <component :is="resolveIcon(div.icon)" v-else class="size-5" :style="{ color: div.color || '#00C864' }" />
             </div>
             <div class="min-w-0 flex-1">
@@ -258,15 +246,9 @@ const divisionGridClass = computed(() => {
                 aria-hidden="true"
               />
               <div
-                class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
+                class="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
               >
-                <img
-                  v-if="dept.image && !failedImages[`dept-${dept.id}`]"
-                  :src="dept.image"
-                  :alt="dept.name"
-                  class="h-full w-full object-cover"
-                  @error="markImageError(`dept-${dept.id}`)"
-                />
+                <FramedImage v-if="dept.image && !failedImages[`dept-${dept.id}`]" :src="dept.image" :alt="dept.name" @error="markImageError(`dept-${dept.id}`)" />
                 <component :is="resolveIcon(dept.icon)" v-else class="size-4" :style="{ color: div.color || '#00C864' }" />
               </div>
               <div class="min-w-0 flex-1">
@@ -300,14 +282,8 @@ const divisionGridClass = computed(() => {
           <div class="p-6 space-y-4">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3.5">
-                <div class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
-                  <img
-                    v-if="selectedItem.image && !failedImages[selectedItem.key]"
-                    :src="selectedItem.image"
-                    :alt="selectedItem.title"
-                    class="h-full w-full object-cover"
-                    @error="markImageError(selectedItem.key)"
-                  />
+                <div class="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+                  <FramedImage v-if="selectedItem.image && !failedImages[selectedItem.key]" :src="selectedItem.image" :alt="selectedItem.title" @error="markImageError(selectedItem.key)" />
                   <component
                     :is="resolveIcon(selectedItem.icon)"
                     v-else

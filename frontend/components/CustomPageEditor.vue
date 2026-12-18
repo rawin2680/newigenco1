@@ -212,7 +212,7 @@ defineExpose({ isDirty })
               <div v-if="props.historyLayout" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-3 shadow-xs dark:border-white/10 dark:bg-slate-900/75">
                 <div class="flex items-center gap-3">
                   <div class="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-current/15 bg-slate-50 dark:bg-slate-900">
-                    <img v-if="form.coverImage" :src="form.coverImage" :alt="form.title" class="h-full w-full object-cover" />
+                    <div v-if="form.coverImage" class="relative size-full"><FramedImage :src="form.coverImage" :alt="form.title" /></div>
                     <ImageIcon v-else class="size-5 opacity-35" />
                   </div>
                   <div>
@@ -226,6 +226,7 @@ defineExpose({ isDirty })
                     {{ uploadingCover ? 'กำลังอัปโหลด...' : 'อัปโหลดรูปปก' }}
                     <input type="file" accept="image/*" class="hidden" @change="uploadCoverImage" />
                   </label>
+                  <AdminImageFramePicker v-model="form.coverImage" :ratio="16 / 10" ratio-label="16:10" frame-name="รูปปกการ์ด" where="ของการ์ดหน้านี้ในหน้าหัวข้อ" />
                   <button v-if="form.coverImage" type="button" class="inline-flex items-center gap-1 rounded-xl border border-red-500/30 px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-500/10 cursor-pointer" @click="form.coverImage = ''">
                     <X class="size-3.5" />ลบรูป
                   </button>

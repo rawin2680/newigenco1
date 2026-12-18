@@ -311,7 +311,7 @@ defineExpose({ isDirty })
 
               <div class="flex flex-wrap items-center gap-4">
                 <div class="flex size-16 items-center justify-center overflow-hidden rounded-2xl border border-emerald-500/30 bg-white dark:bg-slate-800">
-                  <img v-if="form.ceo.image" :src="form.ceo.image" alt="CEO" class="h-full w-full object-cover" />
+                  <div v-if="form.ceo.image" class="relative size-full"><FramedImage :src="form.ceo.image" alt="CEO" /></div>
                   <Building2 v-else class="size-6 text-emerald-600" />
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -320,6 +320,7 @@ defineExpose({ isDirty })
                     {{ uploadingKey === 'ceo' ? 'กำลังอัปโหลด...' : 'อัปโหลดรูป CEO' }}
                     <input type="file" accept="image/*" class="hidden" @change="uploadImage($event, 'ceo', url => form.ceo.image = url)" />
                   </label>
+                  <AdminImageFramePicker v-model="form.ceo.image" :ratio="1" ratio-label="1:1" frame-name="รูป CEO" where="ของรูปในแผนผังองค์กร (การ์ดและหน้าต่างรายละเอียด)" />
                   <button v-if="form.ceo.image" type="button" class="inline-flex items-center gap-1 rounded-xl border border-red-500/30 px-2.5 py-2 text-xs font-bold text-red-600 hover:bg-red-500/10 cursor-pointer" @click="form.ceo.image = ''">
                     <X class="size-3.5" />ลบรูป
                   </button>
@@ -404,7 +405,7 @@ defineExpose({ isDirty })
                 <div v-show="isDivisionExpanded(div.id)" class="space-y-4 p-4">
                   <div class="flex flex-wrap items-center gap-3">
                     <div class="flex size-14 items-center justify-center overflow-hidden rounded-xl border border-current/15 bg-slate-50 dark:bg-slate-800">
-                      <img v-if="div.image" :src="div.image" :alt="div.title" class="h-full w-full object-cover" />
+                      <div v-if="div.image" class="relative size-full"><FramedImage :src="div.image" :alt="div.title" /></div>
                       <Users v-else class="size-5 opacity-40" />
                     </div>
                     <label class="inline-flex items-center gap-1.5 rounded-xl border border-current/15 px-3 py-1.5 text-xs font-bold hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
@@ -412,6 +413,7 @@ defineExpose({ isDirty })
                       {{ uploadingKey === `div-${div.id}` ? 'กำลังอัปโหลด...' : 'อัปโหลดรูปสายงาน' }}
                       <input type="file" accept="image/*" class="hidden" @change="uploadImage($event, `div-${div.id}`, url => div.image = url)" />
                     </label>
+                    <AdminImageFramePicker v-model="div.image" :ratio="1" ratio-label="1:1" frame-name="รูปสายงาน" where="ของรูปในแผนผังองค์กร (การ์ดและหน้าต่างรายละเอียด)" />
                     <button v-if="div.image" type="button" class="inline-flex items-center gap-1 rounded-xl border border-red-500/30 px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-500/10 cursor-pointer" @click="div.image = ''">
                       <X class="size-3.5" />ลบรูป
                     </button>
@@ -490,7 +492,7 @@ defineExpose({ isDirty })
 
                       <div class="flex flex-wrap items-center gap-2.5">
                         <div class="flex size-10 items-center justify-center overflow-hidden rounded-lg border border-current/15 bg-white dark:bg-slate-800">
-                          <img v-if="dept.image" :src="dept.image" :alt="dept.name" class="h-full w-full object-cover" />
+                          <div v-if="dept.image" class="relative size-full"><FramedImage :src="dept.image" :alt="dept.name" /></div>
                           <Users v-else class="size-4 opacity-40" />
                         </div>
                         <label class="inline-flex items-center gap-1 rounded-lg border border-current/15 px-2.5 py-1 text-[11px] font-bold hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
@@ -498,6 +500,7 @@ defineExpose({ isDirty })
                           {{ uploadingKey === `dept-${dept.id}` ? 'กำลังอัปโหลด...' : 'อัปโหลดรูป' }}
                           <input type="file" accept="image/*" class="hidden" @change="uploadImage($event, `dept-${dept.id}`, url => dept.image = url)" />
                         </label>
+                        <AdminImageFramePicker v-model="dept.image" :ratio="1" ratio-label="1:1" frame-name="รูปแผนก" where="ของรูปในแผนผังองค์กร (การ์ดและหน้าต่างรายละเอียด)" />
                         <button v-if="dept.image" type="button" class="inline-flex items-center gap-1 rounded-lg border border-red-500/30 px-2 py-1 text-[11px] font-bold text-red-600 cursor-pointer" @click="dept.image = ''">ลบรูป</button>
                       </div>
 

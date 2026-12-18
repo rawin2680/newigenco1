@@ -117,7 +117,7 @@ export default defineEventHandler(async event => {
     }
     if (body.action === 'set-cover') {
       const url = typeof body.imageUrl === 'string' ? body.imageUrl.trim() : ''
-      if (url && !/^(\/api\/media\/\d+|\/uploads\/[^\s"'<>]+|\/images\/[^\s"'<>]+|https?:\/\/[^\s"'<>]+)$/i.test(url)) {
+      if (url && !/^(\/api\/media\/\d+(#pos=[\d.,c-]+)?|\/uploads\/[^\s"'<>]+|\/images\/[^\s"'<>]+|https?:\/\/[^\s"'<>]+)$/i.test(url)) {
         throw createError({ statusCode: 400, message: 'ลิงก์รูปภาพไม่ถูกต้อง' })
       }
       directory.coverImages ??= {}

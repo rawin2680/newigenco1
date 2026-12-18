@@ -3601,12 +3601,7 @@ onMounted(() => {
                     :title="uploadingImage || contactPending ? 'กำลังอัปโหลด...' : 'คลิกเพื่ออัปโหลดรูปการ์ดหน้านี้'"
                     :class="[adminCatalogThumbnail, 'relative grid place-items-center text-emerald-800 dark:text-emerald-200 cursor-pointer']"
                   >
-                    <img
-                      v-if="pageThumbnails[page.href]"
-                      :src="pageThumbnails[page.href]"
-                      :alt="page.title"
-                      class="h-full w-full object-cover"
-                    />
+                    <FramedImage v-if="pageThumbnails[page.href]" :src="pageThumbnails[page.href]" :alt="page.title" />
                     <component v-else :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
                     <span class="absolute inset-0 flex flex-col items-center justify-center bg-black/55 text-[10px] font-bold text-white opacity-0 transition-opacity group-hover/thumb:opacity-100">
                       <span>{{ pageThumbnails[page.href] ? 'เปลี่ยนรูป' : 'ใส่รูป' }}</span>
@@ -3638,6 +3633,7 @@ onMounted(() => {
                     <span v-else class="break-all opacity-75">{{ page.href }}</span>
                   </p>
                   <p class="text-xs opacity-75">{{ page.description }}</p>
+                  <AdminImageFramePicker v-if="contactDirectoryState.coverImages?.[page.href]" :model-value="contactDirectoryState.coverImages[page.href]" :ratio="16 / 10" ratio-label="16:10" frame-name="รูปการ์ดของหน้านี้" where="ของการ์ดในหน้าหัวข้อ (หน้า /about และหน้ารวมของหัวข้อ)" :disabled="contactPending" @update:model-value="url => changeContactPage({ action: 'set-cover', href: page.href, imageUrl: url })" />
                 </div>
               </div>
               <div class="flex shrink-0 items-center justify-end gap-2">
