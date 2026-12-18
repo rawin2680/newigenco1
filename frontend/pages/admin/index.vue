@@ -649,14 +649,20 @@ async function createContactPage() {
   }
 }
 
-async function reorderContactPage(from: string, to: string) {
+async function reorderContactPage(from: string, to: string, side?: 'before' | 'after') {
   if (contactPending.value || pendingConfirmation.value) return
   const order = contactPages.value.map(page => page.href)
   const source = order.indexOf(from)
   const target = order.indexOf(to)
   if (source < 0 || target < 0 || source === target) return
   order.splice(source, 1)
-  order.splice(target, 0, from)
+  if (side) {
+    const adjusted = order.indexOf(to)
+    if (adjusted < 0) return
+    order.splice(side === 'before' ? adjusted : adjusted + 1, 0, from)
+  } else {
+    order.splice(target, 0, from)
+  }
   await changeContactPage({ action: 'reorder', order })
 }
 
@@ -1554,16 +1560,37 @@ const productTotalPages = computed(() => Math.max(1, Math.ceil(productsTotal.val
 
 const paginatedProductsList = computed(() => productsList.value)
 
-let reorderPointer: { id: number; x: number; y: number; list: 'news' | 'products' } | null = null
+let reorderPointer: { id: number; x: number; y: number; list: 'news' | 'products' | 'contact' } | null = null
 const dropSide = ref<'before' | 'after' | null>(null)
+const dragOverContactHref = ref('')
 
 const updateDropTarget = () => {
   if (!reorderPointer) return
 
-  const { x, y } = reorderPointer
+  const { x, y, list } = reorderPointer
   const row = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-reorder-row]')
-  const targetId = row ? Number(row.dataset.reorderRow) : null
-  if (!row || targetId === draggedItem.value?.id) {
+  const rawKey = row?.dataset.reorderRow || ''
+  if (!row || !rawKey) {
+    dragOverId.value = null
+    dragOverContactHref.value = ''
+    dropSide.value = null
+    return
+  }
+
+  if (list === 'contact') {
+    if (rawKey === draggedContactHref.value) {
+      dragOverContactHref.value = ''
+      dropSide.value = null
+      return
+    }
+    const bounds = row.getBoundingClientRect()
+    dragOverContactHref.value = rawKey
+    dropSide.value = y < bounds.top + bounds.height / 2 ? 'before' : 'after'
+    return
+  }
+
+  const targetId = Number(rawKey)
+  if (!targetId || targetId === draggedItem.value?.id) {
     dragOverId.value = null
     dropSide.value = null
     return
@@ -1576,6 +1603,9 @@ const updateDropTarget = () => {
 
 const stopPointerDrag = () => {
   if (!reorderPointer) return
+  window.removeEventListener('pointermove', movePointer)
+  window.removeEventListener('pointerup', finishPointerDrag)
+  window.removeEventListener('pointercancel', cancelPointerDrag)
   window.removeEventListener('scroll', updateDropTarget)
   window.removeEventListener('blur', cancelPointerDrag)
   reorderPointer = null
@@ -1585,17 +1615,25 @@ const stopPointerDrag = () => {
 const cancelPointerDrag = () => {
   if (!reorderPointer) return
   stopPointerDrag()
+  draggedContactHref.value = ''
+  dragOverContactHref.value = ''
   onDragEnd()
 }
 
-const startPointerDrag = (event: PointerEvent, item: any, list: 'news' | 'products') => {
-  if (!event.isPrimary || event.button !== 0 || reorderingUid.value || reorderPointer) return
+const startPointerDrag = (event: PointerEvent, item: any, list: 'news' | 'products' | 'contact') => {
+  if (!event.isPrimary || event.button !== 0 || reorderPointer) return
+  if (list === 'contact' ? contactPending.value : reorderingUid.value) return
 
   event.preventDefault()
-  const handle = event.currentTarget as HTMLElement
-  handle.setPointerCapture(event.pointerId)
   reorderPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, list }
-  draggedItem.value = item
+  if (list === 'contact') {
+    draggedContactHref.value = item.href
+  } else {
+    draggedItem.value = item
+  }
+  window.addEventListener('pointermove', movePointer)
+  window.addEventListener('pointerup', finishPointerDrag)
+  window.addEventListener('pointercancel', cancelPointerDrag)
   window.addEventListener('scroll', updateDropTarget, { passive: true })
   window.addEventListener('blur', cancelPointerDrag)
 }
@@ -1611,10 +1649,21 @@ const finishPointerDrag = (event: PointerEvent) => {
   if (reorderPointer?.id !== event.pointerId) return
   movePointer(event)
   const { list } = reorderPointer
+  const side = dropSide.value
+
+  if (list === 'contact') {
+    const fromHref = draggedContactHref.value
+    const targetHref = dragOverContactHref.value
+    stopPointerDrag()
+    draggedContactHref.value = ''
+    dragOverContactHref.value = ''
+    if (fromHref && targetHref && side) return reorderContactPage(fromHref, targetHref, side)
+    return
+  }
+
   const visible = list === 'news' ? paginatedNewsList.value : paginatedProductsList.value
   const uid = list === 'news' ? 'api::news-article.news-article' : 'api::product.product'
   const target = visible.find(item => item.id === dragOverId.value)
-  const side = dropSide.value
   stopPointerDrag()
   if (target && side) return onDrop(uid, reorderLists[list], visible, target, side)
   onDragEnd()
@@ -3331,10 +3380,6 @@ onMounted(() => {
                   class="hidden sm:flex self-stretch items-center px-0.5 -ml-1 rounded-lg opacity-40 hover:opacity-100 hover:text-[#00A854] dark:hover:text-[#00FF88] transition-all select-none"
                   :class="reorderingUid ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'"
                   @pointerdown="startPointerDrag($event, item, 'news')"
-                  @pointermove="movePointer"
-                  @pointerup="finishPointerDrag"
-                  @pointercancel="cancelPointerDrag"
-                  @lostpointercapture="cancelPointerDrag"
                   @click.stop
                 >
                   <GripVertical class="w-4 h-4" />
@@ -3492,13 +3537,34 @@ onMounted(() => {
           <p v-if="contactPending" role="status" class="text-xs">กำลังบันทึกการเปลี่ยนแปลง…</p>
           <p v-if="!filteredContactPages.length" class="rounded-2xl spatial-glass border border-current/10 p-10 text-center text-sm font-bold opacity-75" role="status">ไม่พบหน้าที่ตรงกับคำค้น</p>
           <ul v-else class="space-y-3">
-            <li v-for="(page, index) in visibleContactPages" :key="page.href" :class="[adminCatalogRow, { 'opacity-50': draggedContactHref === page.href }]"
-              @dragover.prevent @drop.prevent="reorderContactPage(draggedContactHref, page.href); draggedContactHref = ''">
-              <div class="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
-                <span :draggable="!contactPending" title="ลากเพื่อจัดลำดับ" class="hidden cursor-grab touch-none opacity-50 sm:inline-flex"
-                  @dragstart="draggedContactHref = page.href; $event.dataTransfer?.setData('text/plain', page.href)" @dragend="draggedContactHref = ''">
-                  <GripVertical class="size-4" aria-hidden="true" />
+            <li
+              v-for="(page, index) in visibleContactPages"
+              :key="page.href"
+              :data-reorder-row="page.href"
+              :class="[adminCatalogRow, {
+                'opacity-40': draggedContactHref === page.href,
+                'ring-2 ring-[#00C864] bg-[#00C864]/10': dragOverContactHref === page.href && draggedContactHref !== page.href
+              }]"
+            >
+              <div
+                v-if="dragOverContactHref === page.href && dropSide"
+                class="pointer-events-none absolute inset-x-3 z-20 flex h-0.5 justify-center bg-emerald-600 dark:bg-emerald-400"
+                :class="dropSide === 'before' ? 'top-0' : 'bottom-0'"
+              >
+                <span class="-translate-y-1/2 self-start rounded-full bg-emerald-800 px-3 py-1 text-xs font-bold text-white shadow-sm dark:bg-emerald-300 dark:text-emerald-950">
+                  {{ dropSide === 'before' ? 'วางด้านบน' : 'วางด้านล่าง' }}
                 </span>
+              </div>
+              <div class="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
+                <div
+                  title="กดค้างแล้วลากขึ้นลง จากนั้นปล่อยเพื่อจัดลำดับ"
+                  class="hidden sm:flex self-stretch items-center px-1.5 -ml-1 rounded-lg opacity-50 hover:opacity-100 hover:text-[#00A854] dark:hover:text-[#00FF88] transition-all select-none touch-none"
+                  :class="contactPending ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'"
+                  @pointerdown="startPointerDrag($event, page, 'contact')"
+                  @click.stop
+                >
+                  <GripVertical class="size-4" aria-hidden="true" />
+                </div>
                 <span :class="adminCatalogNumber" :aria-label="'ลำดับ ' + (contactPages.indexOf(page) + 1)">{{ contactPages.indexOf(page) + 1 }}</span>
                 <div :class="[adminCatalogThumbnail, 'grid place-items-center text-emerald-800 dark:text-emerald-200']">
                   <component :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
@@ -4039,10 +4105,6 @@ onMounted(() => {
                   class="hidden sm:flex self-stretch items-center px-0.5 -ml-1 rounded-lg opacity-40 hover:opacity-100 hover:text-[#00A854] dark:hover:text-[#00FF88] transition-all select-none"
                   :class="reorderingUid ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'"
                   @pointerdown="startPointerDrag($event, item, 'products')"
-                  @pointermove="movePointer"
-                  @pointerup="finishPointerDrag"
-                  @pointercancel="cancelPointerDrag"
-                  @lostpointercapture="cancelPointerDrag"
                   @click.stop
                 >
                   <GripVertical class="w-4 h-4" />
