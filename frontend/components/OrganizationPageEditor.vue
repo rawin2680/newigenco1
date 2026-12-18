@@ -46,6 +46,7 @@ const loading = ref(true)
 const saving = ref(false)
 const mediaBusy = ref(false)
 const uploadingKey = ref('')
+const framePickers = ref<Record<string, { open: () => void } | null>>({})
 const loadError = ref('')
 const saveError = ref('')
 const savedFromDb = ref(false)
@@ -148,6 +149,8 @@ async function uploadImage(event: Event, key: string, onSuccess: (url: string) =
     if (url) {
       onSuccess(url)
       showToast('อัปโหลดรูปภาพสำเร็จ')
+      await nextTick()
+      framePickers.value[key]?.open()
     }
   } catch (err: any) {
     showToast(err?.data?.statusMessage || 'อัปโหลดรูปภาพไม่สำเร็จ', 'error')
@@ -320,7 +323,7 @@ defineExpose({ isDirty })
                     {{ uploadingKey === 'ceo' ? 'กำลังอัปโหลด...' : 'อัปโหลดรูป CEO' }}
                     <input type="file" accept="image/*" class="hidden" @change="uploadImage($event, 'ceo', url => form.ceo.image = url)" />
                   </label>
-                  <AdminImageFramePicker v-model="form.ceo.image" :ratio="1" ratio-label="1:1" frame-name="รูป CEO" where="ของรูปในแผนผังองค์กร (การ์ดและหน้าต่างรายละเอียด)" />
+                  <AdminImageFramePicker :ref="(el: any) => framePickers.ceo = el" v-model="form.ceo.image" :ratio="1" ratio-label="1:1" frame-name="รูป CEO" where="ของรูปในแผนผังองค์กร (การ์ดและหน้าต่างรายละเอียด)" />
                   <button v-if="form.ceo.image" type="button" class="inline-flex items-center gap-1 rounded-xl border border-red-500/30 px-2.5 py-2 text-xs font-bold text-red-600 hover:bg-red-500/10 cursor-pointer" @click="form.ceo.image = ''">
                     <X class="size-3.5" />ลบรูป
                   </button>
@@ -413,7 +416,7 @@ defineExpose({ isDirty })
                       {{ uploadingKey === `div-${div.id}` ? 'กำลังอัปโหลด...' : 'อัปโหลดรูปสายงาน' }}
                       <input type="file" accept="image/*" class="hidden" @change="uploadImage($event, `div-${div.id}`, url => div.image = url)" />
                     </label>
-                    <AdminImageFramePicker v-model="div.image" :ratio="1" ratio-label="1:1" frame-name="รูปสายงาน" where="ของรูปในแผนผังองค์กร (การ์ดและหน้าต่างรายละเอียด)" />
+                    <AdminImageFramePicker :ref="(el: any) => framePickers[`div-${div.id}`] = el" v-model="div.image" :ratio="1" ratio-label="1:1" frame-name="รูปสายงาน" where="ของรูปในแผนผังองค์กร (การ์ดและหน้าต่างรายละเอียด)" />
                     <button v-if="div.image" type="button" class="inline-flex items-center gap-1 rounded-xl border border-red-500/30 px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-500/10 cursor-pointer" @click="div.image = ''">
                       <X class="size-3.5" />ลบรูป
                     </button>
@@ -500,7 +503,7 @@ defineExpose({ isDirty })
                           {{ uploadingKey === `dept-${dept.id}` ? 'กำลังอัปโหลด...' : 'อัปโหลดรูป' }}
                           <input type="file" accept="image/*" class="hidden" @change="uploadImage($event, `dept-${dept.id}`, url => dept.image = url)" />
                         </label>
-                        <AdminImageFramePicker v-model="dept.image" :ratio="1" ratio-label="1:1" frame-name="รูปแผนก" where="ของรูปในแผนผังองค์กร (การ์ดและหน้าต่างรายละเอียด)" />
+                        <AdminImageFramePicker :ref="(el: any) => framePickers[`dept-${dept.id}`] = el" v-model="dept.image" :ratio="1" ratio-label="1:1" frame-name="รูปแผนก" where="ของรูปในแผนผังองค์กร (การ์ดและหน้าต่างรายละเอียด)" />
                         <button v-if="dept.image" type="button" class="inline-flex items-center gap-1 rounded-lg border border-red-500/30 px-2 py-1 text-[11px] font-bold text-red-600 cursor-pointer" @click="dept.image = ''">ลบรูป</button>
                       </div>
 

@@ -668,6 +668,7 @@ async function deleteContactPage(page: typeof contactPages.value[number]) {
   await changeContactPage({ action: 'delete', href: page.href })
 }
 
+const contactFramePickers = ref<Record<string, { open: () => void } | null>>({})
 async function uploadContactPageCover(page: typeof contactPages.value[number], event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -684,6 +685,8 @@ async function uploadContactPageCover(page: typeof contactPages.value[number], e
     return
   }
   await changeContactPage({ action: 'set-cover', href: page.href, imageUrl: uploaded.url })
+  await nextTick()
+  contactFramePickers.value[page.href]?.open()
 }
 
 async function clearContactPageCover(page: typeof contactPages.value[number]) {
@@ -3633,7 +3636,7 @@ onMounted(() => {
                     <span v-else class="break-all opacity-75">{{ page.href }}</span>
                   </p>
                   <p class="text-xs opacity-75">{{ page.description }}</p>
-                  <AdminImageFramePicker v-if="contactDirectoryState.coverImages?.[page.href]" :model-value="contactDirectoryState.coverImages[page.href]" :ratio="16 / 10" ratio-label="16:10" frame-name="รูปการ์ดของหน้านี้" where="ของการ์ดในหน้าหัวข้อ (หน้า /about และหน้ารวมของหัวข้อ)" :disabled="contactPending" @update:model-value="url => changeContactPage({ action: 'set-cover', href: page.href, imageUrl: url })" />
+                  <AdminImageFramePicker v-if="contactDirectoryState.coverImages?.[page.href]" :ref="(el: any) => contactFramePickers[page.href] = el" :model-value="contactDirectoryState.coverImages[page.href]" :ratio="16 / 10" ratio-label="16:10" frame-name="รูปการ์ดของหน้านี้" where="ของการ์ดในหน้าหัวข้อ (หน้า /about และหน้ารวมของหัวข้อ)" :disabled="contactPending" @update:model-value="url => changeContactPage({ action: 'set-cover', href: page.href, imageUrl: url })" />
                 </div>
               </div>
               <div class="flex shrink-0 items-center justify-end gap-2">

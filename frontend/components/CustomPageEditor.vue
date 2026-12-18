@@ -61,6 +61,7 @@ const loading = ref(true)
 const saving = ref(false)
 const mediaBusy = ref(false)
 const uploadingCover = ref(false)
+const coverPicker = ref<{ open: () => void } | null>(null)
 
 async function uploadCoverImage(event: Event) {
   const input = event.target as HTMLInputElement
@@ -81,6 +82,8 @@ async function uploadCoverImage(event: Event) {
     if (url) {
       form.value.coverImage = url
       showToast('อัปโหลดรูปปกสำเร็จ')
+      await nextTick()
+      coverPicker.value?.open()
     }
   } catch (err: any) {
     showToast(err?.data?.statusMessage || 'อัปโหลดรูปปกไม่สำเร็จ', 'error')
@@ -226,7 +229,7 @@ defineExpose({ isDirty })
                     {{ uploadingCover ? 'กำลังอัปโหลด...' : 'อัปโหลดรูปปก' }}
                     <input type="file" accept="image/*" class="hidden" @change="uploadCoverImage" />
                   </label>
-                  <AdminImageFramePicker v-model="form.coverImage" :ratio="16 / 10" ratio-label="16:10" frame-name="รูปปกการ์ด" where="ของการ์ดหน้านี้ในหน้าหัวข้อ" />
+                  <AdminImageFramePicker ref="coverPicker" v-model="form.coverImage" :ratio="16 / 10" ratio-label="16:10" frame-name="รูปปกการ์ด" where="ของการ์ดหน้านี้ในหน้าหัวข้อ" />
                   <button v-if="form.coverImage" type="button" class="inline-flex items-center gap-1 rounded-xl border border-red-500/30 px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-500/10 cursor-pointer" @click="form.coverImage = ''">
                     <X class="size-3.5" />ลบรูป
                   </button>

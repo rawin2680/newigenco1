@@ -13,6 +13,7 @@ const props = withDefaults(defineProps<{
 }>(), { defaultFit: 'cover', disabled: false, buttonClass: '' })
 const emit = defineEmits<{ 'update:modelValue': [url: string] }>()
 const open = ref(false)
+defineExpose({ open: () => { open.value = true } })
 function save(url: string) {
   emit('update:modelValue', url)
   open.value = false
