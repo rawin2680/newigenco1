@@ -84,12 +84,9 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
     :class="{ 'holiday-grayscale': holidayTheme?.grayscale }"
   >
     <!-- Emerald Data Center Corridor Background (or Holiday Theme Background) -->
-    <img
-      :src="holidayTheme?.backgroundImage || '/images/hero-datacenter-bg.jpg'"
-      alt=""
-      aria-hidden="true"
-      class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
-    >
+    <div aria-hidden="true" class="absolute inset-0 pointer-events-none select-none">
+      <FramedImage :src="holidayTheme?.backgroundImage || '/images/hero-datacenter-bg.jpg'" loading="eager" />
+    </div>
     <div
       aria-hidden="true"
       class="absolute inset-0 pointer-events-none"

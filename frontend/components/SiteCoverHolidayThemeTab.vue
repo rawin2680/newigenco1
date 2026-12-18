@@ -254,7 +254,8 @@ function saveAll() {
           <div class="space-y-2">
             <span>รูปภาพพื้นหลังหน้าปก (ไม่บังคับ — เว้นว่างใช้พื้นหลังเดิม)</span>
             <div v-if="editingTheme.backgroundImage" class="relative h-40 rounded-xl overflow-hidden border border-current/15 bg-black/10">
-              <img :src="editingTheme.backgroundImage" alt="พื้นหลังธีม" class="w-full h-full object-cover" />
+              <FramedImage :src="editingTheme.backgroundImage" alt="พื้นหลังธีม" loading="eager" />
+              <AdminImageFramePicker v-model="editingTheme.backgroundImage" :ratio="16 / 9" ratio-label="16:9" frame-name="พื้นหลังหน้าปกเทศกาล" where="ของพื้นหลังหน้าปก (หน้าจอจริงมีหลายสัดส่วน ส่วนที่เห็นจะต่างกันเล็กน้อย)" button-class="absolute bottom-2 right-2 bg-white/90 text-slate-900 shadow" />
               <button
                 type="button"
                 class="absolute top-2 right-2 inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white shadow cursor-pointer hover:bg-red-700"
