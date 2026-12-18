@@ -425,11 +425,9 @@ onBeforeUnmount(() => {
       
       <!-- Logo (Direct link back to home) -->
       <NuxtLink to="/" class="flex min-w-0 items-center gap-2.5 max-[359px]:gap-1.5 group">
-        <img
-          :src="siteLogo?.image || '/images/igenco-logo-3d.png'"
-          :alt="siteLogo?.name || 'IGENCO'"
-          class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,200,100,0.35)] group-hover:scale-105 transition-transform duration-200"
-        >
+        <span class="relative block w-9 h-9 sm:w-10 sm:h-10 shrink-0 drop-shadow-[0_2px_10px_rgba(0,200,100,0.35)] group-hover:scale-105 transition-transform duration-200">
+          <FramedImage :src="siteLogo?.image || '/images/igenco-logo-3d.png'" :alt="siteLogo?.name || 'IGENCO'" default-fit="contain" loading="eager" />
+        </span>
         <span class="leading-tight">
           <span
             :class="[

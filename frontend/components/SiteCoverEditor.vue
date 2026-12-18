@@ -130,7 +130,7 @@ async function onLogoImage(event: Event) {
     const body = new FormData()
     body.append('files', file)
     const uploaded = await $fetch<{ url: string }[]>('/api/admin/upload', { method: 'POST', body })
-    if (uploaded?.[0]?.url) logo.value.image = uploaded[0].url
+    if (uploaded?.[0]?.url) { logo.value.image = uploaded[0].url; await nextTick(); logoPicker.value?.open() }
   } catch (e) {
     error.value = (e as { data?: { statusMessage?: string } }).data?.statusMessage || 'อัปโหลดรูปไม่สำเร็จ'
   } finally {
@@ -153,6 +153,7 @@ const editing = ref<CoverPopup | null>(null)
 const editingIsNew = ref(false)
 const previewPopupId = ref('')
 const uploading = ref(false)
+const logoPicker = ref<{ open: () => void } | null>(null)
 const popupImageError = ref('')
 const popupFormJson = ref('')
 const popupDirty = computed(() => Boolean(editing.value) && JSON.stringify(editing.value) !== popupFormJson.value)
@@ -351,12 +352,13 @@ defineExpose({ isDirty })
               <div class="space-y-2">
                 <p class="text-sm font-bold">รูปโลโก้</p>
                 <div class="flex items-center gap-3">
-                  <div class="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-emerald-950/80 p-2"><img :src="logo.image || '/images/igenco-logo-3d.png'" alt="" class="size-full object-contain"></div>
+                  <div class="relative size-20 shrink-0 overflow-hidden rounded-xl bg-emerald-950/80"><FramedImage :src="logo.image || '/images/igenco-logo-3d.png'" default-fit="contain" loading="eager" /></div>
                   <div class="flex flex-wrap gap-2">
                     <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-current/20 px-3 py-2 text-xs font-bold hover:bg-current/5">
                       {{ logoUploading ? 'กำลังอัปโหลด…' : 'อัปโหลดโลโก้ใหม่' }}
                       <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" :disabled="logoUploading" @change="onLogoImage">
                     </label>
+                    <AdminImageFramePicker ref="logoPicker" v-model="logo.image" :ratio="1" ratio-label="1:1" default-fit="contain" frame-name="โลโก้" where="ของโลโก้บนแถบเมนูด้านบนของเว็บ" button-class="!px-3 !py-2" :disabled="logoUploading" />
                     <button v-if="logo.image" type="button" class="rounded-xl border border-current/20 px-3 py-2 text-xs font-bold hover:bg-current/5" @click="logo.image = ''">ใช้โลโก้ตั้งต้น</button>
                   </div>
                 </div>
@@ -414,9 +416,10 @@ defineExpose({ isDirty })
                 <p class="text-sm font-bold">รูปภาพ ({{ editing.images.length }}/{{ MAX_POPUP_IMAGES }})</p>
                 <ul v-if="editing.images.length" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   <li v-for="(image, index) in editing.images" :key="image" class="overflow-hidden rounded-xl border border-current/15">
-                    <img :src="image" :alt="'รูปที่ ' + (index + 1)" class="aspect-[4/3] w-full bg-black/5 object-contain">
+                    <div class="relative aspect-[4/3] w-full bg-black/5"><FramedImage :src="image" :alt="'รูปที่ ' + (index + 1)" default-fit="contain" /></div>
                     <div class="flex items-center justify-between gap-1 px-2 py-1 text-xs">
                       <span>{{ index + 1 }}</span>
+                      <AdminImageFramePicker :model-value="image" :ratio="4 / 3" ratio-label="4:3" default-fit="contain" frame-name="ภาพป๊อปอัปหน้าแรก" where="ของป๊อปอัป (ถ้าไม่จัด ป๊อปอัปจะแสดงตามสัดส่วนจริงของรูป ถ้าจัดจะแสดงในกรอบ 4:3)" button-class="!px-2 !py-1 !text-[11px]" :disabled="uploading" @update:model-value="url => { editing!.images[index] = url }" />
                       <button type="button" class="p-1 disabled:opacity-30" aria-label="เลื่อนรูปไปก่อนหน้า" :disabled="uploading || index === 0" @click="moveImage(index, -1)"><ChevronLeft class="size-4" /></button>
                       <button type="button" class="p-1 disabled:opacity-30" aria-label="เลื่อนรูปไปถัดไป" :disabled="uploading || index === editing.images.length - 1" @click="moveImage(index, 1)"><ChevronRight class="size-4" /></button>
                       <button type="button" class="p-1 text-red-600 disabled:opacity-30" aria-label="เอารูปออก" :disabled="uploading" @click="editing.images.splice(index, 1)"><Trash2 class="size-4" /></button>

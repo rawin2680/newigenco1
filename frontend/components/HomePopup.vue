@@ -13,6 +13,7 @@ const props = defineProps<{
 const dismissed = ref(false)
 const key = computed(() => props.popup ? `igenco-popup-${props.popup.id}-${props.popup.updatedAt || ''}` : '')
 const index = ref(0)
+import { splitImageFrame } from '~/shared/imageFrame'
 const images = computed(() => props.popup?.images ?? [])
 const currentImage = computed(() => images.value[index.value])
 const imageDimensions = ref<{ url: string; ratio: number }>()
@@ -64,7 +65,10 @@ watch([key, () => JSON.stringify(images.value)], () => {
   <Teleport to="body" :disabled="preview">
     <div v-if="visible" class="fixed inset-0 z-[200] grid place-items-center bg-black/60 p-[var(--popup-gap)]" style="--popup-gap: clamp(8px, 1.5vmin, 20px); --popup-height: calc(100dvh - 2 * var(--popup-gap))" role="dialog" aria-modal="true" :aria-label="caption || 'Popup'" @click.self="close" @keydown.esc="close" @keydown.left.prevent="move(-1)" @keydown.right.prevent="move(1)">
       <div class="relative w-fit max-w-full touch-pan-y" @touchstart.passive="touchStartX = $event.touches[0]?.clientX" @touchend.passive="onTouchEnd" @touchcancel="touchStartX = undefined">
-        <img :key="currentImage" :src="currentImage" :alt="caption || 'ภาพประกาศวันสำคัญ'"
+        <div v-if="splitImageFrame(currentImage).frame" :key="currentImage" class="relative aspect-[4/3] max-h-[var(--popup-height)] w-[min(calc(100vw-2*var(--popup-gap)),calc(var(--popup-height)*4/3))] overflow-hidden rounded-xl" role="img" :aria-label="caption || 'ภาพประกาศวันสำคัญ'">
+          <FramedImage :src="currentImage" alt="" default-fit="contain" loading="eager" />
+        </div>
+        <img v-else :key="currentImage" :src="currentImage" :alt="caption || 'ภาพประกาศวันสำคัญ'"
           :style="{ width: imageWidth }" class="block h-auto max-h-[var(--popup-height)] w-auto max-w-[calc(100vw-2*var(--popup-gap))] rounded-xl object-contain"
           @load="measureImage">
         <button type="button" :aria-label="tr('ปิด')" class="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-black/65 text-white hover:bg-black/85" @click="close">
