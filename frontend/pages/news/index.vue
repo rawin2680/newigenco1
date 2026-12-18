@@ -196,7 +196,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 .nl-cta { display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .9rem 1.8rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--pm), color-mix(in srgb, var(--pm) 50%, #00c864)); box-shadow: 0 14px 40px -12px var(--pm), inset 0 1px 0 rgb(255 255 255 / .25); transition: transform .25s; }
 .nl-cta:hover { transform: translateY(-3px) scale(1.03); }
 .nl-switch { display: inline-flex; gap: .25rem; border-radius: 9999px; border: 1px solid rgb(15 23 42 / .1); background: #fff; padding: .25rem; }
-.nl-switch button { border-radius: 9999px; padding: .5rem 1.2rem; font-size: .85rem; font-weight: 800; color: rgb(51 65 85); cursor: pointer; transition: background .2s, color .2s; }
+.nl-switch button { background: transparent; border-radius: 9999px; padding: .5rem 1.2rem; font-size: .85rem; font-weight: 800; color: rgb(51 65 85); cursor: pointer; transition: background .2s, color .2s; }
 .nl-switch button:hover { color: #00a854; }
 .nl-switch .nl-switch--on, .nl-switch .nl-switch--on:hover { background: #00a854; color: #fff; }
 .nl-gcard { display: flex; flex-direction: column; border-radius: 1.6rem; border: 1px solid rgb(15 23 42 / .08); background: rgb(255 255 255 / .96); padding: .8rem .8rem 1.2rem; box-shadow: 0 24px 50px -34px color-mix(in srgb, var(--pm) 70%, #0b1424); transition: transform .3s, box-shadow .3s; }

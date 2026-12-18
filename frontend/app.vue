@@ -2,7 +2,9 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useTheme } from '~/composables/useTheme'
 
-const { toastMessage, isToastVisible } = useTheme()
+const { toastMessage, isToastVisible, isDark } = useTheme()
+// ใส่ class dark ที่ <html> ตั้งแต่ฝั่งเซิร์ฟเวอร์ตามที่ผู้ใช้เลือกไว้ (ทุกหน้า รวมหน้าแอดมิน)
+useHead({ htmlAttrs: { class: computed(() => (isDark.value ? 'dark' : '')) } })
 const route = useRoute()
 const isPublicPage = computed(() => !/^\/admin(?:\/|$)/.test(route.path))
 

@@ -1,6 +1,6 @@
 import { createError } from 'h3'
 import { safeNewsUrl } from '../../shared/newsBlocks'
-import { contactTextFields, isValidEmail, isValidPhone } from '../../shared/contactPage'
+import { contactTextFields, isValidEmail, isValidPhone, isValidSocialUrl } from '../../shared/contactPage'
 
 // ตรวจข้อมูลหน้าติดต่อเราก่อนส่งให้ Strapi และคืนเฉพาะช่องที่รู้จัก (ตัดช่องอื่นทิ้ง)
 export function validateContactPagePayload(body: Record<string, unknown>) {
@@ -21,6 +21,10 @@ export function validateContactPagePayload(body: Record<string, unknown>) {
   for (const key of ['mapUrl', 'directionsUrl'] as const) {
     const url = payload[key] as string
     if (url && !/^https?:\/\//.test(safeNewsUrl(url))) invalid('ลิงก์แผนที่ต้องขึ้นต้นด้วย https:// : ' + url.slice(0, 60))
+  }
+  for (const key of ['youtubeUrl', 'facebookUrl'] as const) {
+    const url = payload[key] as string
+    if (url && !isValidSocialUrl(key, url)) invalid((key === 'youtubeUrl' ? 'ลิงก์ YouTube' : 'ลิงก์ Facebook') + 'ต้องขึ้นต้นด้วย https:// และเป็นเว็บของ ' + (key === 'youtubeUrl' ? 'YouTube' : 'Facebook') + ' : ' + url.slice(0, 60))
   }
   payload.phones = list(body.phones, 20, 'เบอร์โทร').map(raw => {
     const phone = object(raw)

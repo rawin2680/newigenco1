@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const confirmAdminAction = useAdminConfirmation()
 import { Redo2, Undo2, Save, RefreshCw, ExternalLink, Phone, Mail, Clock, MapPin, ShieldCheck, Send, Settings2 } from 'lucide-vue-next'
-import { mergeContactPage, isValidEmail, isValidPhone, type ContactPageContent } from '~/shared/contactPage'
+import { mergeContactPage, isValidEmail, isValidPhone, isValidSocialUrl, type ContactPageContent } from '~/shared/contactPage'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
@@ -72,6 +72,10 @@ const problems = computed(() => {
   form.value.emails.forEach((e, i) => { if (e.address.trim() && !isValidEmail(e.address)) list.push(`อีเมลที่ ${i + 1} ไม่ถูกต้อง`) })
   for (const key of ['mapUrl', 'directionsUrl'] as const) {
     if (form.value[key].trim() && !/^https?:\/\//.test(form.value[key].trim())) list.push('ลิงก์แผนที่ต้องขึ้นต้นด้วย https://')
+  }
+  for (const key of ['youtubeUrl', 'facebookUrl'] as const) {
+    const v = form.value[key]?.trim()
+    if (v && !isValidSocialUrl(key, v)) list.push((key === 'youtubeUrl' ? 'ลิงก์ YouTube' : 'ลิงก์ Facebook') + 'ต้องขึ้นต้นด้วย https:// และเป็นเว็บของ ' + (key === 'youtubeUrl' ? 'YouTube' : 'Facebook'))
   }
   return list
 })
@@ -260,6 +264,12 @@ defineExpose({ isDirty })
                   <span v-if="email.address.trim() && !isValidEmail(email.address)" class="w-full text-[11px] text-red-600">รูปแบบอีเมลไม่ถูกต้อง</span>
                 </div>
                 <button type="button" :class="small" @click="form.emails.push({ address: '', label: '' })">+ เพิ่มอีเมล</button>
+              </div>
+              <div class="space-y-3 border-t border-current/10 pt-4">
+                <p class="text-xs font-extrabold">ลิงก์โซเชียล (ปุ่มที่ส่วนท้ายเว็บทุกหน้า)</p>
+                <p class="text-[11px] opacity-60">ใส่ลิงก์ของช่องทางไหน ปุ่มนั้นจะขึ้นบนเว็บ ถ้าเว้นว่างปุ่มจะไม่แสดง ต้องขึ้นต้นด้วย https://</p>
+                <label class="block text-xs font-bold">ลิงก์ช่อง YouTube<input v-model="form.youtubeUrl" :class="field" class="mt-1 font-mono" placeholder="https://www.youtube.com/@ชื่อช่อง" maxlength="500"></label>
+                <label class="block text-xs font-bold">ลิงก์เพจ Facebook<input v-model="form.facebookUrl" :class="field" class="mt-1 font-mono" placeholder="https://www.facebook.com/ชื่อเพจ" maxlength="500"></label>
               </div>
             </section>
 

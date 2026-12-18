@@ -15,6 +15,8 @@
   --grid-line: rgba(2, 44, 34, 0.035);
 }
 
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
 html.dark {
   --bg-primary: #020806;
   --text-primary: #F4FBF7;

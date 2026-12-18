@@ -449,6 +449,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   padding: 0.25rem;
 }
 .nl-switch button {
+  background: transparent;
   border-radius: 9999px;
   padding: 0.5rem 1.2rem;
   font-size: 0.85rem;

@@ -1,5 +1,7 @@
 export const useTheme = () => {
-  const isDark = useState<boolean>('theme:isDark', () => false)
+  // จำธีมที่เลือกไว้ในคุกกี้ (อ่านได้ฝั่งเซิร์ฟเวอร์ จึงไม่กะพริบเป็นสว่างก่อนตอนโหลดหน้า)
+  const themeCookie = useCookie<string | null>('igenco-theme', { maxAge: 60 * 60 * 24 * 365, sameSite: 'lax', path: '/' })
+  const isDark = useState<boolean>('theme:isDark', () => themeCookie.value === 'dark')
   const isXray = useState<boolean>('theme:isXray', () => false)
   const toastMessage = useState<string>('theme:toastMessage', () => '')
   const isToastVisible = useState<boolean>('theme:isToastVisible', () => false)
@@ -17,6 +19,7 @@ export const useTheme = () => {
 
   const toggleTheme = () => {
     isDark.value = !isDark.value
+    themeCookie.value = isDark.value ? 'dark' : 'light'
     if (import.meta.client) {
       document.documentElement.classList.toggle('dark', isDark.value)
     }

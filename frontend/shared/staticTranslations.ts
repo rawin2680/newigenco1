@@ -4136,6 +4136,10 @@ export const staticTranslations: Record<string, StaticTranslation> = {
  "ค่านิยมและวัฒนธรรมการทำงาน": {
   "en": "Core values and work culture",
   "zh": "价值观与工作文化"
+ },
+ "สำหรับผู้ดูแล": {
+  "en": "For administrators",
+  "zh": "管理员入口"
  }
 }
 

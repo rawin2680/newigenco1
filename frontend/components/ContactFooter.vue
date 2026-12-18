@@ -9,7 +9,10 @@ import {
   ChevronDown,
   Building2,
   FileText,
-  Compass
+  Compass,
+  Youtube,
+  Facebook,
+  ShieldCheck
 } from 'lucide-vue-next'
 import { useStrapiContent } from '~/composables/useStrapiContent'
 import { useTheme } from '~/composables/useTheme'
@@ -18,6 +21,7 @@ import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { productPath } from '~/shared/productBlocks'
 import { mergeContactPage, telDigits } from '~/shared/contactPage'
 import { isPathPublished, isSectionPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
+import { isValidSocialUrl } from '~/shared/contactPage'
 
 // hideInquiry: ซ่อนส่วนแบบฟอร์มขอคำปรึกษาด้านบนของส่วนท้าย (ใช้ในหน้า /contact ซึ่งมีแบบฟอร์มของตัวเองแล้ว)
 defineProps<{ hideInquiry?: boolean }>()
@@ -27,6 +31,14 @@ const { submitInquiry, getContactPage, getProducts } = useStrapiContent()
 const { data: fetchedContact, refresh: refreshContact } = await useAsyncData('contact-page-content', getContactPage)
 const contactText = useContactText()
 const contact = computed(() => contactText(fetchedContact.value || mergeContactPage(null)))
+// ปุ่มโซเชียล: แสดงเฉพาะเมื่อแอดมินใส่ลิงก์ไว้และเป็นลิงก์ที่ถูกต้อง
+const socialLinks = computed(() => {
+  const c = contact.value
+  const links: { key: string; href: string; label: string; icon: typeof Youtube }[] = []
+  if (c.youtubeUrl && isValidSocialUrl('youtubeUrl', c.youtubeUrl)) links.push({ key: 'youtube', href: c.youtubeUrl, label: 'YouTube', icon: Youtube })
+  if (c.facebookUrl && isValidSocialUrl('facebookUrl', c.facebookUrl)) links.push({ key: 'facebook', href: c.facebookUrl, label: 'Facebook', icon: Facebook })
+  return links
+})
 const products = await useStablePublishedData('shared-published-products', getProducts)
 const { navbarConfig } = await useSharedNavbar()
 
@@ -551,6 +563,27 @@ const toggleFooterSection = (key: 'nav' | 'solutions' | 'hq') => {
           </div>
 
           <div class="flex shrink-0 items-center gap-4 whitespace-nowrap">
+            <span v-if="socialLinks.length" class="flex items-center gap-1.5">
+              <a
+                v-for="link in socialLinks"
+                :key="link.key"
+                :href="link.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                :aria-label="link.label"
+                :title="link.label"
+                class="grid size-8 place-items-center rounded-lg border border-white/10 text-slate-300 transition-colors hover:border-[#00FF88]/50 hover:bg-white/10 hover:text-[#00FF88]"
+              >
+                <component :is="link.icon" class="size-4" aria-hidden="true" />
+              </a>
+            </span>
+            <NuxtLink
+              to="/admin"
+              class="flex items-center gap-1 rounded-lg px-2 py-1.5 font-bold text-slate-400 transition-colors hover:bg-white/10 hover:text-[#00FF88]"
+            >
+              <ShieldCheck class="size-3.5" aria-hidden="true" />
+              <span>{{ tr('สำหรับผู้ดูแล') }}</span>
+            </NuxtLink>
             <span class="hidden lg:inline text-slate-500">ISO/IEC 29110 QUALITY STANDARDS</span>
             <button
               type="button"

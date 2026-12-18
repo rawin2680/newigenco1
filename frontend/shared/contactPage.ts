@@ -26,6 +26,8 @@ export type ContactPageContent = {
   address: string
   mapUrl: string
   directionsUrl: string
+  youtubeUrl: string
+  facebookUrl: string
   trustBadges: string[]
   formTitle: string
   formSubtitle: string
@@ -55,6 +57,8 @@ export const defaultContactPage = (): ContactPageContent => ({
   address: '89/35 อาคารจูเคี่ยวเล้ง ชั้น 3 ถนนวิภาวดีรังสิต แขวงสนามบิน เขตดอนเมือง กรุงเทพมหานคร 10210',
   mapUrl: 'https://maps.app.goo.gl/ogodVkNqs3Fvs3rx7',
   directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=13.9352181,100.6120949',
+  youtubeUrl: '',
+  facebookUrl: '',
   trustBadges: [
     'มาตรฐานวิศวกรรมซอฟต์แวร์สากล **ISO/IEC 29110:2011**',
     'ที่ปรึกษาขึ้นทะเบียนกระทรวงการคลัง (ประเภทนิติบุคคล 4232 ระดับ 2)',
@@ -82,7 +86,7 @@ export const defaultContactPage = (): ContactPageContent => ({
 
 export const contactTextFields = [
   'badge', 'headingMain', 'headingHighlight', 'intro', 'channelsTitle', 'phonesLabel', 'emailsLabel',
-  'officeHoursTitle', 'officeHours', 'locationTitle', 'locationSubtitle', 'address', 'mapUrl', 'directionsUrl',
+  'officeHoursTitle', 'officeHours', 'locationTitle', 'locationSubtitle', 'address', 'mapUrl', 'directionsUrl', 'youtubeUrl', 'facebookUrl',
   'formTitle', 'formSubtitle', 'seoTitle', 'seoDescription'
 ] as const
 
@@ -114,6 +118,20 @@ export function mergeContactPage(raw: unknown): ContactPageContent {
   if (list(data.trustBadges).length) merged.trustBadges = list(data.trustBadges)
   if (list(data.topicOptions).length) merged.topicOptions = list(data.topicOptions)
   return merged
+}
+
+// ลิงก์โซเชียล: ต้องเป็น https:// และเป็นโดเมนของ YouTube / Facebook เท่านั้น (กันวางลิงก์ผิด)
+export const socialHostPattern = {
+  youtubeUrl: /^(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be)$/i,
+  facebookUrl: /^(?:[a-z0-9-]+\.)*(?:facebook\.com|fb\.com|fb\.me)$/i
+} as const
+export function isValidSocialUrl(key: keyof typeof socialHostPattern, value: string) {
+  try {
+    const url = new URL(value.trim())
+    return url.protocol === 'https:' && !url.username && !url.password && socialHostPattern[key].test(url.hostname)
+  } catch {
+    return false
+  }
 }
 
 // ลิงก์โทรใช้ตัวเลขเท่านั้น (คง + นำหน้าไว้ถ้ามี)
