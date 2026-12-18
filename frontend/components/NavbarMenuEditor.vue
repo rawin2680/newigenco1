@@ -111,6 +111,10 @@ const visibleTopItems = computed(() => form.value.items.filter(i => i.visible))
 async function save() {
   if (saving.value) return
   saveError.value = ''
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการบันทึก',
+    message: 'บันทึกเมนู Navbar และอัปเดตข้อมูลบนหน้าเว็บใช่หรือไม่?'
+  })) return
   saving.value = true
   try {
     await $fetch('/api/admin/navbar-config', {

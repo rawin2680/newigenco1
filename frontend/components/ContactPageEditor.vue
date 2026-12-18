@@ -83,6 +83,10 @@ async function save() {
     saveError.value = problems.value.join(' · ')
     return
   }
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการบันทึก',
+    message: 'บันทึกหน้าติดต่อเราและอัปเดตข้อมูลบนหน้าเว็บใช่หรือไม่?'
+  })) return
   saving.value = true
   try {
     const body = {

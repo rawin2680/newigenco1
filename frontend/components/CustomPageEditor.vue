@@ -128,6 +128,10 @@ watch(() => props.slug, () => {
 async function save() {
   if (saving.value || loading.value || mediaBusy.value) return
   saveError.value = ''
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการบันทึก',
+    message: `บันทึกหน้า "${props.defaultTitle || form.value.title}" และอัปเดตบนหน้าเว็บใช่หรือไม่?`
+  })) return
   saving.value = true
   try {
     await $fetch(`/api/admin/custom-pages/${encodeURIComponent(props.slug)}`, {

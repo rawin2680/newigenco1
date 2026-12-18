@@ -8,6 +8,7 @@ import { useTheme } from '~/composables/useTheme'
 
 const selectedBlock = ref('')
 const blockEditor = ref<{ select: (id: string) => void } | null>(null)
+const confirmAdminAction = useAdminConfirmation()
 const { showToast } = useTheme()
 const form = ref<CookiePolicyPageContent>(mergeCookiePolicyPage(null))
 const language = ref<'th' | 'en' | 'zh'>('th')
@@ -47,6 +48,10 @@ async function load() {
 async function save() {
   if (mediaBusy.value || saving.value) return
   saveError.value = ''
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการบันทึก',
+    message: 'บันทึกหน้านโยบายการใช้คุกกี้และอัปเดตข้อมูลบนหน้าเว็บใช่หรือไม่?'
+  })) return
   saving.value = true
   try {
     await $fetch('/api/admin/cookie-policy-page', {
