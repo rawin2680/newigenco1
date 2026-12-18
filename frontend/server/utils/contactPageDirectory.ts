@@ -34,12 +34,9 @@ function extractFirstImageUrl(value: unknown, depth = 0): string {
     return ''
   }
   if (typeof value === 'object') {
-    const record = value as Record<string, unknown>
-    for (const key of ['imageUrl', 'coverImageUrl', 'photoUrl', 'src', 'url', 'images', 'blocks', 'members', 'chapters', 'items']) {
-      if (key in record) {
-        const found = extractFirstImageUrl(record[key], depth + 1)
-        if (found) return found
-      }
+    for (const child of Object.values(value as Record<string, unknown>)) {
+      const found = extractFirstImageUrl(child, depth + 1)
+      if (found) return found
     }
   }
   return ''
