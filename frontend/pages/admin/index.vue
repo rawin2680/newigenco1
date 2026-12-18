@@ -3150,7 +3150,6 @@ onMounted(() => {
                   <button type="button" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!newsCanUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undoNews"><Undo2 class="w-4 h-4" /></button>
                   <button type="button" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!newsCanRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redoNews"><Redo2 class="w-4 h-4" /></button>
                 </div>
-                <ContentLanguagePicker v-model="newsLanguage" />
                 <button type="button" :disabled="savingNews || newsMediaBusy || uploadingImage" class="px-3.5 py-2 rounded-xl border border-current/15 text-xs font-bold cursor-pointer hover:bg-current/5 disabled:opacity-50" @click="saveNews(false)">บันทึกฉบับร่าง</button>
                 <button type="button" :disabled="savingNews || newsMediaBusy || uploadingImage" class="px-4 py-2 rounded-xl bg-[#00C864] hover:bg-[#00b359] text-[#022C22] font-bold text-xs cursor-pointer shadow-sm disabled:opacity-50 transition-colors" @click="saveNews(true)">
                   {{ savingNews ? 'กำลังบันทึก...' : 'บันทึกและเผยแพร่' }}
@@ -3167,16 +3166,8 @@ onMounted(() => {
                 <div class="grid gap-5 items-start" :class="{ 'lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]': newsPreviewDock }">
               <!-- Left: สารบัญ + ส่วนที่กำลังแก้ -->
               <div class="space-y-4 min-w-0">
-                <ContentTranslationEditor
-                  v-if="newsLanguage !== 'th'"
-                  v-model="newsTranslations"
-                  :language="newsLanguage"
-                  :source="newsTranslationSource"
-                  :disabled="savingNews"
-                />
                 <NewsBlockEditor
                   ref="newsBlockEditor"
-                  v-show="newsLanguage === 'th'"
                   v-model="newsForm.blocks"
                   v-model:selected="newsSection"
                   :wide="!newsPreviewDock"
@@ -3863,7 +3854,6 @@ onMounted(() => {
                   <button type="button" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!productCanUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undoProduct"><Undo2 class="w-4 h-4" /></button>
                   <button type="button" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!productCanRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redoProduct"><Redo2 class="w-4 h-4" /></button>
                 </div>
-                <ContentLanguagePicker v-model="productLanguage" />
                 <label class="inline-flex items-center gap-2 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold cursor-pointer" title="ติ๊กเพื่อให้สินค้านี้แสดงบนหน้าเว็บ">
                   <input v-model="productForm.visibleOnSite" type="checkbox" role="switch" :disabled="savingProduct" class="size-4 accent-emerald-600">
                   แสดงบนเว็บ
@@ -3883,16 +3873,8 @@ onMounted(() => {
                 <div class="grid gap-5 items-start" :class="{ 'lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]': productPreviewDock }">
               <!-- Left: สารบัญ + ส่วนที่กำลังแก้ -->
               <div class="space-y-4 min-w-0">
-                <ContentTranslationEditor
-                  v-if="productLanguage !== 'th'"
-                  v-model="productTranslations"
-                  :language="productLanguage"
-                  :source="productTranslationSource"
-                  :disabled="savingProduct"
-                />
                 <NewsBlockEditor
                   ref="productBlockEditor"
-                  v-show="productLanguage === 'th'"
                   v-model="productForm.blocks"
                   v-model:selected="productSection"
                   :wide="!productPreviewDock"
