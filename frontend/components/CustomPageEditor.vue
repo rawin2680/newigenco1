@@ -4,7 +4,6 @@ import { Redo2, Undo2, Save, RefreshCw, ExternalLink, Upload, X, Image as ImageI
 import { mergeCustomPage, type CustomPageData } from '~/shared/customPage'
 import { blankBlock } from '~/shared/newsBlocks'
 import { compressImageIfNeeded } from '~/shared/compressImage'
-import { localizedPageContent } from '~/shared/contentTranslations'
 import { mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
@@ -47,9 +46,7 @@ const parentTopic = computed(() => {
 })
 const useHistoryLayout = computed(() => Boolean(props.historyLayout) || isAboutPage.value || Boolean(parentTopic.value))
 const form = ref<CustomPageData>(mergeCustomPage(null, props.defaultTitle || props.slug))
-const language = ref<'th' | 'en' | 'zh'>('th')
-const translationSource = computed(() => localizedPageContent(form.value, 'th'))
-const preview = computed(() => localizedPageContent(form.value, language.value))
+const preview = computed(() => form.value)
 const outlineTop = computed(() => [{
   id: 'page-heading',
   icon: 'title' as const,

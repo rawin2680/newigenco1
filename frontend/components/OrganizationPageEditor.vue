@@ -25,7 +25,6 @@ import {
   type OrgDepartmentNode,
   type OrgIconKey
 } from '~/shared/organizationPage'
-import { translatedContent } from '~/shared/contentTranslations'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
@@ -35,12 +34,7 @@ const confirmAdminAction = useAdminConfirmation()
 const { showToast } = useTheme()
 
 const form = ref<OrganizationPageContent>(mergeOrganizationPage(null))
-const language = ref<'th' | 'en' | 'zh'>('th')
-const translationSource = computed(() => {
-  const { translations: _, ...rest } = form.value
-  return rest
-})
-const preview = computed(() => translatedContent(translationSource.value, form.value.translations, language.value))
+const preview = computed(() => form.value)
 
 const loading = ref(true)
 const saving = ref(false)
