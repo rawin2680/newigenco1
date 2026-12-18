@@ -302,6 +302,7 @@ defineExpose({ isDirty })
           <template v-if="tab === 'text'">
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-600/20 bg-white/60 p-3 dark:bg-white/5">
               <span class="rounded-full px-3 py-1 text-xs font-bold" :class="toneCls[heroStatus.tone]">{{ heroStatus.text }}</span>
+              <ContentLanguagePicker v-model="language" />
             </div>
             <div class="space-y-4 rounded-3xl border border-current/10 bg-white/70 p-5 dark:bg-white/5">
               <label class="block text-sm font-bold">หัวข้อหลักของบริษัท
