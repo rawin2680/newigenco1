@@ -2,8 +2,11 @@ import { defineEventHandler, getRequestProtocol, readBody, setCookie, createErro
 import { getPrisma } from '../../utils/prisma'
 import { ADMIN_COOKIE_NAME, DEFAULT_USER_PASSWORD, normalizeAdminRole, signAdminToken, verifyPassword } from '../../utils/auth'
 import { logActivity } from '../../utils/activityLog'
+import { clearKey, clientIp, enforceRateLimit, hit, peek, rateLimitDisabled, tooMany } from '../../utils/rateLimit'
 
 export default defineEventHandler(async (event) => {
+  // กันเดารหัสผ่าน: ต่อ IP 20 ครั้ง/15 นาที และต่ออีเมล+IP ผิดได้ 5 ครั้ง/15 นาที
+  enforceRateLimit(event, 'login-ip', 20, 15 * 60_000, 'พยายามเข้าสู่ระบบบ่อยเกินไป กรุณารอ 15 นาทีแล้วลองใหม่')
   const body = await readBody<{ email?: string; password?: string }>(event)
   if (!body?.email || !body?.password) {
     throw createError({
@@ -14,17 +17,22 @@ export default defineEventHandler(async (event) => {
 
   const prisma = await getPrisma()
   const email = body.email.trim().toLowerCase()
+  const failKey = `login-fail:${email}|${clientIp(event)}`
+  const failed = peek(failKey)
+  if (!rateLimitDisabled() && failed && failed.count >= 5) tooMany(event, Math.max(1, Math.ceil((failed.resetAt - Date.now()) / 1000)), 'กรอกรหัสผิดหลายครั้ง กรุณารอ 15 นาทีแล้วลองใหม่')
   const user = await prisma.cmsAdminUser.findFirst({
     where: { email: { equals: email } }
   })
 
   if (!user || !verifyPassword(body.password, user.passwordHash)) {
+    hit(failKey, 5, 15 * 60_000)
     throw createError({
       statusCode: 401,
       statusMessage: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'
     })
   }
 
+  clearKey(failKey)
   const role = normalizeAdminRole(user.role)
   const token = signAdminToken({
     id: user.id,

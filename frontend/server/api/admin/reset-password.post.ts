@@ -9,7 +9,10 @@ import {
   hashResetToken
 } from '../../utils/passwordReset'
 
+import { enforceRateLimit } from '../../utils/rateLimit'
+
 export default defineEventHandler(async (event) => {
+  enforceRateLimit(event, 'reset', 10, 15 * 60_000, 'ส่งคำขอบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่')
   const body = await readBody<{
     token?: unknown
     newPassword?: unknown

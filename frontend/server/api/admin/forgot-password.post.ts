@@ -17,7 +17,10 @@ const GENERIC_RESPONSE_MESSAGE =
 // Simple in-memory per-IP / per-email cooldown (60 seconds) to limit abuse
 const recentRequests = new Map<string, number>()
 
+import { enforceRateLimit } from '../../utils/rateLimit'
+
 export default defineEventHandler(async (event) => {
+  enforceRateLimit(event, 'forgot', 5, 15 * 60_000, 'ส่งคำขอบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่')
   const body = await readBody<{ email?: unknown }>(event)
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
 
