@@ -3665,8 +3665,6 @@ onMounted(() => {
           </dialog>
         </div>
 
-        <AdminMenuNameField v-if="editorMenuHref" :key="editorMenuHref" :href="editorMenuHref" :navbar-items="navbarConfigState.items" @saved="refreshNavbarSidebar" />
-
         <ContactPageEditor v-if="activeTab === 'contact'" ref="contactEditor" @back="returnFromSectionEditor" />
 
         <LocationPageEditor v-if="activeTab === 'contact-location'" ref="locationEditor" @back="returnFromSectionEditor" />
@@ -3864,8 +3862,6 @@ onMounted(() => {
                 </button>
               </template>
               </AdminEditorHeader>
-
-            <AdminMenuNameField v-if="productForm.documentId && productForm.slug" :key="productForm.slug" :href="'/products/' + productForm.slug" />
 
             <div ref="productEditorBody" data-news-editor-scroll class="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8 lg:px-10">
               <div class="max-w-7xl mx-auto space-y-5">
