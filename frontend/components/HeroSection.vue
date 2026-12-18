@@ -92,7 +92,7 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
     <div
       aria-hidden="true"
       class="absolute inset-0 pointer-events-none"
-      :class="holidayTheme && holidayTheme.id !== 'normal' ? 'opacity-80' : 'bg-gradient-to-r from-[#022015]/88 via-[#033222]/65 to-[#022015]/40'"
+      :class="holidayTheme && holidayTheme.id !== 'normal' ? 'opacity-80' : 'bg-gradient-to-r from-[#022015]/92 via-[#033222]/75 to-[#022015]/45'"
       :style="holidayTheme && holidayTheme.id !== 'normal' ? { background: holidayTheme.surfaceGradient } : undefined"
     />
 
@@ -155,7 +155,7 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
       <!-- Subtitle -->
       <p
         :class="[
-          'text-base sm:text-lg text-emerald-50/85 max-w-2xl leading-relaxed mb-10 font-normal relative z-10 transition-all duration-1000 delay-300 ease-out',
+          'text-base sm:text-lg text-emerald-50/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)] max-w-2xl leading-relaxed mb-10 font-normal relative z-10 transition-all duration-1000 delay-300 ease-out',
           isEntered ? 'translate-y-0 opacity-90 filter-none' : 'translate-y-6 opacity-0 blur-sm'
         ]"
       >

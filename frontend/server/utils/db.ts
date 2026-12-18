@@ -9,10 +9,12 @@ import { deleteStoredMedia } from './mediaStorage'
 let initPromise: Promise<void> | null = null
 
 async function seedCollectionOnce(prisma: PrismaClient, collection: string, seed: () => Promise<void>) {
+  const existing = await prisma.cmsSeedState.findUnique({ where: { collection }, select: { collection: true } })
+  if (existing) return
   try {
     await prisma.cmsSeedState.create({ data: { collection } })
   } catch {
-    // Already seeded
+    // Already seeded by concurrent worker
     return
   }
   await seed()

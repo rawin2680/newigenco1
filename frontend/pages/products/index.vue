@@ -190,8 +190,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             :style="{ ...cardStyle(i), '--pm': product.accentColor }"
             @click="onCardClick($event, i)"
           >
-            <div class="pl-shot relative flex-1 overflow-hidden rounded-2xl">
-              <FramedImage v-if="product.image" :src="product.image" :alt="product.title" />
+            <div class="pl-shot relative flex-1 overflow-hidden rounded-2xl bg-white">
+              <FramedImage v-if="product.image" :src="product.image" :alt="product.title" default-fit="contain" img-class="p-3" />
               <Cpu v-else class="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-[var(--pm)]" />
             </div>
             <div class="mt-3 flex items-end justify-between gap-2">
