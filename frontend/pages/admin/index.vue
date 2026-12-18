@@ -893,6 +893,22 @@ const pendingCount = computed(() => inquiriesPendingTotal.value)
 const inquiryReplyOpen = ref(false)
 const inquiryReplyBusy = ref(false)
 const trashEditor = ref<{ load: () => Promise<void> } | null>(null)
+// ปุ่ม "รีเฟรชข้อมูล": แสดงหน้าจอ overlay "กำลังรีเฟรช" ครอบทั้งหน้าจนโหลดเสร็จ (แสดงอย่างน้อย 0.5 วินาทีให้เห็นว่ากำลังทำงาน)
+const refreshingOverlay = ref(false)
+async function refreshCurrentTab() {
+  if (refreshingOverlay.value) return
+  refreshingOverlay.value = true
+  const minimum = new Promise(resolve => setTimeout(resolve, 500))
+  try {
+    await Promise.allSettled([
+      activeTab.value === 'activity' ? activityPage.value?.refresh() : activeTab.value === 'trash' ? trashEditor.value?.load() : fetchAllCollections(),
+      notificationBell.value?.refresh(),
+      minimum
+    ])
+  } finally {
+    refreshingOverlay.value = false
+  }
+}
 const notificationBell = ref<{ markRead: (documentId?: string) => Promise<unknown>; refresh: () => Promise<void> } | null>(null)
 
 const openInquiryModal = (item: any, markNotification = true) => {
@@ -2705,9 +2721,10 @@ onMounted(() => {
             <button
               type="button"
               class="px-4 py-2.5 rounded-xl spatial-glass border border-current/15 hover:border-[#00C864] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-              @click="activeTab === 'activity' ? activityPage?.refresh() : activeTab === 'trash' ? trashEditor?.load() : fetchAllCollections(); notificationBell?.refresh()"
+              :disabled="refreshingOverlay"
+              @click="refreshCurrentTab"
             >
-              <RefreshCw :class="['w-3.5 h-3.5 text-[#00C864]', isLoadingData ? 'animate-spin' : '']" />
+              <RefreshCw :class="['w-3.5 h-3.5 text-[#00C864]', isLoadingData || refreshingOverlay ? 'animate-spin' : '']" />
               <span>รีเฟรชข้อมูล</span>
             </button>
 
@@ -4553,6 +4570,10 @@ onMounted(() => {
       </div>
     </Teleport>
 
+    <!-- Overlay ตอนกดรีเฟรชข้อมูล -->
+    <div v-if="refreshingOverlay" class="fixed inset-0 z-[120] cursor-progress" aria-live="polite">
+      <OperationLoadingOverlay message="กำลังรีเฟรชข้อมูล…" />
+    </div>
   </div>
 </template>
 
