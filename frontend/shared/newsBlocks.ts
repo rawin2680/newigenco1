@@ -44,6 +44,7 @@ export type NewsBlock = {
   visible: boolean
   data: {
     title: string; text: string; level: 'h2' | 'h3'; url: string
+    badge?: string; hideBadge?: boolean
     media: Media[]; columns: string[]; rows: string[][]
     paragraphFormat?: ParagraphFormat
   }

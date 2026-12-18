@@ -6,6 +6,7 @@ import { getPrisma } from '../../utils/prisma'
 import { logActivity } from '../../utils/activityLog'
 import { readInquiryEmailTemplate, readInquiryLogo } from '../../utils/inquiryEmailTemplate'
 import { inquiryLogoMediaId } from '../../../shared/inquiryEmailTemplate'
+import { isMailerConfigured, sendEmail } from '../../utils/mailer'
 
 function readCopyRecipients(value: unknown) {
   if (value === undefined) return []
@@ -73,10 +74,8 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 400, message: 'อีเมลผู้รับและอีเมลสำเนาต้องไม่ซ้ำกัน' })
   }
 
-  const apiKey = process.env.RESEND_API_KEY?.trim()
-  const from = process.env.INQUIRY_EMAIL_FROM?.trim()
-  if (!apiKey || !from) {
-    throw createError({ statusCode: 503, message: 'ยังไม่ได้ตั้งค่าบัญชีผู้ส่งอีเมลสำหรับระบบนี้' })
+  if (!isMailerConfigured()) {
+    throw createError({ statusCode: 503, message: 'ยังไม่ได้ตั้งค่าบัญชีผู้ส่งอีเมลสำหรับระบบนี้ (SMTP หรือ RESEND_API_KEY)' })
   }
 
   const template = await readInquiryEmailTemplate()
@@ -91,26 +90,17 @@ export default defineEventHandler(async event => {
 
   let emailId: string
   try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + apiKey,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': `inquiry-reply/${actor.id}/${requestId}`
-      },
-      body: JSON.stringify({
-        from, to: [recipient], subject, text: inquiryReplyText(message, template.data), html: inquiryReplyHtml(message, template.data, !!logo),
-        cc: cc.length ? cc : undefined,
-        bcc: bcc.length ? bcc : undefined,
-        attachments: attachments.length ? attachments : undefined
-      }),
-      signal: AbortSignal.timeout(8000)
+    const sent = await sendEmail({
+      to: recipient,
+      cc,
+      bcc,
+      subject,
+      text: inquiryReplyText(message, template.data),
+      html: inquiryReplyHtml(message, template.data, !!logo),
+      attachments,
+      idempotencyKey: `inquiry-reply/${actor.id}/${requestId}`
     })
-    if (!response.ok) throw new Error('Email provider rejected request')
-
-    const result = await response.json()
-    if (typeof result.id !== 'string') throw new Error('Email provider response was incomplete')
-    emailId = result.id
+    emailId = sent.emailId
   } catch {
     throw createError({ statusCode: 502, message: 'ยืนยันผลการส่งไม่ได้ กรุณาลองส่งข้อความเดิมอีกครั้ง' })
   }

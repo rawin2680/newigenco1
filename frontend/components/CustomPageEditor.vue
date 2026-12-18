@@ -4,7 +4,6 @@ import { Redo2, Undo2, Save, RefreshCw, ExternalLink, Upload, X, Image as ImageI
 import { mergeCustomPage, type CustomPageData } from '~/shared/customPage'
 import { blankBlock } from '~/shared/newsBlocks'
 import { compressImageIfNeeded } from '~/shared/compressImage'
-import { localizedPageContent } from '~/shared/contentTranslations'
 import { mergeNavbarConfig, type NavbarMenuNode } from '~/shared/navbarConfig'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
@@ -47,9 +46,7 @@ const parentTopic = computed(() => {
 })
 const useHistoryLayout = computed(() => Boolean(props.historyLayout) || isAboutPage.value || Boolean(parentTopic.value))
 const form = ref<CustomPageData>(mergeCustomPage(null, props.defaultTitle || props.slug))
-const language = ref<'th' | 'en' | 'zh'>('th')
-const translationSource = computed(() => localizedPageContent(form.value, 'th'))
-const preview = computed(() => localizedPageContent(form.value, language.value))
+const preview = computed(() => form.value)
 const outlineTop = computed(() => [{
   id: 'page-heading',
   icon: 'title' as const,
@@ -186,7 +183,6 @@ defineExpose({ isDirty })
   <div class="space-y-5">
     <AdminEditorHeader notifications section="หน้าเว็บกำหนดเอง" :title="defaultTitle || form.title || slug" :description="`URL: ${props.publicUrl || '/pages/' + slug}`" @back="$emit('back')">
       <template #actions>
-        <ContentLanguagePicker v-model="language" />
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undo"><Undo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redo"><Redo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด" :disabled="loading || saving" @click="load"><RefreshCw class="w-4 h-4" :class="loading && 'animate-spin'" /></button>
@@ -205,8 +201,7 @@ defineExpose({ isDirty })
 
       <AdminContentEditorLayout :loading="loading" :preview-label="props.publicUrl || `/pages/${slug}`">
         <template #default="{ wide }">
-          <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" />
-          <div v-show="language === 'th'" class="min-w-0 space-y-4">
+          <div class="min-w-0 space-y-4">
             <template v-if="useHistoryLayout">
               <AboutHeroEditorCard v-model:title="form.title" v-model:accent="form.heroAccent" v-model:lead="form.subtitle" v-model:stats="form.heroStats" />
               <div v-if="props.historyLayout" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-3 shadow-xs dark:border-white/10 dark:bg-slate-900/75">

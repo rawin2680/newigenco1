@@ -25,7 +25,6 @@ import {
   type OrgDepartmentNode,
   type OrgIconKey
 } from '~/shared/organizationPage'
-import { translatedContent } from '~/shared/contentTranslations'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
@@ -35,12 +34,7 @@ const confirmAdminAction = useAdminConfirmation()
 const { showToast } = useTheme()
 
 const form = ref<OrganizationPageContent>(mergeOrganizationPage(null))
-const language = ref<'th' | 'en' | 'zh'>('th')
-const translationSource = computed(() => {
-  const { translations: _, ...rest } = form.value
-  return rest
-})
-const preview = computed(() => translatedContent(translationSource.value, form.value.translations, language.value))
+const preview = computed(() => form.value)
 
 const loading = ref(true)
 const saving = ref(false)
@@ -258,7 +252,6 @@ defineExpose({ isDirty })
   <div class="space-y-5">
     <AdminEditorHeader back-label="กลับหน้ารายการ" notifications section="เกี่ยวกับเรา" title="แผนผังการบริหาร" @back="$emit('back')">
       <template #actions>
-        <ContentLanguagePicker v-model="language" />
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undo"><Undo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redo"><Redo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด" :disabled="loading || saving" @click="load"><RefreshCw class="w-4 h-4" :class="loading && 'animate-spin'" /></button>
@@ -276,9 +269,7 @@ defineExpose({ isDirty })
 
       <AdminContentEditorLayout :loading="loading" preview-label="ABOUT / ORGANIZATION">
         <template #default>
-          <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" />
-
-          <div v-show="language === 'th'" class="min-w-0 space-y-6">
+          <div class="min-w-0 space-y-6">
             <!-- Section 1: Hero -->
             <section class="rounded-2xl border border-current/10 bg-white/80 p-5 shadow-xs dark:bg-slate-900/70 space-y-4">
               <div class="flex items-center gap-2 border-b border-current/10 pb-3">

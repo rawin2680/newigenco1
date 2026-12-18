@@ -92,7 +92,6 @@ export default defineNuxtConfig({
     'vite:extendConfig'(config, { isClient }) {
       if (!isClient) return
       config.build ??= {}
-      config.build.cssCodeSplit = false
       config.build.rollupOptions ??= {}
       config.build.rollupOptions.output ??= {}
       const output = config.build.rollupOptions.output

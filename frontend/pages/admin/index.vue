@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { confirmAdminAction, pendingConfirmation, settleConfirmation } = provideAdminConfirmation()
-import { readContentTranslations, translatedContent, type ContentTranslation } from '~/shared/contentTranslations'
+import { readContentTranslations, type ContentTranslation } from '~/shared/contentTranslations'
 import { joinImageFrame, splitImageFrame } from '~/shared/imageFrame'
 import { ref, computed, watch, nextTick, provide, onMounted, onBeforeUnmount, type Ref } from 'vue'
 import {
@@ -48,6 +48,7 @@ import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { newsEditorFields } from '~/shared/newsEditorFields'
 import { articleBlocks } from '~/composables/articleBlocks'
+import { blankBlock } from '~/shared/newsBlocks'
 import { compressImageIfNeeded, MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from '~/shared/compressImage'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productCardFormatting, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
@@ -74,6 +75,39 @@ const { toggleTheme, showToast } = useTheme()
 const isCheckingAuth = ref(true)
 const currentUser = ref<any>(null)
 const isLoggedIn = computed(() => Boolean(currentUser.value))
+const defaultPasswordDismissed = ref(false)
+const copiedDefaultPassword = ref(false)
+const defaultPwAckKey = (id?: number) => (id ? `igenco_default_pw_ack_${id}` : '')
+const dismissDefaultPasswordModal = () => {
+  defaultPasswordDismissed.value = true
+  if (import.meta.client && currentUser.value?.id) {
+    try { localStorage.setItem(defaultPwAckKey(currentUser.value.id), '1') } catch {}
+  }
+}
+const showDefaultPasswordModal = computed(() => {
+  if (!currentUser.value || currentUser.value.role === 'pending' || !currentUser.value.usingDefaultPassword || defaultPasswordDismissed.value) {
+    return false
+  }
+  if (import.meta.client && currentUser.value?.id) {
+    try {
+      if (localStorage.getItem(defaultPwAckKey(currentUser.value.id)) === '1') return false
+    } catch {}
+  }
+  return true
+})
+const copyDefaultPassword = async () => {
+  try {
+    await navigator.clipboard.writeText('igenco1234')
+    copiedDefaultPassword.value = true
+    setTimeout(() => { copiedDefaultPassword.value = false }, 2000)
+  } catch {
+    // Ignore clipboard error
+  }
+}
+const goToChangePassword = () => {
+  dismissDefaultPasswordModal()
+  router.push({ path: adminPath, query: { tab: 'profile', section: 'password' } })
+}
 const loginForm = ref({ email: '', password: '' })
 const showPassword = ref(false)
 const loginLoading = ref(false)
@@ -158,7 +192,7 @@ provide('admin:account', {
 const adminTabs = [
   'dashboard', 'activity', 'profile', 'inquiries', 'news', 'products', 'website-pages', 'topic', 'site-cover', 'contact-pages', 'about-pages', 'contact', 'contact-location',
   'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-organization', 'about-careers',
-  'about-pdpa', 'email-template', 'trash', 'users'
+  'about-pdpa', 'about-cookie-policy', 'email-template', 'trash', 'users'
 ] as const
 type AdminTab = typeof adminTabs[number]
 
@@ -248,6 +282,14 @@ const createAdminUser = async () => {
 }
 
 const updateAdminUserRole = async (u: any, role: 'admin' | 'adminsystem' | 'pending') => {
+  if (u.role === role) return
+  const roleLabel = role === 'adminsystem' ? 'SystemAdmin' : role === 'admin' ? 'Admin' : 'Pending (รออนุมัติ)'
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการเปลี่ยนสิทธิ์ผู้ใช้',
+    message: `เปลี่ยนสิทธิ์ของ “${u.email}” เป็น ${roleLabel} ใช่หรือไม่?`,
+    confirmLabel: 'ยืนยันเปลี่ยนสิทธิ์',
+    destructive: role === 'pending'
+  })) return
   try {
     await $fetch(`/api/admin/users/${u.id}`, {
       method: 'PUT',
@@ -360,6 +402,7 @@ const approvedUsersSummary = ref(0)
 
 const navbarConfigState = ref<NavbarConfigData>(mergeNavbarConfig(null))
 const contactDirectoryState = ref(readContactDirectory(null))
+const pageThumbnails = ref<Record<string, string>>({})
 const sectionByTab: Partial<Record<AdminTab, WebsiteSection>> = {
   'website-pages': 'website', news: 'news', products: 'products', 'contact-pages': 'contact', 'about-pages': 'about'
 }
@@ -395,7 +438,7 @@ const topicRow = computed(() => websiteDirectoryRows.value.find(page => page.slu
 const topicChildSlugs = computed(() => new Set(websiteDirectoryRows.value.flatMap(page => page.slug ? topicChildPages(directoryConfig.value, page.slug).map(child => child.slug) : [])))
 const editorMenuHrefByTab: Partial<Record<AdminTab, string>> = {
   contact: '/contact', 'contact-location': '/contact/location', history: '/about/history', 'about-policy': '/about/policy',
-  'about-values': '/about/values', 'about-organization': '/about/organization', 'about-careers': '/about/careers', 'about-pdpa': '/about/pdpa'
+  'about-values': '/about/values', 'about-organization': '/about/organization', 'about-careers': '/about/careers', 'about-pdpa': '/about/pdpa', 'about-cookie-policy': '/cookie-policy'
 }
 const editorMenuHref = computed(() => activeTab.value === 'custom-page' && activeCustomPageSlug.value
   ? categoryCustomPages[activeCustomPageSlug.value]?.url ?? '/pages/' + activeCustomPageSlug.value : editorMenuHrefByTab[activeTab.value] ?? '')
@@ -416,26 +459,6 @@ const contactPageSize = ref(10)
 const contactPending = ref(false)
 const contactError = ref('')
 const draggedContactHref = ref('')
-const editingDirectoryHref = ref('')
-const editingDirectoryTitle = ref('')
-
-function startDirectoryRename(page: { href: string; title: string }) {
-  editingDirectoryHref.value = page.href
-  editingDirectoryTitle.value = page.title
-}
-
-async function saveDirectoryRename(page: { href: string; title: string }) {
-  const nextTitle = editingDirectoryTitle.value.trim()
-  if (!nextTitle || nextTitle === page.title || contactPending.value) {
-    editingDirectoryHref.value = ''
-    return
-  }
-  const ok = await changeContactPage({ action: 'rename-page', href: page.href, title: nextTitle })
-  if (ok) {
-    editingDirectoryHref.value = ''
-    showToast('บันทึกชื่อเมนูแล้ว')
-  }
-}
 const newContactDialog = ref<HTMLDialogElement>()
 const newContactTitle = ref('')
 const filteredContactPages = computed(() => {
@@ -580,20 +603,11 @@ async function createContactPage() {
   if (contactPending.value || pendingConfirmation.value) return
   // Close the native dialog so the shared confirmation can receive focus.
   newContactDialog.value?.close()
-  const confirmed = await confirmAdminAction({
-    title: 'ยืนยันการสร้างหน้าใหม่',
-    message: `สร้างหน้า “${newContactTitle.value.trim()}” เป็นฉบับร่างใช่หรือไม่?`,
-    confirmLabel: 'ยืนยันการสร้าง'
-  })
-  if (!confirmed) {
-    newContactDialog.value?.showModal()
-    return
-  }
   // ถามเลยว่าจะเผยแพร่ทันทีหรือไม่ เพื่อรวมคำสั่งสร้าง + เผยแพร่เป็น 1 request (ลดโหลด DB และ sidebar)
   const publishNow = await confirmAdminAction({
     title: 'เผยแพร่ขึ้นหน้าเว็บเลยไหม',
-    message: 'ต้องการให้ขึ้นเมนูบนเว็บทันทีหลังสร้างหรือไม่? (กด "ยกเลิก" = เก็บเป็นฉบับร่างก่อน แล้วกดเผยแพร่ทีหลังได้)',
-    confirmLabel: 'เผยแพร่เลย'
+    message: `สร้างหน้า “${newContactTitle.value.trim()}” และเผยแพร่ขึ้นเว็บทันทีหรือไม่? (กด "ยกเลิก" = สร้างเป็นฉบับร่างก่อน แล้วกดเผยแพร่ทีหลังได้)`,
+    confirmLabel: 'สร้างและเผยแพร่เลย'
   })
   newContactDialog.value?.showModal()
   const existingSlugs = new Set(customPageLinks.value.map(item => item.slug))
@@ -616,20 +630,20 @@ async function createContactPage() {
   }
 }
 
-async function reorderContactPage(from: string, to: string) {
+async function reorderContactPage(from: string, to: string, side?: 'before' | 'after') {
   if (contactPending.value || pendingConfirmation.value) return
   const order = contactPages.value.map(page => page.href)
   const source = order.indexOf(from)
   const target = order.indexOf(to)
   if (source < 0 || target < 0 || source === target) return
-  const page = contactPages.value[source]
-  if (!await confirmAdminAction({
-    title: 'ยืนยันการเปลี่ยนลำดับ',
-    message: `ย้าย “${page?.title}” ไปที่ลำดับ ${target + 1} ใช่หรือไม่?`,
-    confirmLabel: 'ยืนยันการย้าย'
-  })) return
   order.splice(source, 1)
-  order.splice(target, 0, from)
+  if (side) {
+    const adjusted = order.indexOf(to)
+    if (adjusted < 0) return
+    order.splice(side === 'before' ? adjusted : adjusted + 1, 0, from)
+  } else {
+    order.splice(target, 0, from)
+  }
   await changeContactPage({ action: 'reorder', order })
 }
 
@@ -653,6 +667,35 @@ async function deleteContactPage(page: typeof contactPages.value[number]) {
   })) return
   await changeContactPage({ action: 'delete', href: page.href })
 }
+
+async function uploadContactPageCover(page: typeof contactPages.value[number], event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file || contactPending.value || uploadingImage.value || pendingConfirmation.value) return
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการเปลี่ยนรูปการ์ด',
+    message: `ต้องการใช้รูป “${file.name}” เป็นรูปการ์ดของหน้า “${page.title}” ใช่หรือไม่?`,
+    confirmLabel: 'ยืนยันใช้รูปนี้'
+  })) return
+  const uploaded = await uploadSelectedImage(file)
+  if (!uploaded?.url) {
+    if (imageUploadError.value) showToast(imageUploadError.value)
+    return
+  }
+  await changeContactPage({ action: 'set-cover', href: page.href, imageUrl: uploaded.url })
+}
+
+async function clearContactPageCover(page: typeof contactPages.value[number]) {
+  if (contactPending.value || pendingConfirmation.value) return
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการลบรูปการ์ด',
+    message: `ต้องการลบรูปการ์ดที่ตั้งไว้ของหน้า “${page.title}” ใช่หรือไม่?`,
+    confirmLabel: 'ยืนยันการลบ',
+    destructive: true
+  })) return
+  await changeContactPage({ action: 'set-cover', href: page.href, imageUrl: '' })
+}
 const categoryCustomPages: Record<string, { title: string; url: string }> = {
   'category-enterprise-software': { title: 'Enterprise Software', url: '/products/category/enterprise-software' },
   'category-service-development': { title: 'Service Development', url: '/products/category/service-development' },
@@ -669,9 +712,10 @@ const activeCustomPagePublicUrl = computed(() =>
 
 async function refreshNavbarSidebar() {
   try {
-    const res = await $fetch<{ data: unknown }>('/api/admin/navbar-config')
+    const res = await $fetch<{ data: unknown; pageThumbnails?: Record<string, string> }>('/api/admin/navbar-config')
     navbarConfigState.value = mergeNavbarConfig(res?.data)
     contactDirectoryState.value = readContactDirectory(res?.data)
+    if (res?.pageThumbnails) pageThumbnails.value = res.pageThumbnails
   } catch {
     // ignore sidebar navbar fetch error
   }
@@ -732,6 +776,7 @@ const loadAdminSummary = async () => {
     pendingUsers: number
     approvedUsers: number
     navbarConfig?: unknown
+    pageThumbnails?: Record<string, string>
   }>('/api/admin/summary', { method: 'POST' })
   inquiriesUnfilteredTotal.value = res.inquiriesTotal
   inquiriesPendingTotal.value = res.inquiriesPending
@@ -743,6 +788,7 @@ const loadAdminSummary = async () => {
     navbarConfigState.value = mergeNavbarConfig(res.navbarConfig)
     contactDirectoryState.value = readContactDirectory(res.navbarConfig)
   }
+  if (res.pageThumbnails) pageThumbnails.value = res.pageThumbnails
 }
 
 const loadTabData = async (tab: AdminTab, force = false) => {
@@ -870,11 +916,6 @@ function recordInquiryReply(lastRepliedAt: string | null) {
 }
 
 const saveInquiryUpdate = async () => {
-  if (!selectedInquiry.value || savingInquiry.value) return
-  if (!await confirmAdminAction({
-    title: 'ยืนยันการบันทึกสถานะ',
-    message: 'บันทึกสถานะและบันทึกช่วยจำของ “' + selectedInquiry.value.name + '” ใช่หรือไม่?'
-  })) return
   if (!selectedInquiry.value || savingInquiry.value) return
   savingInquiry.value = true
   try {
@@ -1123,7 +1164,6 @@ watch([newsPage, newsPageSize], () => {
 })
 
 const newsModalOpen = ref(false)
-const newsLanguage = ref<'th' | 'en' | 'zh'>('th')
 const newsTranslations = ref<ContentTranslation[]>([])
 const newsTranslationsOriginal = ref('[]')
 const newsTranslationsDirty = () => JSON.stringify(newsTranslations.value) !== newsTranslationsOriginal.value
@@ -1173,7 +1213,7 @@ watch(newsSection, id => {
 })
 const newsPreviewField = ref<'title' | 'excerpt' | null>(null)
 const showMobileNewsPreview = ref(false)
-watch([newsStep, newsLanguage], () => { newsPreviewField.value = null })
+watch(newsStep, () => { newsPreviewField.value = null })
 watch(newsModalOpen, () => {
   newsPreviewField.value = null
   showMobileNewsPreview.value = false
@@ -1202,7 +1242,6 @@ const pendingNewsCover = ref<File | null>(null)
 
 const openNewsModal = (item?: any) => {
   pendingNewsCover.value = null
-  newsLanguage.value = 'th'
   newsTranslations.value = readContentTranslations(item?.translations)
   newsTranslationsOriginal.value = JSON.stringify(newsTranslations.value)
   imageUploadError.value = ''
@@ -1243,7 +1282,10 @@ const openNewsModal = (item?: any) => {
       seoTitle: '',
       seoDescription: '',
       legacyId: undefined,
-      blocks: [],
+      blocks: [
+        blankBlock('gallery', { media: [] }),
+        blankBlock('paragraph', { text: '' })
+      ],
       originalDetail: {},
       authorName: '',
       title: '',
@@ -1288,11 +1330,6 @@ const newsExcerpt = computed(() => {
     || (firstParagraph ? firstParagraph.slice(0, 220) : '')
     || newsForm.value.title.trim()
 })
-// หน้าแปลภาษาแสดงทุกช่องในหน้าเดียว (การ์ดข่าว + เนื้อหาฉบับเต็ม)
-const newsTranslationSource = computed(() => ({
-  title: newsForm.value.title, excerpt: newsExcerpt.value,
-  detail: newsDetailPayload(), content: newsForm.value.content
-}))
 const newsOutlineTop = computed(() => [
   {
     id: 'cover', icon: 'card' as const, label: 'การ์ดข่าว (รูปปก ชื่อ คำโปรย)',
@@ -1303,10 +1340,10 @@ const newsOutlineTop = computed(() => [
   { id: 'info', icon: 'info' as const, label: 'หมวดหมู่ วันที่ ผู้เขียน', warn: !newsForm.value.dateText?.trim() ? 'ยังไม่ได้ใส่วันที่' : '' }
 ])
 const newsOutlineBottom = [{ id: 'seo', icon: 'seo' as const, label: 'ลิงก์และ Google (SEO)' }]
-const newsTranslationPreview = computed(() => translatedContent({
+const newsTranslationPreview = computed(() => ({
   title: newsForm.value.title, excerpt: newsExcerpt.value, blocks: newsForm.value.blocks,
   detailHeading: newsForm.value.originalDetail.detailHeading || ''
-}, newsTranslations.value, newsLanguage.value))
+}))
 
 const previewArticle = computed(() => {
   const form = newsForm.value
@@ -1531,28 +1568,62 @@ const productTotalPages = computed(() => Math.max(1, Math.ceil(productsTotal.val
 
 const paginatedProductsList = computed(() => productsList.value)
 
-let reorderPointer: { id: number; x: number; y: number; list: 'news' | 'products' } | null = null
+let reorderPointer: { id: number; x: number; y: number; list: 'news' | 'products' | 'contact' } | null = null
 const dropSide = ref<'before' | 'after' | null>(null)
+const dragOverContactHref = ref('')
 
 const updateDropTarget = () => {
   if (!reorderPointer) return
 
-  const { x, y } = reorderPointer
+  const { x, y, list } = reorderPointer
   const row = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-reorder-row]')
-  const targetId = row ? Number(row.dataset.reorderRow) : null
-  if (!row || targetId === draggedItem.value?.id) {
+  const rawKey = row?.dataset.reorderRow || ''
+  if (!row || !rawKey) {
+    dragOverId.value = null
+    dragOverContactHref.value = ''
+    dropSide.value = null
+    return
+  }
+
+  if (list === 'contact') {
+    if (rawKey === draggedContactHref.value) {
+      dragOverContactHref.value = ''
+      dropSide.value = null
+      return
+    }
+    const bounds = row.getBoundingClientRect()
+    const order = contactPages.value.map(p => p.href)
+    const fromIdx = order.indexOf(draggedContactHref.value)
+    const toIdx = order.indexOf(rawKey)
+    dragOverContactHref.value = rawKey
+    if (fromIdx >= 0 && toIdx === fromIdx + 1) dropSide.value = 'after'
+    else if (fromIdx >= 0 && toIdx === fromIdx - 1) dropSide.value = 'before'
+    else dropSide.value = y < bounds.top + bounds.height / 2 ? 'before' : 'after'
+    return
+  }
+
+  const targetId = Number(rawKey)
+  if (!targetId || targetId === draggedItem.value?.id) {
     dragOverId.value = null
     dropSide.value = null
     return
   }
 
   const bounds = row.getBoundingClientRect()
+  const visible = list === 'news' ? paginatedNewsList.value : paginatedProductsList.value
+  const fromIdx = visible.findIndex(i => i.id === draggedItem.value?.id)
+  const toIdx = visible.findIndex(i => i.id === targetId)
   dragOverId.value = targetId
-  dropSide.value = y < bounds.top + bounds.height / 2 ? 'before' : 'after'
+  if (fromIdx >= 0 && toIdx === fromIdx + 1) dropSide.value = 'after'
+  else if (fromIdx >= 0 && toIdx === fromIdx - 1) dropSide.value = 'before'
+  else dropSide.value = y < bounds.top + bounds.height / 2 ? 'before' : 'after'
 }
 
 const stopPointerDrag = () => {
   if (!reorderPointer) return
+  window.removeEventListener('pointermove', movePointer)
+  window.removeEventListener('pointerup', finishPointerDrag)
+  window.removeEventListener('pointercancel', cancelPointerDrag)
   window.removeEventListener('scroll', updateDropTarget)
   window.removeEventListener('blur', cancelPointerDrag)
   reorderPointer = null
@@ -1562,17 +1633,25 @@ const stopPointerDrag = () => {
 const cancelPointerDrag = () => {
   if (!reorderPointer) return
   stopPointerDrag()
+  draggedContactHref.value = ''
+  dragOverContactHref.value = ''
   onDragEnd()
 }
 
-const startPointerDrag = (event: PointerEvent, item: any, list: 'news' | 'products') => {
-  if (!event.isPrimary || event.button !== 0 || reorderingUid.value || reorderPointer) return
+const startPointerDrag = (event: PointerEvent, item: any, list: 'news' | 'products' | 'contact') => {
+  if (!event.isPrimary || event.button !== 0 || reorderPointer) return
+  if (list === 'contact' ? contactPending.value : reorderingUid.value) return
 
   event.preventDefault()
-  const handle = event.currentTarget as HTMLElement
-  handle.setPointerCapture(event.pointerId)
   reorderPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, list }
-  draggedItem.value = item
+  if (list === 'contact') {
+    draggedContactHref.value = item.href
+  } else {
+    draggedItem.value = item
+  }
+  window.addEventListener('pointermove', movePointer)
+  window.addEventListener('pointerup', finishPointerDrag)
+  window.addEventListener('pointercancel', cancelPointerDrag)
   window.addEventListener('scroll', updateDropTarget, { passive: true })
   window.addEventListener('blur', cancelPointerDrag)
 }
@@ -1588,10 +1667,21 @@ const finishPointerDrag = (event: PointerEvent) => {
   if (reorderPointer?.id !== event.pointerId) return
   movePointer(event)
   const { list } = reorderPointer
+  const side = dropSide.value
+
+  if (list === 'contact') {
+    const fromHref = draggedContactHref.value
+    const targetHref = dragOverContactHref.value
+    stopPointerDrag()
+    draggedContactHref.value = ''
+    dragOverContactHref.value = ''
+    if (fromHref && targetHref && side) return reorderContactPage(fromHref, targetHref, side)
+    return
+  }
+
   const visible = list === 'news' ? paginatedNewsList.value : paginatedProductsList.value
   const uid = list === 'news' ? 'api::news-article.news-article' : 'api::product.product'
   const target = visible.find(item => item.id === dragOverId.value)
-  const side = dropSide.value
   stopPointerDrag()
   if (target && side) return onDrop(uid, reorderLists[list], visible, target, side)
   onDragEnd()
@@ -1619,7 +1709,6 @@ watch(productPage, () => {
 })
 
 const productModalOpen = ref(false)
-const productLanguage = ref<'th' | 'en' | 'zh'>('th')
 const productTranslations = ref<ContentTranslation[]>([])
 const productTranslationsOriginal = ref('[]')
 const productTranslationsDirty = () => JSON.stringify(productTranslations.value) !== productTranslationsOriginal.value
@@ -1769,7 +1858,6 @@ const loadingProductImage = ref(false)
 const openProductModal = (item?: any) => {
   pendingProductImage.value = null
   pendingProductDetailCover.value = null
-  productLanguage.value = 'th'
   productTranslations.value = readContentTranslations(item?.translations)
   productTranslationsOriginal.value = JSON.stringify(productTranslations.value)
   imageUploadError.value = ''
@@ -1834,22 +1922,16 @@ const previewProduct = computed(() => {
 })
 
 const productFeatures = computed(() => productForm.value.featuresText.split('\n').map(text => text.trim()).filter(Boolean))
-// หน้าแปลภาษาแสดงทุกช่องในหน้าเดียว (การ์ด + หน้ารายละเอียด)
-const productTranslationSource = computed(() => ({
-  name: productForm.value.name, shortDesc: productForm.value.shortDesc,
-  features: productFeatures.value,
-  blocks: productForm.value.blocks
-}))
 const productOutlineTop = computed(() => [
   { id: 'image', icon: 'card' as const, label: 'รูปภาพสินค้า', warn: productForm.value.previewUrl || productForm.value.fallbackImageUrl ? '' : 'ยังไม่มีรูปสินค้า' },
   { id: 'card', icon: 'title' as const, label: 'ชื่อ หมวดหมู่ คำอธิบายย่อ', warn: !productForm.value.name?.trim() ? 'ยังไม่ได้ใส่ชื่อสินค้า' : !productForm.value.shortDesc?.trim() ? 'ยังไม่ได้ใส่คำอธิบายย่อ' : '' },
   { id: 'popup', icon: 'info' as const, label: 'จุดเด่น' }
 ])
 const productOutlineBottom = [{ id: 'seo', icon: 'seo' as const, label: 'ลิงก์และ Google (SEO)' }]
-const productTranslationPreview = computed(() => translatedContent({
+const productTranslationPreview = computed(() => ({
   name: productForm.value.name, shortDesc: productForm.value.shortDesc,
   blocks: productForm.value.blocks, features: productFeatures.value
-}, productTranslations.value, productLanguage.value))
+}))
 
 const onProductImageSelect = (event: Event) => {
   const input = event.target as HTMLInputElement
@@ -2000,6 +2082,7 @@ const valuesEditor = ref<{ isDirty: () => boolean } | null>(null)
 const organizationEditor = ref<{ isDirty: () => boolean } | null>(null)
 const careersEditor = ref<{ isDirty: () => boolean } | null>(null)
 const pdpaEditor = ref<{ isDirty: () => boolean } | null>(null)
+const cookiePolicyEditor = ref<{ isDirty: () => boolean } | null>(null)
 const emailTemplateEditor = ref<{ isDirty: () => boolean } | null>(null)
 async function refreshRestoredCollection(kind: TrashItem['kind']) {
   if (kind !== 'news' && kind !== 'product') {
@@ -2049,6 +2132,7 @@ function hasUnsavedAdminChanges() {
     'about-organization': organizationEditor,
     'about-careers': careersEditor,
     'about-pdpa': pdpaEditor,
+    'about-cookie-policy': cookiePolicyEditor,
     'site-cover': siteCoverEditor
   }
   return Boolean(sectionEditors[activeTab.value]?.value?.isDirty() ||
@@ -2429,6 +2513,14 @@ onMounted(() => {
                 <Eye v-else class="w-4 h-4" />
               </button>
             </div>
+            <div class="flex justify-end mt-1.5">
+              <NuxtLink
+                :to="loginEmail.trim() ? `/admin/forgot-password?email=${encodeURIComponent(loginEmail.trim())}` : '/admin/forgot-password'"
+                class="text-xs font-semibold text-[#008449] dark:text-[#00FF88] hover:underline"
+              >
+                ลืมรหัสผ่าน?
+              </NuxtLink>
+            </div>
           </div>
 
           <button
@@ -2494,6 +2586,18 @@ onMounted(() => {
           <div class="text-[11px] uppercase font-bold opacity-55">บัญชีที่เข้าสู่ระบบ</div>
           <div class="font-bold text-sm">{{ currentUser?.firstname }} {{ currentUser?.lastname }}</div>
           <div class="text-xs font-mono opacity-80">{{ currentUser?.email }}</div>
+        </div>
+
+        <div
+          v-if="currentUser?.usingDefaultPassword"
+          class="p-4 rounded-2xl bg-[#00C864]/10 border border-[#00C864]/30 text-left space-y-1.5 text-xs"
+        >
+          <div class="font-bold text-[#008449] dark:text-[#00FF88]">ข้อมูลรหัสผ่านเริ่มต้น (Default Password)</div>
+          <p class="opacity-85 leading-relaxed">
+            คุณสามารถใช้อีเมลนี้เข้าสู่ระบบด้วยรหัสผ่านเริ่มต้น
+            <span class="font-mono font-extrabold px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">igenco1234</span>
+            หรือเข้าสู่ระบบด้วย Google ได้ และสามารถเปลี่ยนรหัสผ่านส่วนตัวได้ในเมนูโปรไฟล์หลังได้รับอนุมัติครับ
+          </p>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-3">
@@ -3034,7 +3138,6 @@ onMounted(() => {
                   <button type="button" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!newsCanUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undoNews"><Undo2 class="w-4 h-4" /></button>
                   <button type="button" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!newsCanRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redoNews"><Redo2 class="w-4 h-4" /></button>
                 </div>
-                <ContentLanguagePicker v-model="newsLanguage" />
                 <button type="button" :disabled="savingNews || newsMediaBusy || uploadingImage" class="px-3.5 py-2 rounded-xl border border-current/15 text-xs font-bold cursor-pointer hover:bg-current/5 disabled:opacity-50" @click="saveNews(false)">บันทึกฉบับร่าง</button>
                 <button type="button" :disabled="savingNews || newsMediaBusy || uploadingImage" class="px-4 py-2 rounded-xl bg-[#00C864] hover:bg-[#00b359] text-[#022C22] font-bold text-xs cursor-pointer shadow-sm disabled:opacity-50 transition-colors" @click="saveNews(true)">
                   {{ savingNews ? 'กำลังบันทึก...' : 'บันทึกและเผยแพร่' }}
@@ -3051,16 +3154,8 @@ onMounted(() => {
                 <div class="grid gap-5 items-start" :class="{ 'lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]': newsPreviewDock }">
               <!-- Left: สารบัญ + ส่วนที่กำลังแก้ -->
               <div class="space-y-4 min-w-0">
-                <ContentTranslationEditor
-                  v-if="newsLanguage !== 'th'"
-                  v-model="newsTranslations"
-                  :language="newsLanguage"
-                  :source="newsTranslationSource"
-                  :disabled="savingNews"
-                />
                 <NewsBlockEditor
                   ref="newsBlockEditor"
-                  v-show="newsLanguage === 'th'"
                   v-model="newsForm.blocks"
                   v-model:selected="newsSection"
                   :wide="!newsPreviewDock"
@@ -3290,10 +3385,6 @@ onMounted(() => {
                   class="hidden sm:flex self-stretch items-center px-0.5 -ml-1 rounded-lg opacity-40 hover:opacity-100 hover:text-[#00A854] dark:hover:text-[#00FF88] transition-all select-none"
                   :class="reorderingUid ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'"
                   @pointerdown="startPointerDrag($event, item, 'news')"
-                  @pointermove="movePointer"
-                  @pointerup="finishPointerDrag"
-                  @pointercancel="cancelPointerDrag"
-                  @lostpointercapture="cancelPointerDrag"
                   @click.stop
                 >
                   <GripVertical class="w-4 h-4" />
@@ -3452,41 +3543,71 @@ onMounted(() => {
           <p v-if="contactPending" role="status" class="text-xs">กำลังบันทึกการเปลี่ยนแปลง…</p>
           <p v-if="!filteredContactPages.length" class="rounded-2xl spatial-glass border border-current/10 p-10 text-center text-sm font-bold opacity-75" role="status">ไม่พบหน้าที่ตรงกับคำค้น</p>
           <ul v-else class="space-y-3">
-            <li v-for="(page, index) in visibleContactPages" :key="page.href" :class="[adminCatalogRow, { 'opacity-50': draggedContactHref === page.href }]"
-              @dragover.prevent @drop.prevent="reorderContactPage(draggedContactHref, page.href); draggedContactHref = ''">
-              <div class="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
-                <span :draggable="!contactPending" title="ลากเพื่อจัดลำดับ" class="hidden cursor-grab touch-none opacity-50 sm:inline-flex"
-                  @dragstart="draggedContactHref = page.href; $event.dataTransfer?.setData('text/plain', page.href)" @dragend="draggedContactHref = ''">
-                  <GripVertical class="size-4" aria-hidden="true" />
+            <li
+              v-for="(page, index) in visibleContactPages"
+              :key="page.href"
+              :data-reorder-row="page.href"
+              :class="[adminCatalogRow, {
+                'opacity-40': draggedContactHref === page.href,
+                'ring-2 ring-[#00C864] bg-[#00C864]/10': dragOverContactHref === page.href && draggedContactHref !== page.href
+              }]"
+            >
+              <div
+                v-if="dragOverContactHref === page.href && dropSide"
+                class="pointer-events-none absolute inset-x-3 z-20 flex h-0.5 justify-center bg-emerald-600 dark:bg-emerald-400"
+                :class="dropSide === 'before' ? 'top-0' : 'bottom-0'"
+              >
+                <span class="-translate-y-1/2 self-start rounded-full bg-emerald-800 px-3 py-1 text-xs font-bold text-white shadow-sm dark:bg-emerald-300 dark:text-emerald-950">
+                  {{ dropSide === 'before' ? 'วางด้านบน' : 'วางด้านล่าง' }}
                 </span>
+              </div>
+              <div class="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
+                <div
+                  title="กดค้างแล้วลากขึ้นลง จากนั้นปล่อยเพื่อจัดลำดับ"
+                  class="hidden sm:flex self-stretch items-center px-1.5 -ml-1 rounded-lg opacity-50 hover:opacity-100 hover:text-[#00A854] dark:hover:text-[#00FF88] transition-all select-none touch-none"
+                  :class="contactPending ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'"
+                  @pointerdown="startPointerDrag($event, page, 'contact')"
+                  @click.stop
+                >
+                  <GripVertical class="size-4" aria-hidden="true" />
+                </div>
                 <span :class="adminCatalogNumber" :aria-label="'ลำดับ ' + (contactPages.indexOf(page) + 1)">{{ contactPages.indexOf(page) + 1 }}</span>
-                <div :class="[adminCatalogThumbnail, 'grid place-items-center text-emerald-800 dark:text-emerald-200']">
-                  <component :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
+                <div class="relative group/thumb shrink-0">
+                  <label
+                    :title="uploadingImage || contactPending ? 'กำลังอัปโหลด...' : 'คลิกเพื่ออัปโหลดรูปการ์ดหน้านี้'"
+                    :class="[adminCatalogThumbnail, 'relative grid place-items-center text-emerald-800 dark:text-emerald-200 cursor-pointer']"
+                  >
+                    <img
+                      v-if="pageThumbnails[page.href]"
+                      :src="pageThumbnails[page.href]"
+                      :alt="page.title"
+                      class="h-full w-full object-cover"
+                    />
+                    <component v-else :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
+                    <span class="absolute inset-0 flex flex-col items-center justify-center bg-black/55 text-[10px] font-bold text-white opacity-0 transition-opacity group-hover/thumb:opacity-100">
+                      <span>{{ pageThumbnails[page.href] ? 'เปลี่ยนรูป' : 'ใส่รูป' }}</span>
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      class="hidden"
+                      :disabled="contactPending || uploadingImage"
+                      @change="uploadContactPageCover(page, $event)"
+                    />
+                  </label>
+                  <button
+                    v-if="contactDirectoryState.coverImages?.[page.href]"
+                    type="button"
+                    title="ลบรูปการ์ดที่ตั้งไว้"
+                    aria-label="ลบรูปการ์ดที่ตั้งไว้"
+                    class="absolute -right-1.5 -top-1.5 z-10 grid size-5 place-items-center rounded-full bg-red-600 text-[10px] font-bold text-white shadow hover:bg-red-700 cursor-pointer"
+                    @click.stop="clearContactPageCover(page)"
+                  >
+                    ×
+                  </button>
                 </div>
                 <div class="min-w-0 flex-1 space-y-1">
-                  <form v-if="editingDirectoryHref === page.href" class="flex flex-wrap items-center gap-2" @submit.prevent="saveDirectoryRename(page)">
-                    <input
-                      v-model="editingDirectoryTitle"
-                      required
-                      maxlength="80"
-                      class="min-w-0 flex-1 rounded-lg border border-[#00A854] bg-white px-2.5 py-1 text-sm font-bold text-slate-900 outline-none dark:bg-slate-950 dark:text-white sm:max-w-xs"
-                      @keydown.escape.prevent="editingDirectoryHref = ''"
-                    />
-                    <button type="submit" :disabled="contactPending || !editingDirectoryTitle.trim()" class="rounded-lg bg-[#00C864] px-2.5 py-1 text-xs font-bold text-[#022C22] hover:bg-[#00b359] disabled:opacity-50 cursor-pointer">บันทึก</button>
-                    <button type="button" class="rounded-lg border border-current/15 px-2.5 py-1 text-xs font-bold hover:bg-current/5 cursor-pointer" @click="editingDirectoryHref = ''">ยกเลิก</button>
-                  </form>
-                  <div v-else class="flex flex-wrap items-center gap-1.5">
-                    <h2 class="break-words text-sm font-bold sm:text-base"><FormattedText :text="page.title" /></h2>
-                    <button
-                      type="button"
-                      title="แก้ไขชื่อที่แสดงบนเมนูเว็บ"
-                      aria-label="แก้ไขชื่อที่แสดงบนเมนูเว็บ"
-                      class="inline-flex items-center gap-1 rounded-lg border border-current/15 px-2 py-0.5 text-[11px] font-bold opacity-70 transition hover:border-[#00A854] hover:text-[#00A854] hover:opacity-100 cursor-pointer"
-                      @click="startDirectoryRename(page)"
-                    >
-                      <BrandIcon name="edit" class="size-3" aria-hidden="true" />แก้ชื่อ
-                    </button>
-                  </div>
+                  <h2 class="break-words text-sm font-bold sm:text-base"><FormattedText :text="page.title" /></h2>
                   <p class="flex flex-wrap items-center gap-x-2 text-xs">
                     <span class="opacity-75">{{ page.published ? 'แสดงบนเว็บ' : 'ซ่อนจากเว็บ' }}</span>
                     <a v-if="page.published" :href="page.href" target="_blank" rel="noopener" class="break-all font-semibold text-[#00A854] hover:underline dark:text-[#00FF88]">{{ page.href }}</a>
@@ -3536,8 +3657,6 @@ onMounted(() => {
           </dialog>
         </div>
 
-        <AdminMenuNameField v-if="editorMenuHref" :key="editorMenuHref" :href="editorMenuHref" :navbar-items="navbarConfigState.items" @saved="refreshNavbarSidebar" />
-
         <ContactPageEditor v-if="activeTab === 'contact'" ref="contactEditor" @back="returnFromSectionEditor" />
 
         <LocationPageEditor v-if="activeTab === 'contact-location'" ref="locationEditor" @back="returnFromSectionEditor" />
@@ -3568,6 +3687,8 @@ onMounted(() => {
         <CareersPageEditor v-if="activeTab === 'about-careers'" ref="careersEditor" @back="returnFromSectionEditor" />
 
         <PdpaPageEditor v-if="activeTab === 'about-pdpa'" ref="pdpaEditor" @back="returnFromSectionEditor" />
+
+        <CookiePolicyPageEditor v-if="activeTab === 'about-cookie-policy'" ref="cookiePolicyEditor" @back="returnFromSectionEditor" />
 
         <!-- =====================================================
              TAB 5: ADMIN USERS MANAGEMENT (adminsystem ONLY)
@@ -3723,7 +3844,6 @@ onMounted(() => {
                   <button type="button" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!productCanUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undoProduct"><Undo2 class="w-4 h-4" /></button>
                   <button type="button" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!productCanRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redoProduct"><Redo2 class="w-4 h-4" /></button>
                 </div>
-                <ContentLanguagePicker v-model="productLanguage" />
                 <label class="inline-flex items-center gap-2 rounded-xl border border-current/15 px-3 py-2 text-xs font-bold cursor-pointer" title="ติ๊กเพื่อให้สินค้านี้แสดงบนหน้าเว็บ">
                   <input v-model="productForm.visibleOnSite" type="checkbox" role="switch" :disabled="savingProduct" class="size-4 accent-emerald-600">
                   แสดงบนเว็บ
@@ -3734,8 +3854,6 @@ onMounted(() => {
               </template>
               </AdminEditorHeader>
 
-            <AdminMenuNameField v-if="productForm.documentId && productForm.slug" :key="productForm.slug" :href="'/products/' + productForm.slug" />
-
             <div ref="productEditorBody" data-news-editor-scroll class="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8 lg:px-10">
               <div class="max-w-7xl mx-auto space-y-5">
                 <p v-if="productSaveError" role="alert" class="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2 text-xs font-bold text-red-600 dark:text-red-400">
@@ -3745,16 +3863,8 @@ onMounted(() => {
                 <div class="grid gap-5 items-start" :class="{ 'lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]': productPreviewDock }">
               <!-- Left: สารบัญ + ส่วนที่กำลังแก้ -->
               <div class="space-y-4 min-w-0">
-                <ContentTranslationEditor
-                  v-if="productLanguage !== 'th'"
-                  v-model="productTranslations"
-                  :language="productLanguage"
-                  :source="productTranslationSource"
-                  :disabled="savingProduct"
-                />
                 <NewsBlockEditor
                   ref="productBlockEditor"
-                  v-show="productLanguage === 'th'"
                   v-model="productForm.blocks"
                   v-model:selected="productSection"
                   :wide="!productPreviewDock"
@@ -4000,10 +4110,6 @@ onMounted(() => {
                   class="hidden sm:flex self-stretch items-center px-0.5 -ml-1 rounded-lg opacity-40 hover:opacity-100 hover:text-[#00A854] dark:hover:text-[#00FF88] transition-all select-none"
                   :class="reorderingUid ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'"
                   @pointerdown="startPointerDrag($event, item, 'products')"
-                  @pointermove="movePointer"
-                  @pointerup="finishPointerDrag"
-                  @pointercancel="cancelPointerDrag"
-                  @lostpointercapture="cancelPointerDrag"
                   @click.stop
                 >
                   <GripVertical class="w-4 h-4" />
@@ -4328,6 +4434,88 @@ onMounted(() => {
               </button>
             </div>
           </form>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- Default Password Welcome Popup Modal -->
+    <Teleport to="body">
+      <div
+        v-if="showDefaultPasswordModal"
+        class="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      >
+        <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#061812] border border-[#00C864]/40 shadow-2xl p-6 sm:p-8 space-y-5 text-[#022C22] dark:text-[#ECFDF5]">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00C864]/15 border border-[#00C864]/30 text-[#008449] dark:text-[#00FF88] text-[11px] font-bold">
+                <span>บัญชีพร้อมใช้งาน</span>
+              </div>
+              <h3 class="font-display font-extrabold text-xl tracking-tight">ยินดีต้อนรับเข้าสู่ IGENCO Admin Portal</h3>
+              <p class="text-xs opacity-75">
+                บัญชีของคุณกำลังใช้รหัสผ่านเริ่มต้น (Default Password) สำหรับการเข้าสู่ระบบด้วยอีเมล
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-label="ปิดหน้าต่าง"
+              class="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 opacity-70 hover:opacity-100 cursor-pointer"
+              @click="dismissDefaultPasswordModal"
+            >
+              <X class="w-4 h-4" />
+            </button>
+          </div>
+
+          <div class="rounded-2xl border border-current/10 bg-black/[0.03] dark:bg-white/[0.04] p-4 space-y-3 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="opacity-65 font-semibold">อีเมลบัญชี:</span>
+              <span class="font-mono font-bold">{{ currentUser?.email }}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="opacity-65 font-semibold">สิทธิ์การใช้งาน:</span>
+              <span class="font-mono font-bold text-[#008449] dark:text-[#00FF88]">
+                {{ currentUser?.role === 'adminsystem' ? 'SystemAdmin' : 'Admin' }}
+              </span>
+            </div>
+            <div class="pt-2 border-t border-current/10 flex items-center justify-between gap-3">
+              <div>
+                <div class="opacity-65 font-semibold">รหัสผ่านเริ่มต้น (Default Password):</div>
+                <div class="font-mono font-extrabold text-base tracking-wide text-[#008449] dark:text-[#00FF88] mt-0.5">
+                  igenco1234
+                </div>
+              </div>
+              <button
+                type="button"
+                class="px-3 py-1.5 rounded-lg border border-current/15 bg-white dark:bg-black/30 hover:border-[#00C864] text-[11px] font-bold cursor-pointer transition-colors"
+                @click="copyDefaultPassword"
+              >
+                {{ copiedDefaultPassword ? 'คัดลอกแล้ว ✓' : 'คัดลอกรหัส' }}
+              </button>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 text-xs opacity-80 list-disc pl-5 leading-relaxed">
+            <li>คุณสามารถเข้าสู่ระบบได้ทั้งผ่าน <strong>Google</strong> หรือ <strong>อีเมลและรหัสผ่าน</strong></li>
+            <li>ไม่บังคับให้เปลี่ยนรหัสผ่านทันที สามารถกดปิดหน้าต่างนี้เพื่อใช้งานต่อได้</li>
+            <li>แนะนำให้เปลี่ยนเป็นรหัสผ่านส่วนตัวในเมนู <strong>โปรไฟล์</strong> เพื่อความปลอดภัย (หลังเปลี่ยนแล้วรหัส <span class="font-mono font-bold">igenco1234</span> จะใช้งานไม่ได้อีก)</li>
+            <li>หากลืมรหัสผ่าน สามารถกด <strong>"ลืมรหัสผ่าน?"</strong> ที่หน้าเข้าสู่ระบบเพื่อรีเซ็ตผ่านอีเมลได้</li>
+          </ul>
+
+          <div class="flex flex-col sm:flex-row justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-xs font-bold border border-current/15 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+              @click="dismissDefaultPasswordModal"
+            >
+              รับทราบ / ใช้งานต่อ
+            </button>
+            <button
+              type="button"
+              class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 cursor-pointer shadow-md"
+              @click="goToChangePassword"
+            >
+              ไปเปลี่ยนรหัสผ่านในโปรไฟล์
+            </button>
+          </div>
         </div>
       </div>
     </Teleport>

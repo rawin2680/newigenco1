@@ -12,6 +12,9 @@ export function articleBlocks(article: NewsItem): NewsBlock[] {
     })
   }
 
+  if (article.gallery?.length) {
+    add('gallery', { media: article.gallery.map(image => ({ url: image.url, alt: image.caption || '', caption: image.caption || '' })) })
+  }
   const titles = [article.sectionTitles?.lead, article.sectionTitles?.history, article.sectionTitles?.philosophy, article.sectionTitles?.extra]
   article.fullContent.forEach((text, index) => {
     if (!text.trim()) return
@@ -19,8 +22,5 @@ export function articleBlocks(article: NewsItem): NewsBlock[] {
     if (title?.trim()) add('heading', { title })
     add('paragraph', { text })
   })
-  if (article.gallery?.length) {
-    add('gallery', { media: article.gallery.map(image => ({ url: image.url, alt: image.caption || '', caption: image.caption || '' })) })
-  }
   return [...blocks, ...(article.extraBlocks || [])]
 }

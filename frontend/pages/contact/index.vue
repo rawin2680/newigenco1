@@ -134,7 +134,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
       </p>
     </header>
 
-    <main class="relative z-10 mx-auto max-w-[1180px] px-5 pb-20 pt-4 sm:px-10 lg:px-14">
+    <main class="relative z-10 mx-auto max-w-[1180px] px-5 pb-28 pt-4 sm:px-10 lg:px-14">
       <div class="grid items-start gap-8 lg:grid-cols-12">
         <!-- ด้านข้าง -->
         <aside class="space-y-5 lg:col-span-5">

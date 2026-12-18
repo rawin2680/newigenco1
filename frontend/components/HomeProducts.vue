@@ -7,7 +7,7 @@ import { productCardFormatting, productPath } from '~/shared/productBlocks'
 import { isPathPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
-const { t, categoryText, tr } = useSiteText()
+const { t, tr, categoryText } = useSiteText()
 const productText = useProductText()
 
 // แยกชื่อสินค้าเป็น "ชื่อหลัก" กับ "(คำอธิบายในวงเล็บ)" เพื่อให้วงเล็บเป็นสีเขียวแบบเดียวกับหัวข้ออื่นบนหน้าแรก
@@ -157,12 +157,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
     <div class="relative z-10">
       <!-- การ์ดตัวเลขลอยข้าง ๆ (จอใหญ่เท่านั้น) ตัวเลขนับจากสินค้าจริงใน CMS -->
       <div v-if="allProducts.length" class="pl-stat pl-stat--l" aria-hidden="true">
-        <b>{{ tr(allProducts.length) }}</b>
+        <b>{{ allProducts.length }}</b>
         <span>{{ t('homeChipProducts') }}</span>
         <small>{{ t('homeChipProductsSub') }}</small>
       </div>
       <div v-if="usedCategoryCount" class="pl-stat pl-stat--r" aria-hidden="true">
-        <b>{{ tr(usedCategoryCount) }}</b>
+        <b>{{ usedCategoryCount }}</b>
         <span>{{ t('homeChipCategories') }}</span>
         <small>{{ categories.filter(c => c !== 'ทั้งหมด' && categoryCounts[c]).map(categoryText).join(' · ') }}</small>
       </div>
@@ -202,8 +202,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             :style="{ ...cardStyle(i), '--pm': product.accentColor }"
             @click="onCardClick($event, i)"
           >
-            <div class="pl-shot relative flex-1 overflow-hidden rounded-2xl">
-              <FramedImage v-if="product.image" :src="product.image" :alt="tr(product.title)" />
+            <div class="pl-shot relative flex-1 overflow-hidden rounded-2xl bg-white">
+              <FramedImage v-if="product.image" :src="product.image" :alt="tr(product.title)" default-fit="contain" img-class="p-3" />
               <Cpu v-else class="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-[var(--pm)]" />
             </div>
             <div class="mt-3 flex items-end justify-between gap-2">
@@ -219,9 +219,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
         <h2 class="pl-sel-title text-2xl font-black tracking-tight sm:text-3xl" :class="{ 'w-full': selected.cardFormat.title?.alignment }" :style="{ textAlign: selected.cardFormat.title?.alignment }"><FormattedText :text="titleParts(productText(selected).title).main" /><template v-if="titleParts(productText(selected).title).accent">{{ ' ' }}<em><FormattedText :text="titleParts(productText(selected).title).accent" /></em></template></h2>
         <p class="pl-sel-desc mt-3 line-clamp-2 max-w-xl text-base leading-relaxed" :class="{ 'w-full': selected.cardFormat.description?.alignment }" :style="{ textAlign: selected.cardFormat.description?.alignment }"><FormattedText :text="productText(selected).desc" /></p>
         <div class="mt-7 flex items-center gap-4">
-          <button type="button" class="pl-round" :disabled="current <= 0" :aria-label="tr('ก่อนหน้า')" @click="go(-1)"><ChevronLeft class="size-5" /></button>
+          <button type="button" class="pl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
           <NuxtLink v-if="selected.link" :to="selected.link" class="pl-cta">{{ t('details') }}<ArrowRight class="size-4" /></NuxtLink>
-          <button type="button" class="pl-round" :disabled="current >= count - 1" :aria-label="tr('ถัดไป')" @click="go(1)"><ChevronRight class="size-5" /></button>
+          <button type="button" class="pl-round" :disabled="current >= count - 1" aria-label="ถัดไป" @click="go(1)"><ChevronRight class="size-5" /></button>
         </div>
         <p class="pl-mono mt-5 text-xs font-semibold tracking-widest text-slate-500">{{ String(current + 1).padStart(2, '0') }} / {{ String(count).padStart(2, '0') }}</p>
       </section>

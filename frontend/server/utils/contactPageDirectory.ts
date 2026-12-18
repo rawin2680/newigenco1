@@ -17,3 +17,10 @@ export async function updateContactDirectory<T>(
     return result
   })
 }
+
+/** Returns only explicitly uploaded card cover images for managed directory pages. */
+export async function readPageThumbnails(): Promise<Record<string, string>> {
+  const prisma = await getPrisma()
+  const navbarRow = await prisma.cmsNavbarConfig.findUnique({ where: { id: 1 }, select: { data: true } })
+  return { ...(readContactDirectory(navbarRow?.data).coverImages ?? {}) }
+}

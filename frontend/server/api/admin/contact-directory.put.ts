@@ -3,12 +3,13 @@ import { directoryPages, topicChildPages, isWebsiteSection, websiteNavigationOrd
 import { defaultCustomPage, normalizeCustomPageSlug } from '../../../shared/customPage'
 import { requireAdminUser } from '../../utils/auth'
 import { logActivity } from '../../utils/activityLog'
+import { invalidatePublicCache } from '../../utils/publicCache'
 import { updateContactDirectory } from '../../utils/contactPageDirectory'
 import type { Prisma } from '@prisma/client'
 
 export default defineEventHandler(async event => {
   const actor = requireAdminUser(event)
-  const body = await readBody<{ section?: WebsiteSection; action?: string; href?: string; title?: string; slug?: string; published?: boolean; order?: string[]; targetSection?: WebsiteSection; parent?: string; id?: string }>(event)
+  const body = await readBody<{ section?: WebsiteSection; action?: string; href?: string; title?: string; slug?: string; published?: boolean; order?: string[]; targetSection?: WebsiteSection; parent?: string; id?: string; imageUrl?: string }>(event)
   const section = body?.section ?? 'contact'
   if (body?.action === 'rename-section' || body?.action === 'section-visibility' || body?.action === 'delete-section' || body?.action === 'reorder-section') {
     if (!isWebsiteSection(section)) throw createError({ statusCode: 400, message: 'หมวดหน้าเว็บไม่ถูกต้อง' })
@@ -114,8 +115,20 @@ export default defineEventHandler(async event => {
       directory.state[page.href] = { published: body.published, deletedAt: null }
       return { href: page.href, action: body.published ? 'PUBLISH' : 'UNPUBLISH', title: page.title }
     }
+    if (body.action === 'set-cover') {
+      const url = typeof body.imageUrl === 'string' ? body.imageUrl.trim() : ''
+      if (url && !/^(\/api\/media\/\d+|\/uploads\/[^\s"'<>]+|\/images\/[^\s"'<>]+|https?:\/\/[^\s"'<>]+)$/i.test(url)) {
+        throw createError({ statusCode: 400, message: 'ลิงก์รูปภาพไม่ถูกต้อง' })
+      }
+      directory.coverImages ??= {}
+      if (url) directory.coverImages[page.href] = url
+      else delete directory.coverImages[page.href]
+      return { href: page.href, action: 'UPDATE', title: page.title }
+    }
     throw createError({ statusCode: 400, message: 'คำขอไม่ถูกต้อง' })
   })
+  invalidatePublicCache('topic-showcase:')
+  invalidatePublicCache('navbar:config')
   await logActivity(event, { actor, action: result.action, entity: section === 'about' ? 'about-page' : section === 'website' ? 'custom-page' : 'contact-page', entityId: result.href, summary: 'จัดการหน้า' + sectionLabel + ': ' + result.title })
   return { slug: result.slug }
 })

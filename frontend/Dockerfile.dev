@@ -2,11 +2,12 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Copy package descriptors
+# Copy package descriptors and prisma schema
 COPY package.json ./
+COPY prisma ./prisma
 
-# Clean install dependencies
-RUN npm install
+# Clean install dependencies (skip nuxt prepare until source is mounted)
+RUN npm install --ignore-scripts && npx prisma generate
 
 # Expose Nuxt port
 EXPOSE 3000

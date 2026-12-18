@@ -1,6 +1,6 @@
 import { defineEventHandler, getRequestProtocol, readBody, setCookie, createError } from 'h3'
 import { getPrisma } from '../../utils/prisma'
-import { ADMIN_COOKIE_NAME, normalizeAdminRole, signAdminToken, verifyPassword } from '../../utils/auth'
+import { ADMIN_COOKIE_NAME, DEFAULT_USER_PASSWORD, normalizeAdminRole, signAdminToken, verifyPassword } from '../../utils/auth'
 import { logActivity } from '../../utils/activityLog'
 
 export default defineEventHandler(async (event) => {
@@ -55,7 +55,8 @@ export default defineEventHandler(async (event) => {
       email: user.email,
       firstname: user.firstname,
       lastname: user.lastname,
-      role
+      role,
+      usingDefaultPassword: verifyPassword(DEFAULT_USER_PASSWORD, user.passwordHash)
     }
   }
 })

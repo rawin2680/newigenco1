@@ -113,7 +113,7 @@ async function save() {
   saveError.value = ''
   if (!await confirmAdminAction({
     title: 'ยืนยันการบันทึก',
-    message: 'บันทึกเมนู Navbarและอัปเดตข้อมูลบนหน้าเว็บใช่หรือไม่?'
+    message: 'บันทึกเมนู Navbar และอัปเดตข้อมูลบนหน้าเว็บใช่หรือไม่?'
   })) return
   saving.value = true
   try {

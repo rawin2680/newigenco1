@@ -336,7 +336,7 @@ const typeTone = (type: string) => type === 'heading'
             :aria-current="selected === row.block.id ? 'true' : undefined" @click="select(row.block.id)">
             <component :is="typeIcon(row.block.type)" class="size-3.5 shrink-0 opacity-70" aria-hidden="true" />
             <span class="min-w-0 flex-1 truncate" :class="{ 'font-semibold': row.block.type === 'heading' }">
-              <span v-if="row.block.type === 'heading'" class="mr-1 font-mono text-emerald-700 dark:text-emerald-300">{{ pad(row.number) }}</span>{{ rowLabel(row.block) }}
+              <span v-if="row.block.type === 'heading' && !row.block.data.hideBadge" class="mr-1 font-mono text-emerald-700 dark:text-emerald-300">{{ row.block.data.badge?.trim() || pad(row.number) }}</span>{{ rowLabel(row.block) }}
             </span>
             <span v-if="warnOf(row.block)" class="size-2 shrink-0 rounded-full bg-amber-500" :title="warnOf(row.block)"><span class="sr-only">{{ warnOf(row.block) }}</span></span>
           </button>
@@ -398,8 +398,24 @@ const typeTone = (type: string) => type === 'heading'
               <span class="flex size-8 shrink-0 items-center justify-center rounded-lg" :class="typeTone(row.block.type)">
                 <component :is="typeIcon(row.block.type)" class="size-4" aria-hidden="true" />
               </span>
-              <h4 class="min-w-0 flex-1 text-sm font-extrabold">
-                <template v-if="row.block.type === 'heading'">หัวข้อ {{ pad(row.number) }}</template>
+              <h4 class="min-w-0 flex-1 text-sm font-extrabold flex flex-wrap items-center gap-2">
+                <template v-if="row.block.type === 'heading'">
+                  <span>หัวข้อ</span>
+                  <input
+                    v-model="row.block.data.badge"
+                    type="text"
+                    maxlength="24"
+                    :disabled="Boolean(row.block.data.hideBadge)"
+                    :placeholder="pad(row.number)"
+                    aria-label="เลขหรือป้ายหัวข้อ"
+                    class="w-20 rounded-lg border border-current/20 bg-white px-2 py-0.5 font-mono text-xs font-bold text-emerald-800 outline-none focus:border-[#00A854] disabled:opacity-40 dark:bg-black/40 dark:text-emerald-300"
+                    @focusin="selected = row.block.id"
+                  />
+                  <label class="inline-flex items-center gap-1 text-[11px] font-semibold opacity-75 cursor-pointer select-none">
+                    <input v-model="row.block.data.hideBadge" type="checkbox" class="rounded accent-[#00C864]" />
+                    <span>ซ่อนเลข</span>
+                  </label>
+                </template>
                 <template v-else-if="row.block.type === 'paragraph'">ข้อความ</template>
                 <template v-else>รูปภาพ <span class="font-normal opacity-60">({{ photos(row.block).length }} รูป)</span></template>
               </h4>

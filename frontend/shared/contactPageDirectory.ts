@@ -12,7 +12,8 @@ export const aboutPageDefaults = [
   { href: '/about/values', title: 'ค่านิยมและวัฒนธรรมองค์กร', description: 'ค่านิยมและวัฒนธรรมการทำงาน', tab: 'about-values' },
   { href: '/about/organization', title: 'แผนผังการบริหาร', description: 'โครงสร้างองค์กรและสายงานการบริหาร', tab: 'about-organization' },
   { href: '/about/careers', title: 'สมัครงาน', description: 'ตำแหน่งงานและข้อมูลการสมัคร', tab: 'about-careers' },
-  { href: '/about/pdpa', title: 'การคุ้มครองข้อมูลส่วนบุคคล', description: 'นโยบายด้านข้อมูลส่วนบุคคล', tab: 'about-pdpa' }
+  { href: '/about/pdpa', title: 'การคุ้มครองข้อมูลส่วนบุคคล', description: 'นโยบายด้านข้อมูลส่วนบุคคล', tab: 'about-pdpa' },
+  { href: '/cookie-policy', title: 'นโยบายการใช้คุกกี้', description: 'รายละเอียดประเภทคุกกี้และการตั้งค่า', tab: 'about-cookie-policy' }
 ] as const
 export type DirectorySection = 'contact' | 'about' | 'website'
 export const websiteSectionLabels = {
@@ -33,6 +34,7 @@ export type ContactPageState = { published: boolean; deletedAt: string | null }
 export type ContactDirectory = {
   order: string[]
   state: Record<string, ContactPageState>
+  coverImages?: Record<string, string>
   contactHidden?: boolean
   websiteLabel?: string
   sections?: Partial<Record<WebsiteSection, { label?: string; hidden?: boolean; deletedAt?: string | null }>>
@@ -68,9 +70,17 @@ export function websiteNavigationOrder(items: NavbarMenuNode[], directory: Conta
 
 export function readContactDirectory(raw: unknown): ContactDirectory {
   const directory = (raw as { contactDirectory?: ContactDirectory } | null)?.contactDirectory
+  const rawCovers = directory?.coverImages
+  const coverImages: Record<string, string> = {}
+  if (rawCovers && typeof rawCovers === 'object') {
+    for (const [k, v] of Object.entries(rawCovers)) {
+      if (typeof v === 'string' && v.trim()) coverImages[k] = v.trim()
+    }
+  }
   return {
     order: directory?.order ?? [],
     state: directory?.state ?? {},
+    coverImages,
     contactHidden: directory?.contactHidden === true,
     websiteLabel: typeof directory?.websiteLabel === 'string' ? directory.websiteLabel.trim() || undefined : undefined,
     sections: directory?.sections ?? {},
@@ -120,7 +130,8 @@ export function applyContactDirectory(items: NavbarMenuNode[], directory: Contac
   function visit(nodes: NavbarMenuNode[], section?: DirectorySection): NavbarMenuNode[] {
     return nodes.map(node => {
       const group = section ?? (node.sectionId === 'contact' || node.id === 'nav-contact' ? 'contact'
-        : node.sectionId === 'about' || node.id === 'nav-about' ? 'about' : undefined)
+        : node.sectionId === 'about' || node.id === 'nav-about' ? 'about'
+          : isWebsiteRoot(node) ? 'website' : undefined)
       const children = visit(node.children ?? [], group)
       if (group) {
         const ranked = children.filter(child => position.has(child.href))
@@ -131,8 +142,9 @@ export function applyContactDirectory(items: NavbarMenuNode[], directory: Contac
         }
       }
       const state = directory.state[node.href]
-      const isGroup = group && !section && children.length > 0
-      if (!state || state.published && !state.deletedAt) return { ...node, children }
+      if (state?.deletedAt) return { ...node, children, pagePublished: false }
+      const isGroup = (group === 'contact' || group === 'about') && !section && children.length > 0
+      if (!state || state.published) return { ...node, children }
       const firstVisible = isGroup ? children.find(child => child.visible && child.pagePublished !== false) : undefined
       return firstVisible ? { ...node, href: firstVisible.href, children } : { ...node, children, pagePublished: false }
     })

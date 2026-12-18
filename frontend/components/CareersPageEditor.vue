@@ -2,25 +2,18 @@
 const confirmAdminAction = useAdminConfirmation()
 import { Redo2, Undo2, Save, RefreshCw, ExternalLink } from 'lucide-vue-next'
 import { mergeCareersPage, type CareersPageContent } from '~/shared/careersPage'
-import { translatedContent } from '~/shared/contentTranslations'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
 
 const { showToast } = useTheme()
 const form = ref<CareersPageContent>(mergeCareersPage(null))
-const language = ref<'th' | 'en' | 'zh'>('th')
-const translationSource = computed(() => ({
-  heroTitle: form.value.heroTitle,
-  heroAccent: form.value.heroAccent,
-  heroLead: form.value.heroLead,
-  heroStats: form.value.heroStats,
-  blocks: form.value.blocks
-}))
-const preview = computed(() => translatedContent(translationSource.value, form.value.translations, language.value))
+const preview = computed(() => form.value)
 const loading = ref(true)
 const saving = ref(false)
 const mediaBusy = ref(false)
+const selectedBlock = ref<string | null>(null)
+const blockEditor = ref<{ select: (id: string) => void } | null>(null)
 const loadError = ref('')
 const saveError = ref('')
 const savedFromDb = ref(false)
@@ -107,7 +100,6 @@ defineExpose({ isDirty })
   <div class="space-y-5">
     <AdminEditorHeader back-label="กลับหน้ารายการ" notifications section="เกี่ยวกับเรา" title="สมัครงาน" @back="$emit('back')">
       <template #actions>
-        <ContentLanguagePicker v-model="language" />
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canUndo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ" @click="undo"><Undo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" :disabled="!canRedo" title="ทำซ้ำ (Ctrl/⌘ + Shift + Z หรือ Ctrl + Y)" aria-label="ทำซ้ำ" @click="redo"><Redo2 class="w-4 h-4" /></button>
         <button type="button" class="p-2 rounded-xl bg-black/5 dark:bg-white/10 cursor-pointer" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด" :disabled="loading || saving" @click="load"><RefreshCw class="w-4 h-4" :class="loading && 'animate-spin'" /></button>
@@ -125,15 +117,24 @@ defineExpose({ isDirty })
 
       <AdminContentEditorLayout :loading="loading" preview-label="ABOUT / CAREERS">
         <template #default="{ wide }">
-          <ContentTranslationEditor v-if="language !== 'th'" v-model="form.translations" :language="language" :source="translationSource" :disabled="saving" />
-          <div v-show="language === 'th'" class="min-w-0 space-y-4">
+          <div class="min-w-0 space-y-4">
             <AboutHeroEditorCard v-model:title="form.heroTitle" v-model:accent="form.heroAccent" v-model:lead="form.heroLead" v-model:stats="form.heroStats" />
             <p class="rounded-xl border border-current/10 bg-white p-3 text-xs dark:bg-[#061811]">แต่ละหัวข้อจะแสดงเป็นการ์ดสมัครงาน เมื่อกดการ์ดจะเห็นข้อความและรูปที่อยู่ใต้หัวข้อนั้น</p>
-            <NewsBlockEditor v-model="form.blocks" :wide="wide" content-label="เนื้อหาหน้าเว็บ" @busy="mediaBusy = $event" />
+            <NewsBlockEditor ref="blockEditor" v-model="form.blocks" v-model:selected="selectedBlock" :wide="wide" content-label="เนื้อหาหน้าเว็บ" @busy="mediaBusy = $event" />
           </div>
         </template>
         <template #preview>
-          <NewsBlockArticle :blocks="preview.blocks" />
+          <AdminAboutDirectPreview
+            :focus-id="selectedBlock"
+            :blocks="preview.blocks"
+            label="สมัครงาน"
+            layout="history"
+            :hero-title="preview.heroTitle"
+            :hero-accent="preview.heroAccent"
+            :hero-lead="preview.heroLead"
+            :hero-stats="preview.heroStats"
+            @pick="blockEditor?.select($event)"
+          />
           <a href="/about/careers" target="_blank" rel="noopener" class="flex items-center justify-center rounded-xl border border-current/15 px-3 py-2 text-xs font-bold hover:border-[#00A854] hover:text-[#00A854]">เปิดดูหน้าจริงบนเว็บ (ข้อมูลที่บันทึกล่าสุด) ↗</a>
         </template>
       </AdminContentEditorLayout>

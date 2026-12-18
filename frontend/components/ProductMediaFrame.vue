@@ -32,7 +32,7 @@ function move(offset: number) {
     v-if="photos.length"
     class="pd-frame group/frame relative"
     role="region"
-    :aria-label="label || photo?.alt || tr('ภาพประกอบสินค้า')"
+    :aria-label="label || photo?.alt || tr('ภาพประกอบ')"
     tabindex="0"
     @keydown.left.prevent="move(-1)"
     @keydown.right.prevent="move(1)"
@@ -50,7 +50,7 @@ function move(offset: number) {
           <a v-for="(item, index) in photos" :key="index" :href="item.url" target="_blank" rel="noopener noreferrer" class="flex h-full w-full shrink-0 items-center justify-center" :tabindex="index === current ? 0 : -1">
             <img
               :src="item.url"
-              :alt="item.alt || item.caption || tr('ภาพประกอบสินค้า') + ' ' + (index + 1)"
+              :alt="item.alt || item.caption || (label ? `${label} ${index + 1}` : `${tr('ภาพประกอบ')} ${index + 1}`)"
               :loading="eager && index === 0 ? 'eager' : 'lazy'"
               ref="images"
               class="h-full w-full object-contain"
@@ -59,8 +59,8 @@ function move(offset: number) {
           </a>
         </div>
         <template v-if="photos.length > 1">
-          <button type="button" :aria-label="tr('รูปก่อนหน้า')" class="pd-nav left-3" @click.stop.prevent="move(-1)"><ChevronLeft class="size-5" /></button>
-          <button type="button" :aria-label="tr('รูปถัดไป')" class="pd-nav right-3" @click.stop.prevent="move(1)"><ChevronRight class="size-5" /></button>
+          <button type="button" aria-label="รูปก่อนหน้า" class="pd-nav left-3" @click.stop.prevent="move(-1)"><ChevronLeft class="size-5" /></button>
+          <button type="button" aria-label="รูปถัดไป" class="pd-nav right-3" @click.stop.prevent="move(1)"><ChevronRight class="size-5" /></button>
         </template>
       </div>
       <div v-if="photos.length > 1" class="flex gap-2 overflow-x-auto border-t border-slate-900/[0.06] p-2.5">
@@ -68,7 +68,7 @@ function move(offset: number) {
           v-for="(item, index) in photos"
           :key="index"
           type="button"
-          :aria-label="tr('ดูรูปที่') + ' ' + (index + 1)"
+          :aria-label="'ดูรูปที่ ' + (index + 1)"
           :aria-current="index === current"
           class="h-12 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition"
           :class="index === current ? 'border-[var(--pd-accent)] opacity-100' : 'border-transparent opacity-55 hover:opacity-90'"

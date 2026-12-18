@@ -12,9 +12,10 @@ const account = inject<{
     email: string
     role: string
     avatarUrl?: string | null
+    usingDefaultPassword?: boolean
   } | null>>
   logout: () => Promise<void>
-  updateUser: (user: { firstname: string | null; lastname: string | null; avatarUrl?: string | null }) => void
+  updateUser: (user: { firstname: string | null; lastname: string | null; avatarUrl?: string | null; usingDefaultPassword?: boolean }) => void
   openActivity: () => Promise<unknown>
 }>('admin:account')
 
@@ -191,7 +192,7 @@ const savePassword = async () => {
   }
   savingPassword.value = true
   try {
-    await $fetch('/api/admin/profile', {
+    const res = await $fetch<{ user: any }>('/api/admin/profile', {
       method: 'PUT',
       body: {
         action: 'password',
@@ -200,6 +201,7 @@ const savePassword = async () => {
         confirmPassword: confirmPassword.value
       }
     })
+    if (res?.user) account?.updateUser(res.user)
     currentPassword.value = ''
     newPassword.value = ''
     confirmPassword.value = ''
@@ -400,6 +402,13 @@ onMounted(async () => {
           <div class="flex items-center gap-2 border-b border-current/10 pb-3">
             <KeyRound class="w-4 h-4 text-[#00C864]" />
             <h3 class="text-base font-bold">เปลี่ยนรหัสผ่าน</h3>
+          </div>
+
+          <div
+            v-if="user?.usingDefaultPassword"
+            class="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-200 leading-relaxed"
+          >
+            บัญชีของคุณยังใช้รหัสผ่านเริ่มต้น (<span class="font-mono font-bold">igenco1234</span>) อยู่ แนะนำให้ตั้งรหัสผ่านส่วนตัวใหม่เพื่อความปลอดภัย (ไม่บังคับเปลี่ยน)
           </div>
 
           <div>
