@@ -48,6 +48,7 @@ import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { newsEditorFields } from '~/shared/newsEditorFields'
 import { articleBlocks } from '~/composables/articleBlocks'
+import { blankBlock } from '~/shared/newsBlocks'
 import { compressImageIfNeeded, MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MIB } from '~/shared/compressImage'
 import { uploadNewsPhotos } from '~/shared/uploadNewsPhotos'
 import { blankProductSection, normalizeProductSections, productCardFormatting, productSlugFromName, type ProductSection } from '~/shared/productBlocks'
@@ -1241,7 +1242,13 @@ const openNewsModal = (item?: any) => {
       seoTitle: '',
       seoDescription: '',
       legacyId: undefined,
-      blocks: [],
+      blocks: [
+        blankBlock('heading', { title: 'ภาพรวมและรายละเอียดข่าว' }),
+        blankBlock('paragraph', { text: '' }),
+        blankBlock('heading', { title: 'รายละเอียดและข้อมูลสำคัญ' }),
+        blankBlock('paragraph', { text: '' }),
+        blankBlock('gallery', { media: [] })
+      ],
       originalDetail: {},
       authorName: '',
       title: '',

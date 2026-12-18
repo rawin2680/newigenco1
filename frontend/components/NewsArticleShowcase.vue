@@ -120,7 +120,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
                 <p v-else class="nd-prose whitespace-pre-wrap" :style="paragraphTextStyle(block.format)" :class="{ 'max-w-none': block.format?.alignment }"><FormattedText :text="part.text" links /></p>
               </template>
             </div>
-            <ProductMediaFrame v-else :data-block-id="block.id" :photos="block.photos" :label="plainFormattedText(chapter.title) || title" />
+            <ProductMediaFrame v-else :data-block-id="block.id" :photos="block.photos" :label="plainFormattedText(chapter.title) || title" class="max-w-lg" />
           </template>
         </div>
       </article>
@@ -173,7 +173,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
 @media (prefers-reduced-motion: reduce) { .nd-rise { animation: none; } }
 .nd-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 .nd-tag { border-radius: 9999px; border: 1px solid color-mix(in srgb, var(--pm) 30%, transparent); background: color-mix(in srgb, var(--pm) 10%, white); padding: .3rem .8rem; font-size: .75rem; font-weight: 800; color: var(--pm); }
-.nd-cover { aspect-ratio: 16 / 8; overflow: hidden; border-radius: 1.8rem; border: 1px solid rgb(15 23 42 / .08); box-shadow: 0 40px 80px -48px color-mix(in srgb, var(--pm) 60%, #0b1424); background: #e2e8f0; }
+.nd-cover { max-width: 720px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1.5rem; border: 1px solid rgb(15 23 42 / .08); box-shadow: 0 32px 64px -42px color-mix(in srgb, var(--pm) 60%, #0b1424); background: #e2e8f0; }
 .nd-num { display: block; margin-bottom: .5rem; font-size: clamp(3.5rem, 6.5vw, 6rem); font-weight: 900; line-height: .9; letter-spacing: -.04em; color: var(--pm); font-variant-numeric: tabular-nums; }
 .nd-num::after { content: ""; display: block; width: 3rem; height: .3rem; margin-top: .9rem; border-radius: 9999px; background: linear-gradient(90deg, var(--pm), #00c864); }
 .nd-num--sm { margin: 0; font-size: 2.2rem; }
