@@ -120,7 +120,8 @@ export function applyContactDirectory(items: NavbarMenuNode[], directory: Contac
   function visit(nodes: NavbarMenuNode[], section?: DirectorySection): NavbarMenuNode[] {
     return nodes.map(node => {
       const group = section ?? (node.sectionId === 'contact' || node.id === 'nav-contact' ? 'contact'
-        : node.sectionId === 'about' || node.id === 'nav-about' ? 'about' : undefined)
+        : node.sectionId === 'about' || node.id === 'nav-about' ? 'about'
+          : isWebsiteRoot(node) ? 'website' : undefined)
       const children = visit(node.children ?? [], group)
       if (group) {
         const ranked = children.filter(child => position.has(child.href))
