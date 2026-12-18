@@ -672,7 +672,12 @@ async function uploadContactPageCover(page: typeof contactPages.value[number], e
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
-  if (!file || contactPending.value || uploadingImage.value) return
+  if (!file || contactPending.value || uploadingImage.value || pendingConfirmation.value) return
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการเปลี่ยนรูปการ์ด',
+    message: `ต้องการใช้รูป “${file.name}” เป็นรูปการ์ดของหน้า “${page.title}” ใช่หรือไม่?`,
+    confirmLabel: 'ยืนยันใช้รูปนี้'
+  })) return
   const uploaded = await uploadSelectedImage(file)
   if (!uploaded?.url) {
     if (imageUploadError.value) showToast(imageUploadError.value)
@@ -682,7 +687,13 @@ async function uploadContactPageCover(page: typeof contactPages.value[number], e
 }
 
 async function clearContactPageCover(page: typeof contactPages.value[number]) {
-  if (contactPending.value) return
+  if (contactPending.value || pendingConfirmation.value) return
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการลบรูปการ์ด',
+    message: `ต้องการลบรูปการ์ดที่ตั้งไว้ของหน้า “${page.title}” ใช่หรือไม่?`,
+    confirmLabel: 'ยืนยันการลบ',
+    destructive: true
+  })) return
   await changeContactPage({ action: 'set-cover', href: page.href, imageUrl: '' })
 }
 const categoryCustomPages: Record<string, { title: string; url: string }> = {
