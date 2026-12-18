@@ -459,26 +459,6 @@ const contactPageSize = ref(10)
 const contactPending = ref(false)
 const contactError = ref('')
 const draggedContactHref = ref('')
-const editingDirectoryHref = ref('')
-const editingDirectoryTitle = ref('')
-
-function startDirectoryRename(page: { href: string; title: string }) {
-  editingDirectoryHref.value = page.href
-  editingDirectoryTitle.value = page.title
-}
-
-async function saveDirectoryRename(page: { href: string; title: string }) {
-  const nextTitle = editingDirectoryTitle.value.trim()
-  if (!nextTitle || nextTitle === page.title || contactPending.value) {
-    editingDirectoryHref.value = ''
-    return
-  }
-  const ok = await changeContactPage({ action: 'rename-page', href: page.href, title: nextTitle })
-  if (ok) {
-    editingDirectoryHref.value = ''
-    showToast('บันทึกชื่อเมนูแล้ว')
-  }
-}
 const newContactDialog = ref<HTMLDialogElement>()
 const newContactTitle = ref('')
 const filteredContactPages = computed(() => {
@@ -3590,29 +3570,7 @@ onMounted(() => {
                   <component v-else :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
                 </div>
                 <div class="min-w-0 flex-1 space-y-1">
-                  <form v-if="editingDirectoryHref === page.href" class="flex flex-wrap items-center gap-2" @submit.prevent="saveDirectoryRename(page)">
-                    <input
-                      v-model="editingDirectoryTitle"
-                      required
-                      maxlength="80"
-                      class="min-w-0 flex-1 rounded-lg border border-[#00A854] bg-white px-2.5 py-1 text-sm font-bold text-slate-900 outline-none dark:bg-slate-950 dark:text-white sm:max-w-xs"
-                      @keydown.escape.prevent="editingDirectoryHref = ''"
-                    />
-                    <button type="submit" :disabled="contactPending || !editingDirectoryTitle.trim()" class="rounded-lg bg-[#00C864] px-2.5 py-1 text-xs font-bold text-[#022C22] hover:bg-[#00b359] disabled:opacity-50 cursor-pointer">บันทึก</button>
-                    <button type="button" class="rounded-lg border border-current/15 px-2.5 py-1 text-xs font-bold hover:bg-current/5 cursor-pointer" @click="editingDirectoryHref = ''">ยกเลิก</button>
-                  </form>
-                  <div v-else class="flex flex-wrap items-center gap-1.5">
-                    <h2 class="break-words text-sm font-bold sm:text-base"><FormattedText :text="page.title" /></h2>
-                    <button
-                      type="button"
-                      title="แก้ไขชื่อที่แสดงบนเมนูเว็บ"
-                      aria-label="แก้ไขชื่อที่แสดงบนเมนูเว็บ"
-                      class="inline-flex items-center gap-1 rounded-lg border border-current/15 px-2 py-0.5 text-[11px] font-bold opacity-70 transition hover:border-[#00A854] hover:text-[#00A854] hover:opacity-100 cursor-pointer"
-                      @click="startDirectoryRename(page)"
-                    >
-                      <BrandIcon name="edit" class="size-3" aria-hidden="true" />แก้ชื่อ
-                    </button>
-                  </div>
+                  <h2 class="break-words text-sm font-bold sm:text-base"><FormattedText :text="page.title" /></h2>
                   <p class="flex flex-wrap items-center gap-x-2 text-xs">
                     <span class="opacity-75">{{ page.published ? 'แสดงบนเว็บ' : 'ซ่อนจากเว็บ' }}</span>
                     <a v-if="page.published" :href="page.href" target="_blank" rel="noopener" class="break-all font-semibold text-[#00A854] hover:underline dark:text-[#00FF88]">{{ page.href }}</a>
