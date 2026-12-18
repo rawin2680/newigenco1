@@ -43,7 +43,24 @@ let prevWidth = 0
 let lastResizeAt = 0
 let rafId: number | undefined
 
+function syncFocusHighlight() {
+  const root = inner.value
+  if (!root) return
+  for (const prev of root.querySelectorAll('.pv-focused')) {
+    prev.classList.remove('pv-focused')
+  }
+  if (!props.focusId) return
+  const safeId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(props.focusId) : props.focusId.replace(/["\\]/g, '\\$&')
+  const target = root.querySelector(`[data-block-id="${safeId}"]`) as HTMLElement | null
+  if (!target) return
+  target.classList.add('pv-focused')
+  target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+}
+
+watch(() => [props.focusId, props.blocks] as const, () => nextTick(syncFocusHighlight), { immediate: true, deep: true })
+
 onMounted(() => {
+  nextTick(syncFocusHighlight)
   if (box.value) {
     boxObserver = new ResizeObserver(([entry]) => {
       const nextWidth = Math.floor(entry?.contentRect.width || 0)
@@ -161,5 +178,13 @@ onBeforeUnmount(() => {
   outline: 2px dashed rgb(0 168 84 / 0.55);
   outline-offset: 6px;
   border-radius: 12px;
+}
+.pv-edit :deep([data-block-id].pv-focused) {
+  outline: 4px solid #00a854;
+  outline-offset: 8px;
+  border-radius: 14px;
+  background-color: rgb(0 200 100 / 0.12);
+  box-shadow: 0 0 0 10px rgb(0 200 100 / 0.12);
+  transition: outline-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 </style>
