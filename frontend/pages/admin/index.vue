@@ -75,6 +75,24 @@ const { toggleTheme, showToast } = useTheme()
 const isCheckingAuth = ref(true)
 const currentUser = ref<any>(null)
 const isLoggedIn = computed(() => Boolean(currentUser.value))
+const defaultPasswordDismissed = ref(false)
+const copiedDefaultPassword = ref(false)
+const showDefaultPasswordModal = computed(() =>
+  Boolean(currentUser.value && currentUser.value.role !== 'pending' && currentUser.value.usingDefaultPassword && !defaultPasswordDismissed.value)
+)
+const copyDefaultPassword = async () => {
+  try {
+    await navigator.clipboard.writeText('igenco01')
+    copiedDefaultPassword.value = true
+    setTimeout(() => { copiedDefaultPassword.value = false }, 2000)
+  } catch {
+    // Ignore clipboard error
+  }
+}
+const goToChangePassword = () => {
+  defaultPasswordDismissed.value = true
+  router.push({ path: adminPath, query: { tab: 'profile', section: 'password' } })
+}
 const loginForm = ref({ email: '', password: '' })
 const showPassword = ref(false)
 const loginLoading = ref(false)
@@ -2506,6 +2524,18 @@ onMounted(() => {
           <div class="text-xs font-mono opacity-80">{{ currentUser?.email }}</div>
         </div>
 
+        <div
+          v-if="currentUser?.usingDefaultPassword"
+          class="p-4 rounded-2xl bg-[#00C864]/10 border border-[#00C864]/30 text-left space-y-1.5 text-xs"
+        >
+          <div class="font-bold text-[#008449] dark:text-[#00FF88]">ข้อมูลรหัสผ่านเริ่มต้น (Default Password)</div>
+          <p class="opacity-85 leading-relaxed">
+            คุณสามารถใช้อีเมลนี้เข้าสู่ระบบด้วยรหัสผ่านเริ่มต้น
+            <span class="font-mono font-extrabold px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">igenco01</span>
+            หรือเข้าสู่ระบบด้วย Google ได้ และสามารถเปลี่ยนรหัสผ่านส่วนตัวได้ในเมนูโปรไฟล์หลังได้รับอนุมัติครับ
+          </p>
+        </div>
+
         <div class="flex flex-col sm:flex-row gap-3">
           <button
             type="button"
@@ -4333,6 +4363,88 @@ onMounted(() => {
               </button>
             </div>
           </form>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- Default Password Welcome Popup Modal -->
+    <Teleport to="body">
+      <div
+        v-if="showDefaultPasswordModal"
+        class="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      >
+        <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#061812] border border-[#00C864]/40 shadow-2xl p-6 sm:p-8 space-y-5 text-[#022C22] dark:text-[#ECFDF5]">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00C864]/15 border border-[#00C864]/30 text-[#008449] dark:text-[#00FF88] text-[11px] font-bold">
+                <span>บัญชีพร้อมใช้งาน</span>
+              </div>
+              <h3 class="font-display font-extrabold text-xl tracking-tight">ยินดีต้อนรับเข้าสู่ IGENCO Admin Portal</h3>
+              <p class="text-xs opacity-75">
+                บัญชีของคุณกำลังใช้รหัสผ่านเริ่มต้น (Default Password) สำหรับการเข้าสู่ระบบด้วยอีเมล
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-label="ปิดหน้าต่าง"
+              class="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 opacity-70 hover:opacity-100 cursor-pointer"
+              @click="defaultPasswordDismissed = true"
+            >
+              <X class="w-4 h-4" />
+            </button>
+          </div>
+
+          <div class="rounded-2xl border border-current/10 bg-black/[0.03] dark:bg-white/[0.04] p-4 space-y-3 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="opacity-65 font-semibold">อีเมลบัญชี:</span>
+              <span class="font-mono font-bold">{{ currentUser?.email }}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="opacity-65 font-semibold">สิทธิ์การใช้งาน:</span>
+              <span class="font-mono font-bold text-[#008449] dark:text-[#00FF88]">
+                {{ currentUser?.role === 'adminsystem' ? 'SystemAdmin' : 'Admin' }}
+              </span>
+            </div>
+            <div class="pt-2 border-t border-current/10 flex items-center justify-between gap-3">
+              <div>
+                <div class="opacity-65 font-semibold">รหัสผ่านเริ่มต้น (Default Password):</div>
+                <div class="font-mono font-extrabold text-base tracking-wide text-[#008449] dark:text-[#00FF88] mt-0.5">
+                  igenco01
+                </div>
+              </div>
+              <button
+                type="button"
+                class="px-3 py-1.5 rounded-lg border border-current/15 bg-white dark:bg-black/30 hover:border-[#00C864] text-[11px] font-bold cursor-pointer transition-colors"
+                @click="copyDefaultPassword"
+              >
+                {{ copiedDefaultPassword ? 'คัดลอกแล้ว ✓' : 'คัดลอกรหัส' }}
+              </button>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 text-xs opacity-80 list-disc pl-5 leading-relaxed">
+            <li>คุณสามารถเข้าสู่ระบบได้ทั้งผ่าน <strong>Google</strong> หรือ <strong>อีเมลและรหัสผ่าน</strong></li>
+            <li>ไม่บังคับให้เปลี่ยนรหัสผ่านทันที สามารถกดปิดหน้าต่างนี้เพื่อใช้งานต่อได้</li>
+            <li>แนะนำให้เปลี่ยนเป็นรหัสผ่านส่วนตัวในเมนู <strong>โปรไฟล์</strong> เพื่อความปลอดภัย (หลังเปลี่ยนแล้วรหัส <span class="font-mono font-bold">igenco01</span> จะใช้งานไม่ได้อีก)</li>
+            <li>หากลืมรหัสผ่าน สามารถกด <strong>"ลืมรหัสผ่าน?"</strong> ที่หน้าเข้าสู่ระบบเพื่อรีเซ็ตผ่านอีเมลได้</li>
+          </ul>
+
+          <div class="flex flex-col sm:flex-row justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-xs font-bold border border-current/15 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+              @click="defaultPasswordDismissed = true"
+            >
+              รับทราบ / ใช้งานต่อ
+            </button>
+            <button
+              type="button"
+              class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#00C864] text-[#022C22] dark:bg-[#00FF88] dark:text-[#020806] hover:opacity-90 cursor-pointer shadow-md"
+              @click="goToChangePassword"
+            >
+              ไปเปลี่ยนรหัสผ่านในโปรไฟล์
+            </button>
+          </div>
         </div>
       </div>
     </Teleport>

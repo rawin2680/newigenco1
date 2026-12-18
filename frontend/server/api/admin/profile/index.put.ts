@@ -1,4 +1,4 @@
-import { hashPassword, verifyPassword } from '../../../utils/auth'
+import { DEFAULT_USER_PASSWORD, hashPassword, verifyPassword } from '../../../utils/auth'
 import { adminProfileSelect, getAdminProfileContext, readProfileBody } from '../../../utils/adminProfile'
 import { logActivity } from '../../../utils/activityLog'
 
@@ -41,5 +41,5 @@ export default defineEventHandler(async event => {
   if (!result.count) throw createError({ statusCode: 409, message: 'ข้อมูลบัญชีเปลี่ยนไป กรุณาลองอีกครั้ง' })
   await prisma.cmsPasswordResetToken.deleteMany({ where: { userId: user.id } }).catch(() => {})
   await logActivity(event, { actor: user, action: 'USER_UPDATE', entity: 'admin-user', entityId: user.id, summary: 'เปลี่ยนรหัสผ่านของตนเอง' })
-  return { user }
+  return { user: { ...user, usingDefaultPassword: newPassword === DEFAULT_USER_PASSWORD } }
 })

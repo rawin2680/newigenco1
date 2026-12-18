@@ -1,5 +1,5 @@
 import { defineEventHandler, createError, getRequestProtocol, setCookie } from 'h3'
-import { ADMIN_COOKIE_NAME, normalizeAdminRole, requireAdminSession, signAdminToken } from '../../utils/auth'
+import { ADMIN_COOKIE_NAME, DEFAULT_USER_PASSWORD, normalizeAdminRole, requireAdminSession, signAdminToken, verifyPassword } from '../../utils/auth'
 import { adminAvatarPrefix, avatarUrl } from '../../utils/adminProfile'
 import { getPrisma } from '../../utils/prisma'
 
@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
   const [user, avatar] = await Promise.all([
     prisma.cmsAdminUser.findUnique({
       where: { id: sessionUser.id },
-      select: { id: true, email: true, firstname: true, lastname: true, role: true }
+      select: { id: true, email: true, firstname: true, lastname: true, role: true, passwordHash: true }
     }),
     prisma.cmsMediaFile.findFirst({
       where: { url: adminAvatarPrefix + sessionUser.id },
@@ -50,7 +50,8 @@ export default defineEventHandler(async (event) => {
       firstname: user.firstname,
       lastname: user.lastname,
       role,
-      avatarUrl: avatarUrl(avatar?.id)
+      avatarUrl: avatarUrl(avatar?.id),
+      usingDefaultPassword: verifyPassword(DEFAULT_USER_PASSWORD, user.passwordHash)
     }
   }
 })
