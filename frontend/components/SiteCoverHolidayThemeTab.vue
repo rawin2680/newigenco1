@@ -393,10 +393,9 @@ function saveAll() {
             :style="{ background: theme.surfaceGradient, filter: theme.grayscale ? 'grayscale(100%)' : undefined }"
           >
             <img
-              v-if="theme.backgroundImage"
-              :src="theme.backgroundImage"
+              :src="theme.backgroundImage || '/images/hero-datacenter-bg.jpg'"
               alt=""
-              class="absolute inset-0 w-full h-full object-cover opacity-45 pointer-events-none"
+              class="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none"
             />
             <div class="relative z-10 flex items-center justify-between text-[10px] opacity-85">
               <span class="font-extrabold tracking-wider">IGENCO</span>
