@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { tr } = useSiteText()
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { splitImageFrame } from '~/shared/imageFrame'
 
 const props = defineProps<{ photos: { url: string; alt: string; caption: string }[]; cover?: boolean }>()
 const current = ref(0)
@@ -31,15 +32,15 @@ function move(offset: number) {
         :style="{ transform: `translateX(-${current * 100}%)` }"
       >
         <figure v-for="(photo, index) in photos" :key="index" class="w-full shrink-0">
-          <a :href="photo.url" target="_blank" rel="noopener noreferrer" class="block">
-            <img
-              :src="photo.url"
-              :alt="photo.alt || photo.caption || 'ภาพประกอบข่าว ' + (index + 1)"
-              :loading="cover && index === 0 ? 'eager' : 'lazy'"
-              :fetchpriority="cover && index === 0 ? 'high' : undefined"
-              class="w-full"
-              :class="cover ? 'aspect-[2/1] object-cover' : 'aspect-[16/10] object-contain'"
-            >
+          <a :href="splitImageFrame(photo.url).src" target="_blank" rel="noopener noreferrer" class="block">
+            <span class="relative block w-full overflow-hidden" :class="cover ? 'aspect-[2/1]' : 'aspect-[16/10]'">
+              <FramedImage
+                :src="photo.url"
+                :alt="photo.alt || photo.caption || 'ภาพประกอบข่าว ' + (index + 1)"
+                :loading="cover && index === 0 ? 'eager' : 'lazy'"
+                :default-fit="cover ? 'cover' : 'contain'"
+              />
+            </span>
           </a>
           <figcaption v-if="photo.caption" class="px-4 py-2 text-sm text-center opacity-80"><FormattedText :text="tr(photo.caption)" /></figcaption>
         </figure>

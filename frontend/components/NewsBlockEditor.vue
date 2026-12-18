@@ -442,7 +442,7 @@ const typeTone = (type: string) => type === 'heading'
                 <template v-for="(photo, i) in row.block.data.media" :key="photo.url + i">
                   <div v-if="photo.url" class="w-52 shrink-0 snap-start overflow-hidden rounded-xl border border-current/10 sm:w-56">
                     <div class="relative bg-black/[0.04] dark:bg-white/5">
-                      <img :src="resolveNewsImage(photo.url, strapiUrl)" alt="" class="h-32 w-full object-cover">
+                      <div class="relative aspect-[16/10] w-full overflow-hidden"><FramedImage :src="resolveNewsImage(photo.url, strapiUrl)" default-fit="contain" /></div>
                       <span class="absolute left-2 top-2 rounded-md bg-emerald-950/80 px-2 py-0.5 text-xs font-bold text-white">รูปที่ {{ i + 1 }}</span>
                       <div class="absolute right-2 top-2 flex gap-1">
                         <button type="button" class="flex size-8 items-center justify-center rounded-lg bg-white/95 text-slate-800 shadow-sm disabled:opacity-30" :disabled="i === 0 || uploading" :aria-label="'เลื่อนรูปที่ ' + (i + 1) + ' ไปก่อนหน้า'" title="เลื่อนไปก่อนหน้า" @click="movePhoto(row.block, i, -1)"><ArrowLeft class="size-4" /></button>
@@ -450,6 +450,7 @@ const typeTone = (type: string) => type === 'heading'
                         <button type="button" class="flex size-8 items-center justify-center rounded-lg bg-white/95 text-red-600 shadow-sm" :disabled="uploading" :aria-label="'ลบรูปที่ ' + (i + 1)" title="ลบรูป" @click="row.block.data.media.splice(i, 1)"><Trash2 class="size-4" /></button>
                       </div>
                     </div>
+                    <div class="border-t border-current/10 px-2 py-1.5"><AdminImageFramePicker v-model="photo.url" :ratio="16 / 10" ratio-label="16:10" default-fit="contain" frame-name="รูปในเนื้อหา" where="ของรูปในแกลเลอรี/รูปภาพของบทความ (ถ้ารูปเป็นแบบแถบกว้างจะครอปตามกรอบ)" :disabled="uploading" /></div>
                     <input v-model="photo.caption" type="text" maxlength="500" placeholder="คำบรรยาย (ไม่ใส่ก็ได้)" :aria-label="'คำบรรยายใต้ภาพ ' + (i + 1)" class="block w-full border-0 border-t border-current/10 bg-transparent px-3 py-2 text-sm outline-none focus:bg-emerald-500/5" @focusin="selected = row.block.id">
                   </div>
                 </template>
