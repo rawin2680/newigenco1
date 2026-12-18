@@ -40,24 +40,10 @@ export default defineEventHandler(async (event) => {
     const items = children.map((child) => {
       const page = mergeCustomPage(rowBySlug.get(child.slug), child.title)
       let image = ''
-      if (page.coverImage) {
-        const safeCover = safeNewsUrl(page.coverImage)
+      const uploadedCover = directory.coverImages?.[child.href] || page.coverImage
+      if (uploadedCover) {
+        const safeCover = safeNewsUrl(uploadedCover)
         if (/^(https?:\/\/|\/)/.test(safeCover)) image = safeCover
-      }
-      if (!image) {
-        for (const block of page.blocks) {
-          if (!block.visible) continue
-          if (block.type === 'gallery' || block.type === 'image') {
-            const firstUrl = block.data.media?.[0]?.url
-            if (firstUrl) {
-              const safe = safeNewsUrl(firstUrl)
-              if (/^(https?:\/\/|\/)/.test(safe)) {
-                image = safe
-                break
-              }
-            }
-          }
-        }
       }
 
       let fallbackDesc = ''

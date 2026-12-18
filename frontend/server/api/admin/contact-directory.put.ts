@@ -3,6 +3,7 @@ import { directoryPages, topicChildPages, isWebsiteSection, websiteNavigationOrd
 import { defaultCustomPage, normalizeCustomPageSlug } from '../../../shared/customPage'
 import { requireAdminUser } from '../../utils/auth'
 import { logActivity } from '../../utils/activityLog'
+import { invalidatePublicCache } from '../../utils/publicCache'
 import { updateContactDirectory } from '../../utils/contactPageDirectory'
 import type { Prisma } from '@prisma/client'
 
@@ -126,6 +127,8 @@ export default defineEventHandler(async event => {
     }
     throw createError({ statusCode: 400, message: 'คำขอไม่ถูกต้อง' })
   })
+  invalidatePublicCache('topic-showcase:')
+  invalidatePublicCache('navbar:config')
   await logActivity(event, { actor, action: result.action, entity: section === 'about' ? 'about-page' : section === 'website' ? 'custom-page' : 'contact-page', entityId: result.href, summary: 'จัดการหน้า' + sectionLabel + ': ' + result.title })
   return { slug: result.slug }
 })
