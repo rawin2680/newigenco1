@@ -132,8 +132,9 @@ export function applyContactDirectory(items: NavbarMenuNode[], directory: Contac
         }
       }
       const state = directory.state[node.href]
-      const isGroup = group && !section && children.length > 0
-      if (!state || state.published && !state.deletedAt) return { ...node, children }
+      if (state?.deletedAt) return { ...node, children, pagePublished: false }
+      const isGroup = (group === 'contact' || group === 'about') && !section && children.length > 0
+      if (!state || state.published) return { ...node, children }
       const firstVisible = isGroup ? children.find(child => child.visible && child.pagePublished !== false) : undefined
       return firstVisible ? { ...node, href: firstVisible.href, children } : { ...node, children, pagePublished: false }
     })
