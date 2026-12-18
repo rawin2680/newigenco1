@@ -48,10 +48,6 @@ async function load() {
 async function save() {
   if (mediaBusy.value || saving.value) return
   saveError.value = ''
-  if (!await confirmAdminAction({
-    title: 'ยืนยันการบันทึก',
-    message: 'บันทึกหน้าค่านิยมและวัฒนธรรมและอัปเดตข้อมูลบนหน้าเว็บใช่หรือไม่?'
-  })) return
   saving.value = true
   try {
     await $fetch('/api/admin/values-page', {

@@ -282,6 +282,14 @@ const createAdminUser = async () => {
 }
 
 const updateAdminUserRole = async (u: any, role: 'admin' | 'adminsystem' | 'pending') => {
+  if (u.role === role) return
+  const roleLabel = role === 'adminsystem' ? 'SystemAdmin' : role === 'admin' ? 'Admin' : 'Pending (รออนุมัติ)'
+  if (!await confirmAdminAction({
+    title: 'ยืนยันการเปลี่ยนสิทธิ์ผู้ใช้',
+    message: `เปลี่ยนสิทธิ์ของ “${u.email}” เป็น ${roleLabel} ใช่หรือไม่?`,
+    confirmLabel: 'ยืนยันเปลี่ยนสิทธิ์',
+    destructive: role === 'pending'
+  })) return
   try {
     await $fetch(`/api/admin/users/${u.id}`, {
       method: 'PUT',
@@ -614,20 +622,11 @@ async function createContactPage() {
   if (contactPending.value || pendingConfirmation.value) return
   // Close the native dialog so the shared confirmation can receive focus.
   newContactDialog.value?.close()
-  const confirmed = await confirmAdminAction({
-    title: 'ยืนยันการสร้างหน้าใหม่',
-    message: `สร้างหน้า “${newContactTitle.value.trim()}” เป็นฉบับร่างใช่หรือไม่?`,
-    confirmLabel: 'ยืนยันการสร้าง'
-  })
-  if (!confirmed) {
-    newContactDialog.value?.showModal()
-    return
-  }
   // ถามเลยว่าจะเผยแพร่ทันทีหรือไม่ เพื่อรวมคำสั่งสร้าง + เผยแพร่เป็น 1 request (ลดโหลด DB และ sidebar)
   const publishNow = await confirmAdminAction({
     title: 'เผยแพร่ขึ้นหน้าเว็บเลยไหม',
-    message: 'ต้องการให้ขึ้นเมนูบนเว็บทันทีหลังสร้างหรือไม่? (กด "ยกเลิก" = เก็บเป็นฉบับร่างก่อน แล้วกดเผยแพร่ทีหลังได้)',
-    confirmLabel: 'เผยแพร่เลย'
+    message: `สร้างหน้า “${newContactTitle.value.trim()}” และเผยแพร่ขึ้นเว็บทันทีหรือไม่? (กด "ยกเลิก" = สร้างเป็นฉบับร่างก่อน แล้วกดเผยแพร่ทีหลังได้)`,
+    confirmLabel: 'สร้างและเผยแพร่เลย'
   })
   newContactDialog.value?.showModal()
   const existingSlugs = new Set(customPageLinks.value.map(item => item.slug))
@@ -656,12 +655,6 @@ async function reorderContactPage(from: string, to: string) {
   const source = order.indexOf(from)
   const target = order.indexOf(to)
   if (source < 0 || target < 0 || source === target) return
-  const page = contactPages.value[source]
-  if (!await confirmAdminAction({
-    title: 'ยืนยันการเปลี่ยนลำดับ',
-    message: `ย้าย “${page?.title}” ไปที่ลำดับ ${target + 1} ใช่หรือไม่?`,
-    confirmLabel: 'ยืนยันการย้าย'
-  })) return
   order.splice(source, 1)
   order.splice(target, 0, from)
   await changeContactPage({ action: 'reorder', order })
@@ -902,11 +895,6 @@ function recordInquiryReply(lastRepliedAt: string | null) {
 }
 
 const saveInquiryUpdate = async () => {
-  if (!selectedInquiry.value || savingInquiry.value) return
-  if (!await confirmAdminAction({
-    title: 'ยืนยันการบันทึกสถานะ',
-    message: 'บันทึกสถานะและบันทึกช่วยจำของ “' + selectedInquiry.value.name + '” ใช่หรือไม่?'
-  })) return
   if (!selectedInquiry.value || savingInquiry.value) return
   savingInquiry.value = true
   try {
