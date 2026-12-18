@@ -1,4 +1,4 @@
-import { cmsTranslations } from '../../../../utils/cmsTranslations'
+import { cmsTranslationsAuto } from '../../../../utils/cmsTranslations'
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
 import { requireAdminUser } from '../../../../utils/auth'
 import { getPrisma } from '../../../../utils/prisma'
@@ -29,14 +29,14 @@ export default defineEventHandler(async (event) => {
     const updated = await prisma.cmsProduct.update({
       where: { id: cur.id, deletedAt: null },
       data: {
-        translations: cmsTranslations(body.translations, {
+        translations: await cmsTranslationsAuto(body.translations, {
           name: body.name ?? cur.name,
           shortDesc: body.shortDesc ?? cur.shortDesc,
           fullDetails: body.fullDetails ?? cur.fullDetails,
           badge: body.badge ?? cur.badge,
           features: (body.features !== undefined ? body.features : cur.features) ?? [],
           blocks: body.blocks !== undefined ? body.blocks : cur.blocks
-        }),
+        }, cur.translations),
         name: body.name ?? cur.name,
         slug: body.slug !== undefined ? (body.slug || null) : cur.slug,
         category: body.category ?? cur.category,
@@ -88,12 +88,12 @@ export default defineEventHandler(async (event) => {
     const updated = await prisma.cmsNewsArticle.update({
       where: { id: cur.id, deletedAt: null },
       data: {
-        translations: cmsTranslations(body.translations, {
+        translations: await cmsTranslationsAuto(body.translations, {
           title: body.title ?? cur.title,
           excerpt: body.excerpt ?? cur.excerpt,
           content: body.content ?? cur.content,
           detail: body.detail !== undefined ? body.detail : cur.detail
-        }),
+        }, cur.translations),
         title: body.title ?? cur.title,
         slug: body.slug !== undefined ? (body.slug || null) : cur.slug,
         category: body.category ?? cur.category,

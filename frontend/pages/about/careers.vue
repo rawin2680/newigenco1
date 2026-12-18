@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
@@ -160,7 +160,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <template>
   <AboutHistoryLayout
-    eyebrow="CAREERS AT IGENCO · สมัครงานและร่วมงานกับเรา"
+    :eyebrow="tr('CAREERS AT IGENCO · สมัครงานและร่วมงานกับเรา')"
     :title="careersContent.heroTitle"
     :accent="careersContent.heroAccent"
     :lead="careersContent.heroLead"

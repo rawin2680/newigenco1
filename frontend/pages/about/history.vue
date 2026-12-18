@@ -5,7 +5,7 @@ import { mergeHeroStatsWithIcons } from '~/shared/aboutHero'
 import { localizedPageContent } from '~/shared/contentTranslations'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 
 const { data: fetchedHistory, refresh: refreshHistory } = await useAsyncData('history-page-content', () =>
   $fetch<{ data: unknown }>('/api/history-page')
@@ -36,7 +36,7 @@ const mergedStats = computed(() => mergeHeroStatsWithIcons(historyContent.value.
 
 <template>
   <AboutHistoryLayout
-    eyebrow="เกี่ยวกับเรา"
+    :eyebrow="tr('เกี่ยวกับเรา')"
     :title="historyContent.heroTitle"
     :accent="historyContent.heroAccent"
     :lead="historyContent.heroLead"

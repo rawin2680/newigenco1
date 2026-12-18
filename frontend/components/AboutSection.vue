@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -173,7 +173,7 @@ onBeforeUnmount(() => {
           </div>
           <div>
             <div class="text-xl sm:text-2xl font-display font-black text-[#022C22] dark:text-white tabular-nums">
-              {{ projectsCount }}+
+              {{ tr(projectsCount) }}+
             </div>
             <div class="text-xs text-slate-600 dark:text-emerald-100/75">
               {{ t('aboutProjects') }}

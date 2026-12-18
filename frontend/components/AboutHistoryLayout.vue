@@ -29,7 +29,7 @@ const props = defineProps<{
 }>()
 
 const route = useRoute()
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 
 const { navbarConfig: navbar } = await useSharedNavbar()
 
@@ -74,7 +74,7 @@ const sectionLinks = computed(() => {
     <header class="history-hero relative z-10" :class="preview && '!pt-10 !pb-12'">
       <div class="history-shell relative">
         <NuxtLink :to="customParentHref || '/#about'" class="inline-block rounded-full border border-emerald-300/50 px-3 py-1 text-xs font-bold text-emerald-100">
-          {{ eyebrow || 'เกี่ยวกับเรา' }}
+          {{ tr(eyebrow || 'เกี่ยวกับเรา') }}
         </NuxtLink>
         <h1 class="mt-4 max-w-4xl font-display text-[clamp(2rem,5.2vw,4.5rem)] font-black leading-[1.18] tracking-tight">
           <FormattedText :text="title" links />
@@ -98,7 +98,7 @@ const sectionLinks = computed(() => {
     </header>
 
     <main class="history-shell relative z-10 pb-14">
-      <nav v-if="sectionLinks.length" class="history-nav" aria-label="เมนูเกี่ยวกับเรา">
+      <nav v-if="sectionLinks.length" class="history-nav" :aria-label="tr('เมนูเกี่ยวกับเรา')">
         <NuxtLink
           v-for="link in sectionLinks"
           :key="link.to + link.label"

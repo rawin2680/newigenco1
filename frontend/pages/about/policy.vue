@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
@@ -87,7 +87,7 @@ const policyPillars = [
 
 <template>
   <AboutHistoryLayout
-    eyebrow="CORPORATE POLICY · นโยบายและเจตนารมณ์องค์กร"
+    :eyebrow="tr('CORPORATE POLICY · นโยบายและเจตนารมณ์องค์กร')"
     :title="policyContent.heroTitle"
     :accent="policyContent.heroAccent"
     :lead="policyContent.heroLead"

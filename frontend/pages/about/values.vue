@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
@@ -64,7 +64,7 @@ const quickHighlights = [
 
 <template>
   <AboutHistoryLayout
-    eyebrow="CULTURE & CORE VALUES · ค่านิยมและวัฒนธรรมองค์กร"
+    :eyebrow="tr('CULTURE & CORE VALUES · ค่านิยมและวัฒนธรรมองค์กร')"
     :title="valuesContent.heroTitle"
     :accent="valuesContent.heroAccent"
     :lead="valuesContent.heroLead"

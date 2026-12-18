@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import { plainFormattedText } from '~/shared/newsBlocks'
 import type { Component } from 'vue'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
@@ -31,8 +32,8 @@ if (!useLegacyDetail.value && !product.value) {
 
 
 useSeoMeta({
-  title: () => product.value ? (product.value?.seoTitle || plainFormattedText(product.value!.name) + ' | IGENCO') : undefined,
-  description: () => product.value ? (product.value.seoDescription || plainFormattedText(product.value.shortDesc)) : undefined
+  title: () => product.value ? tr(product.value?.seoTitle || plainFormattedText(product.value!.name) + ' | IGENCO') : undefined,
+  description: () => product.value ? tr(product.value.seoDescription || plainFormattedText(product.value.shortDesc)) : undefined
 })
 </script>
 
@@ -42,8 +43,8 @@ useSeoMeta({
   <div v-else class="min-h-screen">
     <AppHeader />
     <main class="mx-auto max-w-4xl space-y-4 px-5 pb-20 pt-32 text-center">
-      <h1 class="text-3xl font-bold">ไม่พบสินค้านี้</h1>
-      <NuxtLink to="/#products" class="font-semibold underline">กลับไปดูผลิตภัณฑ์และโซลูชัน</NuxtLink>
+      <h1 class="text-3xl font-bold">{{ tr('ไม่พบสินค้านี้') }}</h1>
+      <NuxtLink to="/#products" class="font-semibold underline">{{ tr('กลับไปดูผลิตภัณฑ์และโซลูชัน') }}</NuxtLink>
     </main>
     <ContactFooter />
   </div>

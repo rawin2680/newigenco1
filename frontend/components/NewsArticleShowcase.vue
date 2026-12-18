@@ -13,7 +13,7 @@ const props = defineProps<{
   preview?: boolean
 }>()
 const route = useRoute()
-const { t, categoryText } = useSiteText()
+const { t, categoryText, tr } = useSiteText()
 const { newsText } = useNewsText()
 const strapiUrl = useRuntimeConfig().public.strapiUrl as string
 const accent = '#00a854'
@@ -75,7 +75,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
 
 <template>
   <div class="nd-page no-heading-bar relative overflow-x-clip bg-[#f6f8fb] text-[#0b1424]" :class="{ 'min-h-screen': !preview }" :style="{ '--pm': accent }">
-    <ProductParticleField v-if="!preview" :accent="accent" />
+    <ProductParticleField v-if="!preview" :accent="tr(accent)" />
     <AppHeader v-if="!preview" />
 
     <!-- ฮีโร่: ป้ายหมวด วันที่ หัวข้อใหญ่ รูปปก -->
@@ -87,19 +87,19 @@ watch(() => route.path, () => { shareStatus.value = '' })
       </nav>
       <div v-if="article" class="nd-rise flex flex-wrap items-center gap-3 text-sm font-semibold text-slate-600">
         <span v-if="article.category.trim()" class="nd-tag">{{ categoryText(article.category) }}</span>
-        <span v-if="article.date.trim()" class="nd-mono">{{ article.date }}</span>
-        <span v-if="article.author?.name?.trim()" class="inline-flex items-center gap-1.5"><UserRound class="size-4" />{{ t('articleBy') }} {{ article.author.name }}</span>
+        <span v-if="article.date.trim()" class="nd-mono">{{ tr(article.date) }}</span>
+        <span v-if="article.author?.name?.trim()" class="inline-flex items-center gap-1.5"><UserRound class="size-4" />{{ t('articleBy') }} {{ tr(article.author.name) }}</span>
       </div>
-      <component :is="preview ? 'h3' : 'h1'" :class="preview ? 'text-2xl' : 'nd-rise mt-5 text-[clamp(2rem,4.6vw,3.9rem)] lg:max-w-[58%]'" class="font-black leading-[1.1] tracking-tight" :style="{ animationDelay: '.08s', ...paragraphTextStyle(customPage?.titleFormat) }"><FormattedText :text="title" /></component>
-      <p v-if="summary" :class="preview ? 'mt-3 text-sm' : 'nd-rise mt-6 max-w-2xl lg:max-w-[50%] text-base sm:text-lg'" class="leading-relaxed text-slate-600" :style="{ animationDelay: '.16s', ...paragraphTextStyle(customPage?.subtitleFormat) }"><FormattedText :text="summary" :links="Boolean(customPage) && !preview" /></p>
+      <component :is="preview ? 'h3' : 'h1'" :class="preview ? 'text-2xl' : 'nd-rise mt-5 text-[clamp(2rem,4.6vw,3.9rem)] lg:max-w-[58%]'" class="font-black leading-[1.1] tracking-tight" :style="{ animationDelay: '.08s', ...paragraphTextStyle(customPage?.titleFormat) }"><FormattedText :text="tr(title)" /></component>
+      <p v-if="summary" :class="preview ? 'mt-3 text-sm' : 'nd-rise mt-6 max-w-2xl lg:max-w-[50%] text-base sm:text-lg'" class="leading-relaxed text-slate-600" :style="{ animationDelay: '.16s', ...paragraphTextStyle(customPage?.subtitleFormat) }"><FormattedText :text="tr(summary)" :links="Boolean(customPage) && !preview" /></p>
       <div v-if="cover" class="nd-rise nd-cover mt-10" style="animation-delay:.24s">
-        <div class="relative h-full w-full"><FramedImage :src="cover" :alt="title" loading="eager" /></div>
+        <div class="relative h-full w-full"><FramedImage :src="cover" :alt="tr(title)" loading="eager" /></div>
       </div>
     </header>
 
     <!-- เนื้อหา: ชื่อบทติดซ้าย เลขใหญ่ชัด เนื้อหาอ่านง่ายขวา -->
     <component :is="preview ? 'div' : 'main'" class="pm-chapter relative z-10 mx-auto max-w-[1180px]" :class="preview ? 'px-4 pb-4' : 'px-5 pb-16 sm:px-10 lg:px-14'">
-      <nav v-if="!preview && numbered && chapters.length > 1" class="mb-12 flex flex-wrap gap-2" aria-label="สารบัญ">
+      <nav v-if="!preview && numbered && chapters.length > 1" class="mb-12 flex flex-wrap gap-2" :aria-label="tr('สารบัญ')">
         <a v-for="(chapter, index) in chapters" :key="chapter.id" :href="'#' + chapter.id" class="nd-chip" @click.prevent="jump(chapter.id)"><b>{{ String(index + 1).padStart(2, '0') }}</b>{{ plainFormattedText(chapter.title) || t('productOverview') }}</a>
       </nav>
       <article v-for="(chapter, index) in chapters" :id="preview ? undefined : chapter.id" :data-block-id="chapter.headId || chapter.blocks[0]?.id" :key="chapter.id" class="relative grid scroll-mt-28 gap-6 border-t border-slate-900/10" :class="[preview ? 'py-4' : 'py-10 lg:gap-14 lg:py-14', numbered && !preview && 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]']">
@@ -114,10 +114,10 @@ watch(() => route.path, () => { shareStatus.value = '' })
                 <ul v-if="part.list" class="grid gap-3 sm:grid-cols-2">
                   <li v-for="(line, lIndex) in part.list" :key="lIndex" class="nd-tile flex gap-3 rounded-2xl p-4 text-base leading-relaxed">
                     <span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--pm)_14%,transparent)] text-[var(--pm)]"><Check class="size-3.5" stroke-width="3" /></span>
-                    <span class="min-w-0 flex-1" :style="paragraphTextStyle(block.format)"><FormattedText :text="line" links /></span>
+                    <span class="min-w-0 flex-1" :style="paragraphTextStyle(block.format)"><FormattedText :text="tr(line)" links /></span>
                   </li>
                 </ul>
-                <p v-else class="nd-prose whitespace-pre-wrap" :style="paragraphTextStyle(block.format)" :class="{ 'max-w-none': block.format?.alignment }"><FormattedText :text="part.text" links /></p>
+                <p v-else class="nd-prose whitespace-pre-wrap" :style="paragraphTextStyle(block.format)" :class="{ 'max-w-none': block.format?.alignment }"><FormattedText :text="tr(part.text)" links /></p>
               </template>
             </div>
             <ProductMediaFrame v-else :data-block-id="block.id" :photos="block.photos" :label="plainFormattedText(chapter.title) || title" />
@@ -129,8 +129,8 @@ watch(() => route.path, () => { shareStatus.value = '' })
       <div v-if="article && !preview" class="flex flex-wrap items-center gap-2 border-t border-slate-900/10 pt-6">
         <span class="mr-3 text-sm font-bold">{{ t('shareArticle') }}</span>
         <button type="button" :aria-label="t('copyLink')" class="nd-share" @click="copyLink"><Link2 class="size-4" /></button>
-        <a v-for="link in shareLinks" :key="link.name" :href="link.url" :aria-label="'แชร์ทาง ' + link.name" target="_blank" rel="noopener noreferrer" class="nd-share text-xs font-extrabold">{{ link.label }}</a>
-        <span role="status" class="break-all text-xs">{{ shareStatus }}</span>
+        <a v-for="link in shareLinks" :key="link.name" :href="link.url" :aria-label="tr('แชร์ทาง') + ' ' + link.name" target="_blank" rel="noopener noreferrer" class="nd-share text-xs font-extrabold">{{ tr(link.label) }}</a>
+        <span role="status" class="break-all text-xs">{{ tr(shareStatus) }}</span>
       </div>
       <nav v-if="$slots.navigation" :aria-label="t('articleNavigation')" class="nd-nav mt-8 flex flex-wrap justify-between gap-4">
         <slot name="navigation" />

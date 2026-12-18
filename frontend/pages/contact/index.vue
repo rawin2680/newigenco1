@@ -29,7 +29,7 @@ const { showToast } = useTheme()
 
 // เนื้อหาหน้า (แก้ได้จากแอดมิน แท็บ "หน้าติดต่อเรา") ถ้า Strapi ยังไม่มีข้อมูลจะใช้ข้อความเดิม
 const { data: fetchedContent, refresh: refreshContent } = await useAsyncData('contact-page-content', getContactPage)
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 const contactText = useContactText()
 const content = computed(() => contactText(fetchedContent.value || mergeContactPage(null)))
 useLiveRefresh(async () => { await refreshContent() })
@@ -103,11 +103,11 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
     navigator.clipboard.writeText(text)
     if (type === 'phone') {
       copiedPhone.value = text
-      showToast(`คัดลอกเบอร์โทร ${text} เรียบร้อยแล้ว`)
+      showToast(`${tr('คัดลอกเบอร์โทรแล้ว')}: ${text}`)
       setTimeout(() => { copiedPhone.value = null }, 2500)
     } else {
       copiedEmail.value = text
-      showToast(`คัดลอกอีเมล ${text} เรียบร้อยแล้ว`)
+      showToast(`${tr('คัดลอกอีเมลแล้ว')}: ${text}`)
       setTimeout(() => { copiedEmail.value = null }, 2500)
     }
   }
@@ -121,16 +121,16 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
 
     <header class="relative z-10 mx-auto w-full max-w-[1180px] px-5 pb-10 pt-28 sm:px-10 lg:px-14">
       <nav aria-label="breadcrumb" class="mb-8 flex items-center gap-2 text-xs text-slate-600">
-        <NuxtLink to="/" aria-label="หน้าแรก"><House class="size-4" /></NuxtLink><ChevronRight class="size-3 shrink-0" />
+        <NuxtLink to="/" :aria-label="tr('หน้าแรก')"><House class="size-4" /></NuxtLink><ChevronRight class="size-3 shrink-0" />
         <span aria-current="page">{{ t('contactUs') }}</span>
       </nav>
-      <span class="ct-rise ct-tag"><FormattedText :text="content.badge" /></span>
+      <span class="ct-rise ct-tag"><FormattedText :text="tr(content.badge)" /></span>
       <h1 class="ct-rise mt-5 text-[clamp(2.1rem,4.6vw,3.9rem)] font-black leading-[1.1] tracking-tight lg:max-w-[60%]" :style="{ animationDelay: '.08s', ...paragraphTextStyle(content.headingFormat) }">
-        <FormattedText v-if="content.heading !== undefined" :text="content.heading" />
-        <template v-else>{{ content.headingMain }}<br><span class="text-[#00a854]">{{ content.headingHighlight }}</span></template>
+        <FormattedText v-if="content.heading !== undefined" :text="tr(content.heading)" />
+        <template v-else>{{ tr(content.headingMain) }}<br><span class="text-[#00a854]">{{ tr(content.headingHighlight) }}</span></template>
       </h1>
       <p class="ct-rise mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:max-w-[50%]" :style="{ animationDelay: '.16s', ...paragraphTextStyle(content.introFormat) }">
-        <FormattedText :text="content.intro" links />
+        <FormattedText :text="tr(content.intro)" links />
       </p>
     </header>
 
@@ -139,35 +139,35 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
         <!-- ด้านข้าง -->
         <aside class="space-y-5 lg:col-span-5">
           <div class="ct-card">
-            <div class="ct-card-h flex items-center gap-2"><BrandIcon name="phone" class="size-4 text-[#00a854]" />{{ content.channelsTitle }}</div>
-            <span class="ct-label">{{ content.phonesLabel }}</span>
+            <div class="ct-card-h flex items-center gap-2"><BrandIcon name="phone" class="size-4 text-[#00a854]" />{{ tr(content.channelsTitle) }}</div>
+            <span class="ct-label">{{ tr(content.phonesLabel) }}</span>
             <div v-for="phone in content.phones" :key="phone.number + phone.label" class="ct-line">
               <div class="flex min-w-0 items-center gap-2">
-                <span class="ct-mono font-bold">{{ phone.number }}</span>
-                <span v-if="phone.label" class="text-xs text-slate-500">({{ phone.label }})</span>
+                <span class="ct-mono font-bold">{{ tr(phone.number) }}</span>
+                <span v-if="phone.label" class="text-xs text-slate-500">({{ tr(phone.label) }})</span>
               </div>
               <div class="flex items-center gap-2">
-                <a :href="'tel:' + telDigits(phone.number)" class="ct-call">โทร</a>
-                <button type="button" :aria-label="'คัดลอกเบอร์โทร ' + phone.number" class="ct-copy" @click="copyToClipboard(telDigits(phone.number), 'phone')">
+                <a :href="'tel:' + telDigits(phone.number)" class="ct-call">{{ tr('โทร') }}</a>
+                <button type="button" :aria-label="tr('คัดลอกเบอร์โทร') + ' ' + phone.number" class="ct-copy" @click="copyToClipboard(telDigits(phone.number), 'phone')">
                   <Check v-if="copiedPhone === telDigits(phone.number)" class="size-3.5 text-[#00a854]" /><Copy v-else class="size-3.5" />
                 </button>
               </div>
             </div>
-            <span class="ct-label mt-4">{{ content.emailsLabel }}</span>
+            <span class="ct-label mt-4">{{ tr(content.emailsLabel) }}</span>
             <div v-for="email in content.emails" :key="email.address" class="ct-line">
               <div class="flex min-w-0 items-center gap-2">
-                <span class="ct-mono break-all text-sm font-bold">{{ email.address }}</span>
-                <span v-if="email.label" class="text-xs text-slate-500">({{ email.label }})</span>
+                <span class="ct-mono break-all text-sm font-bold">{{ tr(email.address) }}</span>
+                <span v-if="email.label" class="text-xs text-slate-500">({{ tr(email.label) }})</span>
               </div>
-              <button type="button" :aria-label="'คัดลอกอีเมล ' + email.address" class="ct-copy" @click="copyToClipboard(email.address, 'email')">
+              <button type="button" :aria-label="tr('คัดลอกอีเมล') + ' ' + email.address" class="ct-copy" @click="copyToClipboard(email.address, 'email')">
                 <Check v-if="copiedEmail === email.address" class="size-3.5 text-[#00a854]" /><Copy v-else class="size-3.5" />
               </button>
             </div>
             <div class="mt-4 flex items-start gap-3 rounded-2xl bg-[#00a854]/[0.07] p-4">
               <BrandIcon name="clock" class="mt-0.5 size-4 shrink-0 text-[#00a854]" />
               <div class="text-xs leading-relaxed">
-                <b class="block">{{ content.officeHoursTitle }}</b>
-                <span class="text-slate-600"><FormattedText :text="content.officeHours" links /></span>
+                <b class="block">{{ tr(content.officeHoursTitle) }}</b>
+                <span class="text-slate-600"><FormattedText :text="tr(content.officeHours)" links /></span>
               </div>
             </div>
           </div>
@@ -177,8 +177,8 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
               <div class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#00a854]/10 text-[#00a854] transition-transform group-hover:scale-110"><BrandIcon name="pin" class="size-6" /></div>
               <div>
                 <span class="ct-mono text-[11px] font-extrabold tracking-wider text-[#00a854]">OFFICE LOCATION</span>
-                <h3 class="mt-0.5 text-base font-extrabold">{{ content.locationTitle }}</h3>
-                <p class="mt-0.5 text-xs text-slate-600">{{ content.locationSubtitle }}</p>
+                <h3 class="mt-0.5 text-base font-extrabold">{{ tr(content.locationTitle) }}</h3>
+                <p class="mt-0.5 text-xs text-slate-600">{{ tr(content.locationSubtitle) }}</p>
               </div>
             </div>
             <ArrowRight class="size-5 shrink-0 text-[#00a854] transition-transform group-hover:translate-x-1.5" />
@@ -187,7 +187,7 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
           <div v-if="content.trustBadges.length" class="ct-card space-y-3 text-sm">
             <div v-for="(badge, i) in content.trustBadges" :key="i" class="flex items-center gap-3">
               <component :is="badgeIcons[i % badgeIcons.length]" class="size-4 shrink-0 text-[#00a854]" />
-              <span><template v-for="(part, p) in inlineNewsText(badge)" :key="p"><strong v-if="part.tag === 'strong'">{{ part.text }}</strong><template v-else>{{ part.text }}</template></template></span>
+              <span><template v-for="(part, p) in inlineNewsText(badge)" :key="p"><strong v-if="part.tag === 'strong'">{{ tr(part.text) }}</strong><template v-else>{{ tr(part.text) }}</template></template></span>
             </div>
           </div>
         </aside>
@@ -196,8 +196,8 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
         <section class="lg:col-span-7">
           <div class="ct-form">
             <span class="ct-num ct-num--sm">→</span>
-            <h2 class="text-2xl font-black tracking-tight sm:text-3xl">{{ content.formTitle }}</h2>
-            <p class="mt-1.5 text-sm text-slate-600"><FormattedText :text="content.formSubtitle" links /></p>
+            <h2 class="text-2xl font-black tracking-tight sm:text-3xl">{{ tr(content.formTitle) }}</h2>
+            <p class="mt-1.5 text-sm text-slate-600"><FormattedText :text="tr(content.formSubtitle)" links /></p>
 
             <form class="mt-7 space-y-5" @submit.prevent="handleSubmit">
               <div class="grid gap-5 sm:grid-cols-2">
@@ -213,14 +213,14 @@ const copyToClipboard = (text: string, type: 'phone' | 'email') => {
               <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label class="ct-lab">{{ t('contactPhone') }}</label>
-                  <input v-model="form.phone" type="tel" placeholder="08X-XXX-XXXX หรือ 02-XXX-XXXX" class="ct-in">
+                  <input v-model="form.phone" type="tel" :placeholder="tr('08X-XXX-XXXX หรือ 02-XXX-XXXX')" class="ct-in">
                 </div>
                 <div>
                   <label class="ct-lab">{{ t('contactTopic') }} *</label>
                   <div class="relative">
                     <select v-model="form.projectSummary" required class="ct-in appearance-none pr-10">
                       <option value="" disabled selected>{{ t('chooseTopic') }}</option>
-                      <option v-for="opt in topicOptions" :key="opt" :value="opt">{{ opt }}</option>
+                      <option v-for="opt in topicOptions" :key="opt" :value="opt">{{ tr(opt) }}</option>
                     </select>
                     <ChevronDown class="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 opacity-60" />
                   </div>

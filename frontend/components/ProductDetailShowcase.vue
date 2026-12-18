@@ -15,7 +15,7 @@ const props = defineProps<{
   preview?: boolean
 }>()
 
-const { t, categoryText } = useSiteText()
+const { t, categoryText, tr } = useSiteText()
 const strapiUrl = useRuntimeConfig().public.strapiUrl as string
 const mediaUrl = (url: string) => {
   const value = safeNewsUrl(resolveNewsImage(url, strapiUrl))
@@ -121,7 +121,7 @@ onBeforeUnmount(() => ctx?.revert())
 
 <template>
   <div ref="root" class="pm-page no-heading-bar bg-[#f6f8fb] text-[#0b1424]" :style="{ '--pm': accent }" @click.capture="preview && $event.preventDefault()">
-    <ProductParticleField :accent="accent" />
+    <ProductParticleField :accent="tr(accent)" />
     <AppHeader />
 
     <!-- 1) ฮีโร่เต็มจอ -->
@@ -129,10 +129,10 @@ onBeforeUnmount(() => ctx?.revert())
       <div class="pm-hero-copy relative mx-auto w-full max-w-[1320px] px-5 pt-28 sm:px-10 lg:px-14">
         <p class="pm-fade mb-5 text-xs font-bold uppercase tracking-[0.18em] text-[color-mix(in_srgb,var(--pm)_75%,#0b1424)]">{{ categoryText(product.category || '') }}</p>
         <h1 class="font-black leading-[0.95] tracking-tighter">
-          <span class="block overflow-hidden pb-[0.08em]"><span class="pm-rise pm-gradient block break-words text-[clamp(2.8rem,9.5vw,8.5rem)]"><FormattedText v-if="hasFormattedHeading" :text="heading" /><template v-else>{{ nameParts.brand }}</template></span></span>
-          <span v-if="!hasFormattedHeading && nameParts.descriptor" class="block overflow-hidden"><span class="pm-rise mt-4 block max-w-[28ch] text-[clamp(1.1rem,2.4vw,2rem)] font-bold leading-snug text-[color-mix(in_srgb,var(--pm)_30%,#334155)]">{{ nameParts.descriptor }}</span></span>
+          <span class="block overflow-hidden pb-[0.08em]"><span class="pm-rise pm-gradient block break-words text-[clamp(2.8rem,9.5vw,8.5rem)]"><FormattedText v-if="hasFormattedHeading" :text="tr(heading)" /><template v-else>{{ tr(nameParts.brand) }}</template></span></span>
+          <span v-if="!hasFormattedHeading && nameParts.descriptor" class="block overflow-hidden"><span class="pm-rise mt-4 block max-w-[28ch] text-[clamp(1.1rem,2.4vw,2rem)] font-bold leading-snug text-[color-mix(in_srgb,var(--pm)_30%,#334155)]">{{ tr(nameParts.descriptor) }}</span></span>
         </h1>
-        <p v-if="lead && !leadRepeated" class="pm-fade mt-6 max-w-xl text-base text-slate-600 sm:text-lg"><FormattedText :text="lead" /></p>
+        <p v-if="lead && !leadRepeated" class="pm-fade mt-6 max-w-xl text-base text-slate-600 sm:text-lg"><FormattedText :text="tr(lead)" /></p>
         <div class="pm-fade mt-9 flex flex-wrap gap-3">
           <NuxtLink to="/contact" class="pm-btn">{{ t('talkToExpert') }}<ArrowRight class="size-4" /></NuxtLink>
         </div>
@@ -147,19 +147,19 @@ onBeforeUnmount(() => ctx?.revert())
     <!-- 3) ฉากปักหมุด: ภาพขยายเต็มจอ -->
     <section v-if="detailCover" ref="coverSection" class="relative z-10 grid w-full place-items-center px-5 pb-12 sm:px-10 lg:px-14">
       <div ref="coverFrame" class="relative aspect-[9/4] max-h-[85svh] w-full max-w-[1320px] overflow-hidden rounded-2xl">
-        <FramedImage :src="detailCover" :alt="fullName" default-fit="contain" />
+        <FramedImage :src="detailCover" :alt="tr(fullName)" default-fit="contain" />
       </div>
     </section>
 
     <!-- 4) เนื้อหา: ชื่อบทติดข้างซ้าย (sticky) เนื้อหาอ่านง่ายอยู่ขวา -->
     <section class="relative z-10 mx-auto max-w-[1320px] px-5 py-20 sm:px-10 lg:px-14">
-      <nav v-if="chapters.length > 1" class="mb-14 flex flex-wrap gap-2" aria-label="สารบัญ">
+      <nav v-if="chapters.length > 1" class="mb-14 flex flex-wrap gap-2" :aria-label="tr('สารบัญ')">
         <a v-for="(chapter, index) in chapters" :key="chapter.id" :href="'#' + chapter.id" class="pm-chip" @click.prevent="jump(chapter.id)"><b>{{ String(index + 1).padStart(2, '0') }}</b>{{ plainFormattedText(chapter.title) || t('productOverview') }}</a>
       </nav>
       <article v-for="(chapter, index) in chapters" :id="chapter.id" :data-block-id="chapter.headId || chapter.blocks[0]?.id" :key="chapter.id" class="pm-chapter relative grid scroll-mt-28 gap-6 border-t border-slate-900/10 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:py-16">
         <header class="lg:sticky lg:top-28 lg:self-start">
           <span class="pm-num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
-          <h2 class="pm-ch-title text-[clamp(1.6rem,2.8vw,2.4rem)] font-black leading-[1.15] tracking-tight text-[color-mix(in_srgb,var(--pm)_32%,#0b1424)]"><FormattedText v-if="chapter.title" :text="chapter.title" /><template v-else>{{ t('productOverview') }}</template></h2>
+          <h2 class="pm-ch-title text-[clamp(1.6rem,2.8vw,2.4rem)] font-black leading-[1.15] tracking-tight text-[color-mix(in_srgb,var(--pm)_32%,#0b1424)]"><FormattedText v-if="chapter.title" :text="tr(chapter.title)" /><template v-else>{{ t('productOverview') }}</template></h2>
         </header>
         <div class="min-w-0 space-y-6">
           <template v-for="block in chapter.blocks" :key="block.id">
@@ -168,10 +168,10 @@ onBeforeUnmount(() => ctx?.revert())
                 <ul v-if="part.list" class="grid gap-3 sm:grid-cols-2">
                   <li v-for="(line, lIndex) in part.list" :key="lIndex" class="pm-tile flex gap-3 rounded-2xl p-4 text-base leading-relaxed">
                     <span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--pm)_14%,transparent)] text-[var(--pm)]"><Check class="size-3.5" stroke-width="3" /></span>
-                    <span class="min-w-0 flex-1" :style="paragraphTextStyle(block.format)"><FormattedText :text="line" links /></span>
+                    <span class="min-w-0 flex-1" :style="paragraphTextStyle(block.format)"><FormattedText :text="tr(line)" links /></span>
                   </li>
                 </ul>
-                <p v-else class="pm-prose whitespace-pre-wrap" :style="paragraphTextStyle(block.format)"><FormattedText :text="part.text" links /></p>
+                <p v-else class="pm-prose whitespace-pre-wrap" :style="paragraphTextStyle(block.format)"><FormattedText :text="tr(part.text)" links /></p>
               </template>
             </div>
             <div v-else class="pm-block"><ProductMediaFrame :photos="block.photos" :label="plainFormattedText(chapter.title) || fullName" /></div>

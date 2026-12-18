@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import { ref, onMounted } from 'vue'
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
@@ -27,11 +28,11 @@ onMounted(async () => {
 })
 
 useHead({
-  title: 'ผลงานและความสำเร็จของ iGenQ (Case Studies & Portfolio) - บริษัท ไอเจนโก้ จำกัด',
+  title: computed(() => tr('ผลงานและความสำเร็จของ iGenQ (Case Studies & Portfolio) - บริษัท ไอเจนโก้ จำกัด')),
   meta: [
     {
       name: 'description',
-      content: 'รวมผลงานและความสำเร็จการติดตั้งระบบบริหารคิวอัจฉริยะ iGenQ ในหน่วยงานราชการ โรงพยาบาล และองค์กรเอกชนชั้นนำทั่วประเทศ โดย บริษัท ไอเจนโก้ จำกัด'
+      content: computed(() => tr('รวมผลงานและความสำเร็จการติดตั้งระบบบริหารคิวอัจฉริยะ iGenQ ในหน่วยงานราชการ โรงพยาบาล และองค์กรเอกชนชั้นนำทั่วประเทศ โดย บริษัท ไอเจนโก้ จำกัด'))
     }
   ]
 })
@@ -99,7 +100,7 @@ const chanthaburiPhotos = '/images/products/igenq-chanthaburi'
 const portfolioList = ref<PortfolioItem[]>([
   {
     id: 1,
-    title: 'ระบบบริหารคิวอัจฉริยะ iGenQ',
+    title: computed(() => tr('ระบบบริหารคิวอัจฉริยะ iGenQ')),
     clientName: districtOffice,
     category: 'หน่วยงานราชการ',
     location: 'อำเภอเขาคิชฌกูฏ จังหวัดจันทบุรี',
@@ -128,7 +129,7 @@ const portfolioList = ref<PortfolioItem[]>([
   },
   {
     id: 2,
-    title: 'ระบบบริหารคิวอัจฉริยะ iGenQ',
+    title: computed(() => tr('ระบบบริหารคิวอัจฉริยะ iGenQ')),
     clientName: chanthaburiCenter,
     category: 'หน่วยงานราชการ',
     location: 'ศาลากลางจังหวัดจันทบุรี ถ.เลียบเนิน',
@@ -148,7 +149,7 @@ const portfolioList = ref<PortfolioItem[]>([
   },
   {
     id: 3,
-    title: 'ระบบบริหารคิวอัจฉริยะ iGenQ',
+    title: computed(() => tr('ระบบบริหารคิวอัจฉริยะ iGenQ')),
     clientName: pcg,
     category: 'องค์กรเอกชน',
     location: 'สมุทรปราการ (คลังสินค้าและโรงงาน)',
@@ -169,7 +170,7 @@ const portfolioList = ref<PortfolioItem[]>([
   },
   {
     id: 4,
-    title: 'ระบบบริหารคิวอัจฉริยะ iGenQ',
+    title: computed(() => tr('ระบบบริหารคิวอัจฉริยะ iGenQ')),
     clientName: cgh,
     category: 'โรงพยาบาล',
     location: 'กรุงเทพมหานคร',
@@ -208,17 +209,17 @@ const portfolioList = ref<PortfolioItem[]>([
           class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold font-mono text-blue-700 dark:text-blue-300 hover:underline group"
         >
           <ArrowLeft class="w-4 h-4 group-hover:-translate-x-1.5 transition-transform" />
-          <span>ย้อนกลับไปหน้าระบบ iGenQ</span>
+          <span>{{ tr('ย้อนกลับไปหน้าระบบ iGenQ') }}</span>
         </NuxtLink>
 
         <div class="hidden sm:flex items-center gap-2 text-xs font-mono opacity-60">
-          <NuxtLink to="/" class="hover:text-blue-600">หน้าแรก</NuxtLink>
+          <NuxtLink to="/" class="hover:text-blue-600">{{ tr('หน้าแรก') }}</NuxtLink>
           <ChevronRight class="w-3.5 h-3.5" />
-          <span>ผลิตภัณฑ์</span>
+          <span>{{ tr('ผลิตภัณฑ์') }}</span>
           <ChevronRight class="w-3.5 h-3.5" />
           <NuxtLink to="/products/igenq" class="hover:text-blue-600">iGenQ</NuxtLink>
           <ChevronRight class="w-3.5 h-3.5" />
-          <span class="text-blue-700 dark:text-blue-300 font-bold">ผลงานและความสำเร็จ</span>
+          <span class="text-blue-700 dark:text-blue-300 font-bold">{{ tr('ผลงานและความสำเร็จ') }}</span>
         </div>
       </div>
 
@@ -229,28 +230,28 @@ const portfolioList = ref<PortfolioItem[]>([
         <div class="space-y-4 sm:space-y-5">
           <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-600/15 px-3.5 py-1 text-xs font-mono font-bold text-blue-800 dark:text-blue-300">
             <Trophy class="w-3.5 h-3.5" />
-            กรณีศึกษา iGenQ
+            {{ tr('กรณีศึกษา iGenQ') }}
           </span>
 
           <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-[1.25] text-[#022C22] dark:text-white">
-            ผลงานและความสำเร็จของ <span class="text-blue-600 dark:text-blue-300">iGenQ</span>
+            {{ tr('ผลงานและความสำเร็จของ') }} <span class="text-blue-600 dark:text-blue-300">iGenQ</span>
           </h1>
           <p class="text-sm sm:text-base opacity-80 leading-relaxed text-slate-700 dark:text-slate-300 max-w-3xl">
-            รวมเคสตัวอย่างการติดตั้งระบบบริหารคิวอัจฉริยะ iGenQ ที่ใช้งานจริงในหน่วยงานราชการ โรงพยาบาล และองค์กรธุรกิจชั้นนำ ช่วยยกระดับการบริการ ลดความแออัด และสร้างความประทับใจให้ผู้รับบริการ
+            {{ tr('รวมเคสตัวอย่างการติดตั้งระบบบริหารคิวอัจฉริยะ iGenQ ที่ใช้งานจริงในหน่วยงานราชการ โรงพยาบาล และองค์กรธุรกิจชั้นนำ ช่วยยกระดับการบริการ ลดความแออัด และสร้างความประทับใจให้ผู้รับบริการ') }}
           </p>
           <div class="flex flex-wrap items-center gap-3.5 pt-2">
             <a href="#portfolio-projects" class="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg transition-colors hover:bg-blue-700">
-              ดูผลงาน
+              {{ tr('ดูผลงาน') }}
               <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
             </a>
             <a href="#contact" class="rounded-2xl border border-current/15 spatial-glass px-6 py-3.5 text-sm font-bold transition-colors hover:bg-blue-500/10">
-              ติดต่อสอบถาม
+              {{ tr('ติดต่อสอบถาม') }}
             </a>
           </div>
         </div>
       </section>
 
-      <section id="portfolio-projects" aria-label="ผลงาน iGenQ" class="scroll-mt-28">
+      <section id="portfolio-projects" :aria-label="tr('ผลงาน iGenQ')" class="scroll-mt-28">
         <TransitionGroup name="portfolio-shuffle" tag="div" class="relative grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           <article
             v-for="item in portfolioList"
@@ -261,7 +262,7 @@ const portfolioList = ref<PortfolioItem[]>([
               <img
                 v-if="item.image"
                 :src="item.image"
-                :alt="item.clientName"
+                :alt="tr(item.clientName)"
                 loading="lazy"
                 decoding="async"
                 class="h-full min-h-0 w-full"
@@ -272,25 +273,25 @@ const portfolioList = ref<PortfolioItem[]>([
 
             <div class="flex flex-1 flex-col gap-3 p-5">
               <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <p class="rounded-md bg-blue-600/10 px-2 py-1 text-xs font-semibold text-blue-800 dark:text-blue-300">{{ item.category }}</p>
+                <p class="rounded-md bg-blue-600/10 px-2 py-1 text-xs font-semibold text-blue-800 dark:text-blue-300">{{ tr(item.category) }}</p>
                 <span v-if="item.location" class="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300">
                   <BrandIcon name="pin" class="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-300" aria-hidden="true" />
-                  {{ item.location }}
+                  {{ tr(item.location) }}
                 </span>
               </div>
               <div class="space-y-1.5">
-                <h2 class="portfolio-card-title font-display text-lg font-bold leading-snug sm:text-xl">{{ item.clientName }}</h2>
-                <p v-if="item.title" class="text-sm font-semibold leading-relaxed text-slate-700 dark:text-slate-200">{{ item.title }}</p>
+                <h2 class="portfolio-card-title font-display text-lg font-bold leading-snug sm:text-xl">{{ tr(item.clientName) }}</h2>
+                <p v-if="item.title" class="text-sm font-semibold leading-relaxed text-slate-700 dark:text-slate-200">{{ tr(item.title) }}</p>
               </div>
-              <p v-if="item.description" class="line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{{ item.description }}</p>
+              <p v-if="item.description" class="line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{{ tr(item.description) }}</p>
               <div class="mt-auto pt-2">
                 <button
                   type="button"
                   class="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-blue-500/25 bg-blue-600/10 px-3.5 py-2 text-sm font-bold text-blue-800 transition-colors hover:bg-blue-600/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300"
-                  :aria-label="`ดูรายละเอียด ${item.clientName}`"
+                  :aria-label="`${tr('ดูรายละเอียด')} ${tr(item.clientName)}`"
                   @click="openQuickView(item)"
                 >
-                  ดูรายละเอียด
+                  {{ tr('ดูรายละเอียด') }}
                   <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
@@ -330,18 +331,18 @@ const portfolioList = ref<PortfolioItem[]>([
               <div class="space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="px-3 py-0.5 rounded-full text-xs font-mono font-bold bg-blue-600/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
-                    {{ quickViewItem.category }}
+                    {{ tr(quickViewItem.category) }}
                   </span>
                   <span class="text-xs font-mono opacity-65 flex items-center gap-1">
                     <BrandIcon name="pin" class="w-3.5 h-3.5 text-blue-600" />
-                    {{ quickViewItem.location }}
+                    {{ tr(quickViewItem.location) }}
                   </span>
                 </div>
                 <h3 class="text-xl sm:text-2xl font-extrabold font-display text-[#022C22] dark:text-white">
-                  {{ quickViewItem.clientName }}
+                  {{ tr(quickViewItem.clientName) }}
                 </h3>
                 <p class="text-xs sm:text-sm font-semibold opacity-75">
-                  {{ quickViewItem.title }}
+                  {{ tr(quickViewItem.title) }}
                 </p>
               </div>
               <button
@@ -364,12 +365,12 @@ const portfolioList = ref<PortfolioItem[]>([
               >
                 <img
                   :src="quickViewItem.image"
-                  :alt="quickViewItem.clientName"
+                  :alt="tr(quickViewItem.clientName)"
                   class="w-full h-full object-contain rounded-xl"
                 >
                 <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 text-white text-[11px] font-mono flex items-center gap-1 opacity-80 group-hover:opacity-100">
                   <ZoomIn class="w-3.5 h-3.5 text-blue-300" />
-                  <span>ขยายภาพ</span>
+                  <span>{{ tr('ขยายภาพ') }}</span>
                 </span>
               </div>
 
@@ -378,26 +379,26 @@ const portfolioList = ref<PortfolioItem[]>([
                 <div class="p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10 space-y-1">
                   <div class="font-mono font-bold text-blue-700 dark:text-blue-300 flex items-center gap-1.5">
                     <Layers class="w-3.5 h-3.5" />
-                    <span>จุดบริการที่ติดตั้ง:</span>
+                    <span>{{ tr('จุดบริการที่ติดตั้ง:') }}</span>
                   </div>
-                  <p class="opacity-85 leading-relaxed">{{ quickViewItem.servicePoints }}</p>
+                  <p class="opacity-85 leading-relaxed">{{ tr(quickViewItem.servicePoints) }}</p>
                 </div>
                 <div class="p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.04] border border-current/10 space-y-1">
                   <div class="font-mono font-bold text-blue-700 dark:text-blue-300 flex items-center gap-1.5">
                     <Monitor class="w-3.5 h-3.5" />
-                    <span>รูปแบบระบบคิว:</span>
+                    <span>{{ tr('รูปแบบระบบคิว:') }}</span>
                   </div>
-                  <p class="opacity-85 leading-relaxed">{{ quickViewItem.queueMode }}</p>
+                  <p class="opacity-85 leading-relaxed">{{ tr(quickViewItem.queueMode) }}</p>
                 </div>
               </div>
 
               <!-- Description -->
               <p class="text-xs sm:text-sm opacity-85 leading-relaxed">
-                {{ quickViewItem.description }}
+                {{ tr(quickViewItem.description) }}
               </p>
 
               <section v-if="quickViewItem.serviceList?.length" class="space-y-3">
-                <h4 class="font-display text-base font-bold">{{ quickViewItem.serviceListTitle || 'จุดบริการในระบบคิว' }}</h4>
+                <h4 class="font-display text-base font-bold">{{ tr(quickViewItem.serviceListTitle || 'จุดบริการในระบบคิว') }}</h4>
                 <ol class="space-y-2">
                   <li
                     v-for="(service, index) in quickViewItem.serviceList"
@@ -405,13 +406,13 @@ const portfolioList = ref<PortfolioItem[]>([
                     class="flex items-start gap-3 rounded-xl border border-blue-500/15 bg-blue-600/5 p-3 text-sm leading-relaxed"
                   >
                     <span class="grid size-6 shrink-0 place-items-center rounded-md bg-blue-600/10 text-xs font-bold text-blue-800 dark:text-blue-300" aria-hidden="true">{{ index + 1 }}</span>
-                    <span>{{ service }}</span>
+                    <span>{{ tr(service) }}</span>
                   </li>
                 </ol>
               </section>
 
               <section v-if="quickViewItem.gallery?.length" class="space-y-3">
-                <h4 class="font-display text-base font-bold">{{ quickViewItem.serviceListTitle ? 'ภาพประกอบ' : 'ภาพหน้างาน' }}</h4>
+                <h4 class="font-display text-base font-bold">{{ tr(quickViewItem.serviceListTitle ? 'ภาพประกอบ' : 'ภาพหน้างาน') }}</h4>
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <button
                     v-for="photo in quickViewItem.gallery"
@@ -422,7 +423,7 @@ const portfolioList = ref<PortfolioItem[]>([
                   >
                     <img :src="photo.src" alt="" loading="lazy" class="aspect-video w-full bg-blue-50 object-contain dark:bg-slate-900">
                     <span class="flex items-center justify-between gap-2 px-3 py-2 text-xs font-semibold sm:text-sm">
-                      {{ photo.caption }}
+                      {{ tr(photo.caption) }}
                       <ZoomIn class="size-4 shrink-0 text-blue-600 dark:text-blue-300" aria-hidden="true" />
                     </span>
                   </button>
@@ -436,7 +437,7 @@ const portfolioList = ref<PortfolioItem[]>([
                 @click="openLightbox(quickViewItem.certificate, 'หนังสือรับรองผลงาน หน่วยงานภาครัฐ')"
               >
                 <img :src="quickViewItem.certificate" alt="" loading="lazy" class="h-20 w-16 shrink-0 rounded-md bg-white object-contain">
-                <span class="flex-1 text-sm font-bold text-blue-800 dark:text-blue-300">หนังสือรับรองผลงาน หน่วยงานภาครัฐ</span>
+                <span class="flex-1 text-sm font-bold text-blue-800 dark:text-blue-300">{{ tr('หนังสือรับรองผลงาน หน่วยงานภาครัฐ') }}</span>
                 <ZoomIn class="size-5 shrink-0 text-blue-600 dark:text-blue-300" aria-hidden="true" />
               </button>
 
@@ -448,14 +449,14 @@ const portfolioList = ref<PortfolioItem[]>([
                 class="flex items-center gap-3 rounded-xl border border-blue-500/25 bg-blue-600/10 p-4 text-blue-800 hover:bg-blue-600/20 dark:text-blue-300"
               >
                 <Monitor class="size-5 shrink-0" aria-hidden="true" />
-                <span class="flex-1 text-sm font-bold">ดูวิดีโอสาธิตการแสดงคิวผ่าน Android Smart TV (TCL) บน YouTube</span>
+                <span class="flex-1 text-sm font-bold">{{ tr('ดูวิดีโอสาธิตการแสดงคิวผ่าน Android Smart TV (TCL) บน YouTube') }}</span>
                 <ArrowUpRight class="size-4 shrink-0" aria-hidden="true" />
               </a>
 
               <!-- Key Outcomes -->
               <div v-if="quickViewItem.results.length" class="space-y-2 pt-2 border-t border-current/10">
                 <div class="text-xs font-mono font-bold text-blue-700 dark:text-blue-300 uppercase">
-                  ผลลัพธ์และความสำเร็จ (Key Outcomes):
+                  {{ tr('ผลลัพธ์และความสำเร็จ (Key Outcomes):') }}
                 </div>
                 <ul class="space-y-1.5 text-xs sm:text-sm opacity-90">
                   <li
@@ -464,7 +465,7 @@ const portfolioList = ref<PortfolioItem[]>([
                     class="flex items-start gap-2"
                   >
                     <BrandIcon name="check" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                    <span>{{ res }}</span>
+                    <span>{{ tr(res) }}</span>
                   </li>
                 </ul>
               </div>
@@ -477,7 +478,7 @@ const portfolioList = ref<PortfolioItem[]>([
                 class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center gap-1.5 hover:opacity-90 transition-all shadow-md"
                 @click="closeQuickView"
               >
-                <span>ปรึกษาติดตั้งระบบลักษณะนี้</span>
+                <span>{{ tr('ปรึกษาติดตั้งระบบลักษณะนี้') }}</span>
                 <ArrowUpRight class="w-4 h-4" />
               </NuxtLink>
               <button
@@ -485,7 +486,7 @@ const portfolioList = ref<PortfolioItem[]>([
                 class="px-4 py-2 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-xs font-semibold cursor-pointer transition-colors"
                 @click.stop="closeQuickView"
               >
-                ปิดหน้าต่าง
+                {{ tr('ปิดหน้าต่าง') }}
               </button>
             </div>
           </div>
@@ -521,15 +522,15 @@ const portfolioList = ref<PortfolioItem[]>([
           <div class="relative max-w-5xl max-h-[90vh] flex flex-col items-center space-y-3" @click.stop>
             <img
               :src="lightboxImage.url"
-              :alt="lightboxImage.title"
+              :alt="tr(lightboxImage.title)"
               class="max-w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl border border-white/20 bg-white"
             >
             <div class="text-center text-white space-y-1">
               <h4 class="text-base sm:text-lg font-bold font-display">
-                {{ lightboxImage.title }}
+                {{ tr(lightboxImage.title) }}
               </h4>
               <p v-if="lightboxImage.subtitle" class="text-xs sm:text-sm opacity-70">
-                {{ lightboxImage.subtitle }}
+                {{ tr(lightboxImage.subtitle) }}
               </p>
             </div>
           </div>

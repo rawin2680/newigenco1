@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import { frameBoxStyle, splitImageFrame } from '~/shared/imageFrame'
 
 // รูปเต็มกรอบของพ่อ (พ่อต้องเป็น relative และกำหนดสัดส่วนเอง) วางตามค่าตำแหน่งที่ผู้ดูแลตั้งไว้ท้ายลิงก์รูป
@@ -12,8 +13,8 @@ const objectPosition = computed(() => parsed.value.frame ? `${parsed.value.frame
 <template>
   <span class="absolute inset-0 block overflow-hidden">
     <span v-if="parsed.frame" class="absolute block" :style="frameBoxStyle(parsed.frame)">
-      <img :src="parsed.src" :alt="alt" draggable="false" :loading="loading" class="block h-full w-full" :class="[fitClass, imgClass]" :style="{ objectPosition }">
+      <img :src="parsed.src" :alt="tr(alt)" draggable="false" :loading="loading" class="block h-full w-full" :class="[fitClass, imgClass]" :style="{ objectPosition }">
     </span>
-    <img v-else :src="parsed.src" :alt="alt" draggable="false" :loading="loading" class="absolute inset-0 block h-full w-full" :class="[fitClass, imgClass]" :style="{ objectPosition }">
+    <img v-else :src="parsed.src" :alt="tr(alt)" draggable="false" :loading="loading" class="absolute inset-0 block h-full w-full" :class="[fitClass, imgClass]" :style="{ objectPosition }">
   </span>
 </template>

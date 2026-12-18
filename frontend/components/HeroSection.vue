@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import { ref, computed, onMounted } from 'vue'
 import { ArrowDown, ArrowUpRight, Calendar, IdCard, Landmark, ShieldCheck } from 'lucide-vue-next'
 
@@ -102,7 +103,7 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
         class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-4 py-1.5 text-xs sm:text-sm font-bold text-white backdrop-blur-md"
       >
         <span class="size-2 rounded-full shrink-0" :style="{ backgroundColor: holidayTheme.accentColor }" />
-        <span>{{ holidayTheme.bannerText }}</span>
+        <span>{{ tr(holidayTheme.bannerText) }}</span>
       </div>
       <!-- Editorial Headline with Spotlight -->
       <div
@@ -123,7 +124,7 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
                 isEntered ? 'translate-y-0 opacity-100' : 'translate-y-[0.3em] opacity-0'
               ]"
             >
-              <span class="hero-title-3d"><template v-for="(word, i) in heroWords(heroCopy.title)" :key="i"><span :class="word.length <= 14 && 'whitespace-nowrap'">{{ word }}</span>{{ ' ' }}</template></span>
+              <span class="hero-title-3d"><template v-for="(word, i) in heroWords(heroCopy.title)" :key="i"><span :class="word.length <= 14 && 'whitespace-nowrap'">{{ tr(word) }}</span>{{ ' ' }}</template></span>
             </span>
           </span>
 
@@ -134,7 +135,7 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
                 isEntered ? 'translate-y-0 opacity-100' : 'translate-y-[0.3em] opacity-0'
               ]"
             >
-              <span class="hero-tagline-3d text-emerald-300"><template v-for="(word, i) in heroWords(heroCopy.tagline)" :key="i"><span :class="word.length <= 18 && 'whitespace-nowrap'">{{ word }}</span>{{ ' ' }}</template></span>
+              <span class="hero-tagline-3d text-emerald-300"><template v-for="(word, i) in heroWords(heroCopy.tagline)" :key="i"><span :class="word.length <= 18 && 'whitespace-nowrap'">{{ tr(word) }}</span>{{ ' ' }}</template></span>
 
               <span
                 v-if="isHovering"
@@ -145,7 +146,7 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
                   WebkitMaskImage: `radial-gradient(circle 200px at ${mouseX}px ${mouseY}px, black 30%, transparent 100%)`
                 }"
               >
-                {{ heroCopy.tagline }}
+                {{ tr(heroCopy.tagline) }}
               </span>
             </span>
           </span>
@@ -159,7 +160,7 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
           isEntered ? 'translate-y-0 opacity-90 filter-none' : 'translate-y-6 opacity-0 blur-sm'
         ]"
       >
-        {{ heroCopy.subtitle }}
+        {{ tr(heroCopy.subtitle) }}
       </p>
 
       <!-- Action Buttons (Same structure) -->
@@ -173,7 +174,7 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
           v-if="showProducts" href="#products"
           class="px-8 py-4 rounded-2xl font-bold text-sm bg-[#00C864] text-[#022C22] hover:bg-[#00FF88] hover:scale-105 active:scale-95 transition-all flex items-center gap-2 shadow-xl"
         >
-          <span>{{ heroCopy.ctaProducts }}</span>
+          <span>{{ tr(heroCopy.ctaProducts) }}</span>
           <ArrowDown class="w-4 h-4" />
         </a>
 
@@ -182,7 +183,7 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
           class="px-8 py-4 rounded-2xl font-semibold text-sm bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
         >
           <ArrowUpRight class="w-4 h-4 text-[#00FF88]" />
-          <span>{{ heroCopy.ctaContact }}</span>
+          <span>{{ tr(heroCopy.ctaContact) }}</span>
         </a>
       </div>
 
@@ -195,8 +196,8 @@ const heroWords = (text: string) => String(text || '').split(/\s+/).filter(Boole
       >
         <div v-for="(value, idx) in companyFacts" :key="idx" class="hero-kpi-card">
           <span class="hero-kpi-icon"><component :is="kpiIcons[idx % kpiIcons.length]" class="size-5" /></span>
-          <div class="hero-kpi-value font-display">{{ value }}</div>
-          <div class="hero-kpi-label">{{ heroCopy.statLabels[idx] }}</div>
+          <div class="hero-kpi-value font-display">{{ tr(value) }}</div>
+          <div class="hero-kpi-label">{{ tr(heroCopy.statLabels[idx]) }}</div>
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { useLocale, type SiteLocale } from './useLocale'
+import { staticText, staticDeep } from '../shared/staticTranslations'
 
 type Translation = Record<SiteLocale, string>
 
@@ -173,5 +174,9 @@ export const useSiteText = () => {
     const key = category.trim()
     return Object.hasOwn(categoryKeys, key) ? t(categoryKeys[key]!) : category
   }
-  return { t, categoryText }
+  // tr: translate Thai text that has no message key (looked up in shared/staticTranslations).
+  const tr = <T>(text: T): T => (typeof text === 'string' ? staticText(text, locale.value) as T : text)
+  // trDeep: translate every string inside an object/array (for page data written in Thai).
+  const trDeep = <T>(value: T): T => staticDeep(value, locale.value)
+  return { t, tr, trDeep, categoryText }
 }

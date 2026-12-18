@@ -1,5 +1,6 @@
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import { requireAdminUser } from '../../../utils/auth'
+import { autoFillPagePayload } from '../../../utils/autoTranslate'
 import { getPrisma } from '../../../utils/prisma'
 import { logActivity } from '../../../utils/activityLog'
 import { mergeCustomPage, normalizeCustomPageSlug } from '../../../../shared/customPage'
@@ -13,7 +14,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const body = await readBody<{ data?: unknown }>(event)
-  const payload = mergeCustomPage(body?.data ?? body, slug)
+  const payload = await autoFillPagePayload(mergeCustomPage(body?.data ?? body, slug))
 
   const prisma = await getPrisma()
   await prisma.cmsCustomPage.upsert({

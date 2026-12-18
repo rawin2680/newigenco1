@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import {
   History,
   FileText,
@@ -18,37 +19,37 @@ const allAboutLinks = [
   {
     to: '/about/history',
     icon: History,
-    title: 'ประวัติความเป็นมา',
+    title: computed(() => tr('ประวัติความเป็นมา')),
     en: 'Heritage & Journey'
   },
   {
     to: '/about/policy',
     icon: FileText,
-    title: 'นโยบายบริษัท',
+    title: computed(() => tr('นโยบายบริษัท')),
     en: 'Corporate Policy'
   },
   {
     to: '/about/values',
     icon: Sparkles,
-    title: 'ค่านิยมและวัฒนธรรมองค์กร',
+    title: computed(() => tr('ค่านิยมและวัฒนธรรมองค์กร')),
     en: 'SMART Values'
   },
   {
     to: '/about/organization',
     icon: Network,
-    title: 'แผนผังการบริหาร',
+    title: computed(() => tr('แผนผังการบริหาร')),
     en: 'Organization Chart'
   },
   {
     to: '/about/careers',
     icon: Briefcase,
-    title: 'สมัครงาน',
+    title: computed(() => tr('สมัครงาน')),
     en: 'Careers at IGENCO'
   },
   {
     to: '/about/pdpa',
     icon: ShieldCheck,
-    title: 'การคุ้มครองข้อมูลส่วนบุคคล',
+    title: computed(() => tr('การคุ้มครองข้อมูลส่วนบุคคล')),
     en: 'PDPA & Privacy'
   }
 ]
@@ -68,12 +69,12 @@ const otherLinks = computed(() =>
     <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-2.5">
       <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#00A854] dark:text-[#00FF88] flex items-center gap-1.5">
         <Sparkles class="w-3.5 h-3.5" />
-        <span>ข้อมูลเกี่ยวกับเรา</span>
+        <span>{{ tr('ข้อมูลเกี่ยวกับเรา') }}</span>
       </span>
       <span class="text-[10px] font-mono opacity-50 uppercase">Explore More</span>
     </div>
 
-    <nav class="space-y-1.5" aria-label="เมนูข้อมูลเกี่ยวกับเรา">
+    <nav class="space-y-1.5" :aria-label="tr('เมนูข้อมูลเกี่ยวกับเรา')">
       <NuxtLink
         v-for="item in otherLinks"
         :key="item.to"
@@ -86,10 +87,10 @@ const otherLinks = computed(() =>
 
         <div class="min-w-0 flex-1 leading-tight">
           <div class="text-xs font-bold text-[#022C22] dark:text-white group-hover:text-[#00A854] dark:group-hover:text-[#00FF88] truncate transition-colors">
-            {{ item.title }}
+            {{ tr(item.title) }}
           </div>
           <div class="text-[10px] font-mono opacity-55 truncate mt-0.5">
-            {{ item.en }}
+            {{ tr(item.en) }}
           </div>
         </div>
 

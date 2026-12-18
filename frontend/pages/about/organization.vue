@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import { Building2, Network, Users, ShieldCheck } from 'lucide-vue-next'
 import { mergeOrganizationPage } from '~/shared/organizationPage'
 import { localizedPageContent } from '~/shared/contentTranslations'
@@ -58,7 +59,7 @@ useHead(() => ({
 
 <template>
   <AboutHistoryLayout
-    eyebrow="เกี่ยวกับเรา"
+    :eyebrow="tr('เกี่ยวกับเรา')"
     :title="orgContent.heroTitle"
     :accent="orgContent.heroAccent"
     :lead="orgContent.heroLead"

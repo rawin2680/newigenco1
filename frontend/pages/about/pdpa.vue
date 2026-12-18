@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 import AppHeader from '~/components/AppHeader.vue'
 import ContactFooter from '~/components/ContactFooter.vue'
 import {
@@ -73,7 +73,7 @@ const pdpaDocuments = [
 
 <template>
   <AboutHistoryLayout
-    eyebrow="PDPA & PRIVACY · การคุ้มครองข้อมูลส่วนบุคคล"
+    :eyebrow="tr('PDPA & PRIVACY · การคุ้มครองข้อมูลส่วนบุคคล')"
     :title="pdpaContent.heroTitle"
     :accent="pdpaContent.heroAccent"
     :lead="pdpaContent.heroLead"

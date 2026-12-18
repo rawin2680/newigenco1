@@ -788,7 +788,9 @@ watch(activeTab, (tab) => {
   else if (tab === 'news' && newsPage.value !== urlPage) newsPage.value = urlPage
   else if (tab === 'products' && productPage.value !== urlPage) productPage.value = urlPage
   void loadTabData(tab).catch(() => {})
+  void translationStatusState.refresh()
 })
+const translationStatusState = useTranslationStatus()
 
 const resolveImage = (media: any, fallback?: string) => {
   if (media?.url) {
@@ -2694,6 +2696,7 @@ onMounted(() => {
         </div>
 
         <div v-if="activeTab === 'dashboard'" :class="[adminListContent, 'space-y-6']">
+          <TranslationCheckPanel />
           <!-- Row 1: 4 Apple/Stripe Summary Metric Cards -->
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <button
@@ -3213,6 +3216,7 @@ onMounted(() => {
 
           <template v-else>
           <!-- Category Filter Pills & Instant Search Bar -->
+          <TranslationCheckPanel :kinds="['news']" />
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-1.5">
               <button
@@ -3315,6 +3319,7 @@ onMounted(() => {
 
                   <div class="text-xs opacity-75 flex flex-wrap items-center gap-2.5">
                     <span>{{ item.publishedAt ? 'เผยแพร่แล้ว' : 'ซ่อนอยู่ · ฉบับร่าง' }}</span>
+                    <TranslationBadge kind="news" :id="item.documentId || String(item.id)" />
                     <span class="font-semibold text-[#00A854] dark:text-[#00FF88]">{{ item.category }}</span>
                     <span>•</span>
                     <span>{{ item.dateText }}</span>
@@ -3922,6 +3927,7 @@ onMounted(() => {
 
           <template v-else>
           <!-- Category Filter Pills & Instant Search Bar -->
+          <TranslationCheckPanel :kinds="['product']" />
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-1.5">
               <button
@@ -4021,6 +4027,7 @@ onMounted(() => {
 
                   <div class="text-xs opacity-75 flex flex-wrap items-center gap-2.5">
                     <span>{{ item.publishedAt ? 'แสดงบนเว็บ' : 'ซ่อนจากเว็บ' }}</span>
+                    <TranslationBadge kind="product" :id="item.documentId || String(item.id)" />
                     <span class="font-semibold text-[#00A854] dark:text-[#00FF88]">{{ item.category }}</span>
                   </div>
 

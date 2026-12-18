@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 /**
  * Router กลางสำหรับหน้าเว็บที่สร้างจากหลังบ้าน (/pages/<slug>):
  * 1. หน้าในกลุ่ม "เกี่ยวกับเรา" -> AboutHistoryLayout + AboutChapters
@@ -76,7 +77,7 @@ const nonEmptyStats = computed(() =>
 <template>
   <AboutHistoryLayout
     v-if="isAboutPage"
-    eyebrow="เกี่ยวกับเรา"
+    :eyebrow="tr('เกี่ยวกับเรา')"
     :title="pageData.title"
     :accent="pageData.heroAccent"
     :lead="pageData.subtitle"
