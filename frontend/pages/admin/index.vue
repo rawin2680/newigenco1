@@ -77,9 +77,24 @@ const currentUser = ref<any>(null)
 const isLoggedIn = computed(() => Boolean(currentUser.value))
 const defaultPasswordDismissed = ref(false)
 const copiedDefaultPassword = ref(false)
-const showDefaultPasswordModal = computed(() =>
-  Boolean(currentUser.value && currentUser.value.role !== 'pending' && currentUser.value.usingDefaultPassword && !defaultPasswordDismissed.value)
-)
+const defaultPwAckKey = (id?: number) => (id ? `igenco_default_pw_ack_${id}` : '')
+const dismissDefaultPasswordModal = () => {
+  defaultPasswordDismissed.value = true
+  if (import.meta.client && currentUser.value?.id) {
+    try { localStorage.setItem(defaultPwAckKey(currentUser.value.id), '1') } catch {}
+  }
+}
+const showDefaultPasswordModal = computed(() => {
+  if (!currentUser.value || currentUser.value.role === 'pending' || !currentUser.value.usingDefaultPassword || defaultPasswordDismissed.value) {
+    return false
+  }
+  if (import.meta.client && currentUser.value?.id) {
+    try {
+      if (localStorage.getItem(defaultPwAckKey(currentUser.value.id)) === '1') return false
+    } catch {}
+  }
+  return true
+})
 const copyDefaultPassword = async () => {
   try {
     await navigator.clipboard.writeText('igenco01')
@@ -90,7 +105,7 @@ const copyDefaultPassword = async () => {
   }
 }
 const goToChangePassword = () => {
-  defaultPasswordDismissed.value = true
+  dismissDefaultPasswordModal()
   router.push({ path: adminPath, query: { tab: 'profile', section: 'password' } })
 }
 const loginForm = ref({ email: '', password: '' })
@@ -4388,7 +4403,7 @@ onMounted(() => {
               type="button"
               aria-label="ปิดหน้าต่าง"
               class="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 opacity-70 hover:opacity-100 cursor-pointer"
-              @click="defaultPasswordDismissed = true"
+              @click="dismissDefaultPasswordModal"
             >
               <X class="w-4 h-4" />
             </button>
@@ -4433,7 +4448,7 @@ onMounted(() => {
             <button
               type="button"
               class="px-4 py-2.5 rounded-xl text-xs font-bold border border-current/15 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-              @click="defaultPasswordDismissed = true"
+              @click="dismissDefaultPasswordModal"
             >
               รับทราบ / ใช้งานต่อ
             </button>
