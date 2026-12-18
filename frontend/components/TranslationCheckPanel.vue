@@ -11,19 +11,27 @@ const kindName: Record<string, string> = { news: 'ข่าว', product: 'ส�
 
 onMounted(() => { if (!loaded.value) refresh() })
 
+const failures = ref<Array<{ key: string; title: string; reason: string }>>([])
+
 async function fillAll() {
   busy.value = true
   message.value = ''
+  failures.value = []
   try {
     for (let round = 0; round < 30; round++) {
-      const result = await $fetch<{ data: { done: number; remaining: number } }>('/api/admin/translation-fill', { method: 'POST' })
+      const result = await $fetch<{ data: { done: number; remaining: number; failed: Array<{ key: string; title: string; reason: string }> } }>(
+        '/api/admin/translation-fill', { method: 'POST', body: { skip: failures.value.map(item => item.key) } })
+      failures.value.push(...result.data.failed)
       message.value = result.data.remaining ? `กำลังแปล... เหลืออีก ${result.data.remaining} รายการ` : ''
-      if (!result.data.remaining || !result.data.done) break
+      if (!result.data.remaining) break
+      if (!result.data.done && result.data.failed.length === 0) break
     }
     await refresh()
-    message.value = missing.value.length
-      ? 'แปลบางส่วนไม่สำเร็จ (บริการแปลอาจจำกัดชั่วคราว) ลองกดอีกครั้งภายหลัง'
-      : 'แปลครบแล้ว กรุณาเปิดอ่านทวนก่อนเผยแพร่ โดยเฉพาะชื่อ IGENCO และชื่อสินค้า'
+    message.value = failures.value.length
+      ? `แปลไม่สำเร็จ ${failures.value.length} รายการ ดูเหตุผลด้านล่าง (รายการที่แปลได้แล้วถูกบันทึกไว้)`
+      : missing.value.length
+        ? 'ยังมีรายการที่ขาดคำแปล กดอีกครั้ง'
+        : 'แปลครบแล้ว กรุณาเปิดอ่านทวนก่อนเผยแพร่ โดยเฉพาะชื่อ IGENCO และชื่อสินค้า'
   } catch {
     message.value = 'แปลไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่'
   } finally {
@@ -60,6 +68,9 @@ async function fillAll() {
       </li>
     </ul>
     <p v-if="message" class="text-xs font-semibold">{{ message }}</p>
+    <ul v-if="failures.length" class="space-y-1 text-xs text-red-600 dark:text-red-300">
+      <li v-for="item in failures" :key="item.key">• <b>{{ item.title }}</b>: {{ item.reason }}</li>
+    </ul>
     <p class="text-[11px] opacity-70">
       คำแปลเป็นแบบเครื่องแปล ควรอ่านทวนก่อนเผยแพร่ ชื่อบริษัท IGENCO และชื่อสินค้าต้องไม่เปลี่ยน คำแปลที่คุณพิมพ์เองจะไม่ถูกทับ
     </p>

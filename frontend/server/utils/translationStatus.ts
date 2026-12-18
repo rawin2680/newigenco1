@@ -1,6 +1,6 @@
 import { contentTranslationFields, readContentTranslations, type ContentTranslation } from '../../shared/contentTranslations'
 import { staticText } from '../../shared/staticTranslations'
-import { autoFillTranslations } from './autoTranslate'
+import { autoFillTranslations, resetTranslateIssue, translateIssue } from './autoTranslate'
 import { getPrisma } from './prisma'
 
 export type TranslationItem = {
@@ -74,15 +74,22 @@ export async function translationStatus(): Promise<TranslationItem[]> {
 }
 
 // Translates up to `limit` items that still have empty EN/ZH boxes. Boxes already filled are never touched.
-export async function translateMissing(limit = 6) {
+// `skip` lists items that already failed in this run, so one stuck item cannot block the others.
+export async function translateMissing(limit = 6, skip: string[] = []) {
+  resetTranslateIssue()
   const items = await loadAll()
-  const todo = items.filter(item => item.missingEn || item.missingZh)
+  const todo = items.filter(item => (item.missingEn || item.missingZh) && !skip.includes(`${item.kind}:${item.id}`))
   let done = 0
+  const failed: Array<{ key: string; title: string; reason: string }> = []
   for (const item of todo.slice(0, limit)) {
     const next = await autoFillTranslations(item.translations, item.source)
     const fields = contentTranslationFields(item.source)
-    await item.save(next.filter(entry => fields.has(entry.source) && (entry.en || entry.zh)))
-    done++
+    const kept = next.filter(entry => fields.has(entry.source) && (entry.en || entry.zh))
+    await item.save(kept)
+    const left = count(item.source, kept)
+    if (left.missingEn || left.missingZh) {
+      failed.push({ key: `${item.kind}:${item.id}`, title: item.title, reason: translateIssue() || 'ข้อความนี้แปลไม่ได้ ลองแก้ข้อความหรือพิมพ์คำแปลเอง' })
+    } else done++
   }
-  return { done, remaining: Math.max(0, todo.length - done) }
+  return { done, remaining: Math.max(0, todo.length - done - failed.length), failed }
 }

@@ -23,22 +23,90 @@ const fixes: Array<[RegExp, string]> = [
   [/\b(?:iGenQ|Igenq|I-GenQ)\b/gi, 'iGenQ']
 ]
 
+// Why the last machine translation failed (Thai, for the admin panel). Empty when all went well.
+let lastIssue = ''
+export const translateIssue = () => lastIssue
+export const resetTranslateIssue = () => { lastIssue = '' }
+
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+// Google answers with a redirect to a "sorry" page when it sees too many requests from one address.
+// Skip Google for a while after that instead of asking again and again.
+let googleBlockedUntil = 0
+let memoryBlockedUntil = 0
+const cache = new Map<string, string>()
+
+async function google(text: string, language: Language): Promise<string | null> {
+  if (Date.now() < googleBlockedUntil) return null
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=th&tl=' + target[language] + '&dt=t', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ q: text }),
+        redirect: 'manual',
+        signal: AbortSignal.timeout(8000)
+      })
+      if (response.status >= 300 && response.status < 400 || response.status === 429) {
+        googleBlockedUntil = Date.now() + 10 * 60 * 1000
+        lastIssue = 'Google แปลภาษาจำกัดการใช้งานชั่วคราว (ขอแปลถี่เกินไป) รอประมาณ 10-30 นาทีแล้วกดใหม่'
+        return null
+      }
+      if (!response.ok) { lastIssue = 'บริการแปลไม่ตอบสนอง (รหัส ' + response.status + ')'; await sleep(600 * (attempt + 1)); continue }
+      const data = await response.json() as unknown[][][]
+      const out = (data?.[0] ?? []).map(part => part?.[0] ?? '').join('').trim()
+      if (out) return out
+      lastIssue = 'บริการแปลส่งข้อความว่างกลับมา'
+      return null
+    } catch {
+      lastIssue = 'เชื่อมต่อบริการแปลไม่ได้หรือช้าเกินไป ตรวจอินเทอร์เน็ต'
+      await sleep(600 * (attempt + 1))
+    }
+  }
+  return null
+}
+
+// Second free service, used when Google refuses. Limit: 500 characters per request, so long text goes in pieces.
+async function myMemory(text: string, language: Language): Promise<string | null> {
+  if (Date.now() < memoryBlockedUntil) return null
+  const pieces = text.match(/[^.!?。\n]{1,}[.!?。]*\s*|\n/g) ?? [text]
+  const chunks: string[] = []
+  for (const piece of pieces) {
+    const last = chunks[chunks.length - 1]
+    if (last !== undefined && last.length + piece.length <= 450) chunks[chunks.length - 1] = last + piece
+    else if (piece.length <= 450) chunks.push(piece)
+    else for (let i = 0; i < piece.length; i += 450) chunks.push(piece.slice(i, i + 450))
+  }
+  const out: string[] = []
+  for (const chunk of chunks) {
+    if (!thai.test(chunk)) { out.push(chunk); continue }
+    try {
+      const response = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(chunk.trim()) + '&langpair=th|' + target[language], { signal: AbortSignal.timeout(8000) })
+      const data = await response.json() as { responseData?: { translatedText?: string }; quotaFinished?: boolean }
+      const translated = data?.responseData?.translatedText?.trim()
+      if (data?.quotaFinished || !translated || /MYMEMORY WARNING|INVALID/i.test(translated)) {
+        memoryBlockedUntil = Date.now() + 30 * 60 * 1000
+        lastIssue = 'โควตาแปลฟรีของวันนี้หมดแล้ว (ทั้ง Google และ MyMemory) ลองใหม่พรุ่งนี้ หรือพิมพ์คำแปลเองในช่อง EN/ZH'
+        return null
+      }
+      out.push((chunk.match(/^\s*/)?.[0] ?? '') + translated + (chunk.match(/\s*$/)?.[0] ?? ''))
+    } catch {
+      lastIssue = 'เชื่อมต่อบริการแปลสำรองไม่ได้ ตรวจอินเทอร์เน็ต'
+      return null
+    }
+  }
+  return out.join('')
+}
+
 async function machine(text: string, language: Language): Promise<string | null> {
   text = glossary.reduce((value, [pattern, name]) => value.replace(pattern, name), text)
-  try {
-    const response = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=th&tl=' + target[language] + '&dt=t', {
-      method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ q: text }),
-      signal: AbortSignal.timeout(8000)
-    })
-    if (!response.ok) return null
-    const data = await response.json() as unknown[][][]
-    const out = (data?.[0] ?? []).map(part => part?.[0] ?? '').join('').trim()
-    return out ? fixes.reduce((value, [pattern, name]) => value.replace(pattern, name), out) : null
-  } catch {
-    return null
-  }
+  const key = language + '|' + text
+  const cached = cache.get(key)
+  if (cached) return cached
+  const out = (await google(text, language)) ?? (await myMemory(text, language))
+  if (!out) return null
+  const fixed = fixes.reduce((value, [pattern, name]) => value.replace(pattern, name), out)
+  cache.set(key, fixed)
+  return fixed
 }
 
 async function pool<T, R>(items: T[], size: number, work: (item: T) => Promise<R>): Promise<R[]> {
