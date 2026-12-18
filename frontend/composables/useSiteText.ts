@@ -1,5 +1,5 @@
 import { useLocale, type SiteLocale } from './useLocale'
-import { staticText, staticDeep } from '../shared/staticTranslations'
+import { staticText, staticDeep } from '~/shared/staticTranslations'
 
 type Translation = Record<SiteLocale, string>
 

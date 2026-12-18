@@ -1,4 +1,4 @@
-import { staticText } from './staticTranslations'
+import { staticText } from '~/shared/staticTranslations'
 export type ContentTranslation = { source: string; en: string; zh: string }
 
 export function localizedPageContent<T extends { translations: ContentTranslation[] }>(
