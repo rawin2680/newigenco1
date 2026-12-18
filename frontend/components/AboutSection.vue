@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
           <!-- Action Buttons -->
           <div class="flex flex-wrap items-center gap-3.5 pt-2">
             <NuxtLink
-              to="/about/history"
+              to="/about"
               class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-[#00C864] to-[#00A854] hover:opacity-95 text-white dark:from-[#00C864] dark:to-[#00FF88] dark:text-[#022C22] shadow-[0_10px_25px_rgba(0,200,100,0.25)] active:scale-95 transition-all"
             >
               <span>{{ t('learnAboutUs') }}</span>
@@ -283,7 +283,7 @@ onBeforeUnmount(() => {
 
               <div class="flex justify-end gap-3 pt-1">
                 <NuxtLink
-                  to="/about/history"
+                  to="/about"
                   class="px-5 py-2.5 rounded-full text-xs font-bold bg-[#00C864] hover:bg-[#00A854] text-white dark:bg-[#00FF88] dark:text-[#022C22] transition-all"
                   @click="isVideoModalOpen = false"
                 >
