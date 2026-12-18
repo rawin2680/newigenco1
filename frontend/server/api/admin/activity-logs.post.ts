@@ -108,25 +108,33 @@ export default defineEventHandler(async (event) => {
     return sendStream(event, Readable.from(csv()))
   }
 
-  const [logs, total, [overview]] = await prisma.$transaction([
+  const overviewWhere: Prisma.ActivityLogWhereInput = {
+    createdAt: { gte: startOfHistory },
+    ...(actorId !== undefined ? { actorId } : {})
+  }
+  const [logs, total, allCount, loginCount, contentCount, usersCount, actionPairs, entityGroups] = await prisma.$transaction([
     prisma.activityLog.findMany({ where, orderBy, skip: (page - 1) * pageSize, take: pageSize, select: { ...select, entityId: true } }),
     prisma.activityLog.count({ where }),
-    prisma.$queryRaw<Array<{
-      all: number; login: number; content: number; users: number; actionKeys: string[]; entityKeys: string[]
-    }>>`
-      SELECT COUNT(*)::int AS "all",
-        (COUNT(*) FILTER (WHERE action = 'LOGIN'))::int AS login,
-        (COUNT(*) FILTER (WHERE entity IN (${Prisma.join(activityContentEntities)})))::int AS content,
-        (COUNT(*) FILTER (WHERE entity = 'admin-user'))::int AS users,
-        COALESCE(ARRAY_AGG(DISTINCT CASE
-          WHEN action = 'USER_UPDATE' AND starts_with(summary, ${passwordChangePrefix})
-          THEN 'PASSWORD_CHANGE' ELSE action END), ARRAY[]::text[]) AS "actionKeys",
-        COALESCE(ARRAY_AGG(DISTINCT entity), ARRAY[]::text[]) AS "entityKeys"
-      FROM activity_logs
-      WHERE created_at >= ${startOfHistory}
-      ${actorId === undefined ? Prisma.empty : Prisma.sql`AND actor_id = ${actorId}`}
-    `
+    prisma.activityLog.count({ where: overviewWhere }),
+    prisma.activityLog.count({ where: { ...overviewWhere, action: 'LOGIN' } }),
+    prisma.activityLog.count({ where: { ...overviewWhere, entity: { in: activityContentEntities } } }),
+    prisma.activityLog.count({ where: { ...overviewWhere, entity: 'admin-user' } }),
+    prisma.activityLog.findMany({
+      where: overviewWhere,
+      distinct: ['action', 'summary'],
+      select: { action: true, summary: true }
+    }),
+    prisma.activityLog.findMany({
+      where: overviewWhere,
+      distinct: ['entity'],
+      select: { entity: true }
+    })
   ])
+  const actionKeys = [...new Set(actionPairs.map(row =>
+    row.action === 'USER_UPDATE' && row.summary.startsWith(passwordChangePrefix) ? 'PASSWORD_CHANGE' : row.action
+  ))]
+  const entityKeys = entityGroups.map(row => row.entity)
+  const totals = { all: allCount, login: loginCount, content: contentCount, users: usersCount }
   const ids = (entity: string) => logs.flatMap(log => log.entity === entity && log.entityId ? [log.entityId] : [])
   const newsIds = ids('news')
   const productIds = ids('product')
@@ -144,7 +152,6 @@ export default defineEventHandler(async (event) => {
     ...news.map(row => ['news:' + row.documentId, '/news/' + encodeURIComponent(row.slug || 'doc-' + row.documentId)] as const),
     ...products.flatMap(row => row.slug ? [['product:' + row.documentId, '/products/' + encodeURIComponent(row.slug)] as const] : [])
   ])
-  const { actionKeys, entityKeys, ...totals } = overview!
   const observedCategories = new Set(entityKeys.map(entity => activityCategory(entity).id))
   const ungroupedActions = actionKeys.flatMap(key => {
     const act = activityAction(key, '')

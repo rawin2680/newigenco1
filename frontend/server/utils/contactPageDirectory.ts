@@ -8,7 +8,7 @@ export async function updateContactDirectory<T>(
 ) {
   const prisma = await getPrisma()
   return prisma.$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(32210731)`
+    await tx.$queryRaw`SELECT id FROM cms_navbar_config WHERE id = 1 FOR UPDATE`
     const row = await tx.cmsNavbarConfig.findUnique({ where: { id: 1 } })
     const config = { ...mergeNavbarConfig(row?.data), contactDirectory: readContactDirectory(row?.data) }
     const result = await update(config, tx)
