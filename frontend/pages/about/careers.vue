@@ -38,11 +38,11 @@ const quickHighlights = [
     :title="careersContent.heroTitle"
     :accent="careersContent.heroAccent"
     :lead="careersContent.heroLead"
-    :crumb="t('careers')"
+    :crumb="t('careersAndBenefits')"
     :stats="mergeHeroStatsWithIcons(careersContent.heroStats, quickHighlights)"
     :prev="{ to: '/about/values', label: 'ย้อนกลับไปค่านิยมและวัฒนธรรมองค์กร' }"
     :next="{ to: '/about/pdpa', label: 'อ่านนโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA) ต่อไป' }"
   >
-    <AboutChapters :blocks="careersContent.blocks" :label="t('careers')" layout="history" />
+    <AboutChapters :blocks="careersContent.blocks" :label="t('careersAndBenefits')" layout="history" />
   </AboutHistoryLayout>
 </template>
