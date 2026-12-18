@@ -2819,6 +2819,7 @@ onMounted(() => {
 
         <div v-if="activeTab === 'dashboard'" :class="[adminListContent, 'space-y-6']">
           <TranslationCheckPanel />
+          <SocialLinksCard />
           <!-- Row 1: 4 Apple/Stripe Summary Metric Cards -->
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <button
