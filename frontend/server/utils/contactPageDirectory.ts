@@ -18,66 +18,9 @@ export async function updateContactDirectory<T>(
   })
 }
 
-const IMAGE_URL_RE = /^(?:\/api\/media\/\d+|\/uploads\/[^\s"'<>]+|\/images\/[^\s"'<>]+\.(?:png|jpe?g|webp|gif|svg)|https?:\/\/[^\s"'<>]+\.(?:png|jpe?g|webp|gif|svg)(?:\?[^\s"'<>]*)?)$/i
-
-function extractFirstImageUrl(value: unknown, depth = 0): string {
-  if (!value || depth > 8) return ''
-  if (typeof value === 'string') {
-    const trimmed = value.trim()
-    return IMAGE_URL_RE.test(trimmed) ? trimmed : ''
-  }
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      const found = extractFirstImageUrl(item, depth + 1)
-      if (found) return found
-    }
-    return ''
-  }
-  if (typeof value === 'object') {
-    for (const child of Object.values(value as Record<string, unknown>)) {
-      const found = extractFirstImageUrl(child, depth + 1)
-      if (found) return found
-    }
-  }
-  return ''
-}
-
-/** Extracts the first image URL from each managed page for admin list thumbnails. */
+/** Returns only explicitly uploaded card cover images for managed directory pages. */
 export async function readPageThumbnails(): Promise<Record<string, string>> {
   const prisma = await getPrisma()
-  const [navbarRow, history, policy, values, organization, careers, pdpa, location, contact, customPages] = await Promise.all([
-    prisma.cmsNavbarConfig.findUnique({ where: { id: 1 }, select: { data: true } }),
-    prisma.cmsHistoryPage.findUnique({ where: { id: 1 }, select: { data: true } }),
-    prisma.cmsPolicyPage.findUnique({ where: { id: 1 }, select: { data: true } }),
-    prisma.cmsValuesPage.findUnique({ where: { id: 1 }, select: { data: true } }),
-    prisma.cmsOrganizationPage.findUnique({ where: { id: 1 }, select: { data: true } }),
-    prisma.cmsCareersPage.findUnique({ where: { id: 1 }, select: { data: true } }),
-    prisma.cmsPdpaPage.findUnique({ where: { id: 1 }, select: { data: true } }),
-    prisma.cmsLocationPage.findUnique({ where: { id: 1 }, select: { data: true } }),
-    prisma.cmsContactPage.findUnique({ where: { id: 1 }, select: { data: true } }),
-    prisma.cmsCustomPage.findMany({ select: { slug: true, data: true } })
-  ])
-
-  const entries: Array<[string, unknown]> = [
-    ['/about/history', history?.data],
-    ['/about/policy', policy?.data],
-    ['/about/values', values?.data],
-    ['/about/organization', organization?.data],
-    ['/about/careers', careers?.data],
-    ['/about/pdpa', pdpa?.data],
-    ['/contact/location', location?.data],
-    ['/contact', contact?.data],
-    ...customPages.map(p => [p.slug === 'cookie-policy' ? '/cookie-policy' : `/pages/${p.slug}`, p.data] as [string, unknown])
-  ]
-
-  const thumbnails: Record<string, string> = {}
-  for (const [href, data] of entries) {
-    const url = extractFirstImageUrl(data)
-    if (url) thumbnails[href] = url
-  }
-  const customCovers = readContactDirectory(navbarRow?.data).coverImages ?? {}
-  for (const [href, url] of Object.entries(customCovers)) {
-    if (url) thumbnails[href] = url
-  }
-  return thumbnails
+  const navbarRow = await prisma.cmsNavbarConfig.findUnique({ where: { id: 1 }, select: { data: true } })
+  return { ...(readContactDirectory(navbarRow?.data).coverImages ?? {}) }
 }
