@@ -17,3 +17,65 @@ export async function updateContactDirectory<T>(
     return result
   })
 }
+
+const IMAGE_URL_RE = /^(?:\/api\/media\/\d+|\/uploads\/[^\s"'<>]+|\/images\/[^\s"'<>]+\.(?:png|jpe?g|webp|gif|svg)|https?:\/\/[^\s"'<>]+\.(?:png|jpe?g|webp|gif|svg)(?:\?[^\s"'<>]*)?)$/i
+
+function extractFirstImageUrl(value: unknown, depth = 0): string {
+  if (!value || depth > 8) return ''
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    return IMAGE_URL_RE.test(trimmed) ? trimmed : ''
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const found = extractFirstImageUrl(item, depth + 1)
+      if (found) return found
+    }
+    return ''
+  }
+  if (typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    for (const key of ['imageUrl', 'coverImageUrl', 'photoUrl', 'src', 'url', 'images', 'blocks', 'members', 'chapters', 'items']) {
+      if (key in record) {
+        const found = extractFirstImageUrl(record[key], depth + 1)
+        if (found) return found
+      }
+    }
+  }
+  return ''
+}
+
+/** Extracts the first image URL from each managed page for admin list thumbnails. */
+export async function readPageThumbnails(): Promise<Record<string, string>> {
+  const prisma = await getPrisma()
+  const [history, policy, values, organization, careers, pdpa, location, contact, customPages] = await Promise.all([
+    prisma.cmsHistoryPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsPolicyPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsValuesPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsOrganizationPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsCareersPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsPdpaPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsLocationPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsContactPage.findUnique({ where: { id: 1 }, select: { data: true } }),
+    prisma.cmsCustomPage.findMany({ select: { slug: true, data: true } })
+  ])
+
+  const entries: Array<[string, unknown]> = [
+    ['/about/history', history?.data],
+    ['/about/policy', policy?.data],
+    ['/about/values', values?.data],
+    ['/about/organization', organization?.data],
+    ['/about/careers', careers?.data],
+    ['/about/pdpa', pdpa?.data],
+    ['/contact/location', location?.data],
+    ['/contact', contact?.data],
+    ...customPages.map(p => [`/pages/${p.slug}`, p.data] as [string, unknown])
+  ]
+
+  const thumbnails: Record<string, string> = {}
+  for (const [href, data] of entries) {
+    const url = extractFirstImageUrl(data)
+    if (url) thumbnails[href] = url
+  }
+  return thumbnails
+}

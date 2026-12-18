@@ -402,6 +402,7 @@ const approvedUsersSummary = ref(0)
 
 const navbarConfigState = ref<NavbarConfigData>(mergeNavbarConfig(null))
 const contactDirectoryState = ref(readContactDirectory(null))
+const pageThumbnails = ref<Record<string, string>>({})
 const sectionByTab: Partial<Record<AdminTab, WebsiteSection>> = {
   'website-pages': 'website', news: 'news', products: 'products', 'contact-pages': 'contact', 'about-pages': 'about'
 }
@@ -702,9 +703,10 @@ const activeCustomPagePublicUrl = computed(() =>
 
 async function refreshNavbarSidebar() {
   try {
-    const res = await $fetch<{ data: unknown }>('/api/admin/navbar-config')
+    const res = await $fetch<{ data: unknown; pageThumbnails?: Record<string, string> }>('/api/admin/navbar-config')
     navbarConfigState.value = mergeNavbarConfig(res?.data)
     contactDirectoryState.value = readContactDirectory(res?.data)
+    if (res?.pageThumbnails) pageThumbnails.value = res.pageThumbnails
   } catch {
     // ignore sidebar navbar fetch error
   }
@@ -765,6 +767,7 @@ const loadAdminSummary = async () => {
     pendingUsers: number
     approvedUsers: number
     navbarConfig?: unknown
+    pageThumbnails?: Record<string, string>
   }>('/api/admin/summary', { method: 'POST' })
   inquiriesUnfilteredTotal.value = res.inquiriesTotal
   inquiriesPendingTotal.value = res.inquiriesPending
@@ -776,6 +779,7 @@ const loadAdminSummary = async () => {
     navbarConfigState.value = mergeNavbarConfig(res.navbarConfig)
     contactDirectoryState.value = readContactDirectory(res.navbarConfig)
   }
+  if (res.pageThumbnails) pageThumbnails.value = res.pageThumbnails
 }
 
 const loadTabData = async (tab: AdminTab, force = false) => {
@@ -3577,7 +3581,13 @@ onMounted(() => {
                 </div>
                 <span :class="adminCatalogNumber" :aria-label="'ลำดับ ' + (contactPages.indexOf(page) + 1)">{{ contactPages.indexOf(page) + 1 }}</span>
                 <div :class="[adminCatalogThumbnail, 'grid place-items-center text-emerald-800 dark:text-emerald-200']">
-                  <component :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
+                  <img
+                    v-if="pageThumbnails[page.href]"
+                    :src="pageThumbnails[page.href]"
+                    :alt="page.title"
+                    class="h-full w-full object-cover"
+                  />
+                  <component v-else :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
                 </div>
                 <div class="min-w-0 flex-1 space-y-1">
                   <form v-if="editingDirectoryHref === page.href" class="flex flex-wrap items-center gap-2" @submit.prevent="saveDirectoryRename(page)">
