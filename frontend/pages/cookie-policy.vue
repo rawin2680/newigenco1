@@ -5,7 +5,7 @@ import { mergeHeroStatsWithIcons } from '~/shared/aboutHero'
 import { localizedPageContent } from '~/shared/contentTranslations'
 import { useLiveRefresh } from '~/composables/useLiveRefresh'
 
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 const { data: fetchedCookie, refresh: refreshCookie } = await useAsyncData('cookie-policy-page-content', () =>
   $fetch<{ data: unknown }>('/api/cookie-policy-page')
 )
@@ -15,7 +15,7 @@ const cookieContent = computed(() => localizedPageContent(cookieSource.value, lo
 useLiveRefresh(async () => { await refreshCookie() })
 
 useHead({
-  title: 'นโยบายการใช้คุกกี้ (Cookie Policy) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: computed(() => tr('นโยบายการใช้คุกกี้ (Cookie Policy) - บริษัท ไอเจนโก้ จำกัด (IGENCO)')),
   meta: [
     {
       name: 'description',
@@ -34,7 +34,7 @@ const quickHighlights = [
 
 <template>
   <AboutHistoryLayout
-    eyebrow="COOKIE POLICY · นโยบายการใช้คุกกี้"
+    :eyebrow="tr('COOKIE POLICY · นโยบายการใช้คุกกี้')"
     :title="cookieContent.heroTitle"
     :accent="cookieContent.heroAccent"
     :lead="cookieContent.heroLead"

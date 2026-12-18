@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 import {
   ShieldCheck,
   Lock,
@@ -20,7 +20,7 @@ const pdpaContent = computed(() => localizedPageContent(pdpaSource.value, locale
 useLiveRefresh(async () => { await refreshPdpa() })
 
 useHead({
-  title: 'การคุ้มครองข้อมูลส่วนบุคคล (PDPA) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: computed(() => tr('การคุ้มครองข้อมูลส่วนบุคคล (PDPA) - บริษัท ไอเจนโก้ จำกัด (IGENCO)')),
   meta: [
     {
       name: 'description',

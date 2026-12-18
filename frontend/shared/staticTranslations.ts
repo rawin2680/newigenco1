@@ -1406,8 +1406,8 @@ export const staticTranslations: Record<string, StaticTranslation> = {
   "zh": "3. Cookie 的管理与设置"
  },
  "ท่านสามารถเลือกเปิดหรือปิดการใช้งานคุกกี้บางประเภทได้ผ่านการตั้งค่าในเบราว์เซอร์ของท่าน ทั้งนี้ การปิดคุกกี้ที่จำเป็นอาจส่งผลต่อการทำงานบางส่วนของเว็บไซต์": {
-  "en": "You can choose to enable or disable some types of cookies through your browser settings. Note that disabling necessary cookies may affect some functions of the website.",
-  "zh": "您可以通过浏览器设置选择启用或禁用某些类型的 Cookie。请注意，禁用必要的 Cookie 可能影响网站的部分功能。"
+  "en": "You can turn some types of cookies on or off in your browser settings. Turning off necessary cookies may affect parts of the website.",
+  "zh": "您可以在浏览器设置中开启或关闭部分类型的 Cookie。关闭必要 Cookie 可能影响网站部分功能。"
  },
  "สอบถามข้อมูลเพิ่มเติม: บริษัท ไอเจนโก้ จำกัด (IGENCO.Co.,Ltd) | อีเมล: sales@igenco.co.th | โทร: 0-2523-3559, 063-5254850": {
   "en": "For more information: IGENCO Co., Ltd. | Email: sales@igenco.co.th | Tel: 0-2523-3559, 063-5254850",
@@ -2478,7 +2478,7 @@ export const staticTranslations: Record<string, StaticTranslation> = {
   "zh": "全部"
  },
  "ดูรูปที่": {
-  "en": "View image",
+  "en": "View picture",
   "zh": "查看图片"
  },
  "ภาพประกอบสินค้า": {
@@ -3814,8 +3814,8 @@ export const staticTranslations: Record<string, StaticTranslation> = {
   "zh": "总部位置"
  },
  "ติดต่อสอบถามหรือขอคำปรึกษา": {
-  "en": "Contact us or request a consultation",
-  "zh": "联系咨询或预约咨询"
+  "en": "Contact us or ask for a consultation",
+  "zh": "联系咨询"
  },
  "คุณสมบัติของผู้สมัคร": {
   "en": "Applicant qualifications",
@@ -4052,6 +4052,90 @@ export const staticTranslations: Record<string, StaticTranslation> = {
  "สายงานที่": {
   "en": "Division",
   "zh": "业务线"
+ },
+ "บรรทัดฐานมืออาชีพ": {
+  "en": "Professional standards",
+  "zh": "专业标准"
+ },
+ "ทำงานตรงสาย พัฒนาทักษะจริง": {
+  "en": "Work in your field and build real skills",
+  "zh": "专业对口，提升真实技能"
+ },
+ "CAREERS · ร่วมงานกับเรา": {
+  "en": "CAREERS · Join us",
+  "zh": "CAREERS · 加入我们"
+ },
+ "ร่วมงานกับเรา (Careers) - บริษัท ไอเจนโก้ จำกัด (IGENCO)": {
+  "en": "Careers - IGENCO Co., Ltd.",
+  "zh": "加入我们 (Careers) - IGENCO 有限公司"
+ },
+ "ย้อนกลับไปค่านิยมและวัฒนธรรมองค์กร": {
+  "en": "Back to core values and culture",
+  "zh": "返回企业价值观与文化"
+ },
+ "อ่านนโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA) ต่อไป": {
+  "en": "Next: read the Personal Data Protection (PDPA) policy",
+  "zh": "继续阅读个人数据保护 (PDPA) 政策"
+ },
+ "เกี่ยวกับเราทั้งหมด - บริษัท ไอเจนโก้ จำกัด (IGENCO)": {
+  "en": "All about us - IGENCO Co., Ltd.",
+  "zh": "关于我们 - IGENCO 有限公司"
+ },
+ "รวมข้อมูลเกี่ยวกับบริษัท ไอเจนโก้ จำกัด ประวัติความเป็นมา นโยบาย ค่านิยม แผนผังการบริหาร สมัครงาน และนโยบายคุ้มครองข้อมูล": {
+  "en": "Everything about IGENCO Co., Ltd.: history, policy, values, management structure, careers and data protection policy",
+  "zh": "汇集 IGENCO 有限公司的资料：公司历史、政策、价值观、管理架构、招聘与数据保护政策"
+ },
+ "เกี่ยวกับเราทั้งหมด": {
+  "en": "All about us",
+  "zh": "关于我们"
+ },
+ "ทำความรู้จักประวัติความเป็นมา นโยบาย ค่านิยม โครงสร้างองค์กร การร่วมงานกับเรา และนโยบายคุ้มครองข้อมูลของบริษัท ไอเจนโก้ จำกัด": {
+  "en": "Get to know the history, policy, values, structure, careers and data protection policy of IGENCO Co., Ltd.",
+  "zh": "了解 IGENCO 有限公司的历史、政策、价值观、组织架构、招聘与数据保护政策"
+ },
+ "นโยบายการใช้คุกกี้ (Cookie Policy) - บริษัท ไอเจนโก้ จำกัด (IGENCO)": {
+  "en": "Cookie Policy - IGENCO Co., Ltd.",
+  "zh": "Cookie 政策 - IGENCO 有限公司"
+ },
+ "นโยบายการใช้คุกกี้ (Cookie Policy) บริษัท ไอเจนโก้ จำกัด รายละเอียดประเภทคุกกี้และการตั้งค่าการใช้งาน": {
+  "en": "Cookie Policy of IGENCO Co., Ltd.: cookie types and how to manage your settings",
+  "zh": "IGENCO 有限公司 Cookie 政策：Cookie 类型及设置方式"
+ },
+ "จดจำการตั้งค่าและภาษาที่เลือก": {
+  "en": "Remembers your settings and chosen language",
+  "zh": "记住您的设置和所选语言"
+ },
+ "รองรับการทำงานพื้นฐานและความปลอดภัย": {
+  "en": "Supports basic functions and security",
+  "zh": "支持基本功能与安全"
+ },
+ "วิเคราะห์ประสิทธิภาพเพื่อปรับปรุงเว็บ": {
+  "en": "Analyzes performance to improve the website",
+  "zh": "分析性能以改进网站"
+ },
+ "จัดการเปิด-ปิดคุกกี้ได้ผ่านเบราว์เซอร์": {
+  "en": "Turn cookies on or off in your browser",
+  "zh": "可通过浏览器开启或关闭 Cookie"
+ },
+ "COOKIE POLICY · นโยบายการใช้คุกกี้": {
+  "en": "COOKIE POLICY",
+  "zh": "COOKIE POLICY · Cookie 政策"
+ },
+ "ย้อนกลับไปนโยบายความเป็นส่วนตัว (PDPA)": {
+  "en": "Back to the Privacy Policy (PDPA)",
+  "zh": "返回隐私政策 (PDPA)"
+ },
+ "4. บริหารจัดการโครงการโดยการใช้ข้อมูลต่างๆ มาประกอบการทำ Strategic Plan, Action Plan และ Implementation Plan": {
+  "en": "4. Manage projects by using data to support the Strategic Plan, Action Plan and Implementation Plan",
+  "zh": "4. 利用各类数据管理项目，支持战略计划、行动计划与实施计划"
+ },
+ "สอบถามข้อมูลเพิ่มเติม: บริษัท ไอเจนโก้ จำกัด (IGENCO Co., Ltd.) | อีเมล: sales@igenco.co.th | โทร: 0-2523-3559, 063-5254850": {
+  "en": "For more information: IGENCO Co., Ltd. | Email: sales@igenco.co.th | Tel: 0-2523-3559, 063-5254850",
+  "zh": "如需更多信息：IGENCO 有限公司 | 邮箱：sales@igenco.co.th | 电话：0-2523-3559、063-5254850"
+ },
+ "ค่านิยมและวัฒนธรรมการทำงาน": {
+  "en": "Core values and work culture",
+  "zh": "价值观与工作文化"
  }
 }
 

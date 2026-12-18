@@ -153,9 +153,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
         <!-- สลับมุมมอง: แถบเลื่อน / รวมทั้งหมด -->
         <div v-if="count > 0" class="mt-8 flex justify-center">
-          <div class="nl-switch" role="tablist" aria-label="มุมมองรายการ">
-            <button type="button" role="tab" :aria-selected="view === 'strip'" :class="{ 'nl-switch--on': view === 'strip' }" @click="view = 'strip'">แถบเลื่อน</button>
-            <button type="button" role="tab" :aria-selected="view === 'all'" :class="{ 'nl-switch--on': view === 'all' }" @click="view = 'all'">รวมทั้งหมด ({{ count }})</button>
+          <div class="nl-switch" role="tablist" :aria-label="tr('มุมมองรายการ')">
+            <button type="button" role="tab" :aria-selected="view === 'strip'" :class="{ 'nl-switch--on': view === 'strip' }" @click="view = 'strip'">{{ tr('แถบเลื่อน') }}</button>
+            <button type="button" role="tab" :aria-selected="view === 'all'" :class="{ 'nl-switch--on': view === 'all' }" @click="view = 'all'">{{ tr('รวมทั้งหมด') }} ({{ count }})</button>
           </div>
         </div>
       </section>
@@ -226,7 +226,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
           </component>
         </div>
 
-        <span class="pl-note pl-note--l" aria-hidden="true">แตะการ์ดเพื่อดูรายละเอียด</span>
+        <span class="pl-note pl-note--l" aria-hidden="true">{{ tr('แตะการ์ดเพื่อดูรายละเอียด') }}</span>
       </section>
 
       <!-- ชื่อรายการที่เลือก + ปุ่มลูกศร -->
@@ -242,13 +242,13 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
           <FormattedText :text="selected.desc" />
         </p>
         <div class="mt-7 flex items-center gap-4">
-          <button type="button" class="pl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)">
+          <button type="button" class="pl-round" :disabled="current <= 0" :aria-label="tr('ก่อนหน้า')" @click="go(-1)">
             <ChevronLeft class="size-5" />
           </button>
           <NuxtLink v-if="selected.href" :to="selected.href" class="pl-cta">
             {{ t('details') || 'ดูรายละเอียด' }}<ArrowRight class="size-4" />
           </NuxtLink>
-          <button type="button" class="pl-round" :disabled="current >= count - 1" aria-label="ถัดไป" @click="go(1)">
+          <button type="button" class="pl-round" :disabled="current >= count - 1" :aria-label="tr('ถัดไป')" @click="go(1)">
             <ChevronRight class="size-5" />
           </button>
         </div>

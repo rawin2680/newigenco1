@@ -219,9 +219,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
         <h2 class="pl-sel-title text-2xl font-black tracking-tight sm:text-3xl" :class="{ 'w-full': selected.cardFormat.title?.alignment }" :style="{ textAlign: selected.cardFormat.title?.alignment }"><FormattedText :text="titleParts(productText(selected).title).main" /><template v-if="titleParts(productText(selected).title).accent">{{ ' ' }}<em><FormattedText :text="titleParts(productText(selected).title).accent" /></em></template></h2>
         <p class="pl-sel-desc mt-3 line-clamp-2 max-w-xl text-base leading-relaxed" :class="{ 'w-full': selected.cardFormat.description?.alignment }" :style="{ textAlign: selected.cardFormat.description?.alignment }"><FormattedText :text="productText(selected).desc" /></p>
         <div class="mt-7 flex items-center gap-4">
-          <button type="button" class="pl-round" :disabled="current <= 0" aria-label="ก่อนหน้า" @click="go(-1)"><ChevronLeft class="size-5" /></button>
+          <button type="button" class="pl-round" :disabled="current <= 0" :aria-label="tr('ก่อนหน้า')" @click="go(-1)"><ChevronLeft class="size-5" /></button>
           <NuxtLink v-if="selected.link" :to="selected.link" class="pl-cta">{{ t('details') }}<ArrowRight class="size-4" /></NuxtLink>
-          <button type="button" class="pl-round" :disabled="current >= count - 1" aria-label="ถัดไป" @click="go(1)"><ChevronRight class="size-5" /></button>
+          <button type="button" class="pl-round" :disabled="current >= count - 1" :aria-label="tr('ถัดไป')" @click="go(1)"><ChevronRight class="size-5" /></button>
         </div>
         <p class="pl-mono mt-5 text-xs font-semibold tracking-widest text-slate-500">{{ String(current + 1).padStart(2, '0') }} / {{ String(count).padStart(2, '0') }}</p>
       </section>

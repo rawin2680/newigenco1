@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 import { Briefcase, Award, Mail, Sparkles } from 'lucide-vue-next'
 import { mergeCareersPage } from '~/shared/careersPage'
 import { mergeHeroStatsWithIcons } from '~/shared/aboutHero'
@@ -15,7 +15,7 @@ const careersContent = computed(() => localizedPageContent(careersSource.value, 
 useLiveRefresh(async () => { await refreshCareers() })
 
 useHead({
-  title: 'ร่วมงานกับเรา (Careers) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: computed(() => tr('ร่วมงานกับเรา (Careers) - บริษัท ไอเจนโก้ จำกัด (IGENCO)')),
   meta: [
     {
       name: 'description',
@@ -34,7 +34,7 @@ const quickHighlights = [
 
 <template>
   <AboutHistoryLayout
-    eyebrow="CAREERS · ร่วมงานกับเรา"
+    :eyebrow="tr('CAREERS · ร่วมงานกับเรา')"
     :title="careersContent.heroTitle"
     :accent="careersContent.heroAccent"
     :lead="careersContent.heroLead"

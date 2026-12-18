@@ -68,7 +68,7 @@ function move(offset: number) {
           v-for="(item, index) in photos"
           :key="index"
           type="button"
-          :aria-label="'ดูรูปที่ ' + (index + 1)"
+          :aria-label="tr('ดูรูปที่') + ' ' + (index + 1)"
           :aria-current="index === current"
           class="h-12 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition"
           :class="index === current ? 'border-[var(--pd-accent)] opacity-100' : 'border-transparent opacity-55 hover:opacity-90'"
