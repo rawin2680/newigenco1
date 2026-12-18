@@ -66,7 +66,7 @@ export async function readPageThumbnails(): Promise<Record<string, string>> {
     ['/about/pdpa', pdpa?.data],
     ['/contact/location', location?.data],
     ['/contact', contact?.data],
-    ...customPages.map(p => [`/pages/${p.slug}`, p.data] as [string, unknown])
+    ...customPages.map(p => [p.slug === 'cookie-policy' ? '/cookie-policy' : `/pages/${p.slug}`, p.data] as [string, unknown])
   ]
 
   const thumbnails: Record<string, string> = {}

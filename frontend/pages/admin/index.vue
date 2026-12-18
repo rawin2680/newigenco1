@@ -192,7 +192,7 @@ provide('admin:account', {
 const adminTabs = [
   'dashboard', 'activity', 'profile', 'inquiries', 'news', 'products', 'website-pages', 'topic', 'site-cover', 'contact-pages', 'about-pages', 'contact', 'contact-location',
   'navbar', 'custom-page', 'history', 'about-policy', 'about-values', 'about-organization', 'about-careers',
-  'about-pdpa', 'email-template', 'trash', 'users'
+  'about-pdpa', 'about-cookie-policy', 'email-template', 'trash', 'users'
 ] as const
 type AdminTab = typeof adminTabs[number]
 
@@ -438,7 +438,7 @@ const topicRow = computed(() => websiteDirectoryRows.value.find(page => page.slu
 const topicChildSlugs = computed(() => new Set(websiteDirectoryRows.value.flatMap(page => page.slug ? topicChildPages(directoryConfig.value, page.slug).map(child => child.slug) : [])))
 const editorMenuHrefByTab: Partial<Record<AdminTab, string>> = {
   contact: '/contact', 'contact-location': '/contact/location', history: '/about/history', 'about-policy': '/about/policy',
-  'about-values': '/about/values', 'about-organization': '/about/organization', 'about-careers': '/about/careers', 'about-pdpa': '/about/pdpa'
+  'about-values': '/about/values', 'about-organization': '/about/organization', 'about-careers': '/about/careers', 'about-pdpa': '/about/pdpa', 'about-cookie-policy': '/cookie-policy'
 }
 const editorMenuHref = computed(() => activeTab.value === 'custom-page' && activeCustomPageSlug.value
   ? categoryCustomPages[activeCustomPageSlug.value]?.url ?? '/pages/' + activeCustomPageSlug.value : editorMenuHrefByTab[activeTab.value] ?? '')
@@ -2066,6 +2066,7 @@ const valuesEditor = ref<{ isDirty: () => boolean } | null>(null)
 const organizationEditor = ref<{ isDirty: () => boolean } | null>(null)
 const careersEditor = ref<{ isDirty: () => boolean } | null>(null)
 const pdpaEditor = ref<{ isDirty: () => boolean } | null>(null)
+const cookiePolicyEditor = ref<{ isDirty: () => boolean } | null>(null)
 const emailTemplateEditor = ref<{ isDirty: () => boolean } | null>(null)
 async function refreshRestoredCollection(kind: TrashItem['kind']) {
   if (kind !== 'news' && kind !== 'product') {
@@ -2115,6 +2116,7 @@ function hasUnsavedAdminChanges() {
     'about-organization': organizationEditor,
     'about-careers': careersEditor,
     'about-pdpa': pdpaEditor,
+    'about-cookie-policy': cookiePolicyEditor,
     'site-cover': siteCoverEditor
   }
   return Boolean(sectionEditors[activeTab.value]?.value?.isDirty() ||
@@ -3652,6 +3654,8 @@ onMounted(() => {
         <CareersPageEditor v-if="activeTab === 'about-careers'" ref="careersEditor" @back="returnFromSectionEditor" />
 
         <PdpaPageEditor v-if="activeTab === 'about-pdpa'" ref="pdpaEditor" @back="returnFromSectionEditor" />
+
+        <CookiePolicyPageEditor v-if="activeTab === 'about-cookie-policy'" ref="cookiePolicyEditor" @back="returnFromSectionEditor" />
 
         <!-- =====================================================
              TAB 5: ADMIN USERS MANAGEMENT (adminsystem ONLY)
