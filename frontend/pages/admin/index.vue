@@ -1584,8 +1584,13 @@ const updateDropTarget = () => {
       return
     }
     const bounds = row.getBoundingClientRect()
+    const order = contactPages.value.map(p => p.href)
+    const fromIdx = order.indexOf(draggedContactHref.value)
+    const toIdx = order.indexOf(rawKey)
     dragOverContactHref.value = rawKey
-    dropSide.value = y < bounds.top + bounds.height / 2 ? 'before' : 'after'
+    if (fromIdx >= 0 && toIdx === fromIdx + 1) dropSide.value = 'after'
+    else if (fromIdx >= 0 && toIdx === fromIdx - 1) dropSide.value = 'before'
+    else dropSide.value = y < bounds.top + bounds.height / 2 ? 'before' : 'after'
     return
   }
 
@@ -1597,8 +1602,13 @@ const updateDropTarget = () => {
   }
 
   const bounds = row.getBoundingClientRect()
+  const visible = list === 'news' ? paginatedNewsList.value : paginatedProductsList.value
+  const fromIdx = visible.findIndex(i => i.id === draggedItem.value?.id)
+  const toIdx = visible.findIndex(i => i.id === targetId)
   dragOverId.value = targetId
-  dropSide.value = y < bounds.top + bounds.height / 2 ? 'before' : 'after'
+  if (fromIdx >= 0 && toIdx === fromIdx + 1) dropSide.value = 'after'
+  else if (fromIdx >= 0 && toIdx === fromIdx - 1) dropSide.value = 'before'
+  else dropSide.value = y < bounds.top + bounds.height / 2 ? 'before' : 'after'
 }
 
 const stopPointerDrag = () => {
