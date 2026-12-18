@@ -11,16 +11,19 @@ const mediaUrl = (url: string) => {
 }
 type Photo = { url: string; alt: string; caption: string }
 type Block = { id: string; kind: 'paragraph'; text: string; format?: ParagraphFormat } | { id: string; kind: 'gallery'; photos: Photo[] }
-type Chapter = { id: string; headId?: string; title: string; blocks: Block[] }
+type Chapter = { id: string; headId?: string; title: string; badge?: string; hideBadge?: boolean; blocks: Block[] }
 const cleanTitle = (s: string) => s.replace(/^\s*\d+\s*[·.:\-–)]\s*/, '').trim()
 const content = computed(() => selectNewsBlocks((props.blocks || []).filter(b => ['heading', 'paragraph', 'gallery', 'image'].includes(b.type)), [], mediaUrl))
 const chapters = computed(() => {
   const list: Chapter[] = []
   let current: Chapter | undefined
-  const open = (title: string, headId?: string) => { current = { id: 'ac' + list.length, headId, title, blocks: [] }; list.push(current) }
+  const open = (title: string, headId?: string, badge?: string, hideBadge?: boolean) => {
+    current = { id: 'ac' + list.length, headId, title, badge, hideBadge, blocks: [] }
+    list.push(current)
+  }
   for (const b of content.value) {
     if (!b.visible) continue
-    if (b.type === 'heading') { if (b.data.title.trim()) open(cleanTitle(b.data.title), b.id) }
+    if (b.type === 'heading') { if (b.data.title.trim()) open(cleanTitle(b.data.title), b.id, b.data.badge?.trim(), Boolean(b.data.hideBadge)) }
     else if (b.type === 'paragraph') { if (b.data.text.trim()) { if (!current) open(''); current!.blocks.push({ id: b.id, kind: 'paragraph', text: b.data.text, format: b.data.paragraphFormat }) } }
     else {
       const photos = (b.data.media || []).map(m => ({ url: mediaUrl(m.url), alt: m.alt || '', caption: m.caption || '' })).filter(m => m.url)
@@ -41,7 +44,7 @@ const plain = (text: string) => plainFormattedText(text).replace(/\*\*|\*/g, '')
   <div>
     <article v-for="(chapter, index) in chapters" :id="chapter.id" :data-block-id="chapter.headId || chapter.blocks[0]?.id" :key="chapter.id" class="relative grid scroll-mt-28 gap-6 border-t border-slate-900/10 py-10 lg:gap-14 lg:py-14" :class="[numbered && !layout ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : '', layout === 'history' ? 'history-chapter' : '']">
       <header v-if="numbered" :class="layout ? 'history-chapter-heading' : 'lg:sticky lg:top-28 lg:self-start'">
-        <span class="ab-num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+        <span v-if="!chapter.hideBadge" class="ab-num" aria-hidden="true">{{ chapter.badge || String(index + 1).padStart(2, '0') }}</span>
         <h2 class="text-[clamp(1.5rem,2.6vw,2.2rem)] font-black leading-[1.2] tracking-tight"><FormattedText :text="chapter.title" /></h2>
       </header>
       <div class="min-w-0 space-y-6" :class="{ 'history-chapter-body': layout === 'history' }">
