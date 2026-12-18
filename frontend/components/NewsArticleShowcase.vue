@@ -45,7 +45,7 @@ const chapters = computed(() => {
   }
   return list.filter(c => c.title || c.blocks.length)
 })
-const numbered = computed(() => chapters.value.some(c => c.title))
+const numbered = computed(() => Boolean(props.customPage) && chapters.value.some(c => c.title))
 // รูปปกแสดงเฉพาะข่าวที่ไม่มีรูปในเนื้อหา (กันรูปซ้ำด้านบน)
 const cover = computed(() => chapters.value.some(c => c.blocks.some(b => b.kind === 'gallery')) ? '' : mediaUrl(props.article?.image || props.article?.coverGallery?.[0] || ''))
 const parts = (text: string) => text.split(/\n\s*\n/).map(g => g.trim()).filter(Boolean).map((g) => {
@@ -108,6 +108,7 @@ watch(() => route.path, () => { shareStatus.value = '' })
           <h2 class="text-[clamp(1.5rem,2.6vw,2.2rem)] font-black leading-[1.2] tracking-tight"><FormattedText :text="chapter.title || t('productOverview')" /></h2>
         </header>
         <div class="min-w-0 space-y-6">
+          <h2 v-if="!numbered && chapter.title" class="text-xl font-extrabold leading-snug text-[#0b1424] sm:text-2xl"><FormattedText :text="chapter.title" /></h2>
           <template v-for="block in chapter.blocks" :key="block.id">
             <div v-if="block.kind === 'paragraph'" :data-block-id="block.id" :class="paragraphGapStyle(block.format) ? 'space-y-[var(--paragraph-gap)]' : 'space-y-5'" :style="paragraphGapStyle(block.format)">
               <template v-for="(part, pIndex) in parts(block.text)" :key="pIndex">

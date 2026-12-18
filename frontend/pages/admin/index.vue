@@ -1243,11 +1243,8 @@ const openNewsModal = (item?: any) => {
       seoDescription: '',
       legacyId: undefined,
       blocks: [
-        blankBlock('heading', { title: 'ภาพรวมและรายละเอียดข่าว' }),
-        blankBlock('paragraph', { text: '' }),
-        blankBlock('heading', { title: 'รายละเอียดและข้อมูลสำคัญ' }),
-        blankBlock('paragraph', { text: '' }),
-        blankBlock('gallery', { media: [] })
+        blankBlock('gallery', { media: [] }),
+        blankBlock('paragraph', { text: '' })
       ],
       originalDetail: {},
       authorName: '',
