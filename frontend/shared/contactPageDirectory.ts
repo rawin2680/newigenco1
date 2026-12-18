@@ -34,6 +34,7 @@ export type ContactPageState = { published: boolean; deletedAt: string | null }
 export type ContactDirectory = {
   order: string[]
   state: Record<string, ContactPageState>
+  coverImages?: Record<string, string>
   contactHidden?: boolean
   websiteLabel?: string
   sections?: Partial<Record<WebsiteSection, { label?: string; hidden?: boolean; deletedAt?: string | null }>>
@@ -69,9 +70,17 @@ export function websiteNavigationOrder(items: NavbarMenuNode[], directory: Conta
 
 export function readContactDirectory(raw: unknown): ContactDirectory {
   const directory = (raw as { contactDirectory?: ContactDirectory } | null)?.contactDirectory
+  const rawCovers = directory?.coverImages
+  const coverImages: Record<string, string> = {}
+  if (rawCovers && typeof rawCovers === 'object') {
+    for (const [k, v] of Object.entries(rawCovers)) {
+      if (typeof v === 'string' && v.trim()) coverImages[k] = v.trim()
+    }
+  }
   return {
     order: directory?.order ?? [],
     state: directory?.state ?? {},
+    coverImages,
     contactHidden: directory?.contactHidden === true,
     websiteLabel: typeof directory?.websiteLabel === 'string' ? directory.websiteLabel.trim() || undefined : undefined,
     sections: directory?.sections ?? {},

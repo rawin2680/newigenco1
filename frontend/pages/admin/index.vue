@@ -667,6 +667,24 @@ async function deleteContactPage(page: typeof contactPages.value[number]) {
   })) return
   await changeContactPage({ action: 'delete', href: page.href })
 }
+
+async function uploadContactPageCover(page: typeof contactPages.value[number], event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file || contactPending.value || uploadingImage.value) return
+  const uploaded = await uploadSelectedImage(file)
+  if (!uploaded?.url) {
+    if (imageUploadError.value) showToast(imageUploadError.value)
+    return
+  }
+  await changeContactPage({ action: 'set-cover', href: page.href, imageUrl: uploaded.url })
+}
+
+async function clearContactPageCover(page: typeof contactPages.value[number]) {
+  if (contactPending.value) return
+  await changeContactPage({ action: 'set-cover', href: page.href, imageUrl: '' })
+}
 const categoryCustomPages: Record<string, { title: string; url: string }> = {
   'category-enterprise-software': { title: 'Enterprise Software', url: '/products/category/enterprise-software' },
   'category-service-development': { title: 'Service Development', url: '/products/category/service-development' },
@@ -3562,14 +3580,39 @@ onMounted(() => {
                   <GripVertical class="size-4" aria-hidden="true" />
                 </div>
                 <span :class="adminCatalogNumber" :aria-label="'ลำดับ ' + (contactPages.indexOf(page) + 1)">{{ contactPages.indexOf(page) + 1 }}</span>
-                <div :class="[adminCatalogThumbnail, 'grid place-items-center text-emerald-800 dark:text-emerald-200']">
-                  <img
-                    v-if="pageThumbnails[page.href]"
-                    :src="pageThumbnails[page.href]"
-                    :alt="page.title"
-                    class="h-full w-full object-cover"
-                  />
-                  <component v-else :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
+                <div class="relative group/thumb shrink-0">
+                  <label
+                    :title="uploadingImage || contactPending ? 'กำลังอัปโหลด...' : 'คลิกเพื่ออัปโหลดรูปการ์ดหน้านี้'"
+                    :class="[adminCatalogThumbnail, 'relative grid place-items-center text-emerald-800 dark:text-emerald-200 cursor-pointer']"
+                  >
+                    <img
+                      v-if="pageThumbnails[page.href]"
+                      :src="pageThumbnails[page.href]"
+                      :alt="page.title"
+                      class="h-full w-full object-cover"
+                    />
+                    <component v-else :is="page.tab === 'contact-location' ? MapPin : page.tab === 'contact' ? MessageSquare : FileText" class="size-6" aria-hidden="true" />
+                    <span class="absolute inset-0 flex flex-col items-center justify-center bg-black/55 text-[10px] font-bold text-white opacity-0 transition-opacity group-hover/thumb:opacity-100">
+                      <span>{{ pageThumbnails[page.href] ? 'เปลี่ยนรูป' : 'ใส่รูป' }}</span>
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      class="hidden"
+                      :disabled="contactPending || uploadingImage"
+                      @change="uploadContactPageCover(page, $event)"
+                    />
+                  </label>
+                  <button
+                    v-if="contactDirectoryState.coverImages?.[page.href]"
+                    type="button"
+                    title="ลบรูปการ์ดที่ตั้งไว้"
+                    aria-label="ลบรูปการ์ดที่ตั้งไว้"
+                    class="absolute -right-1.5 -top-1.5 z-10 grid size-5 place-items-center rounded-full bg-red-600 text-[10px] font-bold text-white shadow hover:bg-red-700 cursor-pointer"
+                    @click.stop="clearContactPageCover(page)"
+                  >
+                    ×
+                  </button>
                 </div>
                 <div class="min-w-0 flex-1 space-y-1">
                   <h2 class="break-words text-sm font-bold sm:text-base"><FormattedText :text="page.title" /></h2>

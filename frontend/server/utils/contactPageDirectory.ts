@@ -45,7 +45,8 @@ function extractFirstImageUrl(value: unknown, depth = 0): string {
 /** Extracts the first image URL from each managed page for admin list thumbnails. */
 export async function readPageThumbnails(): Promise<Record<string, string>> {
   const prisma = await getPrisma()
-  const [history, policy, values, organization, careers, pdpa, location, contact, customPages] = await Promise.all([
+  const [navbarRow, history, policy, values, organization, careers, pdpa, location, contact, customPages] = await Promise.all([
+    prisma.cmsNavbarConfig.findUnique({ where: { id: 1 }, select: { data: true } }),
     prisma.cmsHistoryPage.findUnique({ where: { id: 1 }, select: { data: true } }),
     prisma.cmsPolicyPage.findUnique({ where: { id: 1 }, select: { data: true } }),
     prisma.cmsValuesPage.findUnique({ where: { id: 1 }, select: { data: true } }),
@@ -72,6 +73,10 @@ export async function readPageThumbnails(): Promise<Record<string, string>> {
   const thumbnails: Record<string, string> = {}
   for (const [href, data] of entries) {
     const url = extractFirstImageUrl(data)
+    if (url) thumbnails[href] = url
+  }
+  const customCovers = readContactDirectory(navbarRow?.data).coverImages ?? {}
+  for (const [href, url] of Object.entries(customCovers)) {
     if (url) thumbnails[href] = url
   }
   return thumbnails
