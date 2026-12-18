@@ -31,7 +31,7 @@ function move(offset: number) {
     v-if="photos.length"
     class="pd-frame group/frame relative"
     role="region"
-    :aria-label="label || photo?.alt || 'ภาพประกอบสินค้า'"
+    :aria-label="label || photo?.alt || 'ภาพประกอบ'"
     tabindex="0"
     @keydown.left.prevent="move(-1)"
     @keydown.right.prevent="move(1)"
@@ -49,7 +49,7 @@ function move(offset: number) {
           <a v-for="(item, index) in photos" :key="index" :href="item.url" target="_blank" rel="noopener noreferrer" class="flex h-full w-full shrink-0 items-center justify-center" :tabindex="index === current ? 0 : -1">
             <img
               :src="item.url"
-              :alt="item.alt || item.caption || 'ภาพประกอบสินค้า ' + (index + 1)"
+              :alt="item.alt || item.caption || (label ? `${label} ${index + 1}` : `ภาพประกอบ ${index + 1}`)"
               :loading="eager && index === 0 ? 'eager' : 'lazy'"
               ref="images"
               class="h-full w-full object-contain"
