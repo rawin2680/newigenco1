@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { confirmAdminAction, pendingConfirmation, settleConfirmation } = provideAdminConfirmation()
-import { readContentTranslations, type ContentTranslation } from '~/shared/contentTranslations'
+import { readContentTranslations, translatedContent, type ContentTranslation } from '~/shared/contentTranslations'
 import { joinImageFrame, splitImageFrame } from '~/shared/imageFrame'
 import { ref, computed, watch, nextTick, provide, onMounted, onBeforeUnmount, type Ref } from 'vue'
 import {
@@ -1164,6 +1164,7 @@ watch([newsPage, newsPageSize], () => {
 })
 
 const newsModalOpen = ref(false)
+const newsLanguage = ref<'th' | 'en' | 'zh'>('th')
 const newsTranslations = ref<ContentTranslation[]>([])
 const newsTranslationsOriginal = ref('[]')
 const newsTranslationsDirty = () => JSON.stringify(newsTranslations.value) !== newsTranslationsOriginal.value
@@ -1213,7 +1214,7 @@ watch(newsSection, id => {
 })
 const newsPreviewField = ref<'title' | 'excerpt' | null>(null)
 const showMobileNewsPreview = ref(false)
-watch(newsStep, () => { newsPreviewField.value = null })
+watch([newsStep, newsLanguage], () => { newsPreviewField.value = null })
 watch(newsModalOpen, () => {
   newsPreviewField.value = null
   showMobileNewsPreview.value = false
@@ -1242,6 +1243,7 @@ const pendingNewsCover = ref<File | null>(null)
 
 const openNewsModal = (item?: any) => {
   pendingNewsCover.value = null
+  newsLanguage.value = 'th'
   newsTranslations.value = readContentTranslations(item?.translations)
   newsTranslationsOriginal.value = JSON.stringify(newsTranslations.value)
   imageUploadError.value = ''
@@ -1330,6 +1332,11 @@ const newsExcerpt = computed(() => {
     || (firstParagraph ? firstParagraph.slice(0, 220) : '')
     || newsForm.value.title.trim()
 })
+// หน้าแปลภาษาแสดงทุกช่องในหน้าเดียว (การ์ดข่าว + เนื้อหาฉบับเต็ม)
+const newsTranslationSource = computed(() => ({
+  title: newsForm.value.title, excerpt: newsExcerpt.value,
+  detail: newsDetailPayload(), content: newsForm.value.content
+}))
 const newsOutlineTop = computed(() => [
   {
     id: 'cover', icon: 'card' as const, label: 'การ์ดข่าว (รูปปก ชื่อ คำโปรย)',
@@ -1340,10 +1347,10 @@ const newsOutlineTop = computed(() => [
   { id: 'info', icon: 'info' as const, label: 'หมวดหมู่ วันที่ ผู้เขียน', warn: !newsForm.value.dateText?.trim() ? 'ยังไม่ได้ใส่วันที่' : '' }
 ])
 const newsOutlineBottom = [{ id: 'seo', icon: 'seo' as const, label: 'ลิงก์และ Google (SEO)' }]
-const newsTranslationPreview = computed(() => ({
+const newsTranslationPreview = computed(() => translatedContent({
   title: newsForm.value.title, excerpt: newsExcerpt.value, blocks: newsForm.value.blocks,
   detailHeading: newsForm.value.originalDetail.detailHeading || ''
-}))
+}, newsTranslations.value, newsLanguage.value))
 
 const previewArticle = computed(() => {
   const form = newsForm.value
@@ -1709,6 +1716,7 @@ watch(productPage, () => {
 })
 
 const productModalOpen = ref(false)
+const productLanguage = ref<'th' | 'en' | 'zh'>('th')
 const productTranslations = ref<ContentTranslation[]>([])
 const productTranslationsOriginal = ref('[]')
 const productTranslationsDirty = () => JSON.stringify(productTranslations.value) !== productTranslationsOriginal.value
@@ -1858,6 +1866,7 @@ const loadingProductImage = ref(false)
 const openProductModal = (item?: any) => {
   pendingProductImage.value = null
   pendingProductDetailCover.value = null
+  productLanguage.value = 'th'
   productTranslations.value = readContentTranslations(item?.translations)
   productTranslationsOriginal.value = JSON.stringify(productTranslations.value)
   imageUploadError.value = ''
@@ -1922,16 +1931,22 @@ const previewProduct = computed(() => {
 })
 
 const productFeatures = computed(() => productForm.value.featuresText.split('\n').map(text => text.trim()).filter(Boolean))
+// หน้าแปลภาษาแสดงทุกช่องในหน้าเดียว (การ์ด + หน้ารายละเอียด)
+const productTranslationSource = computed(() => ({
+  name: productForm.value.name, shortDesc: productForm.value.shortDesc,
+  features: productFeatures.value,
+  blocks: productForm.value.blocks
+}))
 const productOutlineTop = computed(() => [
   { id: 'image', icon: 'card' as const, label: 'รูปภาพสินค้า', warn: productForm.value.previewUrl || productForm.value.fallbackImageUrl ? '' : 'ยังไม่มีรูปสินค้า' },
   { id: 'card', icon: 'title' as const, label: 'ชื่อ หมวดหมู่ คำอธิบายย่อ', warn: !productForm.value.name?.trim() ? 'ยังไม่ได้ใส่ชื่อสินค้า' : !productForm.value.shortDesc?.trim() ? 'ยังไม่ได้ใส่คำอธิบายย่อ' : '' },
   { id: 'popup', icon: 'info' as const, label: 'จุดเด่น' }
 ])
 const productOutlineBottom = [{ id: 'seo', icon: 'seo' as const, label: 'ลิงก์และ Google (SEO)' }]
-const productTranslationPreview = computed(() => ({
+const productTranslationPreview = computed(() => translatedContent({
   name: productForm.value.name, shortDesc: productForm.value.shortDesc,
   blocks: productForm.value.blocks, features: productFeatures.value
-}))
+}, productTranslations.value, productLanguage.value))
 
 const onProductImageSelect = (event: Event) => {
   const input = event.target as HTMLInputElement

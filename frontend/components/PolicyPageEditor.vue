@@ -4,13 +4,22 @@ const blockEditor = ref<{ select: (id: string) => void } | null>(null)
 const confirmAdminAction = useAdminConfirmation()
 import { Redo2, Undo2, Save, RefreshCw, ExternalLink } from 'lucide-vue-next'
 import { mergePolicyPage, type PolicyPageContent } from '~/shared/policyPage'
+import { translatedContent } from '~/shared/contentTranslations'
 import { notifyContentChanged } from '~/composables/useLiveRefresh'
 import { isTypingElement, useUndoHistory } from '~/composables/useUndoHistory'
 import { useTheme } from '~/composables/useTheme'
 
 const { showToast } = useTheme()
 const form = ref<PolicyPageContent>(mergePolicyPage(null))
-const preview = computed(() => form.value)
+const language = ref<'th' | 'en' | 'zh'>('th')
+const translationSource = computed(() => ({
+  heroTitle: form.value.heroTitle,
+  heroAccent: form.value.heroAccent,
+  heroLead: form.value.heroLead,
+  heroStats: form.value.heroStats,
+  blocks: form.value.blocks
+}))
+const preview = computed(() => translatedContent(translationSource.value, form.value.translations, language.value))
 const loading = ref(true)
 const saving = ref(false)
 const mediaBusy = ref(false)
