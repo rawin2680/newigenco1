@@ -104,7 +104,7 @@ const nonEmptyStats = computed(() =>
     :stats="nonEmptyStats"
     :custom-parent-href="parentTopic.href"
   >
-    <AboutChapters :blocks="pageData.blocks" :label="pageData.title" layout="history" />
+    <AboutChapters :blocks="pageData.blocks" :label="tr(pageData.title)" layout="history" />
   </AboutHistoryLayout>
 
   <NewsArticleShowcase v-else :custom-page="pageData" />

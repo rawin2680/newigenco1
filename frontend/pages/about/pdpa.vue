@@ -27,11 +27,11 @@ const pdpaContent = computed(() => localizedPageContent(pdpaSource.value, locale
 useLiveRefresh(async () => { await refreshPdpa() })
 
 useHead({
-  title: 'การคุ้มครองข้อมูลส่วนบุคคล (PDPA) - บริษัท ไอเจนโก้ จำกัด (IGENCO)',
+  title: computed(() => tr('การคุ้มครองข้อมูลส่วนบุคคล (PDPA) - บริษัท ไอเจนโก้ จำกัด (IGENCO)')),
   meta: [
     {
       name: 'description',
-      content: 'นโยบายการคุ้มครองข้อมูลส่วนบุคคล (PDPA) พ.ศ. 2562 บริษัท ไอเจนโก้ จำกัด (IGENCO) เอกสารประกาศความเป็นส่วนตัว และสิทธิของเจ้าของข้อมูล'
+      content: computed(() => tr('นโยบายการคุ้มครองข้อมูลส่วนบุคคล (PDPA) พ.ศ. 2562 บริษัท ไอเจนโก้ จำกัด (IGENCO) เอกสารประกาศความเป็นส่วนตัว และสิทธิของเจ้าของข้อมูล'))
     }
   ]
 })
@@ -87,10 +87,10 @@ const pdpaDocuments = [
         <span class="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#00a854]/30 bg-[#00a854]/10 text-[#00a854]"><component :is="doc.icon" class="size-5" /></span>
         <div class="min-w-0 flex-1 space-y-1">
           <div class="flex items-start justify-between gap-2">
-            <h2 class="text-sm font-bold leading-snug group-hover:text-[#00a854]">{{ doc.title }}</h2>
+            <h2 class="text-sm font-bold leading-snug group-hover:text-[#00a854]">{{ tr(doc.title) }}</h2>
             <ArrowUpRight class="size-4 shrink-0 opacity-50 group-hover:opacity-100" />
           </div>
-          <div class="ab-mono text-[11px] text-slate-500">{{ doc.en }} · PDF</div>
+          <div class="ab-mono text-[11px] text-slate-500">{{ tr(doc.en) }} · PDF</div>
         </div>
       </a>
     </div>

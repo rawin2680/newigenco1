@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { tr } = useSiteText()
 import {
   Building2,
   Briefcase,
@@ -73,7 +74,7 @@ function selectCeo() {
     key: 'ceo',
     badge: props.content.ceo.badge || 'EXECUTIVE LEADERSHIP',
     title: props.content.ceo.title,
-    subtitle: props.content.ceo.en,
+    subtitle: tr(props.content.ceo.en),
     desc: props.content.ceo.desc,
     responsibilities: props.content.ceo.responsibilities || [],
     image: props.content.ceo.image,
@@ -85,9 +86,9 @@ function selectCeo() {
 function selectDivision(div: OrganizationPageContent['divisions'][number], idx: number) {
   selectedItem.value = {
     key: `div-${div.id}`,
-    badge: `สายงานที่ ${String(idx + 1).padStart(2, '0')}`,
+    badge: `${tr('สายงานที่')} ${String(idx + 1).padStart(2, '0')}`,
     title: div.title,
-    subtitle: div.en,
+    subtitle: tr(div.en),
     desc: div.desc,
     responsibilities: div.responsibilities || [],
     image: div.image,
@@ -104,7 +105,7 @@ function selectDepartment(
     key: `dept-${dept.id}`,
     badge: div.shortTitle || div.title,
     title: dept.name,
-    subtitle: dept.en,
+    subtitle: tr(dept.en),
     desc: dept.desc,
     responsibilities: dept.responsibilities || [],
     image: dept.image,
@@ -130,10 +131,10 @@ const divisionGridClass = computed(() => {
       class="rounded-3xl border border-emerald-500/20 bg-gradient-to-b from-emerald-50/50 via-white to-slate-50/60 p-4 shadow-sm dark:border-emerald-400/15 dark:from-slate-900/90 dark:via-slate-900/80 dark:to-slate-950/90 sm:p-6"
     >
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-        <span class="font-bold">คลิกที่ตำแหน่งหรือฝ่ายใดก็ได้เพื่อดูหน้าที่ความรับผิดชอบ</span>
+        <span class="font-bold">{{ tr('คลิกที่ตำแหน่งหรือฝ่ายใดก็ได้เพื่อดูหน้าที่ความรับผิดชอบ') }}</span>
         <span class="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-          1 ผู้บริหาร · {{ content.divisions.length }} สายงาน ·
-          {{ content.divisions.reduce((s, d) => s + d.departments.length, 0) }} ฝ่าย
+          1 {{ tr('ผู้บริหาร') }} · {{ content.divisions.length }} {{ tr('สายงาน') }} ·
+          {{ content.divisions.reduce((s, d) => s + d.departments.length, 0) }} {{ tr('ฝ่าย') }}
         </span>
       </div>
 
@@ -169,7 +170,7 @@ const divisionGridClass = computed(() => {
               {{ content.ceo.title }}
             </h2>
             <p v-if="content.ceo.en" class="truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              {{ content.ceo.en }}
+              {{ tr(content.ceo.en) }}
             </p>
           </div>
         </button>
@@ -223,15 +224,15 @@ const divisionGridClass = computed(() => {
                   class="rounded px-1.5 py-0.5 text-[10px] font-extrabold text-white"
                   :style="{ backgroundColor: div.color || '#00C864' }"
                 >
-                  {{ div.shortTitle || `สายงาน ${divIdx + 1}` }}
+                  {{ div.shortTitle || `${tr('สายงาน')} ${divIdx + 1}` }}
                 </span>
-                <span class="text-[10px] font-bold text-slate-400">{{ div.departments.length }} ฝ่าย</span>
+                <span class="text-[10px] font-bold text-slate-400">{{ div.departments.length }} {{ tr('ฝ่าย') }}</span>
               </div>
               <h3 class="mt-0.5 truncate font-display text-sm font-black text-slate-900 dark:text-white">
                 {{ div.title }}
               </h3>
               <p v-if="div.en" class="truncate text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                {{ div.en }}
+                {{ tr(div.en) }}
               </p>
             </div>
           </button>
@@ -273,13 +274,13 @@ const divisionGridClass = computed(() => {
                   {{ dept.name }}
                 </h4>
                 <p v-if="dept.en" class="truncate text-[10px] text-slate-500 dark:text-slate-400">
-                  {{ dept.en }}
+                  {{ tr(dept.en) }}
                 </p>
               </div>
             </button>
           </div>
           <p v-else class="mt-3 text-center text-[11px] text-slate-400">
-            ยังไม่มีฝ่ายงาน
+            {{ tr('ยังไม่มีฝ่ายงาน') }}
           </p>
         </div>
       </div>
@@ -345,7 +346,7 @@ const divisionGridClass = computed(() => {
 
             <div v-if="selectedItem.responsibilities.length" class="space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
               <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                หน้าที่ความรับผิดชอบหลัก
+                {{ tr('หน้าที่ความรับผิดชอบหลัก') }}
               </p>
               <ul class="space-y-2">
                 <li

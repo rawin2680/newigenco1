@@ -91,7 +91,7 @@ export const staticTranslations: Record<string, StaticTranslation> = {
  },
  "สมัครงาน": {
   "en": "Careers",
-  "zh": "招聘信息"
+  "zh": "招聘"
  },
  "นโยบายความเป็นส่วนตัว": {
   "en": "Privacy Policy",
@@ -274,8 +274,8 @@ export const staticTranslations: Record<string, StaticTranslation> = {
   "zh": "公司政策"
  },
  "ค่านิยมและวัฒนธรรมองค์กร": {
-  "en": "Values & Corporate Culture",
-  "zh": "价值观与企业文化"
+  "en": "Core values and corporate culture",
+  "zh": "企业价值观与文化"
  },
  "แผนผังการบริหาร": {
   "en": "Management Structure",
@@ -3010,12 +3010,12 @@ export const staticTranslations: Record<string, StaticTranslation> = {
   "zh": "应聘信息"
  },
  "อ่านการคุ้มครองข้อมูลส่วนบุคคล (PDPA) ต่อไป": {
-  "en": "Continue to Personal Data Protection (PDPA)",
+  "en": "Next: read the Personal Data Protection (PDPA) page",
   "zh": "继续阅读个人数据保护 (PDPA)"
  },
  "ย้อนกลับไปแผนผังการบริหาร": {
-  "en": "Back to the management structure",
-  "zh": "返回管理架构"
+  "en": "Back to the organization chart",
+  "zh": "返回管理架构图"
  },
  "แสดงข้อมูลทั้งหมด": {
   "en": "Show all information",
@@ -3283,11 +3283,11 @@ export const staticTranslations: Record<string, StaticTranslation> = {
  },
  "อ่านนโยบายการใช้คุกกี้ (Cookie Policy)": {
   "en": "Read the Cookie Policy",
-  "zh": "阅读 Cookie 政策 (Cookie Policy)"
+  "zh": "阅读 Cookie 政策"
  },
  "ย้อนกลับไปสมัครงาน": {
-  "en": "Back to Careers",
-  "zh": "返回招聘信息"
+  "en": "Back to careers",
+  "zh": "返回招聘页面"
  },
  "นโยบายบริษัท วิสัยทัศน์ และพันธกิจ บริษัท ไอเจนโก้ จำกัด มุ่งสู่การเป็นผู้นำด้านการพัฒนาและให้บริการระบบเทคโนโลยีสารสนเทศตามมาตรฐานสากล ภายใต้บรรษัทภิบาล": {
   "en": "Company policy, vision and mission. IGENCO Co., Ltd. aims to lead in developing and providing information technology systems to international standards under corporate governance.",
@@ -3318,23 +3318,23 @@ export const staticTranslations: Record<string, StaticTranslation> = {
   "zh": "按 ISO/IEC 29110 控制质量，并以诚信、透明开展业务"
  },
  "อ่านค่านิยมและวัฒนธรรมองค์กร (SMART) ต่อไป": {
-  "en": "Continue to Values and Corporate Culture (SMART)",
-  "zh": "继续阅读价值观与企业文化 (SMART)"
+  "en": "Next: read the core values and culture (SMART)",
+  "zh": "继续阅读企业价值观与文化 (SMART)"
  },
  "ย้อนกลับไปประวัติความเป็นมา": {
-  "en": "Back to Our History",
-  "zh": "返回公司历程"
+  "en": "Back to company history",
+  "zh": "返回公司历史"
  },
  "ค่านิยมและวัฒนธรรมองค์กร บริษัท ไอเจนโก้ จำกัด ยึดถือแนวคิด Small & Smart บนหลักการรองรับการเปลี่ยนแปลง และค่านิยมหลัก SMART: Synergy, Morality, Accountability, Responsibility, Transparency": {
   "en": "Values and corporate culture of IGENCO Co., Ltd., built on the Small & Smart concept, embracing change, and the SMART core values: Synergy, Morality, Accountability, Responsibility, Transparency",
   "zh": "IGENCO 有限公司的价值观与企业文化，秉持 Small & Smart 理念、拥抱变化，以及 SMART 核心价值观：Synergy、Morality、Accountability、Responsibility、Transparency"
  },
  "ดูแผนผังและโครงสร้างการบริหารงานต่อไป": {
-  "en": "Continue to the management structure",
-  "zh": "继续查看管理架构"
+  "en": "Next: view the organization chart and management structure",
+  "zh": "继续查看管理架构图与组织结构"
  },
  "ย้อนกลับไปนโยบายบริษัท": {
-  "en": "Back to Company Policy",
+  "en": "Back to company policy",
   "zh": "返回公司政策"
  },
  "ติดต่อสอบถามทั่วไปผ่านหน้าติดต่อ": {
@@ -3836,6 +3836,222 @@ export const staticTranslations: Record<string, StaticTranslation> = {
  "ผลงาน iGenQ": {
   "en": "iGenQ portfolio",
   "zh": "iGenQ 案例成果"
+ },
+ "ดูข่าวสารทั้งหมด": {
+  "en": "View all news",
+  "zh": "查看全部新闻"
+ },
+ "คลิกที่ตำแหน่งหรือฝ่ายใดก็ได้เพื่อดูหน้าที่ความรับผิดชอบ": {
+  "en": "Click any position or department to see its responsibilities",
+  "zh": "点击任意职位或部门查看其职责"
+ },
+ "ยังไม่มีฝ่ายงาน": {
+  "en": "No departments yet",
+  "zh": "暂无部门"
+ },
+ "หน้าที่ความรับผิดชอบหลัก": {
+  "en": "Main responsibilities",
+  "zh": "主要职责"
+ },
+ "ลากเพื่อดูทุกรายการ": {
+  "en": "Drag to see all items",
+  "zh": "拖动查看全部项目"
+ },
+ "ยังไม่มีรายการย่อยในหัวข้อนี้": {
+  "en": "No sub-items under this topic yet",
+  "zh": "此主题下暂无子项目"
+ },
+ "ล้างคำค้นหา": {
+  "en": "Clear search",
+  "zh": "清除搜索"
+ },
+ "สายงานหลักขององค์กร": {
+  "en": "The company's main divisions",
+  "zh": "公司主要业务线"
+ },
+ "ตำแหน่งที่ตั้งและแผนที่สำนักงาน (Headquarters Location & Map) - บริษัท ไอเจนโก้ จำกัด (IGENCO)": {
+  "en": "Headquarters Location & Map - IGENCO Co., Ltd.",
+  "zh": "总部位置与地图 - IGENCO 有限公司"
+ },
+ "ขั้นตอนที่ 1": {
+  "en": "Step 1",
+  "zh": "第 1 步"
+ },
+ "ขั้นตอนที่ 2": {
+  "en": "Step 2",
+  "zh": "第 2 步"
+ },
+ "ขั้นตอนที่ 3": {
+  "en": "Step 3",
+  "zh": "第 3 步"
+ },
+ "ขั้นตอนที่ 4": {
+  "en": "Step 4",
+  "zh": "第 4 步"
+ },
+ "ตัวอย่าง: อธิบายเส้นทางขับรถจากทางหลัก": {
+  "en": "Example: describe the driving route from the main road",
+  "zh": "示例：说明从主干道出发的驾车路线"
+ },
+ "ตัวอย่าง: จุดกลับรถหรือสะพานที่ต้องใช้": {
+  "en": "Example: the U-turn or bridge you need to use",
+  "zh": "示例：需要使用的掉头点或桥梁"
+ },
+ "ตัวอย่าง: ทางเข้าอาคาร": {
+  "en": "Example: building entrance",
+  "zh": "示例：大楼入口"
+ },
+ "ตัวอย่าง: จุดจอดรถผู้มาติดต่อ": {
+  "en": "Example: visitor parking",
+  "zh": "示例：访客停车位"
+ },
+ "รถไฟ": {
+  "en": "Train",
+  "zh": "火车"
+ },
+ "ชื่อสถานี · ระยะเดิน": {
+  "en": "Station name · walking distance",
+  "zh": "车站名称 · 步行距离"
+ },
+ "สนามบิน": {
+  "en": "Airport",
+  "zh": "机场"
+ },
+ "ระยะทาง · เวลาเดินทาง": {
+  "en": "Distance · travel time",
+  "zh": "距离 · 行程时间"
+ },
+ "รถเมล์": {
+  "en": "Bus",
+  "zh": "公交车"
+ },
+ "สายรถที่ผ่านหน้าอาคาร": {
+  "en": "Bus lines passing the building",
+  "zh": "途经大楼的公交线路"
+ },
+ "ที่จอดรถ": {
+  "en": "Parking",
+  "zh": "停车场"
+ },
+ "จำนวนที่จอด · ค่าบริการ": {
+  "en": "Number of spaces · fee",
+  "zh": "车位数量 · 费用"
+ },
+ "เส้นทางขับรถทีละขั้น": {
+  "en": "Step-by-step driving directions",
+  "zh": "分步驾车路线"
+ },
+ "ตัวอย่าง · กรอกในแอดมิน": {
+  "en": "Example · fill in from the admin",
+  "zh": "示例 · 请在后台填写"
+ },
+ "การเดินทางสาธารณะและที่จอดรถ": {
+  "en": "Public transport and parking",
+  "zh": "公共交通与停车"
+ },
+ "การเชื่อมต่อการเดินทาง": {
+  "en": "Travel connections",
+  "zh": "出行衔接"
+ },
+ "ระยะทาง · เวลา": {
+  "en": "Distance · time",
+  "zh": "距离 · 时间"
+ },
+ "ร่วมงานกับเรา": {
+  "en": "Join us",
+  "zh": "加入我们"
+ },
+ "วัฒนธรรมองค์กรคล่องตัว ทันสมัย": {
+  "en": "An agile, modern company culture",
+  "zh": "灵活、现代的企业文化"
+ },
+ "สวัสดิการครบ": {
+  "en": "Complete benefits",
+  "zh": "福利完善"
+ },
+ "ดูแลสุขภาพ โบนัส และวันหยุด": {
+  "en": "Health care, bonuses and holidays",
+  "zh": "健康保障、奖金与假期"
+ },
+ "เติบโตไว": {
+  "en": "Grow fast",
+  "zh": "快速成长"
+ },
+ "เรียนรู้เทคโนโลยีใหม่ร่วมกับทีมผู้เชี่ยวชาญ": {
+  "en": "Learn new technologies with a team of experts",
+  "zh": "与专家团队一起学习新技术"
+ },
+ "ความมั่นคงขององค์กรเทคโนโลยีไทย": {
+  "en": "The stability of a Thai technology company",
+  "zh": "泰国科技企业的稳定性"
+ },
+ "หัวคอลัมน์": {
+  "en": "Column heading",
+  "zh": "列标题"
+ },
+ "โครงสร้างองค์กรคล่องตัว": {
+  "en": "An agile organization structure",
+  "zh": "灵活的组织结构"
+ },
+ "โครงสร้างการบริหารงานแบบ Small & Smart ที่คล่องตัว ผสานความเชี่ยวชาญเฉพาะด้านและการกำกับดูแลตามมาตรฐานสากล ISO/IEC 29110": {
+  "en": "An agile Small & Smart management structure that combines specialist expertise with governance under the ISO/IEC 29110 international standard",
+  "zh": "灵活的 Small & Smart 管理架构，结合专业能力与 ISO/IEC 29110 国际标准下的治理"
+ },
+ "นโยบายความเป็นส่วนตัว (PDPA)": {
+  "en": "Privacy Policy (PDPA)",
+  "zh": "隐私政策 (PDPA)"
+ },
+ "พ.ร.บ. 2562": {
+  "en": "B.E. 2562 Act (2019)",
+  "zh": "2562 佛历年法案（2019 年）"
+ },
+ "ปฏิบัติตามกฎหมาย PDPA ครบถ้วน": {
+  "en": "Full compliance with the PDPA",
+  "zh": "全面遵守 PDPA 法律"
+ },
+ "เข้ารหัสและควบคุมสิทธิ์การเข้าถึง": {
+  "en": "Encryption and access control",
+  "zh": "加密与访问权限控制"
+ },
+ "โปร่งใสและขอความยินยอมชัดเจน": {
+  "en": "Transparent, with clear consent requests",
+  "zh": "透明并明确征求同意"
+ },
+ "มีช่องทางติดต่อเจ้าหน้าที่คุ้มครองข้อมูล": {
+  "en": "A channel to contact the data protection officer",
+  "zh": "设有数据保护专员联系渠道"
+ },
+ "วิสัยทัศน์และพันธกิจ (IGENCO)": {
+  "en": "Vision and Mission (IGENCO)",
+  "zh": "愿景与使命 (IGENCO)"
+ },
+ "องค์กรขนาดกะทัดรัด คล่องตัวสูง": {
+  "en": "A compact, highly agile organization",
+  "zh": "精干且高度灵活的组织"
+ },
+ "ทีมผู้เชี่ยวชาญด้านเทคโนโลยีแท้จริง": {
+  "en": "A team of genuine technology experts",
+  "zh": "真正的技术专家团队"
+ },
+ "5 ค่านิยมหลักขับเคลื่อนองค์กร": {
+  "en": "5 core values that drive the company",
+  "zh": "驱动公司发展的 5 大核心价值观"
+ },
+ "สายงาน": {
+  "en": "divisions",
+  "zh": "业务线"
+ },
+ "ฝ่าย": {
+  "en": "departments",
+  "zh": "部门"
+ },
+ "ผู้บริหาร": {
+  "en": "executive",
+  "zh": "高管"
+ },
+ "สายงานที่": {
+  "en": "Division",
+  "zh": "业务线"
  }
 }
 

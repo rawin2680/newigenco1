@@ -25,7 +25,7 @@ const props = defineProps<{
   blocks?: NewsBlock[]
 }>()
 
-const { t } = useSiteText()
+const { t, tr } = useSiteText()
 const { locale } = useLocale()
 const NuxtLinkComp = resolveComponent('NuxtLink')
 
@@ -186,7 +186,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       <!-- แถบการ์ด 3D -->
       <section v-if="count > 0 && view === 'strip'" class="relative mt-8 select-none" aria-roledescription="carousel" :aria-label="title">
         <span v-if="count > 1" class="pl-note pl-note--r" aria-hidden="true">
-          ลากเพื่อดูทุกรายการ
+          {{ tr('ลากเพื่อดูทุกรายการ') }}
           <svg viewBox="0 0 80 50" class="pl-arrow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M4 6c26-8 52 4 62 30" />
             <path d="M56 32l11 6 3-12" />
@@ -263,7 +263,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
           <AboutChapters :blocks="blocks" :label="title" layout="history" />
         </div>
         <div v-else class="rounded-3xl border border-dashed border-slate-300 bg-white/80 p-10 text-center text-sm text-slate-500">
-          ยังไม่มีรายการย่อยในหัวข้อนี้
+          {{ tr('ยังไม่มีรายการย่อยในหัวข้อนี้') }}
         </div>
       </section>
     </main>

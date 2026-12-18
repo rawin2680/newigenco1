@@ -77,13 +77,13 @@ const sectionLinks = computed(() => {
           {{ tr(eyebrow || 'เกี่ยวกับเรา') }}
         </NuxtLink>
         <h1 class="mt-4 max-w-4xl font-display text-[clamp(2rem,5.2vw,4.5rem)] font-black leading-[1.18] tracking-tight">
-          <FormattedText :text="title" links />
+          <FormattedText :text="tr(title)" links />
           <span v-if="accent" class="mt-1 block text-[clamp(1.55rem,3.6vw,3.15rem)] text-emerald-300">
-            <FormattedText :text="accent" links />
+            <FormattedText :text="tr(accent)" links />
           </span>
         </h1>
         <p v-if="lead" class="mt-5 max-w-2xl text-base leading-relaxed text-emerald-50/85 sm:text-lg">
-          <FormattedText :text="lead" links />
+          <FormattedText :text="tr(lead)" links />
         </p>
         <ul v-if="stats && stats.length" class="mt-9 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <li v-for="stat in stats" :key="stat.label" class="history-stat">
@@ -91,7 +91,7 @@ const sectionLinks = computed(() => {
               <component :is="stat.icon" class="size-5" aria-hidden="true" />
             </span>
             <strong class="mt-3 block font-display text-base font-black sm:text-xl">{{ stat.value }}</strong>
-            <span class="mt-1 block text-xs leading-snug text-emerald-50/80 sm:text-sm">{{ stat.label }}</span>
+            <span class="mt-1 block text-xs leading-snug text-emerald-50/80 sm:text-sm">{{ tr(stat.label) }}</span>
           </li>
         </ul>
       </div>
@@ -105,7 +105,7 @@ const sectionLinks = computed(() => {
           :to="preview ? '#overview' : link.to"
           :class="{ 'is-active': link.active }"
         >
-          <component :is="link.icon" class="size-4 shrink-0" aria-hidden="true" />{{ link.label }}
+          <component :is="link.icon" class="size-4 shrink-0" aria-hidden="true" />{{ tr(link.label) }}
         </NuxtLink>
       </nav>
 

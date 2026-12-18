@@ -23,31 +23,31 @@ const quickHighlights = computed(() => [
   {
     icon: Building2,
     value: '1 CEO',
-    label: orgContent.value.ceo.title || 'ผู้บริหารสูงสุดและกำหนดยุทธศาสตร์',
+    label: orgContent.value.ceo.title || tr('ผู้บริหารสูงสุดและกำหนดยุทธศาสตร์'),
     accent: false
   },
   {
     icon: Network,
-    value: `${orgContent.value.divisions.length} สายงาน`,
-    label: orgContent.value.divisions.map(d => d.shortTitle || d.title).filter(Boolean).join(' · ') || 'สายงานหลักขององค์กร',
+    value: `${orgContent.value.divisions.length} ${tr('สายงาน')}`,
+    label: orgContent.value.divisions.map(d => d.shortTitle || d.title).filter(Boolean).join(' · ') || tr('สายงานหลักขององค์กร'),
     accent: true
   },
   {
     icon: Users,
-    value: `${totalDepartments.value} ฝ่าย`,
-    label: 'ทีมผู้เชี่ยวชาญเฉพาะด้านครบวงจร',
+    value: `${totalDepartments.value} ${tr('ฝ่าย')}`,
+    label: tr('ทีมผู้เชี่ยวชาญเฉพาะด้านครบวงจร'),
     accent: false
   },
   {
     icon: ShieldCheck,
     value: 'ISO 29110',
-    label: 'มาตรฐานวิศวกรรมซอฟต์แวร์สากล',
+    label: tr('มาตรฐานวิศวกรรมซอฟต์แวร์สากล'),
     accent: true
   }
 ])
 
 useHead(() => ({
-  title: `${orgContent.value.heroTitle} - บริษัท ไอเจนโก้ จำกัด (IGENCO)`,
+  title: `${orgContent.value.heroTitle} - ${tr('บริษัท ไอเจนโก้ จำกัด')} (IGENCO)`,
   meta: [
     {
       name: 'description',
