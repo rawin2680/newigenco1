@@ -2,7 +2,7 @@
 const { tr } = useSiteText()
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
-import { Contrast, Menu, X, ArrowUpRight, ArrowRight, Home, Box, Newspaper, Mail, Building2, ChevronDown, ChevronRight } from 'lucide-vue-next'
+import { Contrast, ShieldCheck, Menu, X, ArrowUpRight, ArrowRight, Home, Box, Newspaper, Mail, Building2, ChevronDown, ChevronRight } from 'lucide-vue-next'
 import { useTheme } from '~/composables/useTheme'
 import { useLocale, type SiteLocale } from '~/composables/useLocale'
 import { useStablePublishedData } from '~/composables/useStablePublishedData'
@@ -646,6 +646,22 @@ onBeforeUnmount(() => {
         >
           <Contrast class="w-4 h-4" />
         </button>
+
+        <!-- ปุ่มเข้าหลังบ้านสำหรับผู้ดูแล (ถ้าล็อกอินอยู่แล้วเข้าแดชบอร์ดตรงๆ) -->
+        <NuxtLink
+          to="/admin"
+          :aria-label="tr('สำหรับผู้ดูแล')"
+          :title="tr('สำหรับผู้ดูแล')"
+          :class="[
+            'inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition-colors',
+            isHeroTop
+              ? 'border-white/25 bg-black/25 text-white hover:bg-white/15'
+              : 'border-current/15 hover:bg-[#00C864]/10 dark:hover:bg-[#00FF88]/10'
+          ]"
+        >
+          <ShieldCheck class="w-4 h-4" aria-hidden="true" />
+          <span class="hidden xl:inline">{{ tr('สำหรับผู้ดูแล') }}</span>
+        </NuxtLink>
       </div>
 
       <!-- Mobile Controls: Language + Theme + Hamburger -->
@@ -808,6 +824,14 @@ onBeforeUnmount(() => {
         @click="isMobileMenuOpen = false"
       >
         {{ tr('สอบถาม / ขอคำปรึกษา') }}
+      </NuxtLink>
+      <NuxtLink
+        to="/admin"
+        class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-current/15 py-3 text-sm font-bold"
+        @click="isMobileMenuOpen = false"
+      >
+        <ShieldCheck class="w-4 h-4" aria-hidden="true" />
+        {{ tr('สำหรับผู้ดูแล') }}
       </NuxtLink>
     </div>
   </header>
