@@ -105,10 +105,13 @@ export async function purgeExpiredTrash(prisma: PrismaClient, now = new Date()) 
 
 const seedFromBackupsIfEmpty = async (prisma: PrismaClient) => {
   // 1. Ensure default adminsystem user exists & has adminsystem role
-  const email = (process.env.ADMIN_EMAIL || 'thanaponlnw007@gmail.com').trim().toLowerCase()
+  const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
   const adminCount = await prisma.cmsAdminUser.count()
-  if (adminCount === 0) {
-    const password = process.env.ADMIN_PASSWORD || '123456789asdF'
+  if (adminCount === 0 && (!email || !process.env.ADMIN_PASSWORD)) {
+    // No password is written in the source any more: set ADMIN_EMAIL and ADMIN_PASSWORD once to create the first admin.
+    console.warn('[igenco] No admin account exists. Set ADMIN_EMAIL and ADMIN_PASSWORD, then restart, to create the first admin.')
+  } else if (adminCount === 0) {
+    const password = process.env.ADMIN_PASSWORD as string
     await prisma.cmsAdminUser.upsert({
       where: { email },
       update: { role: 'adminsystem' },
@@ -120,7 +123,7 @@ const seedFromBackupsIfEmpty = async (prisma: PrismaClient) => {
         passwordHash: hashPassword(password)
       }
     })
-  } else {
+  } else if (email) {
     await prisma.cmsAdminUser.updateMany({
       where: { email },
       data: { role: 'adminsystem' }

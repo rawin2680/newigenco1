@@ -35,6 +35,8 @@ const getSessionSecret = () => {
     }
     return null
   }
+  // The fixed fallback below is for local development only. In production the secret must come from the environment.
+  if (process.env.NODE_ENV === 'production') return null
   return 'igenco-nuxt-pg-session-secret-2026'
 }
 
