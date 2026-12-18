@@ -132,14 +132,6 @@ export function defaultNavbarItems(): NavbarMenuNode[] {
           href: '/about/pdpa',
           visible: true,
           children: []
-        },
-        {
-          id: 'about-cookie-policy',
-          label: 'นโยบายการใช้คุกกี้',
-          labelKey: 'cookiePolicy',
-          href: '/cookie-policy',
-          visible: true,
-          children: []
         }
       ]
     },
