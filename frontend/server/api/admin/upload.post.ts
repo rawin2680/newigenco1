@@ -20,6 +20,9 @@ export default defineEventHandler(async (event) => {
   const prisma = await getPrisma()
   const results: { id: number; url: string; name: string }[] = []
 
+  const folderField = parts.find(item => item.name === 'folder' && !item.filename)
+  const folder = folderField ? Buffer.from(folderField.data).toString('utf8').trim() : ''
+
   for (const part of parts) {
     if (part.name === 'files' && part.data) {
       const buf = Buffer.from(part.data)
@@ -36,7 +39,7 @@ export default defineEventHandler(async (event) => {
       }
 
       const origName = basename(part.filename || `upload.${detected.ext}`)
-      const { relPath } = await saveUploadedMedia(buf, detected.ext)
+      const { relPath } = await saveUploadedMedia(buf, detected.ext, { folder, name: origName })
 
       let createdId: number
       try {

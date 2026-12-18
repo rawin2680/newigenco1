@@ -51,7 +51,7 @@ export default defineEventHandler(async (event) => {
 
   const cleanBase = file.filename.replace(/\.[^.]*$/, '').replace(/[^\p{L}\p{N}_-]/gu, '-').slice(0, 80) || 'attachment'
   const displayName = `${cleanBase}.${detected.ext}`
-  const { relPath } = await saveUploadedMedia(buf, detected.ext)
+  const { relPath } = await saveUploadedMedia(buf, detected.ext, { folder: 'news', name: cleanBase })
 
   const prisma = await getPrisma()
   let createdId: number

@@ -1,7 +1,7 @@
-import { createReadStream, type ReadStream } from 'node:fs'
+import { createReadStream, existsSync, type ReadStream } from 'node:fs'
 import { chmod, mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
 import { randomBytes } from 'node:crypto'
-import { isAbsolute, normalize, resolve, sep } from 'node:path'
+import { dirname, isAbsolute, normalize, resolve, sep } from 'node:path'
 
 export interface DetectedMediaType {
   mime: string
@@ -82,26 +82,47 @@ export function detectMediaType(
   return detected
 }
 
-/** บันทึกไฟล์ลงดิสก์แบบ atomic (เขียนไฟล์ชั่วคราว -> chmod 0640 -> rename) ในโฟลเดอร์ YYYY/MM/hex.ext */
+/** Folder names a new upload may be filed under. Anything else goes to "other". */
+export const MEDIA_FOLDERS = ['products', 'news', 'pages', 'about', 'contact', 'hero', 'other'] as const
+
+/** Readable ASCII part of a file name: Thai and unsafe characters are dropped, spaces become "-". */
+export function readableSlug(text: string | null | undefined, fallback = 'image'): string {
+  const slug = String(text ?? '')
+    .replace(/\.[^.]*$/, '')
+    .normalize('NFKD')
+    .replace(/[^A-Za-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase()
+    .slice(0, 40)
+  return slug || fallback
+}
+
+/** Saves a file atomically as <folder>/<readable-name>-<6 hex>.<ext>. A new name is picked if the file exists. */
 export async function saveUploadedMedia(
   buf: Buffer,
   ext: string,
-  date = new Date()
+  options: { folder?: string; name?: string } = {}
 ): Promise<{ relPath: string; fullPath: string }> {
   const safeExt = ext.toLowerCase().replace(/[^a-z0-9]/g, '')
   if (!safeExt) throw new Error('Invalid file extension')
 
-  const year = String(date.getUTCFullYear())
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0')
-  const filename = `${randomBytes(16).toString('hex')}.${safeExt}`
-  const relPath = `${year}/${month}/${filename}`
-  const fullPath = resolveSafeUploadPath(relPath)
-  if (!fullPath) throw new Error('Unsafe upload path')
+  const folder = (MEDIA_FOLDERS as readonly string[]).includes(options.folder ?? '') ? options.folder! : 'other'
+  const base = readableSlug(options.name)
+  let relPath = ''
+  let fullPath: string | null = null
+  for (let attempt = 0; attempt < 5; attempt++) {
+    relPath = `${folder}/${base}-${randomBytes(3).toString('hex')}.${safeExt}`
+    fullPath = resolveSafeUploadPath(relPath)
+    if (!fullPath) throw new Error('Unsafe upload path')
+    if (!existsSync(fullPath)) break
+    fullPath = null
+  }
+  if (!fullPath) throw new Error('Could not pick a free file name')
 
-  const monthDir = resolve(getUploadDir(), year, month)
-  await mkdir(monthDir, { recursive: true, mode: 0o750 })
+  const dir = dirname(fullPath)
+  await mkdir(dir, { recursive: true, mode: 0o750 })
 
-  const tmpPath = resolve(monthDir, `.tmp-${randomBytes(8).toString('hex')}`)
+  const tmpPath = resolve(dir, `.tmp-${randomBytes(8).toString('hex')}`)
   try {
     await writeFile(tmpPath, buf, { mode: 0o640 })
     await chmod(tmpPath, 0o640).catch(() => {})
