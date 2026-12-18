@@ -268,10 +268,8 @@ function addPhotos(event: Event, block: T) {
   const files = Array.from(input.files || [])
   input.value = ''
   if (!files.length || uploading.value || cropFile.value) return
-  cropTarget.value = block
-  startCrop(files, selected => {
-    if (blocks.value.includes(block)) void uploadPhotos(selected, block)
-  })
+  // ไม่ใช้หน้าต่างครอปเก่าแล้ว: อัปโหลดรูปเต็ม แล้วเปิดหน้าต่างจัดตำแหน่งรูปในกรอบให้ทันที
+  void uploadPhotos(files, block)
 }
 
 const framePickers: Record<string, { open: () => void }> = {}
@@ -290,7 +288,7 @@ async function uploadPhotos(files: File[], block: T) {
   } finally {
     uploading.value = false
   }
-  if (added.length === 1) { await nextTick(); framePickers[added[0]!]?.open() }
+  if (added.length) { await nextTick(); framePickers[added[0]!]?.open() }
 }
 
 const typeIcon = (type: string) => type === 'heading' ? Heading : type === 'paragraph' ? AlignLeft : ImageIcon
@@ -437,10 +435,6 @@ const typeTone = (type: string) => type === 'heading'
             <AdminRichTextEditor v-else-if="row.block.type === 'paragraph'" :id="'news-edit-' + row.block.id" v-model="row.block.data.text" v-model:paragraph-format="row.block.data.paragraphFormat" toolbar paragraph-tools :rows="4" :maxlength="20000" aria-label="ข้อความ" placeholder="พิมพ์เนื้อหาที่นี่" list links @focusin="selected = row.block.id" />
 
             <template v-else>
-              <div v-if="cropFile && cropTarget === row.block" class="mb-4">
-                <p v-if="cropFiles.length > 1" class="text-xs">รูปที่ {{ cropIndex + 1 }} จาก {{ cropFiles.length }}</p>
-                <AdminPhotoCropDialog :key="cropIndex" :file="cropFile" :busy="uploading" :title="cropFiles.length > 1 ? 'จัดรูปที่ ' + (cropIndex + 1) + ' จาก ' + cropFiles.length : 'ตัดและจัดตำแหน่งรูป'" @apply="nextCrop" @cancel="nextCrop()" />
-              </div>
               <p v-if="photos(row.block).length > 1" class="mb-1.5 text-xs opacity-60">มี {{ photos(row.block).length }} รูป · เลื่อนซ้าย–ขวาเพื่อดูทั้งหมด</p>
               <div class="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]">
                 <template v-for="(photo, i) in row.block.data.media" :key="photo.url + i">
