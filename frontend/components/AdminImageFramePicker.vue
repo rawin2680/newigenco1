@@ -14,6 +14,10 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ 'update:modelValue': [url: string] }>()
 const open = ref(false)
 defineExpose({ open: () => { open.value = true } })
+function remove() {
+  emit('update:modelValue', '')
+  open.value = false
+}
 function save(url: string) {
   emit('update:modelValue', url)
   open.value = false
@@ -38,7 +42,9 @@ function save(url: string) {
     :where="where"
     :default-fit="defaultFit"
     confirm-label="บันทึกตำแหน่ง"
+    remove-label="ลบรูปนี้"
     @save="save"
+    @remove="remove"
     @cancel="open = false"
   />
 </template>

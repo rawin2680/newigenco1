@@ -448,7 +448,7 @@ const typeTone = (type: string) => type === 'heading'
                         <button type="button" class="flex size-8 items-center justify-center rounded-lg bg-white/95 text-red-600 shadow-sm" :disabled="uploading" :aria-label="'ลบรูปที่ ' + (i + 1)" title="ลบรูป" @click="row.block.data.media.splice(i, 1)"><Trash2 class="size-4" /></button>
                       </div>
                     </div>
-                    <div class="border-t border-current/10 px-2 py-1.5"><AdminImageFramePicker :ref="(el: any) => { if (el) framePickers[photo.url] = el }" v-model="photo.url" :ratio="16 / 10" ratio-label="16:10" default-fit="contain" frame-name="รูปในเนื้อหา" where="ของรูปในแกลเลอรี/รูปภาพของบทความ (ถ้ารูปเป็นแบบแถบกว้างจะครอปตามกรอบ)" :disabled="uploading" /></div>
+                    <div class="border-t border-current/10 px-2 py-1.5"><AdminImageFramePicker :ref="(el: any) => { if (el) framePickers[photo.url] = el }" v-model="photo.url" @update:model-value="url => { if (!url) row.block.data.media.splice(i, 1) }" :ratio="16 / 10" ratio-label="16:10" default-fit="contain" frame-name="รูปในเนื้อหา" where="ของรูปในแกลเลอรี/รูปภาพของบทความ (ถ้ารูปเป็นแบบแถบกว้างจะครอปตามกรอบ)" :disabled="uploading" /></div>
                     <input v-model="photo.caption" type="text" maxlength="500" placeholder="คำบรรยาย (ไม่ใส่ก็ได้)" :aria-label="'คำบรรยายใต้ภาพ ' + (i + 1)" class="block w-full border-0 border-t border-current/10 bg-transparent px-3 py-2 text-sm outline-none focus:bg-emerald-500/5" @focusin="selected = row.block.id">
                   </div>
                 </template>

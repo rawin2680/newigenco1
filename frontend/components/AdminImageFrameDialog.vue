@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { MAX_FRAME_ZOOM, MIN_FRAME_ZOOM, joinImageFrame, normalizeFrame, splitImageFrame, type ImageFrame } from '~/shared/imageFrame'
-import { Minus, Move, Plus, RotateCcw, X } from 'lucide-vue-next'
+import { Minus, Move, Plus, RotateCcw, Trash2, X } from 'lucide-vue-next'
 
 // หน้าต่างจัดตำแหน่งรูปในกรอบ (แนวเดียวกับหน้าต่างเลือกรูปโปรไฟล์ของ Facebook แต่กรอบเป็นสี่เหลี่ยมตามกรอบจริงบนเว็บ)
 // รูปทั้งใบแสดงจาง ช่องสว่างคือส่วนที่จะขึ้นบนเว็บ เก็บค่าต่อท้ายลิงก์รูปตามเดิม (#pos=x,y,zoom[,c])
 const props = withDefaults(defineProps<{
   open: boolean; modelValue: string; ratio: number; ratioLabel: string; frameName: string; where: string
-  title?: string; confirmLabel?: string; busy?: boolean; defaultFit?: 'cover' | 'contain'; cancelLabel?: string
+  title?: string; confirmLabel?: string; busy?: boolean; defaultFit?: 'cover' | 'contain'; cancelLabel?: string; removeLabel?: string
 }>(), { cancelLabel: 'ยกเลิก', defaultFit: 'cover', title: 'จัดตำแหน่งรูปในกรอบ', confirmLabel: 'ใช้รูปนี้' })
-const emit = defineEmits<{ save: [url: string]; cancel: [] }>()
+const emit = defineEmits<{ save: [url: string]; cancel: []; remove: [] }>()
 
 const draft = ref('')
 const stage = ref<HTMLElement>()
@@ -130,6 +130,7 @@ const close = () => { if (!props.busy) emit('cancel') }
           </div>
         </div>
         <footer class="flex items-center justify-end gap-2 border-t border-current/10 px-4 py-3">
+          <button v-if="removeLabel" type="button" class="mr-auto inline-flex items-center gap-1 rounded-lg px-3 py-2.5 text-sm font-bold text-red-600 hover:bg-red-500/10 disabled:opacity-50 dark:text-red-400" :disabled="busy" @click="emit('remove')"><Trash2 class="size-4" />{{ removeLabel }}</button>
           <button type="button" class="rounded-lg px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-500/10 disabled:opacity-50 dark:text-emerald-300" :disabled="busy" @click="close">{{ cancelLabel }}</button>
           <button type="button" class="rounded-lg bg-[#00C864] px-5 py-2.5 text-sm font-bold text-[#022C22] hover:bg-[#00b359] disabled:opacity-60" :disabled="busy || !src" @click="emit('save', draft)">{{ busy ? 'กำลังอัปโหลด...' : confirmLabel }}</button>
         </footer>
