@@ -1,5 +1,4 @@
 import { createError, defineEventHandler, readBody } from 'h3'
-import nodemailer from 'nodemailer'
 import { isValidEmail } from '../../../shared/contactPage'
 import { inquiryReplyHtml, inquiryReplyText, REPLY_MESSAGE_LIMIT, REPLY_PDF_LIMIT, REPLY_SUBJECT_LIMIT } from '../../../shared/inquiryReply'
 import { requireAdminUser } from '../../utils/auth'
@@ -7,6 +6,7 @@ import { getPrisma } from '../../utils/prisma'
 import { logActivity } from '../../utils/activityLog'
 import { readInquiryEmailTemplate, readInquiryLogo } from '../../utils/inquiryEmailTemplate'
 import { inquiryLogoMediaId } from '../../../shared/inquiryEmailTemplate'
+import { isMailerConfigured, sendEmail } from '../../utils/mailer'
 
 function readCopyRecipients(value: unknown) {
   if (value === undefined) return []
@@ -74,14 +74,7 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 400, message: 'อีเมลผู้รับและอีเมลสำเนาต้องไม่ซ้ำกัน' })
   }
 
-  const smtpHost = process.env.SMTP_HOST?.trim()
-  const smtpPort = Number(process.env.SMTP_PORT) || 587
-  const smtpUser = process.env.SMTP_USER?.trim()
-  const smtpPass = process.env.SMTP_PASS?.trim()
-  const smtpSecure = process.env.SMTP_SECURE === 'true' || smtpPort === 465
-  const apiKey = process.env.RESEND_API_KEY?.trim()
-  const from = process.env.INQUIRY_EMAIL_FROM?.trim() || smtpUser || (smtpHost ? 'noreply@igenco.dev' : '')
-  if (!from || (!smtpHost && !apiKey)) {
+  if (!isMailerConfigured()) {
     throw createError({ statusCode: 503, message: 'ยังไม่ได้ตั้งค่าบัญชีผู้ส่งอีเมลสำหรับระบบนี้ (SMTP หรือ RESEND_API_KEY)' })
   }
 
@@ -97,51 +90,17 @@ export default defineEventHandler(async event => {
 
   let emailId: string
   try {
-    if (smtpHost) {
-      const transporter = nodemailer.createTransport({
-        host: smtpHost,
-        port: smtpPort,
-        secure: smtpSecure,
-        ...(smtpUser && smtpPass ? { auth: { user: smtpUser, pass: smtpPass } } : {})
-      })
-      const info = await transporter.sendMail({
-        from,
-        to: recipient,
-        cc: cc.length ? cc : undefined,
-        bcc: bcc.length ? bcc : undefined,
-        subject,
-        text: inquiryReplyText(message, template.data),
-        html: inquiryReplyHtml(message, template.data, !!logo),
-        attachments: attachments.map(att => ({
-          filename: att.filename,
-          content: Buffer.from(att.content, 'base64'),
-          contentType: att.content_type,
-          ...(att.content_id ? { cid: att.content_id } : {})
-        }))
-      })
-      emailId = info.messageId || `smtp-${requestId}`
-    } else {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: 'Bearer ' + apiKey,
-          'Content-Type': 'application/json',
-          'Idempotency-Key': `inquiry-reply/${actor.id}/${requestId}`
-        },
-        body: JSON.stringify({
-          from, to: [recipient], subject, text: inquiryReplyText(message, template.data), html: inquiryReplyHtml(message, template.data, !!logo),
-          cc: cc.length ? cc : undefined,
-          bcc: bcc.length ? bcc : undefined,
-          attachments: attachments.length ? attachments : undefined
-        }),
-        signal: AbortSignal.timeout(8000)
-      })
-      if (!response.ok) throw new Error('Email provider rejected request')
-
-      const result = await response.json()
-      if (typeof result.id !== 'string') throw new Error('Email provider response was incomplete')
-      emailId = result.id
-    }
+    const sent = await sendEmail({
+      to: recipient,
+      cc,
+      bcc,
+      subject,
+      text: inquiryReplyText(message, template.data),
+      html: inquiryReplyHtml(message, template.data, !!logo),
+      attachments,
+      idempotencyKey: `inquiry-reply/${actor.id}/${requestId}`
+    })
+    emailId = sent.emailId
   } catch {
     throw createError({ statusCode: 502, message: 'ยืนยันผลการส่งไม่ได้ กรุณาลองส่งข้อความเดิมอีกครั้ง' })
   }

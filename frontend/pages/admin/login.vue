@@ -257,10 +257,18 @@ onMounted(async () => {
             </div>
           </div>
 
-          <label class="inline-flex items-center gap-2 text-xs opacity-80 cursor-pointer select-none">
-            <input v-model="rememberEmail" type="checkbox" class="rounded accent-[#00C864]">
-            <span>จดจำอีเมลไว้สำหรับครั้งถัดไป</span>
-          </label>
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <label class="inline-flex items-center gap-2 opacity-80 cursor-pointer select-none">
+              <input v-model="rememberEmail" type="checkbox" class="rounded accent-[#00C864]">
+              <span>จดจำอีเมลไว้สำหรับครั้งถัดไป</span>
+            </label>
+            <NuxtLink
+              :to="email.trim() ? `/admin/forgot-password?email=${encodeURIComponent(email.trim())}` : '/admin/forgot-password'"
+              class="font-semibold text-[#008449] dark:text-[#00FF88] hover:underline"
+            >
+              ลืมรหัสผ่าน?
+            </NuxtLink>
+          </div>
 
           <button
             type="submit"

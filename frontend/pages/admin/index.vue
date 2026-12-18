@@ -2431,6 +2431,14 @@ onMounted(() => {
                 <Eye v-else class="w-4 h-4" />
               </button>
             </div>
+            <div class="flex justify-end mt-1.5">
+              <NuxtLink
+                :to="loginEmail.trim() ? `/admin/forgot-password?email=${encodeURIComponent(loginEmail.trim())}` : '/admin/forgot-password'"
+                class="text-xs font-semibold text-[#008449] dark:text-[#00FF88] hover:underline"
+              >
+                ลืมรหัสผ่าน?
+              </NuxtLink>
+            </div>
           </div>
 
           <button

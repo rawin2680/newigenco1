@@ -11,6 +11,7 @@ import {
 import { getPrisma } from '../../../utils/prisma'
 import {
   ADMIN_COOKIE_NAME,
+  DEFAULT_USER_PASSWORD,
   hashPassword,
   normalizeAdminRole,
   signAdminToken
@@ -119,7 +120,7 @@ export default defineEventHandler(async (event) => {
           firstname,
           lastname,
           role: 'pending',
-          passwordHash: hashPassword(crypto.randomBytes(32).toString('hex'))
+          passwordHash: hashPassword(DEFAULT_USER_PASSWORD)
         },
         select
       })
