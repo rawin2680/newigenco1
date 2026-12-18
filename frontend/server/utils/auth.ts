@@ -4,7 +4,7 @@ import { getDatabaseUrl } from './databaseUrl'
 
 export const ADMIN_COOKIE_NAME = 'igenco_admin_token'
 
-export const DEFAULT_USER_PASSWORD = 'igenco01'
+export const DEFAULT_USER_PASSWORD = 'igenco1234'
 
 export type AdminRole = 'adminsystem' | 'admin' | 'pending'
 

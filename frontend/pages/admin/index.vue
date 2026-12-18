@@ -97,7 +97,7 @@ const showDefaultPasswordModal = computed(() => {
 })
 const copyDefaultPassword = async () => {
   try {
-    await navigator.clipboard.writeText('igenco01')
+    await navigator.clipboard.writeText('igenco1234')
     copiedDefaultPassword.value = true
     setTimeout(() => { copiedDefaultPassword.value = false }, 2000)
   } catch {
@@ -2546,7 +2546,7 @@ onMounted(() => {
           <div class="font-bold text-[#008449] dark:text-[#00FF88]">ข้อมูลรหัสผ่านเริ่มต้น (Default Password)</div>
           <p class="opacity-85 leading-relaxed">
             คุณสามารถใช้อีเมลนี้เข้าสู่ระบบด้วยรหัสผ่านเริ่มต้น
-            <span class="font-mono font-extrabold px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">igenco01</span>
+            <span class="font-mono font-extrabold px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">igenco1234</span>
             หรือเข้าสู่ระบบด้วย Google ได้ และสามารถเปลี่ยนรหัสผ่านส่วนตัวได้ในเมนูโปรไฟล์หลังได้รับอนุมัติครับ
           </p>
         </div>
@@ -4424,7 +4424,7 @@ onMounted(() => {
               <div>
                 <div class="opacity-65 font-semibold">รหัสผ่านเริ่มต้น (Default Password):</div>
                 <div class="font-mono font-extrabold text-base tracking-wide text-[#008449] dark:text-[#00FF88] mt-0.5">
-                  igenco01
+                  igenco1234
                 </div>
               </div>
               <button
@@ -4440,7 +4440,7 @@ onMounted(() => {
           <ul class="space-y-1.5 text-xs opacity-80 list-disc pl-5 leading-relaxed">
             <li>คุณสามารถเข้าสู่ระบบได้ทั้งผ่าน <strong>Google</strong> หรือ <strong>อีเมลและรหัสผ่าน</strong></li>
             <li>ไม่บังคับให้เปลี่ยนรหัสผ่านทันที สามารถกดปิดหน้าต่างนี้เพื่อใช้งานต่อได้</li>
-            <li>แนะนำให้เปลี่ยนเป็นรหัสผ่านส่วนตัวในเมนู <strong>โปรไฟล์</strong> เพื่อความปลอดภัย (หลังเปลี่ยนแล้วรหัส <span class="font-mono font-bold">igenco01</span> จะใช้งานไม่ได้อีก)</li>
+            <li>แนะนำให้เปลี่ยนเป็นรหัสผ่านส่วนตัวในเมนู <strong>โปรไฟล์</strong> เพื่อความปลอดภัย (หลังเปลี่ยนแล้วรหัส <span class="font-mono font-bold">igenco1234</span> จะใช้งานไม่ได้อีก)</li>
             <li>หากลืมรหัสผ่าน สามารถกด <strong>"ลืมรหัสผ่าน?"</strong> ที่หน้าเข้าสู่ระบบเพื่อรีเซ็ตผ่านอีเมลได้</li>
           </ul>
 

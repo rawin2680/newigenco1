@@ -408,7 +408,7 @@ onMounted(async () => {
             v-if="user?.usingDefaultPassword"
             class="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-200 leading-relaxed"
           >
-            บัญชีของคุณยังใช้รหัสผ่านเริ่มต้น (<span class="font-mono font-bold">igenco01</span>) อยู่ แนะนำให้ตั้งรหัสผ่านส่วนตัวใหม่เพื่อความปลอดภัย (ไม่บังคับเปลี่ยน)
+            บัญชีของคุณยังใช้รหัสผ่านเริ่มต้น (<span class="font-mono font-bold">igenco1234</span>) อยู่ แนะนำให้ตั้งรหัสผ่านส่วนตัวใหม่เพื่อความปลอดภัย (ไม่บังคับเปลี่ยน)
           </div>
 
           <div>
