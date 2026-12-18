@@ -74,16 +74,31 @@ export default defineNuxtConfig({
     },
   },
 
+  experimental: {
+    defaults: {
+      nuxtLink: {
+        // โหลดล่วงหน้าเฉพาะตอนเอาเมาส์ชี้/โฟกัส ไม่ยิง prefetch ทุกเมนูทันทีที่เปิดหน้า
+        prefetchOn: { visibility: false, interaction: true }
+      }
+    }
+  },
+
   hooks: {
+    'build:manifest'(manifest) {
+      for (const item of Object.values(manifest)) {
+        item.prefetch = false
+      }
+    },
     'vite:extendConfig'(config, { isClient }) {
       if (!isClient) return
       config.build ??= {}
+      config.build.cssCodeSplit = false
       config.build.rollupOptions ??= {}
       config.build.rollupOptions.output ??= {}
       const output = config.build.rollupOptions.output
       if (!Array.isArray(output)) {
         // รวม chunk ขนาดเล็กเข้าด้วยกันอัตโนมัติโดยไม่ทำให้เกิด circular chunk
-        output.experimentalMinChunkSize = 80_000
+        output.experimentalMinChunkSize = 200_000
       }
     }
   }
