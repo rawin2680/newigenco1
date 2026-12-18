@@ -210,7 +210,7 @@ const viewAllText = computed(() => navbarConfig.value.items.find(item => item.id
 
 const newsDropdownItems = computed<NavSubItem[]>(() => {
   const items: NavSubItem[] = (publishedNews.value || [])
-    .slice(0, 8)
+    .slice(0, 5)
     .map(article => ({
       name: article.title,
       href: newsPath(article)
