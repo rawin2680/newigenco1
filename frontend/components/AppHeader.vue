@@ -21,6 +21,7 @@ const isScrolled = ref(false)
 const isHeroTop = computed(() => route.path === '/' && !isScrolled.value)
 
 const siteLogo = useSiteLogo()
+const socialLinks = await useSocialLinks()
 await useSiteCoverData()
 
 const langOptions: { code: SiteLocale; label: string }[] = [
@@ -647,6 +648,25 @@ onBeforeUnmount(() => {
           <Contrast class="w-4 h-4" />
         </button>
 
+        <!-- ไอคอน YouTube / Facebook (แสดงเมื่อแอดมินตั้งลิงก์ไว้) -->
+        <a
+          v-for="link in socialLinks"
+          :key="link.key"
+          :href="link.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          :aria-label="link.label"
+          :title="link.label"
+          :class="[
+            'p-2.5 rounded-full border transition-colors',
+            isHeroTop
+              ? 'border-white/25 bg-black/25 text-white hover:bg-white/15'
+              : 'border-current/15 hover:bg-[#00C864]/10 dark:hover:bg-[#00FF88]/10'
+          ]"
+        >
+          <component :is="link.icon" class="w-4 h-4" aria-hidden="true" />
+        </a>
+
         <!-- ปุ่มเข้าหลังบ้านสำหรับผู้ดูแล (ถ้าล็อกอินอยู่แล้วเข้าแดชบอร์ดตรงๆ) -->
         <NuxtLink
           to="/admin"
@@ -825,6 +845,19 @@ onBeforeUnmount(() => {
       >
         {{ tr('สอบถาม / ขอคำปรึกษา') }}
       </NuxtLink>
+      <div v-if="socialLinks.length" class="mt-3 flex items-center justify-center gap-3">
+        <a
+          v-for="link in socialLinks"
+          :key="link.key"
+          :href="link.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-2 rounded-xl border border-current/15 px-4 py-2.5 text-sm font-bold"
+        >
+          <component :is="link.icon" class="w-4 h-4" aria-hidden="true" />
+          {{ link.label }}
+        </a>
+      </div>
       <NuxtLink
         to="/admin"
         class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-current/15 py-3 text-sm font-bold"

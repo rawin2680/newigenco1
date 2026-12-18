@@ -10,8 +10,6 @@ import {
   Building2,
   FileText,
   Compass,
-  Youtube,
-  Facebook,
   ShieldCheck
 } from 'lucide-vue-next'
 import { useStrapiContent } from '~/composables/useStrapiContent'
@@ -21,7 +19,6 @@ import { useLiveRefresh } from '~/composables/useLiveRefresh'
 import { productPath } from '~/shared/productBlocks'
 import { mergeContactPage, telDigits } from '~/shared/contactPage'
 import { isPathPublished, isSectionPublished, mergeNavbarConfig } from '~/shared/navbarConfig'
-import { isValidSocialUrl } from '~/shared/contactPage'
 
 // hideInquiry: ซ่อนส่วนแบบฟอร์มขอคำปรึกษาด้านบนของส่วนท้าย (ใช้ในหน้า /contact ซึ่งมีแบบฟอร์มของตัวเองแล้ว)
 defineProps<{ hideInquiry?: boolean }>()
@@ -31,14 +28,7 @@ const { submitInquiry, getContactPage, getProducts } = useStrapiContent()
 const { data: fetchedContact, refresh: refreshContact } = await useAsyncData('contact-page-content', getContactPage)
 const contactText = useContactText()
 const contact = computed(() => contactText(fetchedContact.value || mergeContactPage(null)))
-// ปุ่มโซเชียล: แสดงเฉพาะเมื่อแอดมินใส่ลิงก์ไว้และเป็นลิงก์ที่ถูกต้อง
-const socialLinks = computed(() => {
-  const c = contact.value
-  const links: { key: string; href: string; label: string; icon: typeof Youtube }[] = []
-  if (c.youtubeUrl && isValidSocialUrl('youtubeUrl', c.youtubeUrl)) links.push({ key: 'youtube', href: c.youtubeUrl, label: 'YouTube', icon: Youtube })
-  if (c.facebookUrl && isValidSocialUrl('facebookUrl', c.facebookUrl)) links.push({ key: 'facebook', href: c.facebookUrl, label: 'Facebook', icon: Facebook })
-  return links
-})
+const socialLinks = await useSocialLinks()
 const products = await useStablePublishedData('shared-published-products', getProducts)
 const { navbarConfig } = await useSharedNavbar()
 
